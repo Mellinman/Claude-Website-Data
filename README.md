@@ -20,11 +20,13 @@ public/
   onewheel.html     /onewheel  (+ onewheel.css)
   amradio.html      /amradio
   metalwork.html    /metalwork
+  drones.html       /drones
   404.html          shown for pages that don't exist
   gokart-media/     go-kart photos and videos
   onewheel-media/   Onewheel battery photo
   amradio-media/    AM radio photos and schematics
   metalwork-media/  metalwork photos
+  drones-media/     drone photos, flight video and camera mount render
 wrangler.jsonc      deploy settings (Cloudflare Worker "claude-website-data", static files only)
 ```
 

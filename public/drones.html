@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FPV drones · Jared Mellinger</title>
+<meta name="description" content="Two FPV drones I built, wired and tuned: a 100 mph 5-inch freestyle quad and a 2.5-inch micro with a custom TPU camera canopy.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F7F7F4;color:#16181D;font-family:Inter,system-ui,-apple-system,sans-serif;font-size:17px;line-height:1.65;-webkit-text-size-adjust:100%}
+a{color:#B4410C}a:hover{color:#7C2D12}
+.hd{border-bottom:1px solid #E2E0DA;background:#F7F7F4;position:sticky;top:0;z-index:10}
+.hdi{max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.brand{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px;color:#16181D;text-decoration:none}
+nav{display:flex;gap:24px;font-size:15px}
+nav a{color:#44464D;text-decoration:none;padding:10px 0}nav a:hover,nav a.on{color:#16181D}nav a.on{font-weight:600}
+main{max-width:1080px;margin:0 auto;padding:56px 24px 96px;display:flex;flex-direction:column;gap:72px}
+.back{font-size:15px;text-decoration:none;margin-bottom:-48px}
+.intro{display:flex;flex-direction:column;gap:20px}
+.eye{margin:0;font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+h1{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(36px,6vw,60px);line-height:1.05;letter-spacing:-.02em}
+.lede{margin:0;font-size:20px;line-height:1.55;color:#33353B;max-width:760px}
+.role{margin:0;font-size:15px;color:#5A5C63}
+.heroes{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-bottom:-32px}
+.heroes figure{margin:0;display:flex;flex-direction:column;gap:8px}
+.heroes img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:14px;background:#E2E0DA}
+.heroes figcaption{font-size:14px;color:#5A5C63}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
+.card{background:#fff;border:1px solid #E2E0DA;border-radius:12px;padding:22px 22px 20px}
+.big{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:40px;line-height:1.1}
+.big.a{color:#B4410C}
+.cap{margin:6px 0 0;font-size:15px;line-height:1.5;color:#44464D}
+.sec{display:flex;flex-wrap:wrap;gap:24px 48px}
+h2{margin:0;flex:1 1 220px;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:26px;line-height:1.2}
+.body{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:14px}
+.body p{margin:0}
+.note{font-size:15px;color:#44464D}
+.vid{display:block;width:100%;aspect-ratio:4/3;background:#16181D;border-radius:12px;object-fit:cover}
+.parts{width:100%;border-collapse:collapse;font-size:16px;background:#fff;border:1px solid #E2E0DA;border-radius:12px;overflow:hidden}
+.parts th,.parts td{text-align:left;padding:12px 20px;border-bottom:1px solid #ECEAE4;vertical-align:top}
+.parts th{font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;color:#5A5C63;width:30%}
+.parts tr:last-child th,.parts tr:last-child td{border-bottom:0}
+.parts .sp{display:block;font-size:14px;color:#5A5C63}
+.h3{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px}
+.mount{display:block;width:100%;height:auto;border-radius:12px;border:1px solid #E2E0DA;background:#fff}
+footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#5A5C63}
+.wip{position:fixed;right:16px;bottom:16px;z-index:20;max-width:320px;background:#16181D;color:#F7F7F4;border-radius:12px;padding:14px 44px 14px 16px;font-size:15px;line-height:1.45;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+.wip b{display:block;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:16px;margin-bottom:2px}
+.wip button{position:absolute;top:4px;right:4px;width:44px;height:44px;border:0;background:none;color:#F7F7F4;font-size:22px;line-height:1;cursor:pointer;border-radius:8px}
+.wip button:hover{background:rgba(255,255,255,.12)}
+.wip[hidden]{display:none}
+@media (max-width:520px){.wip{left:16px;max-width:none}}
+</style>
+</head>
+<body>
+<header class="hd"><div class="hdi">
+<a href="/" class="brand">Jared Mellinger</a>
+<nav aria-label="Site"><a href="/" class="on" aria-current="page">Projects</a><a href="/about">About</a></nav>
+</div></header>
+<main>
+<a href="/" class="back">← All projects</a>
+<section class="intro">
+<p class="eye">Project</p>
+<h1>FPV drones</h1>
+<p class="lede">Two FPV quads I built, wired and tuned myself: a 5-inch freestyle quad that tops out at 100 mph, and a 2.5-inch micro with a camera canopy I designed and printed.</p>
+<p class="role">Parts selection, soldering, CAD and Betaflight tuning</p>
+</section>
+<div class="heroes">
+<figure><img src="/drones-media/5inch.jpg" alt="5-inch FPV freestyle quad with a yellow camera mount, sitting on asphalt"><figcaption>5-inch freestyle</figcaption></figure>
+<figure><img src="/drones-media/25inch.jpg" alt="2.5-inch carbon-fiber FPV micro quad with teal motors on a wooden table"><figcaption>2.5-inch micro</figcaption></figure>
+</div>
+<section class="stats" aria-label="Highlights">
+<div class="card"><p class="big a">100 mph</p><p class="cap">5-inch top speed</p></div>
+<div class="card"><p class="big">6S</p><p class="cap">5-inch power, 1480 mAh packs</p></div>
+<div class="card"><p class="big">DJI O4</p><p class="cap">HD video on both builds</p></div>
+<div class="card"><p class="big">25°</p><p class="cap">camera uptilt on the 2.5-inch</p></div>
+</section>
+<section class="sec">
+<h2>Flight footage</h2>
+<div class="body">
+<video class="vid" src="/drones-media/flight-25inch.mp4" poster="/drones-media/flight-poster.jpg" controls playsinline preload="metadata" aria-label="FPV footage from the 2.5-inch drone flying over a field"></video>
+<p class="note">Flying the 2.5-inch drone.</p>
+</div>
+</section>
+<section class="sec">
+<h2>5-inch freestyle</h2>
+<div class="body">
+<table class="parts">
+<tbody>
+<tr><th scope="row">Frame</th><td>SpeedyBee Mario 5 XH O4 Frame Kit<span class="sp">5″ XH geometry · 226 mm wheelbase</span></td></tr>
+<tr><th scope="row">Motors</th><td>iFlight XING2 2207 1855KV ×4</td></tr>
+<tr><th scope="row">Flight controller</th><td>NewBeeDrone Hummingbird 305 F7<span class="sp">STM32F722 · 30.5×30.5 stack</span></td></tr>
+<tr><th scope="row">ESC</th><td>Hummingbird 305 80A 4-in-1 ESC<span class="sp">AM32 firmware</span></td></tr>
+<tr><th scope="row">Video</th><td>DJI O4 Air Unit<span class="sp">HD camera + VTX</span></td></tr>
+<tr><th scope="row">Receiver</th><td>ExpressLRS 2.4 GHz diversity<span class="sp">Built into the FC</span></td></tr>
+<tr><th scope="row">GPS</th><td>BZGNSS BZ-181 M10 GPS</td></tr>
+<tr><th scope="row">Props</th><td>Gemfan Proxy 5127.5 3-Blade</td></tr>
+<tr><th scope="row">Battery</th><td>Tattu R-Line 5.0 1480mAh 6S 150C ×2<span class="sp">XT60</span></td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="sec">
+<h2>2.5-inch micro</h2>
+<div class="body">
+<table class="parts">
+<tbody>
+<tr><th scope="row">Frame</th><td>SL25 2.5″ frame<span class="sp">Short 15 mm standoffs</span></td></tr>
+<tr><th scope="row">Motors</th><td>T-Motor M1103 11000KV ×4</td></tr>
+<tr><th scope="row">Flight controller + ESC</th><td>Flywoo GOKU F405 HD 1-2S ELRS AIO V2<span class="sp">STM32F405 · 12A BLHeli_S 4-in-1 ESC</span></td></tr>
+<tr><th scope="row">Video</th><td>DJI O4 Air Unit (Lite)<span class="sp">HD camera + VTX</span></td></tr>
+<tr><th scope="row">Receiver</th><td>ExpressLRS 2.4 GHz<span class="sp">Built into the AIO</span></td></tr>
+<tr><th scope="row">Props</th><td>HQProp DT63MMX3 V2<span class="sp">63 mm tri-blade</span></td></tr>
+<tr><th scope="row">Battery</th><td>Tattu 450mAh 2S 95C HV LiPo ×4<span class="sp">7.6 V</span></td></tr>
+<tr><th scope="row">Hardware</th><td>M2/M3 anti-vibration dampers · M2 bolt kit · anti-slip battery pad</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="sec">
+<h2>Custom camera mount</h2>
+<div class="body">
+<img class="mount" src="/drones-media/camera-mount.jpg" alt="Three-quarter render of the 3D-printed SL25 canopy, showing the round lens opening for the DJI O4 Lite camera and a standoff tube" loading="lazy">
+<p>A canopy for the 2.5-inch SL25 that holds the DJI O4 Air Unit Lite camera at a 25° uptilt and mounts on 15 mm standoffs. Printed in TPU at 100% infill, it flexes and springs back in a crash instead of cracking the way a rigid PLA or carbon part would. The solid fill keeps it stiff enough to hold the camera steady, and it soaks up impacts before they reach the camera.</p>
+</div>
+</section>
+</main>
+<footer>© 2026 Jared Mellinger</footer>
+<div class="wip" id="wip" role="status">
+<b>Page update in progress</b>
+More build photos and the Betaflight tune are on the way.
+<button type="button" aria-label="Close" onclick="document.getElementById('wip').hidden=true">×</button>
+</div>
+</body>
+</html>
