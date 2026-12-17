@@ -46,6 +46,11 @@ ul.list{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px}
 .minis .card{padding:16px 18px}
 .minis .big{font-size:30px}
 .note{font-size:15px;color:#44464D}
+.sbar{display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:12px;align-items:center;font-size:15px}
+.sbar i{display:block;height:22px;border-radius:5px;background:#C9C6BE}
+.sbar.s i{background:#B4410C}
+.sbar b{font-weight:600;white-space:nowrap}
+@media(max-width:600px){.sbar{grid-template-columns:96px minmax(0,1fr) auto}}
 .eq{background:#fff;border:1px solid #E2E0DA;border-radius:12px;padding:14px 20px;font-family:'IBM Plex Mono',monospace;font-size:16px;line-height:1.9}
 .pics{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:4px;align-items:start}
 figure{margin:0;display:flex;flex-direction:column;gap:8px}
@@ -124,16 +129,14 @@ footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#
 <section class="sec">
 <h2>Checking the rig won't fail first</h2>
 <div class="body">
-<div class="minis">
-<div class="card"><p class="big a">8×</p><p class="cap">key shear margin</p></div>
-<div class="card"><p class="big a">6.6×</p><p class="cap">lever arm bending margin</p></div>
-<div class="card"><p class="big">&lt; 0.1°</p><p class="cap">lever arm tip deflection</p></div>
-</div>
-<ul class="list">
-<li><b>Machine key in shear:</b> a 3 in long, 0.188 in wide 1018 steel key on a 0.375 in shaft radius sees 5,272 psi at 1,115 in·lb, against a 43,000 psi shear strength.</li>
-<li><b>Lever arm in bending:</b> 93 lbf at 12 in on a 1.5 in square tube with a 0.12 in wall (I = 0.155 in⁴) gives 5,415 psi, against a typical 36,000 psi yield.</li>
-<li><b>Deflection:</b> the arm bends so little that the torque lost to the tilt is negligible.</li>
-</ul>
+<h3>Machine key in shear (1018 steel)</h3>
+<div class="sbar s"><span>Stress</span><i style="width:12.3%"></i><b>5,272 psi</b></div>
+<div class="sbar"><span>Shear strength</span><i style="width:100%"></i><b>43,000 psi</b></div>
+<p>3 in long, 0.188 in wide key on a 0.375 in shaft radius, at 1,115 in·lb. About 8× margin.</p>
+<h3 style="margin-top:18px">Lever arm in bending (1.5 in square tube, 0.12 in wall)</h3>
+<div class="sbar s"><span>Stress</span><i style="width:15%"></i><b>5,415 psi</b></div>
+<div class="sbar"><span>Typical yield</span><i style="width:100%"></i><b>36,000 psi</b></div>
+<p>93 lbf at 12 in as a cantilever, I = 0.155 in⁴. About 6.6× margin. Tip deflection is under 0.1°, so the torque the arm loses by bending is negligible.</p>
 </div>
 </section>
 <section class="sec">
