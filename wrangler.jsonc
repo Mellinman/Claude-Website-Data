@@ -13,5 +13,7 @@
   },
   // Also serve at claude-website-data.<account>.workers.dev, and give branches preview links
   "workers_dev": true,
-  "preview_urls": true
+  "preview_urls": true,
+  // Needed for branch preview links (`wrangler preview`); empty is fine
+  "previews": {}
 }
