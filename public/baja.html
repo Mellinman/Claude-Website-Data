@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Destructive gearbox testing for Baja · Jared Mellinger</title>
+<meta name="description" content="A test rig that loads a Baja gearbox through its input gear until a tooth breaks, to check FEA and hand calcs against a real failure. The same stand also ran brake friction tests.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F7F7F4;color:#16181D;font-family:Inter,system-ui,-apple-system,sans-serif;font-size:17px;line-height:1.65;-webkit-text-size-adjust:100%}
+a{color:#B4410C}a:hover{color:#7C2D12}
+.hd{border-bottom:1px solid #E2E0DA;background:#F7F7F4;position:sticky;top:0;z-index:10}
+.hdi{max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.brand{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px;color:#16181D;text-decoration:none}
+nav{display:flex;gap:24px;font-size:15px}
+nav a{color:#44464D;text-decoration:none;padding:10px 0}nav a:hover,nav a.on{color:#16181D}nav a.on{font-weight:600}
+main{max-width:1080px;margin:0 auto;padding:56px 24px 96px;display:flex;flex-direction:column;gap:72px}
+.back{font-size:15px;text-decoration:none;margin-bottom:-48px}
+.intro{display:flex;flex-direction:column;gap:20px}
+.eye{margin:0;font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+h1{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(36px,6vw,60px);line-height:1.05;letter-spacing:-.02em}
+.lede{margin:0;font-size:20px;line-height:1.55;color:#33353B;max-width:760px}
+.role{margin:0;font-size:15px;color:#5A5C63}
+.heroes{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-bottom:-32px}
+.heroes img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px;background:#E2E0DA}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
+.card{background:#fff;border:1px solid #E2E0DA;border-radius:12px;padding:22px 22px 20px}
+.big{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:40px;line-height:1.1}
+.big.a{color:#B4410C}
+.cap{margin:6px 0 0;font-size:15px;line-height:1.5;color:#44464D}
+.sec{display:flex;flex-wrap:wrap;gap:24px 48px}
+h2{margin:0;flex:1 1 220px;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:26px;line-height:1.2}
+h3{margin:8px 0 0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:19px;line-height:1.3}
+.body{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:14px}
+.body p{margin:0}
+.chain{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.chain li{background:#fff;border:1px solid #E2E0DA;border-radius:12px;padding:14px 16px}
+.chain .k{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C;margin:0 0 4px}
+.chain .t{font-weight:600;margin:0}
+.chain .c{font-size:15px;color:#44464D;margin:2px 0 0}
+ul.list{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px}
+.minis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.minis .card{padding:16px 18px}
+.minis .big{font-size:30px}
+.note{font-size:15px;color:#44464D}
+.eq{background:#fff;border:1px solid #E2E0DA;border-radius:12px;padding:14px 20px;font-family:'IBM Plex Mono',monospace;font-size:16px;line-height:1.9}
+.pics{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:4px}
+figure{margin:0;display:flex;flex-direction:column;gap:8px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid #E2E0DA;background:#fff}
+.pics img{aspect-ratio:4/5;object-fit:cover}
+figcaption{font-size:14px;line-height:1.5;color:#5A5C63}
+.lab{position:relative}
+.lab img{border:0}
+.tag{position:absolute;display:flex;align-items:center;gap:5px;transform:translate(-9px,-50%);pointer-events:none}
+.tag.l{flex-direction:row-reverse;transform:translate(calc(-100% + 9px),-50%)}
+.tag i{flex:none;width:18px;height:18px;border-radius:50%;background:#B4410C;border:2px solid #fff;color:#fff;font:600 11px/14px Inter,sans-serif;text-align:center;font-style:normal;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+.tag span{background:rgba(22,24,29,.88);color:#fff;font-size:13px;font-weight:600;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.key{display:none;margin:0;padding-left:30px;font-size:15px;columns:2;column-gap:36px;color:#44464D}
+@media(max-width:760px){.tag span{display:none}.key{display:block}}
+footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#5A5C63}
+</style>
+</head>
+<body>
+<header class="hd"><div class="hdi">
+<a href="/" class="brand">Jared Mellinger</a>
+<nav aria-label="Site"><a href="/" class="on" aria-current="page">Projects</a><a href="/about">About</a></nav>
+</div></header>
+<main>
+<a href="/" class="back">← All projects</a>
+<section class="intro">
+<p class="eye">Project · SAE Baja</p>
+<h1>Destructive gearbox testing for Baja</h1>
+<p class="lede">Our Baja team built a rig to break the gearbox on purpose, loading it through its input gear until a tooth fails. The goal was to check our FEA and hand calcs against a real failure, see where the part actually lets go, and find out where we could take weight out.</p>
+<p class="role">Part design, rig design and build, testing and data, FEA correlation · five-person team</p>
+</section>
+<div class="heroes">
+<img src="/baja-media/brake-correlation.jpg" alt="The test stand on a workbench: gearbox with a lever arm on its input shaft, bottle jack and load cell under the arm, Arduino logging to a laptop">
+<img src="/baja-media/rig-cad.jpg" alt="CAD model of the gear test rig with the gearbox, lever arm and bottle jack on a base plate">
+</div>
+<section class="stats" aria-label="Key numbers">
+<div class="card"><p class="big a">1,115 in·lb</p><p class="cap">input torque for SolidWorks FEA to reach ultimate</p></div>
+<div class="card"><p class="big">≈ 93 lbf</p><p class="cap">predicted jack force at failure</p></div>
+<div class="card"><p class="big">7.97:1</p><p class="cap">two 17:48 reduction stages</p></div>
+<div class="card"><p class="big">0.1875 in</p><p class="cap">test gear face width, half of stock</p></div>
+</section>
+<section class="sec">
+<h2>Goals</h2>
+<div class="body">
+<ul class="list">
+<li>Find the maximum load the drivetrain gearbox can take.</li>
+<li>Check how accurate our gearbox FEA and hand calcs are.</li>
+<li>If there's margin, take weight out of the gears for better efficiency.</li>
+</ul>
+</div>
+</section>
+<section class="sec">
+<h2>How the rig works</h2>
+<div class="body">
+<p>The gearbox output is locked in a female spline on a fixed plate, so all the torque stays in the gears. A split clamp keyed to the input shaft carries a lever arm, and a bottle jack pushes up on the arm 12 in from the shaft center. With a one-foot arm, jack force in lbf reads straight across as input torque in lb·ft.</p>
+<ol class="chain">
+<li><p class="k">01</p><p class="t">Bottle jack</p><p class="c">pushes up on the arm</p></li>
+<li><p class="k">02</p><p class="t">Load cell</p><p class="c">measures force F</p></li>
+<li><p class="k">03</p><p class="t">12 in lever arm</p><p class="c">input torque F × 12 in</p></li>
+<li><p class="k">04</p><p class="t">Input gear</p><p class="c">17 teeth, the part under test</p></li>
+<li><p class="k">05</p><p class="t">2 × 17:48</p><p class="c">≈ 7.97 × input torque</p></li>
+<li><p class="k">06</p><p class="t">Output spline</p><p class="c">locked to a fixed plate</p></li>
+</ol>
+</div>
+</section>
+<section class="sec">
+<h2>Making the input gear fail first</h2>
+<div class="body">
+<p>The test only tells us something if a known part fails first. We picked the 17-tooth input shaft gear, made from 4340 quenched and tempered steel (MMPDS: 270 ksi ultimate, 217 ksi yield).</p>
+<p>At full face width, the FEA showed the gear reaching ultimate at about 2,200 in·lb. Cutting the face width in half, from 0.375 in to 0.1875 in, made the input gear clearly the weakest link and brought the failure load well within the rig's range: 1,115 in·lb, or about 93 lbf at the jack.</p>
+<div class="pics">
+<figure><img src="/baja-media/gear-full-width.jpg" alt="Input gear at the stock 0.375 inch face width" loading="lazy"><figcaption>Stock gear, 0.375 in face.</figcaption></figure>
+<figure><img src="/baja-media/gear-half-width.jpg" alt="Input gear cut to a 0.1875 inch face width" loading="lazy"><figcaption>Test gear, 0.1875 in face.</figcaption></figure>
+<figure><img src="/baja-media/fea-input-gear.jpg" alt="SolidWorks von Mises stress plot on an input gear tooth" loading="lazy"><figcaption>SolidWorks FEA at 1,115 in·lb.</figcaption></figure>
+</div>
+</div>
+</section>
+<section class="sec">
+<h2>Checking the rig won't fail first</h2>
+<div class="body">
+<div class="minis">
+<div class="card"><p class="big a">8×</p><p class="cap">key shear margin</p></div>
+<div class="card"><p class="big a">6.6×</p><p class="cap">lever arm bending margin</p></div>
+<div class="card"><p class="big">&lt; 0.1°</p><p class="cap">lever arm tip deflection</p></div>
+</div>
+<ul class="list">
+<li><b>Machine key in shear:</b> a 3 in long, 0.188 in wide 1018 steel key on a 0.375 in shaft radius sees 5,272 psi at 1,115 in·lb, against a 43,000 psi shear strength.</li>
+<li><b>Lever arm in bending:</b> 93 lbf at 12 in on a 1.5 in square tube with a 0.12 in wall (I = 0.155 in⁴) gives 5,415 psi, against a typical 36,000 psi yield.</li>
+<li><b>Deflection:</b> the arm bends so little that the torque lost to the tilt is negligible.</li>
+</ul>
+</div>
+</section>
+<section class="sec">
+<h2>Leveling the arm through a spline</h2>
+<div class="body">
+<p>The output spline has 31 teeth, or 11.61° per tooth. Wherever it seats, the arm could be up to half a tooth, about 5.8°, off level, and a tilted arm makes torque F × L × cos θ.</p>
+<p>One turn of the input moves the output 45.16°, or 3.889 spline teeth. Since that isn't a whole number of teeth, each extra turn seats the spline at a new offset, and after a few turns one lands close to a tooth. Nine turns land within about 0.004 tooth, or 0.05°.</p>
+<p>In practice: take the spline off the plate, set a digital angle gauge on the arm, turn the input until it reads level, and see if the spline slides on. Within 0.5° of level, cos θ = 0.99996.</p>
+</div>
+</section>
+<section class="sec">
+<h2>Clamp and load path</h2>
+<div class="body">
+<ul class="list">
+<li><b>The key carries the torque, not friction.</b> The clamp half with the keyway has the lever arm welded on and reacts the full twisting moment through the key. The other half only holds the clamp on the shaft, so clamping friction is a bonus.</li>
+<li><b>A 0.010 in gap between the clamp halves,</b> faced off the non-keyed half, so the bolts pull the halves onto the shaft and don't bottom out against each other.</li>
+<li><b>Load applied square to the arm.</b> The jack sits centered under the arm at the 12 in mark. The arm runs to 12.75 in so the 25 mm load cell sits fully on the 1.5 in tube.</li>
+</ul>
+</div>
+</section>
+<section class="sec">
+<h2>Data acquisition</h2>
+<div class="body">
+<p>Two sensors were logged together, each through its own HX711 24-bit bridge amplifier at gain 128, so every timestamped line has both readings. An Arduino writes a CSV line every 50 ms.</p>
+<ul class="list">
+<li><b>Load cell, the force going in:</b> sits between the jack and the lever arm and measures the force applied at 12 in, which gives input torque directly. We started with a two-point calibration against known loads and replaced it with a linear regression over more points to improve accuracy.</li>
+<li><b>Strain gauge, the response of the gear:</b> bonded to the primary gear, the part being broken. It is zeroed at startup from a 20-sample average, and raw counts are converted to microstrain with the quarter-bridge relation and a gauge factor of 2.0. Logged with the load cell, it gives a load versus strain curve up to fracture.</li>
+</ul>
+</div>
+</section>
+<section class="sec">
+<h2>Build</h2>
+<div class="body">
+<p>We welded a steel tube frame for the base, mounted the gearbox and jack, and wired in the load cell and strain gauge. The split clamp was programmed in CAM and CNC machined.</p>
+<div class="pics">
+<figure><img src="/baja-media/frame-welded.jpg" alt="Welded steel tube base frame with a center cross member" loading="lazy"><figcaption>Welded base frame.</figcaption></figure>
+<figure><img src="/baja-media/rig-built.jpg" alt="Assembled rig with gearbox, mounting plate, wired load cell and bottle jack" loading="lazy"><figcaption>Assembled rig.</figcaption></figure>
+<figure><img src="/baja-media/clamp-cnc.jpg" alt="CNC mill machining the split clamp under coolant" loading="lazy"><figcaption>Machining the split clamp.</figcaption></figure>
+</div>
+</div>
+</section>
+<section class="sec">
+<h2>Before breaking the gearbox</h2>
+<div class="body">
+<p>Before the destructive run, we used the same stand as a brake test rig to correlate brake line pressure with braking force, which let us work out the brake pad coefficient of friction.</p>
+<figure>
+<div class="lab">
+<img src="/baja-media/brake-correlation.jpg" alt="The stand set up for brake testing, with each part labeled" loading="lazy">
+<div class="tag" style="left:35%;top:11%"><i>1</i><span>Digital angle gauge</span></div>
+<div class="tag" style="left:28%;top:24%"><i>2</i><span>Load cell 1 (lever arm)</span></div>
+<div class="tag" style="left:31%;top:44%"><i>3</i><span>Bottle jack</span></div>
+<div class="tag" style="left:54%;top:30%"><i>4</i><span>Gearbox</span></div>
+<div class="tag" style="left:57%;top:47%"><i>5</i><span>Brake caliper</span></div>
+<div class="tag" style="left:47%;top:62%"><i>6</i><span>Brake rotor on output spline</span></div>
+<div class="tag" style="left:18%;top:49%"><i>7</i><span>Hydraulic hand pump</span></div>
+<div class="tag" style="left:8%;top:40%"><i>8</i><span>Laptop: live pressure plot</span></div>
+<div class="tag" style="left:29%;top:79%"><i>9</i><span>Arduino with HX711 amplifiers</span></div>
+<div class="tag l" style="left:86%;top:59%"><i>10</i><span>Master cylinder</span></div>
+<div class="tag l" style="left:83%;top:85%"><i>11</i><span>Load cell 2 (master cylinder)</span></div>
+</div>
+<ol class="key"><li>Digital angle gauge</li><li>Load cell 1 (lever arm)</li><li>Bottle jack</li><li>Gearbox</li><li>Brake caliper</li><li>Brake rotor on output spline</li><li>Hydraulic hand pump</li><li>Laptop: live pressure plot</li><li>Arduino with HX711 amplifiers</li><li>Master cylinder</li><li>Load cell 2 (master cylinder)</li></ol>
+<figcaption>Brake correlation setup on the gear test stand.</figcaption>
+</figure>
+<h3>Setup</h3>
+<p>Instead of locking the output, we mounted a brake rotor on the output spline and clamped it with a caliper fed by a master cylinder in its own frame. A pressure transducer in the brake line logged with the lever arm load cell on the same Arduino. The load cell on the master cylinder was calibrated against the transducer, since its force equals line pressure times the 0.5 in bore area.</p>
+<h3>Procedure</h3>
+<p>Hold a set line pressure, then jack up the lever arm until the rotor slips. Each run pairs a brake pressure with the torque the brake could hold.</p>
+<div class="eq">T<sub>rotor</sub> ≈ 7.97 × F × 12 in<br>μ = T<sub>rotor</sub> / (n · p · A<sub>piston</sub> · r<sub>eff</sub>)</div>
+<p class="note">p is line pressure, A is caliper piston area, r is effective pad radius, n is the number of pad faces.</p>
+</div>
+</section>
+<section class="sec">
+<h2>What the failure taught us</h2>
+<div class="body">
+<ul class="list">
+<li><b>Single-tooth contact is the right assumption.</b> The failure lined up with the model that puts the full load on one tooth, not with the one that shares it across several teeth in mesh. Sizing gears for single-tooth loading is the safer and more accurate approach.</li>
+<li><b>Ansys over SolidWorks.</b> When we moved the gear FEA to Ansys, its prediction matched the test much more closely than SolidWorks Simulation did, so Ansys is now the tool we trust for gear stress.</li>
+</ul>
+</div>
+</section>
+<section class="sec">
+<h2>Future improvements</h2>
+<div class="body">
+<p>Next time we would choose a longer-stroke bottle jack. Backlash between the gears and elastic deformation in the drivetrain took up far more of the jack's travel than we expected.</p>
+</div>
+</section>
+</main>
+<footer>© 2026 Jared Mellinger</footer>
+</body>
+</html>
