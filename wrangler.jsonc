@@ -1,0 +1,17 @@
+// Deploy settings for jaredmellinger.com.
+// Cloudflare runs `npx wrangler deploy` on every push to `main`,
+// which uploads everything in ./public as the site.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "claude-website-data",
+  "compatibility_date": "2026-12-17",
+  "assets": {
+    "directory": "./public",
+    // /about serves about.html, and /about.html redirects to /about
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  // Also serve at claude-website-data.<account>.workers.dev, and give branches preview links
+  "workers_dev": true,
+  "preview_urls": true
+}

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A hand-built AM radio receiver · Jared Mellinger</title>
+<meta name="description" content="A hand-built AM radio receiver: loop antenna, TA7642 receiver, op-amp gain stage and an ESP32 streaming audio to a laptop.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F7F7F4;color:#16181D;font-family:Inter,system-ui,-apple-system,sans-serif;font-size:17px;line-height:1.65;-webkit-text-size-adjust:100%}
+a{color:#B4410C}a:hover{color:#7C2D12}
+.hd{border-bottom:1px solid #E2E0DA;background:#F7F7F4;position:sticky;top:0;z-index:10}
+.hdi{max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.brand{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px;color:#16181D;text-decoration:none}
+nav{display:flex;gap:24px;font-size:15px}
+nav a{color:#44464D;text-decoration:none;padding:10px 0}nav a:hover,nav a.on{color:#16181D}nav a.on{font-weight:600}
+main{max-width:1080px;margin:0 auto;padding:56px 24px 96px;display:flex;flex-direction:column;gap:72px}
+.back{font-size:15px;text-decoration:none;margin-bottom:-48px}
+.intro{display:flex;flex-direction:column;gap:20px}
+.eye{margin:0;font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+h1{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(36px,6vw,60px);line-height:1.05;letter-spacing:-.02em}
+.lede{margin:0;font-size:20px;line-height:1.55;color:#33353B;max-width:760px}
+.role{margin:0;font-size:15px;color:#5A5C63}
+.heroes{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-bottom:-32px}
+.heroes img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px;background:#E2E0DA}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
+.card{background:#fff;border:1px solid #E2E0DA;border-radius:12px;padding:22px 22px 20px}
+.big{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:40px;line-height:1.1}
+.big.a{color:#B4410C}
+.cap{margin:6px 0 0;font-size:15px;line-height:1.5;color:#44464D}
+.sec{display:flex;flex-wrap:wrap;gap:24px 48px}
+h2{margin:0;flex:1 1 220px;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:26px;line-height:1.2}
+.body{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:14px}
+.body p{margin:0}
+.chain{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.chain li{background:#fff;border:1px solid #E2E0DA;border-radius:12px;padding:14px 16px}
+.chain .k{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C;margin:0 0 4px}
+.chain .t{font-weight:600;margin:0}
+.chain .c{font-size:15px;color:#44464D;margin:2px 0 0}
+ul.list{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px}
+.minis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.minis .card{padding:16px 18px}
+.minis .big{font-size:30px}
+table{width:100%;border-collapse:collapse;font-size:16px;background:#fff;border:1px solid #E2E0DA;border-radius:12px}
+th,td{text-align:right;padding:12px 20px;border-bottom:1px solid #ECEAE4;font-family:'IBM Plex Mono',monospace}
+thead th{font-family:Inter,sans-serif;font-weight:600;border-bottom:1px solid #E2E0DA}
+tr:last-child td{border-bottom:0}
+.note{font-size:15px;color:#44464D}
+.ant{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+.ant img{flex:0 1 260px;width:260px;max-width:100%;height:auto;border-radius:12px;border:1px solid #E2E0DA;display:block}
+.ant ul{flex:1 1 280px}
+footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#5A5C63}
+</style>
+</head>
+<body>
+<header class="hd"><div class="hdi">
+<a href="/" class="brand">Jared Mellinger</a>
+<nav aria-label="Site"><a href="/" class="on" aria-current="page">Projects</a><a href="/about">About</a></nav>
+</div></header>
+<main>
+<a href="/" class="back">← All projects</a>
+<section class="intro">
+<p class="eye">Project</p>
+<h1>A hand-built AM radio receiver</h1>
+<p class="lede">A full receive chain built from scratch: hand-wound loop antenna, TA7642 receiver IC, op-amp gain stage, and an ESP32 streaming audio to a laptop. With no station in range, a waveform generator served as the transmitter.</p>
+<p class="role">Loop antenna to .wav file</p>
+</section>
+<div class="heroes">
+<img src="/amradio-media/test-setup.jpg" alt="Hand-wound loop antennas on 3D-printed frames beside the breadboard receiver on a lab bench">
+<img src="/amradio-media/breadboards.jpg" alt="Two breadboards: amplifier and ESP32 on top, AM receiver with variable capacitor below">
+</div>
+<section class="stats" aria-label="Results">
+<div class="card"><p class="big a">1 MHz</p><p class="cap">carrier, 65% AM</p></div>
+<div class="card"><p class="big">1–22×</p><p class="cap">adjustable audio gain</p></div>
+<div class="card"><p class="big">32 kHz</p><p class="cap">ESP32 sample rate</p></div>
+<div class="card"><p class="big">921,600</p><p class="cap">baud serial link</p></div>
+</section>
+<section class="sec">
+<h2>Signal chain</h2>
+<div class="body">
+<ol class="chain">
+<li><p class="k">01</p><p class="t">Waveform gen.</p><p class="c">1 MHz carrier, tone or music in</p></li>
+<li><p class="k">02</p><p class="t">Loop + C</p><p class="c">LC tank tuned to carrier</p></li>
+<li><p class="k">03</p><p class="t">TA7642</p><p class="c">amplify and demodulate</p></li>
+<li><p class="k">04</p><p class="t">MCP6002</p><p class="c">gain, 4.8 kHz low-pass</p></li>
+<li><p class="k">05</p><p class="t">ESP32</p><p class="c">GPIO34 at 32 kHz</p></li>
+<li><p class="k">06</p><p class="t">Python</p><p class="c">filter, live waterfall, .wav</p></li>
+</ol>
+</div>
+</section>
+<section class="sec">
+<h2>Receiver stage</h2>
+<div class="body">
+<p>LC tank (L1, C1) couples via L2 into the TA7642; diodes hold its supply near 1.2 V.</p>
+<figure style="margin:10px 0 0;display:flex;flex-direction:column;gap:10px"><img src="/amradio-media/receiver-schematic.png" alt="Receiver schematic with LC tank, pickup coil and TA7642" loading="lazy" style="width:100%;height:auto;border-radius:12px;border:1px solid #E2E0DA;display:block;background:#fff;padding:8px;box-sizing:border-box"><figcaption style="font-size:14px;line-height:1.5;color:#5A5C63">Receiver schematic.</figcaption></figure>
+</div>
+</section>
+<section class="sec">
+<h2>Amplifier and ESP32 input</h2>
+<div class="body">
+<ul class="list">
+<li><b>Gain 1 + Rf/Rg:</b> 4.7 kΩ Rg, 100 kΩ trimmer Rf.</li>
+<li><b>1.65 V reference:</b> 10 kΩ divider centers the ADC.</li>
+<li><b>RC filter:</b> 3.3 kΩ + 10 nF, fc ≈ 4.8 kHz.</li>
+</ul>
+<figure style="margin:10px 0 0;display:flex;flex-direction:column;gap:10px"><img src="/amradio-media/amp-esp32-schematic.png" alt="MCP6002 gain stage and ESP32 input filter with 1.65 V reference" loading="lazy" style="width:100%;height:auto;border-radius:12px;border:1px solid #E2E0DA;display:block;background:#fff;padding:8px;box-sizing:border-box"><figcaption style="font-size:14px;line-height:1.5;color:#5A5C63">MCP6002 gain stage (left) and the ESP32 input filter with its 1.65 V reference (right).</figcaption></figure>
+</div>
+</section>
+<section class="sec">
+<h2>Hand-wound antennas</h2>
+<div class="body">
+<div class="ant">
+<img src="/amradio-media/loop-antenna.jpg" alt="Square loop wound on a blue 3D-printed X frame" loading="lazy">
+<ul class="list">
+<li><b>3D-printed frame:</b> the largest loop, wound on a custom X frame.</li>
+<li><b>3-in plastic tube:</b> an air-core loop wound on a plastic tube.</li>
+<li><b>3/8-in steel bolt:</b> the bolt acts as a magnetic core, boosting the induced voltage.</li>
+</ul>
+</div>
+<table>
+<thead><tr><th scope="col">C (pF)</th><th scope="col">L at 1 MHz (µH)</th></tr></thead>
+<tbody>
+<tr><td>33–228</td><td>111–768</td></tr>
+<tr><td>120–790</td><td>32–211</td></tr>
+</tbody>
+</table>
+<p class="note">L bounded from the tuning range, L = 1/(4π²f₀²C).</p>
+</div>
+</section>
+<section class="sec">
+<h2>Song broadcast test</h2>
+<div class="body">
+<p>A laptop fed a rap clip and the Imperial March into the generator’s modulation input. Each recording was time-aligned with its original, and their spectrograms compared over the strongest tones from 300 to 1500 Hz.</p>
+<div class="minis">
+<div class="card"><p class="big a">0.39</p><p class="cap">rap track</p></div>
+<div class="card"><p class="big a">0.34</p><p class="cap">Imperial March</p></div>
+<div class="card"><p class="big">0.03</p><p class="cap">mismatched songs</p></div>
+</div>
+<p class="note">Pearson r between received and original spectrograms: higher is better, 0 means no correlation. Both songs were recognizable by ear.</p>
+<figure style="margin:10px 0 0;display:flex;flex-direction:column;gap:10px"><img src="/amradio-media/spectrograms.jpg" alt="Spectrograms of the original and received Imperial March and rap track" loading="lazy" style="width:100%;height:auto;border-radius:12px;border:1px solid #E2E0DA;display:block;"><figcaption style="font-size:14px;line-height:1.5;color:#5A5C63">Original (left) vs received (right). The cutoff near 4.7 kHz comes from the receiver’s own filters.</figcaption></figure>
+</div>
+</section>
+</main>
+<footer>© 2026 Jared Mellinger</footer>
+</body>
+</html>

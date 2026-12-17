@@ -1,0 +1,219 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Custom battery pack for a Onewheel Pint · Jared Mellinger</title>
+<meta name="description" content="A 15S1P 21700 replacement pack for a Onewheel Pint with about 1.5× the stock range.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/onewheel.css">
+</head>
+<body>
+<header class="s0">
+<div class="s1">
+<a href="/" class="s2">Jared Mellinger</a>
+<nav aria-label="Site" class="s3">
+<a href="/" aria-current="page" class="s4">Projects</a>
+<a href="/about" class="s5">About</a>
+</nav>
+</div>
+</header>
+<main class="s6">
+<a href="/" class="s7">← All projects</a>
+<section class="s8">
+<p class="s9">Project</p>
+<h1 class="s10">Custom battery pack for a Onewheel Pint</h1>
+<p class="s11">A 15-cell lithium-ion replacement pack, adapted from the layout of a commercial upgrade, that gives the board about 1.5× its stock range. A ReWheel firmware patch and a custom ride profile then took it to 19.5 mph.</p>
+<p class="s12">Role: builder · Tools: spot welder, multimeter, soldering iron</p>
+</section><img src="/onewheel-media/battery-build.jpg" alt="Benchtop spot welder with copper leads beside a row of 21700 cells with welded nickel tabs" style="display:block;width:100%;aspect-ratio:13/10;object-fit:cover;border-radius:14px;background:#E2E0DA;margin-bottom:-32px">
+<section aria-label="Results" class="s13">
+<div class="s14">
+<p class="s15">1.5×</p>
+<p class="s16">range: about 9–12 miles against the stock 6–8</p>
+</div>
+<div class="s14">
+<p class="s17">227 Wh</p>
+<p class="s16">pack energy, up from 148 Wh stock</p>
+</div>
+<div class="s14">
+<p class="s17">19.5 mph</p>
+<p class="s16">top speed on a custom profile, up from 16</p>
+</div>
+<div class="s14">
+<p class="s17">~$80</p>
+<p class="s16">in parts, tools from the school maker space</p>
+</div>
+</section>
+<section class="s18">
+<h2 class="s19">The problem</h2>
+<div class="s20">
+<p class="s21">The stock Pint pack holds 148 Wh in fifteen 18650 cells, good for a rated 6–8 miles. Commercial upgrade packs exist, but newer firmware pairs the BMS to the controller to block them, and the board's battery box leaves little room for larger cells. The goal was more range with no change to the stock controller, BMS or charger.</p>
+</div>
+</section>
+<section class="s18">
+<h2 class="s19">Approach</h2>
+<div class="s22">
+<p class="s21">I based the pack on the ChiBattery Quart, a commercial 15S1P upgrade for the Pint, and adapted it to my board and cells. Keeping the stock 15-in-series layout means the electronics see the same 63 V pack; only capacity changes.</p>
+<ul class="s23">
+<li><b>Configuration:</b> 15S1P, the same series count as stock, one cell per group so it fits the stock box.</li>
+<li><b>Cells:</b> high-capacity 21700 cells in place of the stock 18650s.</li>
+<li><b>Layout:</b> one layer: eight cells standing across the top, one beside them, six lying in a 2×3 block above the BMS.</li>
+<li><b>Electronics:</b> the stock BMS stays in place and reads every cell through a 16-wire balance harness.</li>
+<li><b>Firmware:</b> dumped the board's firmware, patched it with ReWheel and flashed it back, then built a custom ride profile that reached 19.5 mph.</li>
+</ul>
+</div>
+</section>
+<section class="s18">
+<h2 class="s19">Pack layout and wiring</h2>
+<div class="s22">
+<div class="s24">
+<div class="s25">
+<div class="s26"></div>
+<div class="s27"></div>
+<div class="s28"></div>
+<div class="s29"></div>
+<div class="s30"></div>
+<div class="s31"></div>
+<div class="s32"></div>
+<div class="s33"></div>
+<div class="s34"></div>
+<div class="s35"></div>
+<div class="s36"></div>
+<div class="s37"></div>
+<div class="s38"></div>
+<div class="s39"></div>
+<div class="s40"></div>
+<div class="s41"></div>
+<div class="s42"></div>
+<div class="s43"><span>−</span><span class="s44">8</span><span>+</span></div>
+<div class="s45"><span>+</span><span class="s44">9</span><span>−</span></div>
+<div class="s46"><span>−</span><span class="s44">10</span><span>+</span></div>
+<div class="s47"><span>+</span><span class="s44">11</span><span>−</span></div>
+<div class="s48"><span>−</span><span class="s44">12</span><span>+</span></div>
+<div class="s49"><span>+</span><span class="s44">13</span><span>−</span></div>
+<div class="s50"><span>−</span><span class="s44">14</span><span>+</span></div>
+<div class="s51"><span>+</span><span class="s44">15</span><span>−</span></div>
+<div class="s52"><span>−</span><span class="s44">7</span><span>+</span></div>
+<div class="s53"><span>−</span><span class="s44">2</span><span>+</span></div>
+<div class="s54"><span>−</span><span class="s44">1</span><span>+</span></div>
+<div class="s55"><span>+</span><span class="s44">3</span><span>−</span></div>
+<div class="s56"><span>+</span><span class="s44">4</span><span>−</span></div>
+<div class="s57"><span>−</span><span class="s44">6</span><span>+</span></div>
+<div class="s58"><span>−</span><span class="s44">5</span><span>+</span></div>
+<div class="s59"><span><b>Stock BMS</b> · balance plug and main leads</span></div>
+<div class="s60"></div>
+<div class="s61"></div>
+<div class="s62"></div>
+<div class="s63"></div>
+<div class="s64"></div>
+<div class="s65"></div>
+<div class="s66"></div>
+<div class="s67"></div>
+<div class="s68"></div>
+<div class="s69"></div>
+<div class="s70"></div>
+<div class="s71"></div>
+<div class="s72"></div>
+<div class="s73"></div>
+<div class="s74"></div>
+<div class="s75"></div>
+<div class="s76">C7</div>
+<div class="s77">C5</div>
+<div class="s78">C3</div>
+<div class="s79">C1</div>
+<div class="s80">C6</div>
+<div class="s81">C4</div>
+<div class="s82">C2</div>
+<div class="s83">C8</div>
+<div class="s84">C0</div>
+<div class="s85">B−</div>
+<div class="s86">C14</div>
+<div class="s87">C12</div>
+<div class="s88">C10</div>
+<div class="s89">C13</div>
+<div class="s90">C9</div>
+<div class="s91">C15</div>
+<div class="s92">B+</div>
+<div class="s93">C11</div>
+</div>
+</div>
+<p class="s94">Top view in the stock battery box. Gray bars are nickel strips, each joining one cell's − to the next cell's +. Blue dots are the 16 balance-wire solder points, from C0 at the pack's B− to C15 at its B+; every wire runs to the stock BMS's balance plug.</p>
+</div>
+</section>
+<section class="s18">
+<h2 class="s19">The numbers</h2>
+<div class="s95">
+<p class="s21">Every figure follows from 15 cells in series at 3.6 V nominal, 4.2 V full and 4.2 Ah per cell.</p>
+<div class="s96">
+<div class="s97"><span class="s98">Nominal voltage</span><span class="s99">V<sub>nom</sub> = 15 × 3.6 V = 54 V</span></div>
+<div class="s97"><span class="s98">Full-charge voltage</span><span class="s99">V<sub>full</sub> = 15 × 4.2 V = 63 V</span></div>
+<div class="s97"><span class="s98">Stored energy</span><span class="s99">E = V<sub>nom</sub> × Q = 54 V × 4.2 Ah ≈ 227 Wh</span></div>
+<div class="s97"><span class="s98">Gain over stock</span><span class="s99">E<sub>new</sub> / E<sub>stock</sub> = 227 Wh / 148 Wh ≈ 1.53</span></div>
+<div class="s97"><span class="s98">Current per cell at 750 W</span><span class="s99">I = P<sub>motor</sub> / V<sub>nom</sub> = 750 W / 54 V ≈ 13.9 A</span></div>
+<div class="s97"><span class="s98">Expected range</span><span class="s99">R<sub>new</sub> ≈ (6–8 mi) × 1.53 ≈ 9–12 mi</span></div>
+<div class="s97"><span class="s98">Top-speed gain</span><span class="s99">(19.5 − 16) / 16 ≈ 21.9%</span></div>
+<div class="s100"><span class="s98">Cost per watt-hour</span><span class="s99">$80 / 227 Wh ≈ $0.35 per Wh</span></div>
+</div>
+<p class="s94">With one cell per group, each cell carries the full pack current, so the motor's draw sits well within the cells' rating.</p>
+</div>
+</section>
+<section class="s18">
+<h2 class="s19">Build process</h2>
+<div class="s20">
+<ol class="s101">
+<li><b>Cell prep:</b> checked every cell's voltage so the string started balanced, and fitted fish paper insulator rings to each positive end.</li>
+<li><b>Weld setup:</b> tuned the spot welder on scrap cells until a peeled strip tore the nickel rather than lifting the weld.</li>
+<li><b>Series welding:</b> laid the cells out with alternating polarity and welded nickel strip from each cell's − to the next cell's +, folding strips where the string turns.</li>
+<li><b>Balance wiring:</b> soldered 16 balance wires to the nickel strips, never to the cells, and mapped each to its pin on the stock BMS's balance plug.</li>
+<li><b>Harness:</b> wired the main leads and balance wires to the board through a new harness.</li>
+<li><b>Insulation:</b> covered strips and edges with fish paper and Kapton, then wrapped the pack.</li>
+<li><b>Install:</b> trimmed the battery box for the larger cells, re-fixed the temperature sensor, and connected the main lead first, the balance lead last.</li>
+<li><b>Firmware:</b> patched the firmware with ReWheel, flashed it back, then built and tuned the custom ride profile.</li>
+</ol>
+</div>
+</section>
+<section class="s18">
+<h2 class="s19">Testing and results</h2>
+<div class="s22">
+<p class="s21">Before first power-up I checked every balance tap with a multimeter: each step up from B− rose by one cell's voltage, confirming the harness order matched the BMS. The first charge ran supervised on a non-flammable surface.</p>
+<ul class="s23">
+<li><b>Range:</b> about 1.5× stock, roughly 9–12 miles a charge against the rated 6–8.</li>
+<li><b>Speed:</b> 19.5 mph on the custom ride profile, against the stock 16 mph.</li>
+<li><b>Charging:</b> the stock charger, charging the pack to 63 V like the original.</li>
+</ul>
+</div>
+</section>
+<section class="s18">
+<h2 class="s19">Cost</h2>
+<div class="s102">
+<table class="s103">
+<thead>
+<tr><th scope="col" class="s104">Item</th><th scope="col" class="s105">Cost</th></tr>
+</thead>
+<tbody>
+<tr><td class="s106">15 cells at $4 each</td><td class="s107">$60</td></tr>
+<tr><td class="s106">Wiring harness</td><td class="s107">$15</td></tr>
+<tr><td class="s106">Fish paper</td><td class="s107">~$5</td></tr>
+<tr><td class="s106">Spot welder, nickel strip, tools</td><td class="s108">Maker space</td></tr>
+<tr><td class="s109">Total</td><td class="s110">~$80</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="s18">
+<h2 class="s19">Skills</h2>
+<div class="s20">
+<ul aria-label="Skills" class="s111">
+<li class="s112">Lithium-ion pack building</li>
+<li class="s112">Resistance spot welding</li>
+<li class="s112">Fine-wire soldering</li>
+<li class="s112">BMS integration</li>
+<li class="s112">Firmware patching and flashing</li>
+<li class="s112">Ride profile tuning</li>
+<li class="s112">Multimeter verification</li>
+</ul>
+</div>
+</section>
+</main>
+<footer class="s116">© 2026 Jared Mellinger</footer>
+</body></html>
