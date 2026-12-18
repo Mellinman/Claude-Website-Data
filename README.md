@@ -44,10 +44,12 @@ Each page carries its own CSS in a `<style>` block (Onewheel uses `onewheel.css`
 
 ## Adding a project
 
-1. Copy an existing project page (e.g. `public/amradio.html`) to `public/newproject.html` and edit it.
-2. Put its photos in a new folder like `public/newproject-media/`.
-3. Add a card for it in `public/index.html`.
-4. Commit and push.
+To add a project, make a new branch in the Claude-Website-Data repo. Copy an existing page like `public/amradio.html` to `public/yourproject.html` and rewrite the text. Put its photos in a new `public/yourproject-media/` folder and point the `<img>` tags at `/yourproject-media/photo.jpg`. Then add a card for it to the projects grid in `public/index.html`, copying one of the existing `<a class="card-link">` blocks.
+
+Commit and push the branch, and Cloudflare gives you a preview link where you can check everything without touching the live site. When it looks right, merge the branch into `main` (or push straight to `main` for small edits). It goes live at jaredmellinger.com/yourproject in about a minute, and if anything breaks you can revert that commit on GitHub.
+
+Keep everything in this one repo, with no more separate media repos or workers that patch pages, and keep each video under 25 MB because Cloudflare won't serve larger files.
+
 
 ## Preview locally
 

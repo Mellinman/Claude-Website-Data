@@ -70,15 +70,22 @@ Pages are served without `.html` (`public/gokart.html` is `/gokart`, and `/gokar
 
 **Edit text or a number:** find it with `grep -rn "text" public/`, change it, commit, push.
 
-**Add a project:**
-1. Copy the closest existing page (`public/amradio.html` is a clean template) to `public/<name>.html`. Update `<title>`, the meta description and the content.
-2. Put its media in `public/<name>-media/`. Resize photos to about 1600px on the long side (JPEG) to keep pages fast. Each file must be under 25 MiB, the Workers asset limit.
-3. Add a card to `public/index.html` by copying an existing `<a class="card-link">` block. Point `href` to `/<name>` and set the cover image, title, summary and three chips.
-4. Commit and push, then check both the new page and the homepage.
-
 **Remove a project:** delete its HTML and media folder, then remove its card from `index.html`.
 
 **Replace a photo:** keep the same file name to avoid editing HTML. Otherwise update every `src`/`poster` that points to it.
+
+## Adding a new project
+
+To add a project, make a new branch in the Claude-Website-Data repo. Copy an existing page like `public/amradio.html` to `public/yourproject.html` and rewrite the text. Put its photos in a new `public/yourproject-media/` folder and point the `<img>` tags at `/yourproject-media/photo.jpg`. Then add a card for it to the projects grid in `public/index.html`, copying one of the existing `<a class="card-link">` blocks.
+
+Commit and push the branch, and Cloudflare gives you a preview link where you can check everything without touching the live site. When it looks right, merge the branch into `main` (or push straight to `main` for small edits). It goes live at jaredmellinger.com/yourproject in about a minute, and if anything breaks you can revert that commit on GitHub.
+
+Keep everything in this one repo, with no more separate media repos or workers that patch pages, and keep each video under 25 MB because Cloudflare won't serve larger files.
+
+Details that help:
+- Update the new page's `<title>` and `<meta name="description">` too.
+- In the card, set `href="/yourproject"`, the cover image, the title, the one-line summary and the three stat chips (`<span class="s16">`). Cards appear in the order they're written in the HTML.
+- Resize photos to about 1600px on the long side (JPEG) so pages load fast on phones.
 
 ## Checking your work
 
