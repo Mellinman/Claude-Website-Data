@@ -90,7 +90,7 @@ Details that help:
 ## Checking your work
 
 - After the push, wait about 90 seconds and load the live page in a browser (cache-bust with a query string). Look at it at phone width as well. Jared mostly checks the site on his iPhone.
-- To check a deploy from the API, the Worker's latest version under Cloudflare → Workers → `claude-website-data` → Deployments should show your commit message.
+- To confirm a deploy happened, look in Cloudflare → Workers → `claude-website-data` → Deployments (or call the API `GET /accounts/{account}/workers/scripts/claude-website-data/deployments`). A new deployment should appear within a minute or two of your push. The version doesn't record the commit message, so match it by time.
 - Local preview, if a machine has Node: `npx wrangler dev` serves the site at http://localhost:8787.
 
 ## Change log
