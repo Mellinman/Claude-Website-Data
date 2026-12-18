@@ -28,6 +28,7 @@ public/
   amradio.html      /amradio
   metalwork.html    /metalwork
   drones.html       /drones
+  spline.html       /spline
   404.html          shown for pages that don't exist
   gokart-media/     go-kart photos and videos
   onewheel-media/   Onewheel battery photo
@@ -35,6 +36,7 @@ public/
   amradio-media/    AM radio photos and schematics
   metalwork-media/  metalwork photos
   drones-media/     drone photos, flight video and camera mount render
+  spline-media/     driveshaft spline test CAD and load cell photo
 wrangler.jsonc      deploy settings (Cloudflare Worker "claude-website-data", static files only)
 ```
 

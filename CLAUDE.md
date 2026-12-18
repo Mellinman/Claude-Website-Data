@@ -36,6 +36,7 @@ public/
   baja.html         /baja       Destructive gearbox testing rig for UCLA Baja
   onewheel.html     /onewheel   Custom Onewheel Pint battery pack (styles in onewheel.css)
   drones.html       /drones     FPV drones (5" and 2.5")
+  spline.html       /spline     7075 driveshaft spline torque test for UCLA Baja
   amradio.html      /amradio    Hand-built AM radio receiver
   metalwork.html    /metalwork  Metal and woodworking gallery (11 builds)
   404.html                      Shown for any URL that doesn't exist
@@ -95,4 +96,5 @@ Details that help:
 
 ## Change log
 
+- 2026-12-17: Added the driveshaft spline torque test page (`/spline`, media in `public/spline-media/`) and its homepage card after FPV drones.
 - 2026-12-17: Reduced the top padding under the header from 56px to 24px on all pages (commit "Tighten space under the header"). Added this file.
