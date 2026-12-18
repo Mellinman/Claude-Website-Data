@@ -2,6 +2,8 @@
 
 The source for [jaredmellinger.com](https://jaredmellinger.com). Every file the site serves lives in `public/`.
 
+**Updating the site from a Claude chat?** See [`CLAUDE.md`](CLAUDE.md). It has the full map of the site, how pages are styled, what's on Cloudflare and what to leave alone.
+
 ## How changes go live
 
 1. Edit files in `public/` (on GitHub, or locally).
@@ -9,6 +11,10 @@ The source for [jaredmellinger.com](https://jaredmellinger.com). Every file the 
 3. Cloudflare picks up the push and deploys it automatically (Workers Builds runs `npx wrangler deploy`). It's live in about a minute.
 
 Every commit is a saved version. To undo a change, revert that commit on GitHub and the previous version goes back up. Pushing to any other branch makes a preview link instead of changing the live site, so you can try things first.
+
+## Where it's hosted
+
+Cloudflare Worker `claude-website-data` (static files only) serves jaredmellinger.com and www.jaredmellinger.com. The older Cloudflare Pages project `jaredmellinger` and the `gokart-media` Worker/repo aren't used by the live site.
 
 ## Layout
 
@@ -33,6 +39,8 @@ wrangler.jsonc      deploy settings (Cloudflare Worker "claude-website-data", st
 ```
 
 Pages are served without `.html`: `public/gokart.html` is `/gokart`.
+
+Each page carries its own CSS in a `<style>` block (Onewheel uses `onewheel.css`), so a site-wide style change has to be made in every HTML file.
 
 ## Adding a project
 

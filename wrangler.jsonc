@@ -1,4 +1,7 @@
 // Deploy settings for jaredmellinger.com.
+// Worker "claude-website-data" serves the whole site; the source of truth is the
+// GitHub repo Mellinman/Claude-Website-Data (read CLAUDE.md there before editing).
+// Don't upload files to this Worker by hand: the next push to main replaces them.
 // Cloudflare runs `npx wrangler deploy` on every push to `main`,
 // which uploads everything in ./public as the site.
 {

@@ -1,0 +1,91 @@
+# jaredmellinger.com: notes for Claude
+
+Read this before you change the site. It covers where everything lives, how the pages are built and how a change goes live. Keep it up to date when you change how the site works.
+
+## The short version
+
+- **Source of truth:** this repo, `Mellinman/Claude-Website-Data` on GitHub (branch `main`). Every file the site serves is in `public/`.
+- **Hosting:** Cloudflare Worker **`claude-website-data`** (static assets only, no server code), account `jaredmellinger00@gmail.com`.
+- **Going live:** commit and push to `main`. Cloudflare Workers Builds sees the push and runs `npx wrangler deploy`. The site updates in about a minute. You don't need the Cloudflare API to make a change.
+- **Undo:** `git revert <commit>` and push. Every pushed commit is a saved version of the site.
+- **Preview first (optional):** push to any branch other than `main` to get a preview link without touching the live site.
+
+Jared builds and updates the site from Claude chats, not from his own computer. In a new chat, attach this repo, clone it, edit `public/`, commit, push to `main`, wait about 90 seconds, then load https://jaredmellinger.com/ and check the change. Add `?v=2` or similar to the URL to skip the cache.
+
+## What's on Cloudflare, and what to leave alone
+
+| Thing | What it is | Status |
+|---|---|---|
+| Worker `claude-website-data` | Serves jaredmellinger.com and www.jaredmellinger.com through zone routes `jaredmellinger.com/*` and `www.jaredmellinger.com/*`. Also at claude-website-data.jaredmellinger00.workers.dev | **Live.** Deployed from this repo |
+| Zone `jaredmellinger.com` | DNS and routes for the domain | Live |
+| Pages project `jaredmellinger` | An **older** copy of the site (only 5 pages). The domain is still listed on it, but the Worker routes take over, so it serves nothing on jaredmellinger.com | **Stale.** Don't deploy to it or edit it |
+| Worker `gokart-media` / repo `Mellinman/gokart-media` | Older experiment for hosting go-kart media. The site doesn't use it: its media is in `public/gokart-media/` | Unused |
+| Repo `Mellinman/pintpack-medi` | Older media repo for the Onewheel page | Unused by the site |
+
+The Worker's version list includes versions 8–10 from Dec 17, 2026, labeled "temp source view / temp test (not deployed)". They were never deployed and can be ignored.
+
+Don't upload assets to the Worker by hand through the API or dashboard. The next push to `main` overwrites anything that isn't in this repo.
+
+## Layout of the site
+
+```
+public/
+  index.html        /           Homepage: hero line + grid of project cards
+  about.html        /about      About page (has the LinkedIn link)
+  gokart.html       /gokart     Electric go-kart (Sur-Ron powertrain, drift videos)
+  baja.html         /baja       Destructive gearbox testing rig for UCLA Baja
+  onewheel.html     /onewheel   Custom Onewheel Pint battery pack (styles in onewheel.css)
+  drones.html       /drones     FPV drones (5" and 2.5")
+  amradio.html      /amradio    Hand-built AM radio receiver
+  metalwork.html    /metalwork  Metal and woodworking gallery (11 builds)
+  404.html                      Shown for any URL that doesn't exist
+  <project>-media/              Photos/videos for that project page
+wrangler.jsonc                  Cloudflare deploy settings (read its comments)
+README.md                       Human-readable version of these notes
+```
+
+Pages are served without `.html` (`public/gokart.html` is `/gokart`, and `/gokart.html` redirects there). This comes from `html_handling: auto-trailing-slash` in `wrangler.jsonc`.
+
+### Where to find things
+
+- **Homepage project cards:** `public/index.html`, inside `<section aria-label="Projects" class="s11">`. Each card is one `<a class="card-link" href="/page">` holding a cover image (or the go-kart's autoplay video), a "Project" label, a title, a one-line summary, three stat chips (`<span class="s16">`) and "Read more →". Card order on the page follows the order in the HTML.
+- **Name, nav and footer:** repeated at the top and bottom of **every** page. The nav has two links, Projects (`/`) and About (`/about`). Changing them means editing every HTML file.
+- **Contact / LinkedIn:** `public/about.html`.
+- **Images and video:** `public/<project>-media/`. Videos are `.mp4` with a `-poster.jpg` still beside them.
+- **Fonts:** Google Fonts (Inter for body text, Space Grotesk for headings, IBM Plex Mono for labels), linked in each page's `<head>`.
+
+## How the pages are built
+
+- Plain hand-written HTML. **No build step, no framework, no shared stylesheet.** Each page has its own CSS in a `<style>` block in its `<head>`. The exception is `onewheel.html`, which uses `onewheel.css`.
+- `index.html`, `about.html` and `onewheel.css` use generated short class names (`.s0`, `.s1`, …). The other project pages use readable names (`.hd`, `main`, `.intro`, `.eye`, `.lede`, `.card`, …). Find the rule by its value or its element, not by guessing a name.
+- **A site-wide style change has to be made in every file.** Search with `grep -rn "<value>" public/`. Example: the space under the header is the `main` / `.s6` padding `padding:24px 24px 96px` (top, sides, bottom). It was 56px on top until Dec 17, 2026, when it was cut to 24px on all pages.
+- Shared design tokens (keep new work consistent):
+  - Background `#F7F7F4`, text `#16181D`, secondary text `#33353B` / `#44464D` / `#5A5C63`
+  - Accent (links, labels) `#B4410C`, hover `#7C2D12`
+  - Borders `#E2E0DA`, cards white with 12px radius
+  - Content width `max-width:1080px`, side padding 24px
+  - Eyebrow labels: IBM Plex Mono 13px, uppercase, accent color
+
+## Common jobs
+
+**Edit text or a number:** find it with `grep -rn "text" public/`, change it, commit, push.
+
+**Add a project:**
+1. Copy the closest existing page (`public/amradio.html` is a clean template) to `public/<name>.html`. Update `<title>`, the meta description and the content.
+2. Put its media in `public/<name>-media/`. Resize photos to about 1600px on the long side (JPEG) to keep pages fast. Each file must be under 25 MiB, the Workers asset limit.
+3. Add a card to `public/index.html` by copying an existing `<a class="card-link">` block. Point `href` to `/<name>` and set the cover image, title, summary and three chips.
+4. Commit and push, then check both the new page and the homepage.
+
+**Remove a project:** delete its HTML and media folder, then remove its card from `index.html`.
+
+**Replace a photo:** keep the same file name to avoid editing HTML. Otherwise update every `src`/`poster` that points to it.
+
+## Checking your work
+
+- After the push, wait about 90 seconds and load the live page in a browser (cache-bust with a query string). Look at it at phone width as well. Jared mostly checks the site on his iPhone.
+- To check a deploy from the API, the Worker's latest version under Cloudflare → Workers → `claude-website-data` → Deployments should show your commit message.
+- Local preview, if a machine has Node: `npx wrangler dev` serves the site at http://localhost:8787.
+
+## Change log
+
+- 2026-12-17: Reduced the top padding under the header from 56px to 24px on all pages (commit "Tighten space under the header"). Added this file.
