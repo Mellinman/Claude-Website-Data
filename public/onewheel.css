@@ -10,7 +10,7 @@ nav a:hover{color:#16181D !important}
 .s3{display:flex;gap:24px;font-size:15px}
 .s4{color:#16181D;font-weight:600;text-decoration:none;padding:10px 0}
 .s5{color:#44464D;text-decoration:none;padding:10px 0}
-.s6{max-width:1080px;margin:0 auto;padding:56px 24px 96px;display:flex;flex-direction:column;gap:72px}
+.s6{max-width:1080px;margin:0 auto;padding:24px 24px 96px;display:flex;flex-direction:column;gap:72px}
 .s7{font-size:15px;text-decoration:none;margin-bottom:-48px}
 .s8{display:flex;flex-direction:column;gap:20px}
 .s9{margin:0;font-family:'IBM Plex Mono', monospace;font-size:13px;letter-spacing:0.06em;text-transform:uppercase;color:#B4410C}
