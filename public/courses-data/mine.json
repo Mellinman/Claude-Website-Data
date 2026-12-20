@@ -1,0 +1,39 @@
+{
+  "updated": "2026-12-20",
+  "apUnits": 76,
+  "credit": [
+    {"id": "MATH 31A", "src": "AP"}
+  ],
+  "terms": [
+    {"t": "25F", "courses": [
+      {"id": "CHEM 20A", "u": 4, "g": "A"},
+      {"id": "EPS SCI 17", "n": "Dinosaurs and Relatives", "cat": "ge", "u": 5, "g": "A"},
+      {"id": "MATH 31B", "u": 4, "g": "A"},
+      {"id": "MECH&AE 1", "u": 1, "g": "P"}
+    ]},
+    {"t": "26W", "honors": true, "courses": [
+      {"id": "CHEM 20B", "u": 4, "g": "A+"},
+      {"id": "CLASSIC 52", "n": "Greco-Roman Technology", "cat": "ge", "u": 5, "g": "P"},
+      {"id": "MATH 32A", "u": 4, "g": "A"},
+      {"id": "PHYSICS 1A", "u": 5, "g": "A"}
+    ]},
+    {"t": "26S", "honors": true, "courses": [
+      {"id": "MATH 32B", "u": 4, "g": "A"},
+      {"id": "MATH 33A", "u": 4, "g": "A+"},
+      {"id": "PHYSICS 1B", "u": 5, "g": "A"},
+      {"id": "PHYSICS 4AL", "u": 2, "g": "A+"}
+    ]},
+    {"t": "26F", "ip": true, "courses": [
+      {"id": "MECH&AE 101", "u": 4, "g": "A"},
+      {"id": "MECH&AE 82", "u": 4},
+      {"id": "MECH&AE 94", "u": 4},
+      {"id": "PHYSICS 4BL", "u": 2}
+    ]},
+    {"t": "27W", "ip": true, "courses": [
+      {"id": "CHEM 20L", "u": 3},
+      {"id": "MAT SCI 104", "u": 4},
+      {"id": "MECH&AE 102", "u": 4},
+      {"id": "MECH&AE 105A", "u": 4}
+    ]}
+  ]
+}

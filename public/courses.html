@@ -10,8 +10,8 @@
 <!--
   Course tracker. Requirements, prerequisites and usual terms are in /courses-data/mae.json
   (generated from the UCLA Samueli 2025-26 catalog; see CLAUDE.md, "Course tracker").
+  Jared's own courses and grades are in /courses-data/mine.json (Claude updates it from his transcript).
   What's offered next quarter comes from /api/rooms (the ucla-rooms Worker's crawl of the Schedule of Classes).
-  Everything the visitor enters is saved in their own browser (localStorage "courses.v1").
 -->
 <style>
 *{box-sizing:border-box;min-width:0}
@@ -76,6 +76,26 @@ form.add input{flex:1 1 180px}
 .btn.ghost{background:#fff;color:#B4410C}
 .btn.ghost:hover{background:#FBF1EB}
 
+/* read-only status pills and GPA */
+.pill{flex:0 0 auto;min-width:44px;text-align:center;padding:3px 10px;border-radius:99px;border:1px solid #E2E0DA;font-family:'IBM Plex Mono',monospace;font-size:12px;color:#8A8C93;background:#fff;white-space:nowrap}
+.pill.d{border-color:#B4410C;background:#B4410C;color:#fff}
+.pill.c{border-color:#16181D;background:#16181D;color:#fff}
+.pill.i{border-color:#E2C28A;background:#FBF4E4;color:#7A5410}
+.terms{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:12px;margin-top:16px}
+.tm{padding:14px 16px;border-radius:12px;border:1px solid #E2E0DA;background:#fff;display:grid;gap:2px}
+.tm b{font-family:'Space Grotesk',sans-serif;font-size:24px;line-height:1.1}
+.tm span{font-size:13px;color:#5A5C63}
+.tm .chip{justify-self:start;margin-top:4px}
+.wi{display:grid;gap:0;margin-top:14px;border:1px solid #E2E0DA;border-radius:12px;background:#fff;overflow:hidden}
+.wi .row select,.calc select,.calc input{min-height:44px;padding:0 10px;border-radius:10px;border:1px solid #D8D5CD;background:#fff;font-family:Inter,system-ui,sans-serif;font-size:16px;color:#16181D}
+.wi .row select{min-width:84px}
+.calc{display:flex;flex-wrap:wrap;gap:14px;align-items:end;margin-top:14px}
+.calc label{display:grid;gap:4px;font-size:13px;color:#5A5C63;font-family:'IBM Plex Mono',monospace;letter-spacing:.04em;text-transform:uppercase}
+.calc input{width:120px}
+.out{margin-top:14px;padding:16px 18px;border-radius:12px;background:#16181D;color:#F7F7F4;font-size:16px;line-height:1.5}
+.out b{font-family:'Space Grotesk',sans-serif;font-size:22px}
+.out+.out{margin-top:10px}
+
 /* planner */
 .ctl{display:flex;flex-wrap:wrap;gap:14px;align-items:end;margin-top:18px}
 .ctl label{display:grid;gap:4px;font-size:13px;color:#5A5C63;font-family:'IBM Plex Mono',monospace;letter-spacing:.04em;text-transform:uppercase}
@@ -129,20 +149,32 @@ footer{max-width:1080px;margin:0 auto;padding:24px 24px 48px;font-size:14px;colo
 <main>
 <p class="eye"><a href="/tools" style="color:inherit;text-decoration:none">Tools</a> · UCLA Mechanical Engineering</p>
 <h1>Course tracker</h1>
-<p class="lede">Mark what you’ve finished and what you’re taking now. It shows what you can take next, what to prioritize, and a quarter-by-quarter path to the degree.</p>
+<p class="lede">Where I am in the Mechanical Engineering degree at UCLA, what I can take next from what’s actually offered, and my GPA.</p>
 
 <div class="sum" id="sum" aria-live="polite"></div>
 
-<section class="blk" aria-label="Your courses">
-<h2>Your courses</h2>
-<p class="sub">Tap <b>Done</b> for finished courses and <b>Taking now</b> for this quarter’s. Saved in this browser only.</p>
+<section class="blk" aria-label="My courses">
+<h2>My courses</h2>
+<p class="sub" id="mysub"></p>
 <div id="lists"></div>
-<div class="tools">
-<button class="btn ghost" id="copy" type="button">Copy backup code</button>
-<button class="btn ghost" id="restore" type="button">Restore from code</button>
-<button class="btn ghost" id="reset" type="button">Clear everything</button>
+</section>
+
+<section class="blk" aria-label="GPA">
+<h2>GPA</h2>
+<p class="sub" id="gpsub"></p>
+<div class="terms" id="terms"></div>
+<h3 style="margin-top:28px">What if</h3>
+<p class="note" style="margin-top:4px">Pick the grades you expect in the courses still in progress to see where your GPA lands.</p>
+<div class="calc"><label>Set all to<select id="allg"><option value="">—</option></select></label></div>
+<div class="wi" id="wi"></div>
+<div class="out" id="gpout" aria-live="polite"></div>
+<h3 style="margin-top:28px">Target</h3>
+<p class="note" style="margin-top:4px">What average you’d need in the rest of your courses to finish at a GPA you pick. “Other units” starts as the units left in the roadmap below, not counting GE, and you can change it.</p>
+<div class="calc">
+<label>Target GPA<input id="tgt" type="number" min="0" max="4" step="0.01" value="3.9" inputmode="decimal"></label>
+<label>Other units to take<input id="ru" type="number" min="1" max="200" step="1" inputmode="numeric"></label>
 </div>
-<p class="note" id="toolmsg" style="margin-top:8px" aria-live="polite"></p>
+<div class="out" id="tgout" aria-live="polite"></div>
 </section>
 
 <section class="blk" aria-label="What to take next">
@@ -172,42 +204,55 @@ footer{max-width:1080px;margin:0 auto;padding:24px 24px 48px;font-size:14px;colo
 <section class="about" aria-label="About this tool"><div>
 <h2>About the course tracker</h2>
 <h3>Features</h3>
-<p>You mark each UCLA Mechanical Engineering requirement as done or in progress, and the page works out what you can take next quarter. It checks prerequisites (counting courses you’re taking now), skips anything that isn’t offered that quarter, and ranks what’s left by how many later courses it unlocks and how few quarters it runs. It also builds a quarter-by-quarter roadmap to graduation and lists major field electives you’re eligible for. For the upcoming quarter, “offered” comes from the real Schedule of Classes; for later quarters it uses the catalog’s usual pattern.</p>
+<p>My transcript sets each UCLA Mechanical Engineering requirement to done or in progress, and the page works out what I can take next quarter. It checks prerequisites (counting courses in progress), skips anything that isn’t offered that quarter, and ranks what’s left by how many later courses it unlocks and how few quarters it runs. It also builds a quarter-by-quarter roadmap to graduation and lists the major field electives I’m eligible for. The GPA section shows my cumulative and per-term GPA, a what-if for the grades I expect in current courses, and the average I’d need to hit a target. For the quarter the crawl covers, “offered” comes from the real Schedule of Classes; for later quarters it uses the catalog’s usual pattern.</p>
 <h3>Design decisions</h3>
-<p>Requirements and prerequisites live in one data file built from the 2025–26 catalog, so a catalog change is a data edit and the logic never changes. The offered-this-quarter check reuses the schedule crawl behind the open-classrooms page instead of scraping UCLA a second time. Your courses are saved in your own browser, so there’s no login and nothing to leak, and a copy-and-paste backup code moves them between devices. It does not track GE, ethics, writing or the three technical breadth lists beyond a simple counter, and it can’t see your DARS audit or class standing, so treat it as a planning aid and confirm in MyUCLA before you enroll.</p>
+<p>Requirements and prerequisites live in one data file built from the 2025–26 catalog, so a catalog change is a data edit and the logic never changes. My own courses and grades are a second file that Claude updates from my transcript each quarter, which avoids tapping through a checklist and keeps it the same on every device. The offered-this-quarter check reuses the schedule crawl behind the open-classrooms page instead of scraping UCLA a second time. Grades and courses here are visible to anyone with the link (the page is hidden from search engines). It does not track GE, ethics, writing or the technical breadth lists beyond a counter, and it can’t see my DARS audit or class standing, so it’s a planning aid and I confirm in MyUCLA before I enroll.</p>
 </div></section>
 <footer>© 2026 Jared Mellinger · Requirements from the <a href="https://www.seasoasa.ucla.edu/curric-25-26/67-mechaero-ugstd-25.html">UCLA Samueli 2025–26 catalog</a>; offerings from the UCLA Schedule of Classes</footer>
 
 <script>
 {
-const LS='courses.v1';
 const NAMES={F:'Fall',W:'Winter',S:'Spring'};
+const GP={'A+':4,'A':4,'A-':3.7,'B+':3.3,'B':3,'B-':2.7,'C+':2.3,'C':2,'C-':1.7,'D+':1.3,'D':1,'D-':0.7,'F':0};
+const GRADES=Object.keys(GP);
 const el=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s).toUpperCase().replace(/\s+/g,'');
 const short=id=>id.replace('MECH&AE ','MAE ');
-let DATA=null,LIVE=null;
-let S=load();
+let DATA=null,LIVE=null,MINE=null;
+let ST={},INFO={},OTHER=[];
+const WHATIF={};
+let ruEdited=false,RUNITS=0;
 const openSet=new Set();
-
-function load(){
-  try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j&&j.st)return Object.assign({st:{},other:[],perQ:4,term:null},j)}catch(e){}
-  return{st:{},other:[],perQ:4,term:null,fresh:true};
-}
-function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
 
 /* ---------- terms ---------- */
 const pad=n=>String(n).padStart(2,'0');
 const termLabel=t=>NAMES[t[2]]+' 20'+t.slice(0,2);
 const nextTerm=t=>{const y=+t.slice(0,2),q=t[2];return q==='F'?pad(y+1)+'W':q==='W'?pad(y)+'S':pad(y)+'F'};
+const termKey=t=>(+t.slice(0,2))*3+'FWS'.indexOf(t[2]);
 function defaultTerm(){
-  const n=new Date(),y=n.getFullYear()%100,m=n.getMonth()+1,d=n.getDate();
-  if(m>=10)return pad(y+1)+'W';
-  if(m<=2||(m===3&&d<=20))return pad(y)+'S';
-  return pad(y)+'F';
+  // the quarter after the latest one on the transcript (including quarters already registered)
+  let last=null;for(const tm of MINE.terms)if(!last||termKey(tm.t)>termKey(last))last=tm.t;
+  return nextTerm(last);
 }
 function termList(){const a=[];let t=defaultTerm();for(let i=0;i<9;i++){a.push(t);t=nextTerm(t)}return a}
 const termsText=s=>s?[...s].map(c=>NAMES[c]).join(', '):'';
+
+/* ---------- my courses ---------- */
+function build(){
+  ST={};INFO={};OTHER=[];
+  for(const cr of MINE.credit||[]){ST[cr.id]='d';INFO[cr.id]={src:cr.src||'credit'}}
+  for(const tm of MINE.terms)for(const c of tm.courses){
+    const done=!tm.ip||!!c.g;
+    if(DATA.courses[c.id]){ST[c.id]=done?'d':'c';INFO[c.id]={g:c.g,t:tm.t}}
+    else OTHER.push({id:c.id,n:c.n||c.id,c:c.cat||'other',s:done?'d':'c',g:c.g,t:tm.t});
+  }
+}
+function sets(){
+  const D=new Set(),Cur=new Set();
+  for(const [id,s] of Object.entries(ST))(s==='d'?D:Cur).add(id);
+  return{D,Cur};
+}
 
 /* ---------- requirements logic ---------- */
 const C=id=>DATA.courses[id];
@@ -215,12 +260,6 @@ const flat=cl=>Array.isArray(cl)?cl:[cl];
 const met=(id,have)=>C(id).pre.every(cl=>flat(cl).some(x=>have.has(x)));
 const missing=(id,have)=>C(id).pre.filter(cl=>!flat(cl).some(x=>have.has(x)));
 const clText=cl=>Array.isArray(cl)?'one of '+cl.map(short).join(' / '):short(cl);
-
-function sets(){
-  const D=new Set(),Cur=new Set();
-  for(const [id,s] of Object.entries(S.st)){if(!C(id))continue;(s==='d'?D:Cur).add(id)}
-  return{D,Cur};
-}
 const groupDone=(g,have)=>g.options.some(o=>have.has(o));
 function usedByGroups(have){const u=new Set();for(const g of DATA.groups){const o=g.options.find(o=>have.has(o));if(o)u.add(o)}return u}
 function electCounts(D,Cur){
@@ -234,7 +273,7 @@ function electCounts(D,Cur){
   return{d,c};
 }
 function breadthCounts(){
-  let d=0,c=0;for(const o of S.other){if(o.c!=='breadth')continue;if(o.s==='d')d++;else if(o.s==='c')c++}return{d,c};
+  let d=0,c=0;for(const o of OTHER){if(o.c!=='breadth')continue;if(o.s==='d')d++;else c++}return{d,c};
 }
 function remainingNodes(have){
   const out=[];
@@ -254,7 +293,6 @@ function analyze(have,t){
   const memo={};
   const depth=id=>{if(memo[id])return memo[id];memo[id]=1;let best=0;for(const nid of (deps[id]?.values()||[]))best=Math.max(best,depth(nid));return memo[id]=1+best};
   const cands=[],blocked=[];
-  const byKey={};
   for(const n of nodes){
     const o=offeredIn(n.id,t);
     const dd=depth(n.id),un=deps[n.id]?.size||0,tm=(C(n.id).terms||'');
@@ -262,16 +300,13 @@ function analyze(have,t){
     const rec={id:n.id,key:n.key,g:n.g,depth:dd,unlocks:un,off:o,score:dd*6+un*2+scarce+(o.src==='live'&&o.ok?1:0)};
     if(met(n.id,have)&&o.ok&&tm!=='')cands.push(rec);
     else blocked.push(Object.assign(rec,{miss:missing(n.id,have)}));
-    (byKey[n.key]??=[]).push(rec);
   }
-  // one pick per group
   const picked=[],seen=new Set();
   cands.sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id));
   for(const c of cands){
     if(c.g){if(seen.has(c.key))continue;seen.add(c.key);c.alts=cands.filter(x=>x.key===c.key&&x.id!==c.id).map(x=>x.id)}
     picked.push(c);
   }
-  // blocked: drop group options when the group already has an available pick; collapse the rest per group
   const bl=[],bseen=new Set();
   for(const b of blocked){
     if(b.g){if(seen.has(b.key))continue;if(bseen.has(b.key)){bl.find(x=>x.key===b.key).alts.push(b.id);continue}bseen.add(b.key);b.alts=[]}
@@ -303,7 +338,7 @@ function roadmap(start,perQ){
     if(!nodes.length&&!eNeed&&!bNeed)break;
     const{picked}=analyze(have,t);
     const items=[];
-    for(const p of picked){if(items.length>=perQ)break;items.push({k:'c',id:p.id,alts:p.alts||[],p})}
+    for(const p of picked){if(items.length>=perQ)break;items.push({k:'c',id:p.id,alts:p.alts||[]})}
     const added=new Set(items.map(x=>x.id));
     let room=perQ-items.length;
     const eo=eNeed?electOptions(new Set([...have,...added]),t,3):[];
@@ -315,32 +350,82 @@ function roadmap(start,perQ){
     out.push({t,items,open:Math.max(0,perQ-items.length)});
     for(const x of items)if(x.k==='c')have.add(x.id);
     t=nextTerm(t);
-    // a pending elective whose options never appear should not stall the loop forever
   }
-  const left=remainingNodes(have);
-  return{q:out,left,eNeed,bNeed};
+  return{q:out,left:remainingNodes(have),eNeed,bNeed};
+}
+
+/* ---------- GPA ---------- */
+function allCourses(){const out=[];for(const tm of MINE.terms)for(const c of tm.courses)out.push(Object.assign({t:tm.t,ip:!!tm.ip,honors:!!tm.honors},c));return out}
+function tally(list){let u=0,p=0;for(const c of list){const gp=GP[c.g];if(gp===undefined)continue;u+=c.u;p+=gp*c.u}return{u,p}}
+const pending=()=>allCourses().filter(c=>c.ip&&!c.g);
+const fmt=(x,n=3)=>x.toFixed(n);
+
+function renderGPA(){
+  const all=allCourses();
+  const official=tally(all.filter(c=>!c.ip));
+  const posted=tally(all);
+  const pass=all.filter(c=>!c.ip&&c.g==='P').reduce((a,c)=>a+c.u,0);
+  const ucUnits=official.u+pass;
+  el('gpsub').innerHTML=`Cumulative <b>${official.u?fmt(official.p/official.u):'—'}</b> over ${official.u} graded UC units (${pass} more passed), plus ${MINE.apUnits||0} units of AP credit. UCLA counts A+ as 4.0.`;
+  const tms=MINE.terms.filter(t=>!t.ip);
+  el('terms').innerHTML=tms.map(tm=>{
+    const x=tally(tm.courses);
+    return`<div class="tm"><span>${esc(termLabel(tm.t))}</span><b>${x.u?fmt(x.p/x.u):'—'}</b><span>${x.u} graded units</span>${tm.honors?'<span class="chip ok">Dean’s Honors List</span>':''}</div>`;
+  }).join('');
+  const pend=pending();
+  const opts=['<option value="">—</option>'].concat(GRADES.map(g=>`<option>${g}</option>`)).join('');
+  el('allg').innerHTML=opts;
+  el('wi').innerHTML=pend.length?pend.map(c=>`<div class="row"><div class="who"><b>${esc(short(c.id))}</b><span>${esc(DATA.courses[c.id]?C(c.id).t:c.n||c.id)} · ${c.u} units · ${esc(termLabel(c.t))}</span></div><select data-wi="${esc(c.id)}" aria-label="Expected grade in ${esc(short(c.id))}">${opts}</select></div>`).join(''):'<div class="row"><div class="who"><span>Nothing in progress.</span></div></div>';
+  for(const c of pend)if(WHATIF[c.id]){const s=el('wi').querySelector(`select[data-wi="${CSS.escape(c.id)}"]`);if(s)s.value=WHATIF[c.id]}
+  // default for "other units": what the roadmap still has to place
+  const r=roadmap(el('term').value,+el('perq').value);
+  let ru=0;for(const q of r.q)for(const x of q.items)ru+=x.k==='c'?C(x.id).u:4;
+  RUNITS=ru;
+  if(!ruEdited)el('ru').value=ru||'';
+  updateGPAOut();
+}
+function updateGPAOut(){
+  const all=allCourses();
+  const posted=tally(all);
+  let u=posted.u,p=posted.p,unsel=0,chosen=0;
+  for(const c of pending()){const g=WHATIF[c.id];if(g){u+=c.u;p+=GP[g]*c.u;chosen++}else unsel+=c.u}
+  const proj=u?p/u:0;
+  const cur=posted.u?posted.p/posted.u:0;
+  el('gpout').innerHTML=chosen?`With those grades your cumulative GPA would be <b>${fmt(proj)}</b> (now ${fmt(cur)}).`:`Cumulative GPA right now: <b>${fmt(cur)}</b>. Pick expected grades above to see it move.`;
+  const tgt=parseFloat(el('tgt').value),ru=parseFloat(el('ru').value)||0;
+  const left=unsel+ru;
+  if(!(tgt>=0)||!(left>0)){el('tgout').textContent='Enter a target and the units you still expect to take.';return}
+  const need=(tgt*(u+left)-p)/left;
+  let msg;
+  if(need>4.0001)msg=`Finishing at ${fmt(tgt,2)} would need a <b>${fmt(need,2)}</b> average in the next ${left} units, which isn’t possible (the cap is 4.0).`;
+  else if(need<=0)msg=`You’d stay above ${fmt(tgt,2)} even with straight F’s in the next ${left} units.`;
+  else{
+    const lt=need>=3.85?'A':need>=3.5?'A−':need>=3.15?'B+':need>=2.85?'B':need>=2.5?'B−':need>=2.15?'C+':need>=1.85?'C':'C−';
+    msg=`To finish at <b>${fmt(tgt,2)}</b> you’d need about a <b>${fmt(need,2)}</b> average (around an ${lt}) across the next ${left} units${chosen?'':' (counting the in-progress courses)'}.`;
+  }
+  el('tgout').innerHTML=msg;
 }
 
 /* ---------- rendering ---------- */
-function statusBtns(id,cur){
-  return `<div class="seg" role="group" aria-label="Status of ${esc(short(id))}">
-<button type="button" data-s="d" data-id="${esc(id)}" aria-pressed="${cur==='d'}">Done</button>
-<button type="button" data-s="c" data-id="${esc(id)}" aria-pressed="${cur==='c'}">Taking now</button></div>`;
+function pill(id){
+  const s=ST[id],i=INFO[id]||{};
+  if(s==='d')return`<span class="pill d">✓ ${esc(i.g||i.src||'')}</span>`;
+  if(s==='c')return`<span class="pill c">${esc(termLabel(i.t))}</span>`;
+  return`<span class="pill">—</span>`;
 }
 function row(id){
   const c=C(id);
-  return `<div class="row"><div class="who"><b>${esc(short(id))}</b><span>${esc(c.t)}</span></div>${statusBtns(id,S.st[id])}</div>`;
+  return`<div class="row"><div class="who"><b>${esc(short(id))}</b><span>${esc(c.t)}</span></div>${pill(id)}</div>`;
 }
 function group(key,title,body,count){
-  const open=openSet.has(key)||(S.fresh&&key==='g0')?' open':'';
-  return `<details class="grp" data-k="${key}"${open}><summary>${esc(title)}<span class="n">${esc(count||'')}</span></summary><div class="rows">${body}</div></details>`;
+  return`<details class="grp" data-k="${key}"${openSet.has(key)?' open':''}><summary>${esc(title)}<span class="n">${esc(count||'')}</span></summary><div class="rows">${body}</div></details>`;
 }
-function countOf(ids){let d=0,c=0;for(const id of ids){if(S.st[id]==='d')d++;else if(S.st[id]==='c')c++}return`${d}/${ids.length}${c?` +${c}`:''}`}
+function countOf(ids){let d=0,c=0;for(const id of ids){if(ST[id]==='d')d++;else if(ST[id]==='c')c++}return`${d}/${ids.length}${c?` +${c}`:''}`}
 
 function renderLists(){
   const R=DATA.required;
   const sci=R.filter(i=>/^(MATH|PHYSICS|CHEM)/.test(i));
-  const found=[ 'MECH&AE 82','MECH&AE 94','MECH&AE 1','EC ENGR 100','EC ENGR 110L','MAT SCI 104'];
+  const found=['MECH&AE 82','MECH&AE 94','MECH&AE 1','EC ENGR 100','EC ENGR 110L','MAT SCI 104'];
   const core=['MECH&AE 101','MECH&AE 102','MECH&AE 103','MECH&AE 105A','MECH&AE 105D','MECH&AE 107','MECH&AE 156A','MECH&AE 162A','MECH&AE 171A'];
   const cap=['MECH&AE 162D','MECH&AE 162E'];
   let h='';
@@ -349,31 +434,32 @@ function renderLists(){
   h+=group('g2','Core mechanical',core.map(row).join(''),countOf(core));
   h+=group('g3','Senior capstone',cap.map(row).join(''),countOf(cap));
   let gb='';
-  for(const g of DATA.groups)gb+=`<div class="subhd">${esc(g.label)} — pick one</div>`+g.options.map(row).join('');
-  const gids=DATA.groups.flatMap(g=>g.options);
-  h+=group('g4','Choose one of each',gb,`${DATA.groups.filter(g=>g.options.some(o=>S.st[o]==='d')).length}/${DATA.groups.length}`);
-  const gset=new Set(gids);
+  for(const g of DATA.groups)gb+=`<div class="subhd">${esc(g.label)}, pick one</div>`+g.options.map(row).join('');
+  h+=group('g4','Choose one of each',gb,`${DATA.groups.filter(g=>g.options.some(o=>ST[o]==='d')).length}/${DATA.groups.length}`);
+  const gset=new Set(DATA.groups.flatMap(g=>g.options));
   const el_=DATA.electives.list.filter(i=>!gset.has(i));
-  h+=group('g5','Major field electives',`<div class="subhd">Need ${DATA.electives.need}. Courses above from the choose-one groups count too</div>`+el_.map(row).join(''),countOf(el_));
-  const ob=S.other.map((o,i)=>`<div class="row"><div class="who"><b>${esc(o.n)}</b><span>${esc({breadth:'Technical breadth',ge:'GE',ethics:'Ethics or writing',other:'Other'}[o.c]||'Other')}</span></div>
-<div class="seg" role="group" aria-label="Status of ${esc(o.n)}"><button type="button" data-s="d" data-o="${i}" aria-pressed="${o.s==='d'}">Done</button><button type="button" data-s="c" data-o="${i}" aria-pressed="${o.s==='c'}">Taking now</button><button type="button" class="x" data-del="${i}" aria-label="Remove ${esc(o.n)}">×</button></div></div>`).join('');
+  h+=group('g5','Major field electives',`<div class="subhd">Need ${DATA.electives.need}</div>`+el_.map(row).join(''),countOf(el_));
+  const lab={breadth:'Technical breadth',ge:'GE',ethics:'Ethics or writing',other:'Other'};
+  const ob=OTHER.map(o=>`<div class="row"><div class="who"><b>${esc(o.id)}</b><span>${esc(o.n!==o.id?o.n+' · ':'')}${esc(lab[o.c]||'Other')}</span></div>${o.s==='d'?`<span class="pill d">✓ ${esc(o.g||'')}</span>`:`<span class="pill c">${esc(termLabel(o.t))}</span>`}</div>`).join('');
   const bc=breadthCounts();
-  h+=group('g6','Technical breadth and other',ob+`<form class="add" id="addf"><input id="addn" placeholder="Course, e.g. MATH 115A" maxlength="60" required aria-label="Course name"><select id="addc" aria-label="Category"><option value="breadth">Technical breadth</option><option value="ge">GE</option><option value="ethics">Ethics or writing</option><option value="other">Other</option></select><button class="btn" type="submit">Add</button></form>`,`${bc.d}/${DATA.breadth.need}${bc.c?` +${bc.c}`:''}`);
+  h+=group('g6','GE, breadth and other',ob||'<div class="row"><div class="who"><span>None yet.</span></div></div>',`breadth ${bc.d}/${DATA.breadth.need}${bc.c?` +${bc.c}`:''}`);
   el('lists').innerHTML=h;
 }
 
 function renderSummary(){
   const {D,Cur}=sets();
-  const have=new Set([...D,...Cur]);
   const total=DATA.required.length+DATA.groups.length;
-  let d=DATA.required.filter(i=>D.has(i)).length+DATA.groups.filter(g=>g.options.some(o=>D.has(o))).length;
-  let c=DATA.required.filter(i=>Cur.has(i)&&!D.has(i)).length+DATA.groups.filter(g=>!g.options.some(o=>D.has(o))&&g.options.some(o=>Cur.has(o))).length;
+  const d=DATA.required.filter(i=>D.has(i)).length+DATA.groups.filter(g=>g.options.some(o=>D.has(o))).length;
+  const c=DATA.required.filter(i=>Cur.has(i)&&!D.has(i)).length+DATA.groups.filter(g=>!g.options.some(o=>D.has(o))&&g.options.some(o=>Cur.has(o))).length;
   const ec=electCounts(D,Cur),bc=breadthCounts();
   const pct=x=>(x/total*100).toFixed(1);
   const ed=Math.min(ec.d,DATA.electives.need),ecur=Math.min(ec.c,DATA.electives.need-ed),bd=Math.min(bc.d,DATA.breadth.need),bcur=Math.min(bc.c,DATA.breadth.need-bd);
+  const posted=tally(allCourses());
   el('sum').innerHTML=`<div class="stat" style="grid-column:span 2"><b>${d} <span style="font-size:15px;font-weight:400">of ${total} required done</span></b><span>${c} in progress · ${total-d-c} to go</span><div class="bar" role="img" aria-label="${d} done, ${c} in progress, of ${total}"><i class="d" style="width:${pct(d)}%"></i><i class="c" style="width:${pct(c)}%"></i></div></div>
+<div class="stat"><b>${posted.u?fmt(posted.p/posted.u):'—'}</b><span>Cumulative GPA</span></div>
 <div class="stat"><b>${ed}${ecur?'+'+ecur:''} / ${DATA.electives.need}</b><span>Major field electives</span></div>
 <div class="stat"><b>${bd}${bcur?'+'+bcur:''} / ${DATA.breadth.need}</b><span>Technical breadth</span></div>`;
+  el('mysub').textContent=`From my transcript, updated ${MINE.updated}. Black means in progress (this quarter or already registered).`;
 }
 
 function chipsFor(p,t){
@@ -391,7 +477,7 @@ function chipsFor(p,t){
 }
 function renderNext(){
   const t=el('term').value,perQ=+el('perq').value;
-  S.term=t;S.perQ=perQ;save();
+  try{localStorage.setItem('courses.perq',perQ)}catch(e){}
   const {D,Cur}=sets();const have=new Set([...D,...Cur]);
   const live=LIVE&&LIVE.term===t;
   el('live').innerHTML=LIVE
@@ -401,7 +487,7 @@ function renderNext(){
   const top=picked.slice(0,perQ),rest=picked.slice(perQ);
   let h='';
   if(!picked.length&&!blocked.length)h=`<div class="empty">Every required course is done or in progress. Check the electives and technical breadth below.</div>`;
-  else if(!picked.length)h=`<div class="empty">Nothing you’re eligible for is offered in ${esc(termLabel(t))}. See “Not available yet” below.</div>`;
+  else if(!picked.length)h=`<div class="empty">Nothing I’m eligible for is offered in ${esc(termLabel(t))}. See “Not available yet” below.</div>`;
   const card=(p,hot)=>`<div class="card${hot?' top':''}"><h3>${esc(short(p.id))}</h3><p class="t">${esc(C(p.id).t)}</p><div class="chips">${chipsFor(p,t)}</div>${p.g?`<p class="note">${esc(p.g.label)}${p.alts&&p.alts.length?`; or ${p.alts.map(short).join(', ')}`:''}</p>`:''}${C(p.id).note?`<p class="note">${esc(C(p.id).note)}</p>`:''}</div>`;
   if(top.length)h+=`<div class="cards">${top.map(p=>card(p,true)).join('')}</div>`;
   if(rest.length)h+=`<details class="grp" data-k="rest"${openSet.has('rest')?' open':''}><summary>Also available (${rest.length})<span class="n"></span></summary><div class="cards" style="padding:0 18px 18px">${rest.map(p=>card(p,false)).join('')}</div></details>`;
@@ -411,8 +497,8 @@ function renderNext(){
       if(b.miss&&b.miss.length)why.push('needs '+b.miss.map(clText).join(', '));
       const c=C(b.id);
       if(!b.off.ok)why.push(c.terms===''?'not offered in 2025–26':b.off.src==='live'?'not on the '+termLabel(t)+' schedule':'usually '+termsText(c.terms));
-      const name=b.g?b.g.label+': '+[b.id,...(b.alts||[])].map(short).join(' or '):short(b.id)+' — '+c.t;
-      return `<li><b>${esc(name)}</b><br><span>${esc(why.join('; '))}</span></li>`;
+      const name=b.g?b.g.label+': '+[b.id,...(b.alts||[])].map(short).join(' or '):short(b.id)+', '+c.t;
+      return`<li><b>${esc(name)}</b><br><span>${esc(why.join('; '))}</span></li>`;
     }).join('');
     h+=`<details class="grp" data-k="blocked"${openSet.has('blocked')?' open':''}><summary>Not available yet (${blocked.length})<span class="n"></span></summary><ul class="plain" style="padding:0 18px 18px;margin:0">${li}</ul></details>`;
   }
@@ -448,46 +534,30 @@ function renderElec(){
   const {D,Cur}=sets();const have=new Set([...D,...Cur]);
   const ec=electCounts(D,Cur);
   const need=Math.max(0,DATA.electives.need-ec.d-ec.c);
-  el('elsub').textContent=need?`You need ${need} more. Here is what you’re eligible for in ${termLabel(t)}.`:`You have your ${DATA.electives.need}. Anything more is extra.`;
+  el('elsub').textContent=need?`I need ${need} more. Here is what I’m eligible for in ${termLabel(t)}.`:`I have my ${DATA.electives.need}. Anything more is extra.`;
   const ids=electOptions(have,t,40);
-  if(!ids.length){el('elec').innerHTML=`<div class="empty">No major field electives are open to you in ${esc(termLabel(t))}.</div>`;return}
+  if(!ids.length){el('elec').innerHTML=`<div class="empty">No major field electives are open to me in ${esc(termLabel(t))}.</div>`;return}
   el('elec').innerHTML=`<div class="cards">${ids.map(id=>{const c=C(id),o=offeredIn(id,t);return`<div class="card"><h3>${esc(short(id))}</h3><p class="t">${esc(c.t)}</p><div class="chips"><span class="chip">${c.u} units</span>${o.src==='live'?`<span class="chip ok">on the ${esc(termLabel(t))} schedule</span>`:`<span class="chip">usually ${esc(termsText(c.terms))}</span>`}</div></div>`}).join('')}</div>`;
 }
 
-function renderAll(){renderSummary();renderLists();renderNext();renderRoad();renderElec()}
+function renderAll(){renderSummary();renderLists();renderNext();renderRoad();renderElec();renderGPA()}
 
 /* ---------- events ---------- */
 document.addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('details.grp[data-k]')){d.open?openSet.add(d.dataset.k):openSet.delete(d.dataset.k)}},true);
-document.addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.id!==undefined&&b.dataset.s){
-    const id=b.dataset.id;S.st[id]=S.st[id]===b.dataset.s?undefined:b.dataset.s;if(!S.st[id])delete S.st[id];
-    S.fresh=false;save();renderAll();return;
-  }
-  if(b.dataset.o!==undefined&&b.dataset.s){const o=S.other[+b.dataset.o];o.s=o.s===b.dataset.s?'':b.dataset.s;S.fresh=false;save();renderAll();return}
-  if(b.dataset.del!==undefined){S.other.splice(+b.dataset.del,1);save();renderAll();return}
+document.addEventListener('change',e=>{
+  const s=e.target;
+  if(s.dataset&&s.dataset.wi){if(s.value)WHATIF[s.dataset.wi]=s.value;else delete WHATIF[s.dataset.wi];updateGPAOut()}
 });
-document.addEventListener('submit',e=>{
-  if(e.target.id==='addf'){
-    e.preventDefault();const n=el('addn').value.trim();if(!n)return;
-    S.other.push({n,c:el('addc').value,s:'d'});S.fresh=false;openSet.add('g6');save();renderAll();
-  }
-});
-const say=m=>{el('toolmsg').textContent=m};
-el('copy').onclick=()=>{
-  const code=btoa(unescape(encodeURIComponent(JSON.stringify({st:S.st,other:S.other,perQ:S.perQ}))));
-  (navigator.clipboard?navigator.clipboard.writeText(code):Promise.reject()).then(()=>say('Backup code copied. Paste it into “Restore from code” on another device.'),()=>{prompt('Copy this backup code:',code)});
+el('allg').onchange=()=>{
+  const g=el('allg').value;
+  for(const c of pending()){if(g)WHATIF[c.id]=g;else delete WHATIF[c.id]}
+  el('wi').querySelectorAll('select[data-wi]').forEach(s=>{s.value=g});
+  updateGPAOut();
 };
-el('restore').onclick=()=>{
-  const code=prompt('Paste your backup code:');if(!code)return;
-  try{const j=JSON.parse(decodeURIComponent(escape(atob(code.trim()))));
-    if(!j||typeof j.st!=='object')throw 0;
-    S.st=j.st;S.other=Array.isArray(j.other)?j.other:[];S.perQ=j.perQ||4;S.fresh=false;save();el('perq').value=String(S.perQ);renderAll();say('Restored.');
-  }catch(err){say('That code didn’t work.')}
-};
-el('reset').onclick=()=>{if(confirm('Clear all courses you’ve marked?')){S={st:{},other:[],perQ:S.perQ,term:S.term,fresh:true};save();renderAll();say('Cleared.')}};
-el('term').onchange=()=>{renderNext();renderRoad();renderElec()};
-el('perq').onchange=()=>{renderNext();renderRoad()};
+el('tgt').oninput=updateGPAOut;
+el('ru').oninput=()=>{ruEdited=true;updateGPAOut()};
+el('term').onchange=()=>{renderNext();renderRoad();renderElec();renderGPA()};
+el('perq').onchange=()=>{renderNext();renderRoad();renderGPA()};
 
 /* ---------- boot ---------- */
 function liveSet(d){
@@ -498,14 +568,16 @@ function liveSet(d){
 }
 Promise.all([
   fetch('/courses-data/mae.json').then(r=>r.json()),
+  fetch('/courses-data/mine.json').then(r=>r.json()),
   fetch('/api/rooms').then(r=>r.json()).catch(()=>null)
-]).then(([data,rooms])=>{
-  DATA=data;
+]).then(([data,mine,rooms])=>{
+  DATA=data;MINE=mine;build();
   if(rooms&&rooms.term&&rooms.rooms){const s=liveSet(rooms);if(s.size>200)LIVE={term:rooms.term,set:s}}
   const tl=termList();
   el('term').innerHTML=tl.map(t=>`<option value="${t}">${termLabel(t)}</option>`).join('');
-  el('term').value=tl.includes(S.term)?S.term:tl[0];
-  el('perq').value=String(S.perQ||4);
+  el('term').value=tl[0];
+  let pq=4;try{pq=+localStorage.getItem('courses.perq')||4}catch(e){}
+  el('perq').value=String([3,4,5].includes(pq)?pq:4);
   renderAll();
 }).catch(()=>{el('lists').innerHTML='<div class="empty">Couldn’t load the course data. Try reloading.</div>'});
 }
