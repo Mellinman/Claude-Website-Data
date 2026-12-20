@@ -46,6 +46,22 @@ p{margin:0}
 .dish.no{font-weight:400;color:#5A5C63}
 .veg{display:inline-block;margin-left:8px;padding:0 7px;border-radius:6px;background:#E6F0E3;color:#2F5E28;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;text-transform:uppercase;vertical-align:2px}
 .yes{display:inline-block;margin-left:8px;padding:0 7px;border-radius:6px;background:#F8E4D9;color:#9A370A;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;text-transform:uppercase;vertical-align:2px}
+.per{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin-top:22px}
+.per h2{font-size:24px}
+.now{color:#B4410C;font-weight:600}
+.list{margin-top:20px;border:1px solid #E2E0DA;border-radius:12px;background:#fff;overflow:hidden}
+.hall{display:block;width:100%;text-align:left;border:0;border-top:1px solid #E2E0DA;background:none;padding:14px 18px;cursor:pointer;font:inherit;color:inherit}
+.hall:first-child{border-top:0}
+.hall:hover{background:#FBFAF7}
+.hall .ln{display:flex;gap:12px;align-items:baseline}
+.hall .nm{flex:0 0 auto;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:17px;min-width:96px}
+.hall .ds{flex:1;color:#33353B;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hall .ds.no{color:#5A5C63}
+.hall[aria-expanded=true] .ds{white-space:normal}
+.hall .more{display:none;margin:10px 0 2px;padding-left:108px;font-size:14px;color:#44464D}
+.hall[aria-expanded=true] .more{display:grid;gap:4px}
+.hall .more b{font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:#5A5C63;margin-right:8px}
+@media (max-width:440px){.hall .ln{flex-direction:column;gap:2px}.hall .ds{white-space:normal;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical}.hall[aria-expanded=true] .ds{display:block}.hall .more{padding-left:0}}
 .done{padding:clamp(24px,5vw,48px);border-radius:16px;background:#fff;border:1px solid #E2E0DA;margin-top:18px;display:grid;gap:10px}
 footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#5A5C63}
 .about{max-width:1080px;margin:0 auto;padding:0 24px 64px}
@@ -60,7 +76,7 @@ footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#
 <a href="/" class="nm">Jared Mellinger</a>
 <nav aria-label="Site"><a href="/">Projects</a><a href="/tools" class="on" aria-current="page">Tools</a><a href="/about">About</a></nav>
 </div></header>
-<main id="app" aria-live="polite"><p class="eye">UCLA dining</p><h1>Today’s mains</h1><p class="mut" style="margin-top:14px">Loading…</p></main>
+<main id="app" aria-live="polite"><h1>Today’s mains</h1><p class="mut" style="margin-top:14px">Loading…</p></main>
 <section class="about" aria-label="About this tool"><div>
 <h2>About UCLA dining</h2>
 <h3>Features</h3>
@@ -97,42 +113,50 @@ function pick(list){
   const inPeriod=now.find(m=>list.includes(m)&&(m===LATE||hasFood(m)||!now.some(x=>x!==m&&list.includes(x)&&hasFood(x))));
   return inPeriod||'dinner';
 }
-function card(p){
-  const rows=(meal&&p.meals&&p.meals[meal]?p.meals[meal]:[]).filter(r=>r.dish||!p.special);
-  const any=Object.keys(p.meals||{}).length;
-  const body=rows.length?rows.map(r=>{
-    const no=!r.dish||r.missing;
-    const tag=r.veg?'<span class="veg">veg</span>':(r.watch&&!r.missing?'<span class="yes">on today</span>':'');
-    return `<div class="it"><div class="st">${esc(p.special?'Special':r.station)}</div><div class="dish${no?' no':''}">${esc(r.dish||'No meat dish')}${tag}</div></div>`;
-  }).join(''):`<p class="mut sm">${any?'Nothing posted for '+esc(meal||'this meal'):'No menu posted today'}</p>`;
-  return `<div class="card"><div class="top"><h2>${esc(p.name)}</h2>${p.special?'<span class="badge">Special</span>':''}</div>${body}</div>`;
+// One row per place: "De Neve  dish, dish, dish". Tap a row to see the station for each dish.
+function row(name,items,detail,empty){
+  const txt=items.length?items.join(', '):empty;
+  return `<button class="hall" type="button" aria-expanded="false"><span class="ln"><span class="nm">${esc(name)}</span><span class="ds${items.length?'':' no'}">${esc(txt)}</span></span>`+
+    (detail.length?`<span class="more">${detail.map(([k,v])=>`<span><b>${esc(k)}</b>${esc(v)}</span>`).join('')}</span>`:'')+`</button>`;
 }
-function truckCard(name,loc){
+const HOURS={breakfast:'7–10 a.m.',brunch:'9:30 a.m.–2 p.m.',lunch:'11 a.m.–2 p.m.',dinner:'5–9 p.m.','late night':'9 p.m.–midnight'};
+function periodLine(){
+  const live=pick(served())===meal&&(()=>{const h=laHour();return h>=7&&h<10||h>=11&&h<14||h>=17&&h<24})();
+  return `<div class="per"><h2>${esc(cap(meal||''))}</h2><span class="mut sm">${esc(HOURS[meal]||'')}${live?' · <b class="now">Serving now</b>':''}</span></div>`;
+}
+function hallRow(p){
+  const rs=(meal&&p.meals&&p.meals[meal]?p.meals[meal]:[]).filter(r=>r.dish);
+  const any=Object.keys(p.meals||{}).length;
+  const meat=rs.filter(r=>!r.veg&&!r.watch), veg=rs.filter(r=>r.veg), w=rs.filter(r=>r.watch&&!r.missing);
+  const items=w.map(r=>r.dish+' ✓').concat(meat.map(r=>r.dish),veg.map(r=>r.dish+' (veg)')).slice(0,3);
+  const detail=rs.map(r=>[p.special?'Special':r.station,r.dish+(r.veg?' (veg)':'')]);
+  return row(p.name,items,detail,any?'Nothing posted':'No menu posted today');
+}
+function truckRow(name,loc){
   const t=(loc&&loc.late)||[];
-  const body=t.length?t.map(x=>`<div class="it"><div class="dish">${esc(x)}</div></div>`).join(''):
-    `<p class="mut sm">${loc&&loc.posted?'No trucks tonight':'Schedule not posted for today'}</p>`;
-  return `<div class="card"><div class="top"><h2>${esc(name)}</h2><span class="badge">Food trucks</span></div>${body}</div>`;
+  return row(name,t,[],loc&&loc.posted?'No trucks tonight':'Schedule not posted');
 }
 function render(){
   const list=served();
   if(!list.includes(meal))meal=pick(list);
   const when=D.date?new Date(D.date+'T12:00:00').toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}):'';
   const upd=D.updated?new Date(D.updated).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'';
-  const head=`<p class="eye">UCLA dining</p><h1>Today’s mains</h1><p class="mut" style="margin-top:10px">${esc(when)}${upd?' · updated '+esc(upd):''}</p>`;
+  const head=`<h1>Today’s mains</h1><p class="mut" style="margin-top:10px">${esc(when)}${upd?' · updated '+esc(upd):''}</p>`;
   const tabs=`<div class="tabs" role="group" aria-label="Meal">${list.map(m=>`<button class="tab" data-m="${esc(m)}" aria-pressed="${m===meal}">${esc(cap(m))}</button>`).join('')}</div>`+
     (MEALS.some(hasFood)?'':`<div class="done"><h2>No menus posted today.</h2><p class="mut">UCLA hasn’t put up menus for today, which usually means a break. They’ll show here once they’re posted.</p></div>`);
   let grid;
   if(meal===LATE){
     const L=(D.trucks&&D.trucks.locations)||{};
     const names=Object.keys(L).length?Object.keys(L):['Sproul','Rieber'];
-    grid=`<p class="mut sm" style="margin-top:18px">Food trucks · ${esc((D.trucks&&D.trucks.lateTime)||'9:00 p.m. – 12:00 a.m.')}</p><div class="grid" style="margin-top:12px">${names.map(n=>truckCard(n,L[n])).join('')}</div>`;
-  }else grid=`<div class="grid">${ORDER.map(id=>D.places[id]).filter(Boolean).map(card).join('')}</div>`;
+    grid=periodLine()+`<p class="mut sm" style="margin-top:4px">Food trucks at Sproul and Rieber</p><div class="list" style="margin-top:12px">${names.map(n=>truckRow(n,L[n])).join('')}</div>`;
+  }else grid=periodLine()+`<div class="list" style="margin-top:12px">${ORDER.map(id=>D.places[id]).filter(Boolean).map(hallRow).join('')}</div>`;
   app.innerHTML=head+tabs+grid;
 }
-app.addEventListener('click',e=>{const b=e.target.closest('.tab');if(b){meal=b.dataset.m;render()}});
+app.addEventListener('click',e=>{const b=e.target.closest('.tab');if(b){meal=b.dataset.m;render();return}
+  const h=e.target.closest('.hall');if(h)h.setAttribute('aria-expanded',h.getAttribute('aria-expanded')!=='true')});
 fetch('/api/dining',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
   if(!d||!d.places)throw 0;D=d;render();
-}).catch(()=>{app.innerHTML='<p class="eye">UCLA dining</p><h1>Today’s mains</h1><p class="mut" style="margin-top:14px">The menu couldn’t load. Check your connection and refresh.</p>'});
+}).catch(()=>{app.innerHTML='<h1>Today’s mains</h1><p class="mut" style="margin-top:14px">The menu couldn’t load. Check your connection and refresh.</p>'});
 }
 </script>
 </body></html>
