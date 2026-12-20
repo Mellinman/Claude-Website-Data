@@ -115,8 +115,9 @@ Pages are served without `.html` (`public/gokart.html` is `/gokart`, and `/gokar
 - The page is `public/dining.html` (style only). Its data comes from `/api/dining`, which is **not** in this repo: a separate Cloudflare Worker **`deneve-menu`** serves it through zone routes `jaredmellinger.com/api/dining*` and `jaredmellinger.com/api/deneve*`. Those routes are more specific than `jaredmellinger.com/*`, so they win; leave them alone.
 - `deneve-menu` scrapes the dining.ucla.edu menu pages every hour (cron `7 * * * *`) and caches the result in KV namespace `deneve-menu`. It drops items with the vegetarian/vegan icon. When a configured station has no meat dish it falls back to that station's first two items, tagged `veg`.
 - Which stations show is set in the `PLACES` list at the top of that Worker's code. De Neve: The Front Burner, The Kitchen, Harvest Kitchen (labelled Chicken/Pork), plus a "Ceviche" row that says whether a shrimp/ceviche dish is on any station. The Grill is left out on purpose. Rendezvous and Bruin Café keep only stations named like "special". Bruin Plate, Epicuria and Feast show every station's first meat dish until their stations get picked (menus were empty over winter break 2026).
-- The page opens on the meal being served right now in UCLA time (breakfast 7–10, lunch 11–2, dinner 5–9, extended dinner 10–midnight) and on dinner between meals. The Scriptable widget uses the same rule.
-- JSON shape: `{date, updated, places:{<id>:{id,name,special,meals:{<meal>:[{station,dish,veg?,watch?,missing?}]}}}}`. `?hall=<id>` returns one place. Debug a hall's full parse at `https://deneve-menu.jaredmellinger00.workers.dev/?debug=<id>`.
+- The page opens on the meal being served right now in UCLA time (breakfast 7–10, lunch 11–2, dinner 5–9, Late night 9–midnight) and on dinner between meals. The Scriptable widget uses the same rule.
+- **Late night = food trucks only.** Jared doesn't want the halls' late-night menus, so the page skips them and its Late night tab lists which trucks are at Sproul and at Rieber for the 9 p.m.–midnight slot. The Worker reads them from the two tables (one `<h3>` per location) on https://dining.ucla.edu/meal-swipe-exchange/ and puts today's row in `trucks` in the feed. Debug at `https://deneve-menu.jaredmellinger00.workers.dev/?debug=trucks`.
+- JSON shape: `{date, updated, places:{<id>:{id,name,special,meals:{<meal>:[{station,dish,veg?,watch?,missing?}]}}}, trucks:{date, lateTime, locations:{Sproul|Rieber:{posted, late:[names], slots:[{time,trucks}]}}}}`. `?hall=<id>` returns one place. Debug a hall's full parse at `https://deneve-menu.jaredmellinger00.workers.dev/?debug=<id>`.
 
 ## Adding a new project
 
@@ -139,6 +140,7 @@ Details that help:
 
 ## Change log
 
+- 2026-12-20: `/dining` Late night tab now lists the food trucks at Sproul and Rieber instead of hall menus.
 - 2026-12-20: Added "About" sections (features and design decisions) to the bottom of `/study`, `/sheets` and `/dining`.
 - 2026-12-20: `/dining` now opens on the current meal period, or dinner between meals.
 - 2026-12-20: Added a Tools tab to the nav on every page and `/tools` (tools.html) linking Study sets, Equation sheets and UCLA dining.
