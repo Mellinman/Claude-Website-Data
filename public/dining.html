@@ -154,9 +154,15 @@ function render(){
 }
 app.addEventListener('click',e=>{const b=e.target.closest('.tab');if(b){meal=b.dataset.m;render();return}
   const h=e.target.closest('.hall');if(h)h.setAttribute('aria-expanded',h.getAttribute('aria-expanded')!=='true')});
-fetch('/api/dining',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
-  if(!d||!d.places)throw 0;D=d;render();
-}).catch(()=>{app.innerHTML='<h1>Today’s mains</h1><p class="mut" style="margin-top:14px">The menu couldn’t load. Check your connection and refresh.</p>'});
+// Load the feed fresh (no cached copy), retry twice, and if it still fails say why in small print.
+function fail(why){app.innerHTML='<h1>Today’s mains</h1><p class="mut" style="margin-top:14px">The menu couldn’t load. Check your connection and refresh.</p><p class="mut sm" style="margin-top:6px">('+esc(why)+')</p>'}
+function load(n){
+  fetch('/api/dining?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('server said '+r.status);return r.json()}).then(d=>{
+    if(!d||!d.places)throw new Error('feed had no menus');
+    D=d;try{render()}catch(e){fail('display error: '+(e&&e.message||e))}
+  }).catch(e=>{if(n<2)setTimeout(()=>load(n+1),1200);else fail(e&&e.message||String(e))});
+}
+load(0);
 }
 </script>
 </body></html>
