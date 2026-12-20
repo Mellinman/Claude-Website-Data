@@ -55,13 +55,12 @@ p{margin:0}
 .hall:hover{background:#FBFAF7}
 .hall .ln{display:flex;gap:12px;align-items:baseline}
 .hall .nm{flex:0 0 auto;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:17px;min-width:96px}
-.hall .ds{flex:1;color:#33353B;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hall .ds{flex:1;color:#33353B;font-size:16px;overflow-wrap:anywhere}
 .hall .ds.no{color:#5A5C63}
-.hall[aria-expanded=true] .ds{white-space:normal}
 .hall .more{display:none;margin:10px 0 2px;padding-left:108px;font-size:14px;color:#44464D}
 .hall[aria-expanded=true] .more{display:grid;gap:4px}
 .hall .more b{font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:#5A5C63;margin-right:8px}
-@media (max-width:440px){.hall .ln{flex-direction:column;gap:2px}.hall .ds{white-space:normal;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical}.hall[aria-expanded=true] .ds{display:block}.hall .more{padding-left:0}}
+@media (max-width:440px){.hall .ln{flex-direction:column;gap:2px}.hall .more{padding-left:0}}
 .done{padding:clamp(24px,5vw,48px);border-radius:16px;background:#fff;border:1px solid #E2E0DA;margin-top:18px;display:grid;gap:10px}
 footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#5A5C63}
 .about{max-width:1080px;margin:0 auto;padding:0 24px 64px}
