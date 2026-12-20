@@ -32,7 +32,7 @@ h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20p
 p{margin:0}
 .mut{color:#5A5C63}.sm{font-size:14px}
 .tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
-.tab{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-weight:500;font-size:15px;cursor:pointer}
+.tab{min-height:40px;min-width:48px;padding:0 14px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-weight:500;font-size:15px;cursor:pointer}
 .tab:hover{border-color:#B4410C}
 .tab[aria-pressed=true]{background:#B4410C;border-color:#B4410C;color:#fff}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:16px;margin-top:20px}
@@ -119,6 +119,7 @@ function row(name,items,detail,empty){
   return `<button class="hall" type="button" aria-expanded="false"><span class="ln"><span class="nm">${esc(name)}</span><span class="ds${items.length?'':' no'}">${esc(txt)}</span></span>`+
     (detail.length?`<span class="more">${detail.map(([k,v])=>`<span><b>${esc(k)}</b>${esc(v)}</span>`).join('')}</span>`:'')+`</button>`;
 }
+const ABBR={breakfast:'B',brunch:'Br',lunch:'L',dinner:'D','late night':'LN'};
 const HOURS={breakfast:'7–10 a.m.',brunch:'9:30 a.m.–2 p.m.',lunch:'11 a.m.–2 p.m.',dinner:'5–9 p.m.','late night':'9 p.m.–midnight'};
 function periodLine(){
   const live=pick(served())===meal&&(()=>{const h=laHour();return h>=7&&h<10||h>=11&&h<14||h>=17&&h<24})();
@@ -142,7 +143,7 @@ function render(){
   const when=D.date?new Date(D.date+'T12:00:00').toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}):'';
   const upd=D.updated?new Date(D.updated).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'';
   const head=`<h1>Today’s mains</h1><p class="mut" style="margin-top:10px">${esc(when)}${upd?' · updated '+esc(upd):''}</p>`;
-  const tabs=`<div class="tabs" role="group" aria-label="Meal">${list.map(m=>`<button class="tab" data-m="${esc(m)}" aria-pressed="${m===meal}">${esc(cap(m))}</button>`).join('')}</div>`+
+  const tabs=`<div class="tabs" role="group" aria-label="Meal">${list.map(m=>`<button class="tab" data-m="${esc(m)}" aria-pressed="${m===meal}" aria-label="${esc(cap(m))}" title="${esc(cap(m))}">${esc(ABBR[m]||cap(m))}</button>`).join('')}</div>`+
     (MEALS.some(hasFood)?'':`<div class="done"><h2>No menus posted today.</h2><p class="mut">UCLA hasn’t put up menus for today, which usually means a break. They’ll show here once they’re posted.</p></div>`);
   let grid;
   if(meal===LATE){
