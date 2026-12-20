@@ -80,7 +80,9 @@ const cap=s=>s.replace(/\b\w/g,c=>c.toUpperCase());
 let D=null,meal=null;
 
 // Hall meals that have dishes, then a Late night tab for the food trucks (hall late-night menus are skipped on purpose).
-const served=()=>MEALS.filter(m=>ORDER.some(id=>{const p=D.places[id];return p&&p.meals&&(p.meals[m]||[]).some(r=>r.dish)})).concat(D.trucks?[LATE]:[]);
+const hasFood=m=>ORDER.some(id=>{const p=D.places[id];return p&&p.meals&&(p.meals[m]||[]).some(r=>r.dish)});
+// Breakfast, lunch, dinner and Late night always get a tab; brunch only on days it's served.
+const served=()=>['breakfast','brunch','lunch','dinner'].filter(m=>m!=='brunch'||hasFood(m)).concat([LATE]);
 // Open on the meal being served right now (UCLA time). Between meals, open on dinner.
 // Periods follow UCLA's hours: breakfast 7–10, lunch 11–2, dinner 5–9, food trucks 9–midnight (Late night).
 function laHour(){
@@ -90,8 +92,9 @@ function laHour(){
 function pick(list){
   const h=laHour();
   const now=h>=7&&h<10?['breakfast','brunch']:h>=11&&h<14?['lunch','brunch']:h>=17&&h<21?['dinner']:h>=21?[LATE]:[];
-  const halls=list.filter(m=>m!==LATE);
-  return now.find(m=>list.includes(m))||(list.includes('dinner')?'dinner':halls[halls.length-1]||list[0])||null;
+  // During a meal period open on it (brunch stands in for breakfast/lunch on brunch days); otherwise dinner.
+  const inPeriod=now.find(m=>list.includes(m)&&(m===LATE||hasFood(m)||!now.some(x=>x!==m&&list.includes(x)&&hasFood(x))));
+  return inPeriod||'dinner';
 }
 function card(p){
   const rows=(meal&&p.meals&&p.meals[meal]?p.meals[meal]:[]).filter(r=>r.dish||!p.special);
@@ -100,7 +103,7 @@ function card(p){
     const no=!r.dish||r.missing;
     const tag=r.veg?'<span class="veg">veg</span>':(r.watch&&!r.missing?'<span class="yes">on today</span>':'');
     return `<div class="it"><div class="st">${esc(p.special?'Special':r.station)}</div><div class="dish${no?' no':''}">${esc(r.dish||'No meat dish')}${tag}</div></div>`;
-  }).join(''):`<p class="mut sm">${any?'Nothing for '+esc(meal||'this meal'):'No menu posted today'}</p>`;
+  }).join(''):`<p class="mut sm">${any?'Nothing posted for '+esc(meal||'this meal'):'No menu posted today'}</p>`;
   return `<div class="card"><div class="top"><h2>${esc(p.name)}</h2>${p.special?'<span class="badge">Special</span>':''}</div>${body}</div>`;
 }
 function truckCard(name,loc){
@@ -115,8 +118,8 @@ function render(){
   const when=D.date?new Date(D.date+'T12:00:00').toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}):'';
   const upd=D.updated?new Date(D.updated).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'';
   const head=`<p class="eye">UCLA dining</p><h1>Today’s mains</h1><p class="mut" style="margin-top:10px">${esc(when)}${upd?' · updated '+esc(upd):''}</p>`;
-  const tabs=list.length?`<div class="tabs" role="group" aria-label="Meal">${list.map(m=>`<button class="tab" data-m="${esc(m)}" aria-pressed="${m===meal}">${esc(cap(m))}</button>`).join('')}</div>`:
-    `<div class="done"><h2>No menus posted today.</h2><p class="mut">UCLA hasn’t put up menus for today, which usually means a break. They’ll show here once they’re posted.</p></div>`;
+  const tabs=`<div class="tabs" role="group" aria-label="Meal">${list.map(m=>`<button class="tab" data-m="${esc(m)}" aria-pressed="${m===meal}">${esc(cap(m))}</button>`).join('')}</div>`+
+    (MEALS.some(hasFood)?'':`<div class="done"><h2>No menus posted today.</h2><p class="mut">UCLA hasn’t put up menus for today, which usually means a break. They’ll show here once they’re posted.</p></div>`);
   let grid;
   if(meal===LATE){
     const L=(D.trucks&&D.trucks.locations)||{};
