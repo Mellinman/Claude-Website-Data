@@ -44,6 +44,7 @@ public/
   sheets.html       /sheets     Equation sheets by class (not linked in the nav, noindex)
   sheets-data/sheets.json       The list of classes and sheets (edit only with tools/add_sheet.py)
   sheets/<class-id>/            The sheet files (PDFs and images)
+  dining.html       /dining     UCLA dining hall mains today (not linked in the nav, noindex)
   404.html                      Shown for any URL that doesn't exist
   <project>-media/              Photos/videos for that project page
 tools/add_study_set.py          Adds a study set to public/study-data/sets.json (not served)
@@ -102,6 +103,15 @@ Pages are served without `.html` (`public/gokart.html` is `/gokart`, and `/gokar
 - Each file must be under 25 MiB (Cloudflare's per-file limit; the script refuses bigger ones). Compress or split large PDFs.
 - To remove a sheet, delete its file in `public/sheets/<class-id>/` and its entry in `sheets.json`.
 
+## UCLA dining (/dining and /api/dining)
+
+`/dining` shows the main meat dishes at UCLA's dining halls today: De Neve, Bruin Plate, Epicuria at Covel, Feast at Rieber, plus only the special at Rendezvous and the daily special at Bruin Café. Jared also reads the same data in an iPhone Scriptable widget.
+
+- The page is `public/dining.html` (style only). Its data comes from `/api/dining`, which is **not** in this repo: a separate Cloudflare Worker **`deneve-menu`** serves it through zone routes `jaredmellinger.com/api/dining*` and `jaredmellinger.com/api/deneve*`. Those routes are more specific than `jaredmellinger.com/*`, so they win; leave them alone.
+- `deneve-menu` scrapes the dining.ucla.edu menu pages every hour (cron `7 * * * *`) and caches the result in KV namespace `deneve-menu`. It drops items with the vegetarian/vegan icon. When a configured station has no meat dish it falls back to that station's first two items, tagged `veg`.
+- Which stations show is set in the `PLACES` list at the top of that Worker's code. De Neve: The Front Burner, The Kitchen, Harvest Kitchen (labelled Chicken/Pork), plus a "Ceviche" row that says whether a shrimp/ceviche dish is on any station. The Grill is left out on purpose. Rendezvous and Bruin Café keep only stations named like "special". Bruin Plate, Epicuria and Feast show every station's first meat dish until their stations get picked (menus were empty over winter break 2026).
+- JSON shape: `{date, updated, places:{<id>:{id,name,special,meals:{<meal>:[{station,dish,veg?,watch?,missing?}]}}}}`. `?hall=<id>` returns one place. Debug a hall's full parse at `https://deneve-menu.jaredmellinger00.workers.dev/?debug=<id>`.
+
 ## Adding a new project
 
 To add a project, make a new branch in the Claude-Website-Data repo. Copy an existing page like `public/amradio.html` to `public/yourproject.html` and rewrite the text. Put its photos in a new `public/yourproject-media/` folder and point the `<img>` tags at `/yourproject-media/photo.jpg`. Then add a card for it to the projects grid in `public/index.html`, copying one of the existing `<a class="card-link">` blocks.
@@ -123,6 +133,7 @@ Details that help:
 
 ## Change log
 
+- 2026-12-20: Added `/dining` (dining.html), styled like `/sheets`, reading `/api/dining` from the separate `deneve-menu` Worker.
 - 2026-12-20: Added `/sheets` (sheets.html, sheets-data/sheets.json, sheets/, tools/add_sheet.py) and a link to it from `/study`.
 - 2026-12-20: Added `/study` (study.html, study-data/sets.json, tools/add_study_set.py). Not linked from the nav.
 - 2026-12-17: Added the driveshaft spline torque test page (`/spline`, media in `public/spline-media/`) and its homepage card after FPV drones.
