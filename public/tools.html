@@ -18,7 +18,8 @@ a{color:#B4410C}a:hover{color:#7C2D12}
 .hd{border-bottom:1px solid #E2E0DA;background:#F7F7F4;position:sticky;top:0;z-index:10}
 .hd div{max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
 .hd .nm{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px;color:#16181D;text-decoration:none}
-.hd nav{display:flex;gap:24px;font-size:15px}
+.hd nav{display:flex;gap:24px;font-size:15px;flex-shrink:0}
+@media (max-width:440px){.hd nav{gap:18px}}
 .hd nav a{color:#44464D;text-decoration:none;padding:10px 0}.hd nav a:hover{color:#16181D}
 .hd nav a.on{color:#16181D;font-weight:600}
 main{max-width:1080px;margin:0 auto;padding:24px 24px 96px}
@@ -42,7 +43,6 @@ footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#
 <nav aria-label="Site"><a href="/">Projects</a><a href="/tools" class="on" aria-current="page">Tools</a><a href="/about">About</a></nav>
 </div></header>
 <main>
-<p class="eye">Tools</p>
 <h1>Tools</h1>
 <p class="lede">Small web tools I built for school and life on campus. They aren’t engineering projects, just things I use every week.</p>
 

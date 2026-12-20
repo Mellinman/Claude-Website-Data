@@ -140,6 +140,7 @@ Details that help:
 
 ## Change log
 
+- 2026-12-20: Header nav no longer overflows on phones (nav `flex-shrink:0`, 18px gap under 440px wide, on every page and onewheel.css). Removed the duplicate "Tools" eyebrow on /tools.
 - 2026-12-20: `/dining` Late night tab now lists the food trucks at Sproul and Rieber instead of hall menus.
 - 2026-12-20: Added "About" sections (features and design decisions) to the bottom of `/study`, `/sheets` and `/dining`.
 - 2026-12-20: `/dining` now opens on the current meal period, or dinner between meals.

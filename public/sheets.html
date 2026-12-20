@@ -21,7 +21,8 @@ button,input{font:inherit;color:inherit}
 .hd{border-bottom:1px solid #E2E0DA;background:#F7F7F4;position:sticky;top:0;z-index:10}
 .hd div{max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
 .hd .nm{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px;color:#16181D;text-decoration:none}
-.hd nav{display:flex;gap:24px;font-size:15px}
+.hd nav{display:flex;gap:24px;font-size:15px;flex-shrink:0}
+@media (max-width:440px){.hd nav{gap:18px}}
 .hd nav a{color:#44464D;text-decoration:none;padding:10px 0}.hd nav a:hover{color:#16181D}
 .hd nav a.on{color:#16181D;font-weight:600}
 main{max-width:1080px;margin:0 auto;padding:24px 24px 96px}
