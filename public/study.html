@@ -99,6 +99,11 @@ input[type=search]{width:100%;font-size:16px;border:1px solid #E2E0DA;background
 .toast .b{background:transparent;color:#fff;border-color:transparent;text-decoration:underline}
 footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#5A5C63}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.about{max-width:1080px;margin:0 auto;padding:0 24px 64px}
+.about div{max-width:760px;padding-top:28px;border-top:1px solid #E2E0DA;display:grid;gap:12px}
+.about h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px}
+.about h3{margin:8px 0 0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+.about p{margin:0;color:#33353B;font-size:16px;line-height:1.65}
 </style>
 </head>
 <body>
@@ -107,6 +112,13 @@ footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#
 <nav aria-label="Site"><a href="/">Projects</a><a href="/tools" class="on" aria-current="page">Tools</a><a href="/about">About</a></nav>
 </div></header>
 <main id="app" aria-live="polite"><p class="eye">Study · <a href="/sheets">Equation sheets</a></p><h1>Study sets</h1><p class="mut" style="margin-top:14px">Loading sets…</p></main>
+<section class="about" aria-label="About this tool"><div>
+<h2>About Study sets</h2>
+<h3>Features</h3>
+<p>Every set opens in three modes. Flashcards flip with a tap, move with a swipe or the arrow keys, and can be shuffled, and starring a card (S) builds a shorter deck of the ones I keep missing. Learn quizzes me in multiple-choice rounds, term to definition or the other way around, and tracks how well I know each card, with a mastery bar on every set. Match is a timed game: six terms and their definitions scattered as tiles to pair up, with my best time saved. Each set and mode has its own link, so I can jump straight into one.</p>
+<h3>Design decisions</h3>
+<p>I built it to replace Quizlet without ads or a paywall. There are no import or edit buttons on purpose: I send a set to Claude, and a small script adds it to the site’s repo, so the page is a read-only file with nothing to log into or break. Stars, progress and best times live in the browser’s own storage, so there are no accounts and no server, at the cost of progress not syncing between devices. It’s plain HTML and JavaScript with no framework, so it opens instantly on my phone.</p>
+</div></section>
 <footer>© 2026 Jared Mellinger</footer>
 <div id="layer"></div>
 

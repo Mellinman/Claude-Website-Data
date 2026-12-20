@@ -50,6 +50,11 @@ input[type=search]{width:100%;font-size:16px;border:1px solid #E2E0DA;background
 .b{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #E2E0DA;background:#fff;font-weight:500;display:inline-flex;align-items:center;gap:8px;color:#16181D;text-decoration:none}
 .b:hover{border-color:#B4410C;color:#16181D}.b.p{background:#B4410C;border-color:#B4410C;color:#fff}.b.p:hover{background:#7C2D12;color:#fff}
 footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#5A5C63}
+.about{max-width:1080px;margin:0 auto;padding:0 24px 64px}
+.about div{max-width:760px;padding-top:28px;border-top:1px solid #E2E0DA;display:grid;gap:12px}
+.about h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px}
+.about h3{margin:8px 0 0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+.about p{margin:0;color:#33353B;font-size:16px;line-height:1.65}
 </style>
 </head>
 <body>
@@ -58,6 +63,13 @@ footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#
 <nav aria-label="Site"><a href="/">Projects</a><a href="/tools" class="on" aria-current="page">Tools</a><a href="/about">About</a></nav>
 </div></header>
 <main id="app" aria-live="polite"><p class="eye">Study</p><h1>Equation sheets</h1><p class="mut" style="margin-top:14px">Loading…</p></main>
+<section class="about" aria-label="About this tool"><div>
+<h2>About Equation sheets</h2>
+<h3>Features</h3>
+<p>Sheets are grouped by class, and one search box looks through class names and sheet titles at once. PDFs open in a new tab, and image sheets open on their own page with a button for the full-size file. Each sheet shows when it was added and how big it is.</p>
+<h3>Design decisions</h3>
+<p>It works the same way as Study sets: there’s no upload button. A script adds each sheet to the site’s repo, shrinks big photos to 2,400 px so they load fast on a phone, refuses files over Cloudflare’s 25 MB limit, and updates the one list the page reads. With no database or uploads, there’s nothing to maintain, and every change is saved in git so it can be undone.</p>
+</div></section>
 <footer>© 2026 Jared Mellinger</footer>
 
 <script>

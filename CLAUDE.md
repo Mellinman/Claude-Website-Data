@@ -86,7 +86,7 @@ Pages are served without `.html` (`public/gokart.html` is `/gokart`, and `/gokar
 
 ## Tools page (/tools)
 
-`/tools` lists the site's non-project pages (Study sets, Equation sheets, UCLA dining) as cards, each with a label, a title, a one- or two-sentence purpose and "Open →". To add a future tool: build its page, then copy one `<a class="tool">` block in `public/tools.html` and set its `href`, label, title and description. In the new page's nav, mark Tools as current.
+`/tools` lists the site's non-project pages (Study sets, Equation sheets, UCLA dining) as cards, each with a label, a title, a one- or two-sentence purpose and "Open →". Each tool page ends with an "About <tool>" section (`<section class="about">`, after `</main>`) with a Features paragraph and a Design decisions paragraph; keep it accurate when the tool changes. To add a future tool: build its page, give it that section, then copy one `<a class="tool">` block in `public/tools.html` and set its `href`, label, title and description. In the new page's nav, mark Tools as current.
 
 ## Study sets (/study)
 
@@ -139,6 +139,7 @@ Details that help:
 
 ## Change log
 
+- 2026-12-20: Added "About" sections (features and design decisions) to the bottom of `/study`, `/sheets` and `/dining`.
 - 2026-12-20: `/dining` now opens on the current meal period, or dinner between meals.
 - 2026-12-20: Added a Tools tab to the nav on every page and `/tools` (tools.html) linking Study sets, Equation sheets and UCLA dining.
 - 2026-12-20: Added `/dining` (dining.html), styled like `/sheets`, reading `/api/dining` from the separate `deneve-menu` Worker.

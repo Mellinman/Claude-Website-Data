@@ -47,6 +47,11 @@ p{margin:0}
 .yes{display:inline-block;margin-left:8px;padding:0 7px;border-radius:6px;background:#F8E4D9;color:#9A370A;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;text-transform:uppercase;vertical-align:2px}
 .done{padding:clamp(24px,5vw,48px);border-radius:16px;background:#fff;border:1px solid #E2E0DA;margin-top:18px;display:grid;gap:10px}
 footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#5A5C63}
+.about{max-width:1080px;margin:0 auto;padding:0 24px 64px}
+.about div{max-width:760px;padding-top:28px;border-top:1px solid #E2E0DA;display:grid;gap:12px}
+.about h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px}
+.about h3{margin:8px 0 0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+.about p{margin:0;color:#33353B;font-size:16px;line-height:1.65}
 </style>
 </head>
 <body>
@@ -55,6 +60,13 @@ footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#
 <nav aria-label="Site"><a href="/">Projects</a><a href="/tools" class="on" aria-current="page">Tools</a><a href="/about">About</a></nav>
 </div></header>
 <main id="app" aria-live="polite"><p class="eye">UCLA dining</p><h1>Today’s mains</h1><p class="mut" style="margin-top:14px">Loading…</p></main>
+<section class="about" aria-label="About this tool"><div>
+<h2>About UCLA dining</h2>
+<h3>Features</h3>
+<p>It shows the main meat entrée at each UCLA dining hall (De Neve, Bruin Plate, Epicuria and Feast), plus just the special at Rendezvous and the daily special at Bruin Café. Vegetarian and vegan dishes are filtered out using UCLA’s own menu icons, and if a station has no meat dish it shows that station’s first two items, tagged veg, instead of going blank. At De Neve it also says whether the shrimp ceviche is on today. The page opens on the meal being served right now, or on dinner between meals, with tabs for the rest of the day. The same data drives a widget on my iPhone home screen.</p>
+<h3>Design decisions</h3>
+<p>UCLA’s menu site lists every station, side and dessert, which is a lot of scrolling for the one thing I’m deciding on. So a Cloudflare Worker reads UCLA’s menu pages every hour, keeps only the stations I care about, and publishes a small feed at /api/dining that both this page and the widget read. Doing the scraping on the server means that if UCLA changes its page, I fix one parser and nothing on my phone changes, and the widget downloads a few hundred bytes instead of a whole web page. The last good menu is kept, so a failed check never blanks the page, and it all runs on Cloudflare’s free tier.</p>
+</div></section>
 <footer>© 2026 Jared Mellinger · Menus from <a href="https://dining.ucla.edu/menus-at-a-glance/">dining.ucla.edu</a>, checked every hour</footer>
 
 <script>
