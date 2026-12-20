@@ -20,6 +20,7 @@ Jared builds and updates the site from Claude chats, not from his own computer. 
 | Zone `jaredmellinger.com` | DNS and routes for the domain | Live |
 | Pages project `jaredmellinger` | An **older** copy of the site (only 5 pages). The domain is still listed on it, but the Worker routes take over, so it serves nothing on jaredmellinger.com | **Stale.** Don't deploy to it or edit it |
 | Worker `gokart-media` / repo `Mellinman/gokart-media` | Older experiment for hosting go-kart media. The site doesn't use it: its media is in `public/gokart-media/` | Unused |
+| Worker `ucla-rooms` | Serves `/api/rooms` (zone route `jaredmellinger.com/api/rooms*`), KV namespace `ucla-rooms`, crons `* * * * *` and `13 9 * * *`. Source copy in `workers/ucla-rooms/` | **Live.** Deployed through the Cloudflare API, not by pushes |
 | Repo `Mellinman/pintpack-medi` | Older media repo for the Onewheel page | Unused by the site |
 
 The Worker's version list includes versions 8–10 from Dec 17, 2026, labeled "temp source view / temp test (not deployed)". They were never deployed and can be ignored.
@@ -46,10 +47,13 @@ public/
   sheets-data/sheets.json       The list of classes and sheets (edit only with tools/add_sheet.py)
   sheets/<class-id>/            The sheet files (PDFs and images)
   dining.html       /dining     UCLA dining hall mains today (linked from /tools, noindex)
+  rooms.html        /rooms      UCLA classrooms free right now (linked from /tools, noindex)
+  rooms-data/capacity.json      Registrar's 2021 classroom inventory (seats, room type), fallback seat counts
   404.html                      Shown for any URL that doesn't exist
   <project>-media/              Photos/videos for that project page
 tools/add_study_set.py          Adds a study set to public/study-data/sets.json (not served)
 tools/add_sheet.py              Adds an equation sheet to /sheets (not served)
+workers/ucla-rooms/worker.js    Copy of the separate ucla-rooms Worker behind /api/rooms (not served, not auto-deployed)
 wrangler.jsonc                  Cloudflare deploy settings (read its comments)
 README.md                       Human-readable version of these notes
 ```
@@ -59,7 +63,7 @@ Pages are served without `.html` (`public/gokart.html` is `/gokart`, and `/gokar
 ### Where to find things
 
 - **Homepage project cards:** `public/index.html`, inside `<section aria-label="Projects" class="s11">`. Each card is one `<a class="card-link" href="/page">` holding a cover image (or the go-kart's autoplay video), a "Project" label, a title, a one-line summary, three stat chips (`<span class="s16">`) and "Read more →". Card order on the page follows the order in the HTML.
-- **Name, nav and footer:** repeated at the top and bottom of **every** page. The nav has three links, Projects (`/`), Tools (`/tools`) and About (`/about`). Changing them means editing every HTML file. On `index.html`, `about.html` and `onewheel.html` the current page's link uses the bold class (`.s4` or `.s5`, check the file); on the other pages it gets `class="on" aria-current="page"`. Study, Sheets and Dining mark Tools as current.
+- **Name, nav and footer:** repeated at the top and bottom of **every** page. The nav has three links, Projects (`/`), Tools (`/tools`) and About (`/about`). Changing them means editing every HTML file. On `index.html`, `about.html` and `onewheel.html` the current page's link uses the bold class (`.s4` or `.s5`, check the file); on the other pages it gets `class="on" aria-current="page"`. Study, Sheets, Dining and Rooms mark Tools as current.
 - **Contact / LinkedIn:** `public/about.html`.
 - **Images and video:** `public/<project>-media/`. Videos are `.mp4` with a `-poster.jpg` still beside them.
 - **Fonts:** Google Fonts (Inter for body text, Space Grotesk for headings, IBM Plex Mono for labels), linked in each page's `<head>`.
@@ -86,7 +90,7 @@ Pages are served without `.html` (`public/gokart.html` is `/gokart`, and `/gokar
 
 ## Tools page (/tools)
 
-`/tools` lists the site's non-project pages (Study sets, Equation sheets, UCLA dining) as cards, each with a label, a title, a one- or two-sentence purpose and "Open →". Each tool page ends with an "About <tool>" section (`<section class="about">`, after `</main>`) with a Features paragraph and a Design decisions paragraph; keep it accurate when the tool changes. To add a future tool: build its page, give it that section, then copy one `<div class="tool">` block in `public/tools.html` and set its link (`<h2><a href>`), label, title and description. Descriptions show as one line ending in "…" and expand when tapped; tapping anywhere else on the card opens the tool. In the new page's nav, mark Tools as current.
+`/tools` lists the site's non-project pages (UCLA dining, Open classrooms, Study sets, Equation sheets) as cards, each with a label, a title, a one- or two-sentence purpose and "Open →". Each tool page ends with an "About <tool>" section (`<section class="about">`, after `</main>`) with a Features paragraph and a Design decisions paragraph; keep it accurate when the tool changes. To add a future tool: build its page, give it that section, then copy one `<div class="tool">` block in `public/tools.html` and set its link (`<h2><a href>`), label, title and description. Descriptions show as one line ending in "…" and expand when tapped; tapping anywhere else on the card opens the tool. In the new page's nav, mark Tools as current.
 
 ## Study sets (/study)
 
@@ -119,6 +123,17 @@ Pages are served without `.html` (`public/gokart.html` is `/gokart`, and `/gokar
 - **Late night = food trucks only.** Jared doesn't want the halls' late-night menus, so the page skips them and its Late night tab lists which trucks are at Sproul and at Rieber for the 9 p.m.–midnight slot. The Worker reads them from the two tables (one `<h3>` per location) on https://dining.ucla.edu/meal-swipe-exchange/ and puts today's row in `trucks` in the feed. Debug at `https://deneve-menu.jaredmellinger00.workers.dev/?debug=trucks`.
 - JSON shape: `{date, updated, places:{<id>:{id,name,special,meals:{<meal>:[{station,dish,veg?,watch?,missing?}]}}}, trucks:{date, lateTime, locations:{Sproul|Rieber:{posted, late:[names], slots:[{time,trucks}]}}}}`. `?hall=<id>` returns one place. Debug a hall's full parse at `https://deneve-menu.jaredmellinger00.workers.dev/?debug=<id>`.
 
+## UCLA open rooms (/rooms and /api/rooms)
+
+`/rooms` lists UCLA classrooms with no class scheduled at a chosen time (now by default), how long each stays free, and filters for building, size (seats), "free for at least", sort (free longest, building, biggest, smallest) and "Classrooms only" (the 190 general-assignment rooms). Each room shows UCLA's photo; tapping it shows that day's schedule, seating and AV tags, a link to UCLA's room page and Apple Maps directions.
+
+- The page is `public/rooms.html`; all the free/busy math runs in the browser. Quarter dates and holidays are in `TERMS` near the top of its script. Seat counts fall back to `public/rooms-data/capacity.json` (Registrar inventory, Oct 2021) when UCLA's classroom pages lack one.
+- Data comes from `/api/rooms`, served by the separate Worker **`ucla-rooms`** (not deployed by pushes to this repo; `workers/ucla-rooms/worker.js` is a copy, keep it in sync). It crawls the public Schedule of Classes (sa.ucla.edu/ro/Public/SOC): every subject, then course pages (CourseTitlesView for page 2+), then each course's sections (GetCourseSummary), then each lecture's discussions. Each section row gives days, time and room. It also reads https://dts.ucla.edu/classroom-search once per crawl for each classroom's photo URL, seats, seating type, AV display and laptop inputs. Photos are shown from UCLA's site with a credit.
+- **Crawls once per quarter.** The 1:13 am (09:13 UTC) cron checks `TERMS` in the Worker and starts a crawl when the next quarter (from 7 days before instruction) hasn't been built yet. The every-minute cron works the queue 25 fetches at a time, so a crawl takes a few hours, with one KV write per minute (free plan: 1,000 writes a day). The last finished crawl stays live; a crawl with under 20 rooms is not published. **Add next year's quarters to `TERMS` in both the Worker and rooms.html each summer**; past the last row it stops crawling.
+- Progress: `https://jaredmellinger.com/api/rooms?status=1`. Debugging, manual steps and restarts need `key=` matching the Worker's `KICK_KEY` variable (Cloudflare, Workers, ucla-rooms, Settings, Variables): `?kick=1&key=…` (add `&term=27S` to pick a quarter), `?step=1&key=…`, `?debug=dts&key=…`, `?debug=<SOC path>&parse=home|models|sections&key=…` or `&grep=text`.
+- To change the Worker: edit `workers/ucla-rooms/worker.js`, then upload it with the Cloudflare API (PUT `/accounts/{account}/workers/scripts/ucla-rooms` as an ES module with bindings `ROOMS` = KV namespace `ucla-rooms` and plain-text `KICK_KEY`; reuse the current key value from the dashboard). GET `.../scripts/ucla-rooms/content/v2` returns the deployed source as multipart.
+- JSON shape: `{term, built, crawlMinutes, requests, errors, rooms:{"Boelter Hall 5249":[[day 0-6, startMin, endMin, "COM SCI 35L Lec 1"],...]}, details:{"boelter 5249":{name,url,img,seats,type,av,inputs,feat[]}}}`. Details are keyed by the first word of the building plus the room number, lowercase.
+
 ## Adding a new project
 
 To add a project, make a new branch in the Claude-Website-Data repo. Copy an existing page like `public/amradio.html` to `public/yourproject.html` and rewrite the text. Put its photos in a new `public/yourproject-media/` folder and point the `<img>` tags at `/yourproject-media/photo.jpg`. Then add a card for it to the projects grid in `public/index.html`, copying one of the existing `<a class="card-link">` blocks.
@@ -139,6 +154,8 @@ Details that help:
 - Local preview, if a machine has Node: `npx wrangler dev` serves the site at http://localhost:8787.
 
 ## Change log
+
+- 2026-12-20: Added `/rooms` (open classrooms) with building and size filters, sorting, UCLA room photos and details, its card on `/tools`, and the `ucla-rooms` Worker behind `/api/rooms` (crawls the Schedule of Classes once a quarter).
 
 - 2026-12-20: `/dining` condensed to one line per hall (top 3 dishes, tap for stations), tabs Breakfast, Lunch, Dinner, LN (widget uses B, L, D, LN), dropped the "UCLA dining" eyebrow.
 - 2026-12-20: `/tools`: UCLA dining first; descriptions collapse to one line and expand on tap.

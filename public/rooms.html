@@ -1,0 +1,252 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open classrooms · Jared Mellinger</title>
+<meta name="description" content="UCLA classrooms with no class scheduled right now.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<!--
+  UCLA open classrooms. Read-only: the data comes from /api/rooms, which the separate
+  Cloudflare Worker "ucla-rooms" serves (it crawls the Schedule of Classes once a quarter).
+  Its source is copied in workers/ucla-rooms/worker.js (see CLAUDE.md, "UCLA open rooms").
+  Quarter dates are in TERMS below; update them each year.
+-->
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#F7F7F4;color:#16181D;font-family:Inter,system-ui,-apple-system,sans-serif;font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%;overflow-x:clip}
+a{color:#B4410C}a:hover{color:#7C2D12}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #B4410C;outline-offset:2px}
+.hd{border-bottom:1px solid #E2E0DA;background:#F7F7F4;position:sticky;top:0;z-index:10}
+.hd div{max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.hd .nm{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px;color:#16181D;text-decoration:none}
+.hd nav{display:flex;gap:24px;font-size:15px;flex-shrink:0}
+@media (max-width:440px){.hd nav{gap:18px}}
+.hd nav a{color:#44464D;text-decoration:none;padding:10px 0}.hd nav a:hover{color:#16181D}
+.hd nav a.on{color:#16181D;font-weight:600}
+main{max-width:1080px;margin:0 auto;padding:24px 24px 96px}
+h1{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em}
+p{margin:0}
+.mut{color:#5A5C63}.sm{font-size:14px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;align-items:center}
+.tab{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-weight:500;font-size:15px;cursor:pointer}
+.tab:hover{border-color:#B4410C}
+.tab[aria-pressed=true]{background:#B4410C;border-color:#B4410C;color:#fff}
+.fld{min-height:40px;padding:0 12px;border-radius:10px;border:1px solid #E2E0DA;background:#fff;font-size:15px}
+.fld.q{flex:1 1 220px}
+.chk{display:inline-flex;gap:8px;align-items:center;min-height:40px;padding:0 6px;font-size:15px;color:#33353B;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:#B4410C}
+.cap{flex:0 0 auto;font-family:'IBM Plex Mono',monospace;font-size:12px;color:#5A5C63;white-space:nowrap}
+.th{flex:0 0 auto;width:56px;height:42px;border-radius:8px;object-fit:cover;background:#EEECE6;align-self:center}
+.th.none{display:inline-block}
+.rm .ln{align-items:center}
+.det{margin-top:12px;display:grid;gap:10px}
+.ph{width:100%;max-width:520px;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:#EEECE6}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:2px 9px;border-radius:999px;background:#F3F1EC;border:1px solid #E2E0DA;font-size:13px;color:#33353B}
+.lk{display:flex;flex-wrap:wrap;gap:16px;font-size:15px;font-weight:500}
+.rm .bn{display:block;font-size:13px;color:#5A5C63;font-weight:400;margin-top:-2px}
+.note{margin-top:18px;padding:12px 16px;border-radius:12px;background:#F8E4D9;color:#7C2D12;font-size:15px}
+.sum{margin-top:18px;font-size:15px;color:#44464D}
+.bld{margin-top:18px;border:1px solid #E2E0DA;border-radius:12px;background:#fff;overflow:hidden}
+.bh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 18px;border-bottom:1px solid #E2E0DA;background:#FBFAF7}
+.bh h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px}
+.ct{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:#5A5C63;white-space:nowrap}
+.rm{display:block;width:100%;text-align:left;border:0;border-top:1px solid #E2E0DA;background:none;padding:11px 18px;cursor:pointer}
+.bh+.rm{border-top:0}
+.rm:hover{background:#FBFAF7}
+.rm .ln{display:flex;gap:12px;align-items:baseline}
+.rm .no{flex:0 1 auto;font-weight:600;min-width:76px;max-width:36%;line-height:1.3}
+.rm .un{min-width:45%}
+.rm .un{flex:1;color:#33353B;font-size:15px}
+.rm .un b{color:#2F5E28;font-weight:600}
+.rm .un.busy b{color:#9A370A}
+.sch{display:none;margin-top:8px;font-size:14px;color:#44464D}
+.rm[aria-expanded=true] .sch{display:block}
+.sch .ev{display:flex;gap:12px;padding:2px 0}
+.sch .t{font-family:'IBM Plex Mono',monospace;font-size:13px;min-width:118px;color:#5A5C63}
+.sch .cur{color:#9A370A;font-weight:600}
+.more{margin-top:10px}
+footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#5A5C63}
+.about{max-width:1080px;margin:0 auto;padding:0 24px 64px}
+.about div{max-width:760px;padding-top:28px;border-top:1px solid #E2E0DA;display:grid;gap:12px}
+.about h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px}
+.about h3{margin:8px 0 0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+.about p{margin:0;color:#33353B;font-size:16px;line-height:1.65}
+</style>
+</head>
+<body>
+<header class="hd"><div>
+<a href="/" class="nm">Jared Mellinger</a>
+<nav aria-label="Site"><a href="/">Projects</a><a href="/tools" class="on" aria-current="page">Tools</a><a href="/about">About</a></nav>
+</div></header>
+<main>
+<h1>Open classrooms</h1>
+<p class="mut" style="margin-top:10px">Rooms with no class scheduled, from UCLA’s Schedule of Classes.</p>
+<div class="ctl" role="group" aria-label="When">
+<button class="tab" id="now" aria-pressed="true">Now</button>
+<select class="fld" id="day" aria-label="Day"><option value="1">Mon</option><option value="2">Tue</option><option value="3">Wed</option><option value="4">Thu</option><option value="5">Fri</option><option value="6">Sat</option><option value="0">Sun</option></select>
+<input class="fld" id="time" type="time" step="900" aria-label="Time">
+<select class="fld" id="need" aria-label="Free for at least"><option value="0">Free now</option><option value="30">for 30 min+</option><option value="60" selected>for 1 hr+</option><option value="120">for 2 hr+</option><option value="180">for 3 hr+</option></select>
+</div>
+<div class="ctl" role="group" aria-label="Filters">
+<select class="fld" id="bld" aria-label="Building"><option value="">All buildings</option></select>
+<select class="fld" id="size" aria-label="Room size"><option value="0-9999">Any size</option><option value="0-30">Up to 30 seats</option><option value="31-60">31–60 seats</option><option value="61-120">61–120 seats</option><option value="121-250">121–250 seats</option><option value="251-9999">250+ seats</option></select>
+<select class="fld" id="sort" aria-label="Sort by"><option value="free">Sort: free longest</option><option value="bld">Sort: building</option><option value="big">Sort: biggest first</option><option value="small">Sort: smallest first</option></select>
+<label class="chk"><input type="checkbox" id="ga" checked> Classrooms only</label>
+</div>
+<div class="ctl"><input class="fld q" id="q" type="search" placeholder="Room number or name (e.g. 5249)" aria-label="Search rooms"></div>
+<div id="out" aria-live="polite"><p class="mut" style="margin-top:18px">Loading…</p></div>
+</main>
+<section class="about" aria-label="About this tool"><div>
+<h2>About open classrooms</h2>
+<h3>Features</h3>
+<p>It lists every UCLA room that has classes scheduled this quarter and shows which ones have nothing in them right now, grouped by building, with how long each stays free (“free until 2 pm” or “free rest of day”). Pick another day and time to plan ahead, set how long you need the room for, and filter by building and by size (seat counts come from the Registrar’s classroom inventory). Sort by how long rooms stay free, by building, or by size, biggest or smallest first. “Classrooms only” limits the list to UCLA’s 190 general-assignment classrooms and hides department labs and offices. Each classroom shows a photo; tap it to see its whole schedule for that day, a bigger photo, the seating (fixed, movable tables), the screens and laptop hookups, a link to UCLA’s page for the room and walking directions. It knows UCLA’s quarter dates and holidays, so on breaks and holidays it says every room is class-free instead of pretending the weekly schedule applies.</p>
+<h3>Design decisions</h3>
+<p>UCLA doesn’t publish a room calendar, but the public Schedule of Classes lists the days, time and room of every lecture and discussion, so the room schedule can be rebuilt from it. Once a quarter, about a week before classes start, a Cloudflare Worker crawls the whole schedule (every subject, course and section) at a couple dozen requests a minute so it stays on the free tier and never hammers the Registrar, reads UCLA’s classroom list for each room’s photo, seat count and equipment, and publishes one compact file of room → weekly meetings at /api/rooms. All the “is it free” math happens on the phone, so changing the time or filter is instant and the server only has to serve one cached file. The last complete crawl is kept, so a failed crawl never blanks the page. It only knows about scheduled classes: review sessions, exams and events booked separately won’t show, and some rooms may be locked.</p>
+</div></section>
+<footer>© 2026 Jared Mellinger · Schedules from the <a href="https://sa.ucla.edu/ro/Public/SOC">UCLA Schedule of Classes</a>, rebuilt each quarter</footer>
+
+<script>
+{
+// Instruction periods (classes meet) and holidays, Pacific dates. Update yearly from registrar.ucla.edu/calendars.
+const TERMS=[
+ {name:'Winter 2027',from:'2027-01-04',to:'2027-03-12',off:['2027-01-18','2027-02-15']},
+ {name:'Spring 2027',from:'2027-03-29',to:'2027-06-04',off:['2027-03-26','2027-05-31']},
+];
+const $=id=>document.getElementById(id);
+const out=$('out'),dayEl=$('day'),timeEl=$('time'),needEl=$('need'),qEl=$('q'),nowEl=$('now'),
+ bldEl=$('bld'),sizeEl=$('size'),sortEl=$('sort'),gaEl=$('ga');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const termName=t=>{const m=/^(\d\d)([WSF1])$/.exec(t||'');return m?({W:'Winter',S:'Spring',F:'Fall','1':'Summer'}[m[2]])+' 20'+m[1]:(t||'')};
+const DN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+let ROOMS=null,D=null,live=true,open=new Set(),showAll=false;
+
+// Filters survive a reload (this browser only).
+const SAVE='rooms.filters.v1';
+try{const f=JSON.parse(localStorage.getItem(SAVE)||'{}');
+ if(f.size)sizeEl.value=f.size;if(f.sort)sortEl.value=f.sort;if(f.need)needEl.value=f.need;if(f.ga===false)gaEl.checked=false;bldEl.dataset.want=f.bld||''}catch{}
+const save=()=>{try{localStorage.setItem(SAVE,JSON.stringify({bld:bldEl.value,size:sizeEl.value,sort:sortEl.value,need:needEl.value,ga:gaEl.checked}))}catch{}};
+
+function la(){ // current Pacific day, minutes and date
+ const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',weekday:'short',hour:'numeric',minute:'numeric',hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(x=>[x.type,x.value]));
+ return {day:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(p.weekday),min:(+p.hour)*60+(+p.minute),date:`${p.year}-${p.month}-${p.day}`};
+}
+const fmt=m=>{m=Math.round(m);const h=Math.floor(m/60)%24,mm=m%60,ap=h<12?'am':'pm',hh=h%12||12;return hh+(mm?':'+String(mm).padStart(2,'0'):'')+' '+ap};
+const dur=m=>m>=60?(Math.floor(m/60)+' hr'+(m%60?' '+m%60+' min':'')):m+' min';
+// Match "Slichter 2834" to "Slichter Hall 2834", "Physics and Astronomy Building" to "Physics and Astronomy Bldg", etc.
+const norm=s=>{const w=s.trim().split(/\s+/);return (w[0]+' '+w[w.length-1]).toLowerCase()}; // same as roomKey in the Worker
+
+// One list of rooms: every room with classes, plus classrooms from the inventory that have none (free all day).
+function build(){
+ const caps={},det=D.details||{};
+ for(const [k,v] of Object.entries(ROOMS.rooms))caps[norm(k)]={name:k,seats:v[0],type:v[1]};
+ // Rooms on UCLA's classroom pages that the 2021 inventory doesn't have
+ for(const [k,v] of Object.entries(det))if(!caps[k]&&v.seats)caps[k]={name:v.name,seats:v.seats,type:v.type||'Classroom'};
+ for(const [k,c] of Object.entries(caps))if(det[k]&&det[k].seats)c.seats=det[k].seats; // newer seat counts win
+ const list=[],used=new Set();
+ for(const [loc,meets] of Object.entries(D.rooms)){
+  const i=loc.lastIndexOf(' ');if(i<0)continue;
+  const r=loc.slice(i+1);if(!/\d/.test(r))continue;
+  const c=caps[norm(loc)];if(c)used.add(norm(loc));
+  list.push({loc,b:c?c.name.slice(0,c.name.lastIndexOf(' ')):loc.slice(0,i),r,meets,seats:c?c.seats:null,type:c?c.type:null,d:det[norm(loc)]||null});
+ }
+ for(const [k,c] of Object.entries(caps))if(!used.has(k)){const i=c.name.lastIndexOf(' ');list.push({loc:c.name,b:c.name.slice(0,i),r:c.name.slice(i+1),meets:[],seats:c.seats,type:c.type,d:det[k]||null})}
+ return list;
+}
+let LIST=[];
+
+function fillBuildings(){
+ const ga=gaEl.checked,want=bldEl.value||bldEl.dataset.want||'';
+ const names=[...new Set(LIST.filter(x=>!ga||x.seats).map(x=>x.b))].sort();
+ bldEl.innerHTML='<option value="">All buildings</option>'+names.map(n=>`<option${n===want?' selected':''}>${esc(n)}</option>`).join('');
+ bldEl.dataset.want='';
+}
+
+function setNow(){const n=la();dayEl.value=n.day;timeEl.value=String(Math.floor(n.min/60)).padStart(2,'0')+':'+String(n.min%60).padStart(2,'0')}
+function when(){if(live)setNow();const [h,m]=(timeEl.value||'12:00').split(':');return {day:+dayEl.value,min:+h*60+ +m}}
+
+function row(x,w,showB){
+ const st=x.cur?`<b>In use</b> until ${fmt(x.cur[2])} · ${esc(x.cur[3])}`:(x.next?`<b>Free</b> until ${fmt(x.until)} (${dur(x.until-w.min)})`:`<b>Free</b> rest of day`);
+ const sch=x.today.length?x.today.slice().sort((a,b)=>a[1]-b[1]).map(m=>`<div class="ev"><span class="t${m===x.cur?' cur':''}">${fmt(m[1])}–${fmt(m[2])}</span><span>${esc(m[3])}</span></div>`).join(''):'<div class="ev">No classes this day.</div>';
+ const cap=x.seats?`${x.seats} seats`:'';
+ const d=x.d,isOpen=open.has(x.loc);
+ const thumb=d&&d.img?`<img class="th" src="${esc(d.img)}" alt="" loading="lazy" decoding="async">`:'<span class="th none" aria-hidden="true"></span>';
+ const chips=d?[d.type,d.av,d.inputs&&('Plugs: '+d.inputs),...(d.feat||[])].filter(Boolean).map(t=>`<span class="chip">${esc(t)}</span>`).join(''):'';
+ const maps='https://maps.apple.com/?q='+encodeURIComponent(x.b+', UCLA, Los Angeles');
+ const more=`<div class="det">${d&&d.img?`<img class="ph" src="${esc(d.img)}" alt="Photo of ${esc(x.loc)}" loading="lazy">`:''}${chips?`<div class="chips">${chips}</div>`:''}<div class="lk">${d?`<a href="${esc(d.url)}" target="_blank" rel="noopener">UCLA room page ↗</a>`:''}<a href="${maps}" target="_blank" rel="noopener">Directions ↗</a></div>${d&&d.img?'<p class="mut sm">Photo: UCLA Digital &amp; Technology Solutions</p>':''}</div>`;
+ return `<div class="rm" data-k="${esc(x.loc)}" role="button" tabindex="0" aria-expanded="${isOpen}"><div class="ln">${thumb}<span class="no">${esc(x.r)}${showB?`<span class="bn">${esc(x.b)}</span>`:''}${cap?`<span class="bn">${cap}</span>`:''}</span><span class="un${x.cur?' busy':''}">${st}</span></div><div class="sch">${x.seats?`<div class="mut">${esc(x.type||'Room')}, ${x.seats} seats</div>`:''}${sch}${more}</div></div>`;
+}
+
+function render(){
+ if(!D)return;
+ const w=when(),need=+needEl.value,q=qEl.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+ const [lo,hi]=sizeEl.value.split('-').map(Number),anySize=lo===0&&hi===9999,bld=bldEl.value,ga=gaEl.checked,sort=sortEl.value;
+ let html='';
+ if(live){
+  const n=la(),t=TERMS.find(t=>n.date>=t.from&&n.date<=t.to);
+  if(!t)html+=`<p class="note">No classes are in session today (break or finals). Every room is class-free; below is the regular weekly schedule for planning.</p>`;
+  else if(t.off.includes(n.date))html+=`<p class="note">Today is a university holiday, so no classes meet. Below is the regular weekly schedule.</p>`;
+ }
+ const shown=[];let total=0,free=0;
+ for(const x of LIST){
+  if(ga&&!x.seats)continue;
+  if(bld&&x.b!==bld)continue;
+  if(!anySize&&!(x.seats&&x.seats>=lo&&x.seats<=hi))continue;
+  if(q.length&&!q.every(t=>x.loc.toLowerCase().includes(t)))continue;
+  total++;
+  const today=x.meets.filter(m=>m[0]===w.day);
+  const cur=today.find(m=>m[1]<=w.min&&w.min<m[2]);
+  const next=today.filter(m=>m[1]>w.min).sort((a,b)=>a[1]-b[1])[0];
+  const until=cur?null:(next?next[1]:24*60);
+  const ok=!cur&&(until-w.min)>=need;
+  if(ok)free++;
+  if(ok||showAll)shown.push(Object.assign({},x,{today,cur,next,until,ok}));
+ }
+ const filt=[bld,anySize?'':sizeEl.selectedOptions[0].text.toLowerCase()].filter(Boolean).join(', ');
+ html+=`<p class="sum">${free} of ${total} rooms free ${live?'now':`${DN[w.day]} at ${fmt(w.min)}`}${need?` for ${dur(need)}+`:''}${filt?` (${esc(filt)})`:''}. <a href="#" id="tog">${showAll?'Hide busy rooms':'Show busy rooms too'}</a></p>`;
+ if(!shown.length)html+=`<p class="mut" style="margin-top:14px">Nothing matches. Try a shorter time, another size or another building.</p>`;
+ const num=(a,b)=>a.r.localeCompare(b.r,undefined,{numeric:true});
+ const byFree=(a,b)=>(b.ok-a.ok)||((b.until??0)-(a.until??0))||num(a,b);
+ if(sort==='big'||sort==='small'){
+  // One flat list across buildings, by seats; rooms with unknown size last.
+  const s=sort==='big'?-1:1;
+  shown.sort((a,b)=>(b.ok-a.ok)||((a.seats==null)-(b.seats==null))||s*((a.seats||0)-(b.seats||0))||a.b.localeCompare(b.b)||num(a,b));
+  html+=`<section class="bld"><div class="bh"><h2>${sort==='big'?'Biggest first':'Smallest first'}</h2><span class="ct">${shown.filter(x=>x.ok).length} free</span></div>${shown.map(x=>row(x,w,true)).join('')}</section>`;
+ }else{
+  const g={};for(const x of shown)(g[x.b]||=[]).push(x);
+  const names=Object.keys(g).sort(sort==='bld'?(a,b)=>a.localeCompare(b):(a,b)=>g[b].filter(x=>x.ok).length-g[a].filter(x=>x.ok).length||a.localeCompare(b));
+  for(const b of names){
+   const rs=g[b].sort(sort==='bld'?(a,b)=>num(a,b):byFree);
+   html+=`<section class="bld"><div class="bh"><h2>${esc(b)}</h2><span class="ct">${rs.filter(x=>x.ok).length} free</span></div>${rs.map(x=>row(x,w,false)).join('')}</section>`;
+  }
+ }
+ html+=`<p class="mut sm" style="margin-top:18px">${esc(termName(D.term))} schedule, rebuilt ${new Date(D.built).toLocaleString('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}. Photos, seats and equipment from UCLA’s classroom pages and the Registrar’s inventory. Only scheduled classes are counted.</p>`;
+ out.innerHTML=html;
+}
+
+out.addEventListener('click',e=>{
+ if(e.target.id==='tog'){e.preventDefault();showAll=!showAll;render();return}
+ if(e.target.closest('a'))return;
+ const b=e.target.closest('.rm');if(!b)return;
+ const k=b.dataset.k;open.has(k)?open.delete(k):open.add(k);b.setAttribute('aria-expanded',open.has(k));
+});
+out.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('rm')){e.preventDefault();e.target.click()}});
+nowEl.onclick=()=>{live=true;nowEl.setAttribute('aria-pressed','true');render()};
+const custom=()=>{live=false;nowEl.setAttribute('aria-pressed','false');render()};
+dayEl.onchange=custom;timeEl.onchange=custom;timeEl.oninput=custom;
+for(const el of [needEl,sizeEl,sortEl,bldEl])el.onchange=()=>{save();render()};
+gaEl.onchange=()=>{fillBuildings();save();render()};
+qEl.oninput=render;
+setInterval(()=>{if(live)render()},60000);
+setNow();
+Promise.all([fetch('/api/rooms').then(r=>r.json()),fetch('/rooms-data/capacity.json').then(r=>r.json())]).then(([d,c])=>{
+ ROOMS=c;
+ if(!d.rooms){out.innerHTML='<p class="mut" style="margin-top:18px">The room schedule is still being built. Check back in a few hours.</p>';return}
+ D=d;LIST=build();fillBuildings();render();
+}).catch(()=>{out.innerHTML='<p class="mut" style="margin-top:18px">Couldn’t load the room schedule. Try again in a minute.</p>'});
+}
+</script>
+</body></html>
