@@ -119,7 +119,7 @@ function row(name,items,detail,empty){
   return `<button class="hall" type="button" aria-expanded="false"><span class="ln"><span class="nm">${esc(name)}</span><span class="ds${items.length?'':' no'}">${esc(txt)}</span></span>`+
     (detail.length?`<span class="more">${detail.map(([k,v])=>`<span><b>${esc(k)}</b>${esc(v)}</span>`).join('')}</span>`:'')+`</button>`;
 }
-const ABBR={breakfast:'B',brunch:'Br',lunch:'L',dinner:'D','late night':'LN'};
+const ABBR={'late night':'LN'}; // full names on the site except Late night
 const HOURS={breakfast:'7–10 a.m.',brunch:'9:30 a.m.–2 p.m.',lunch:'11 a.m.–2 p.m.',dinner:'5–9 p.m.','late night':'9 p.m.–midnight'};
 function periodLine(){
   const live=pick(served())===meal&&(()=>{const h=laHour();return h>=7&&h<10||h>=11&&h<14||h>=17&&h<24})();

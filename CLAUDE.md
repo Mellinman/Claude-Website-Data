@@ -140,7 +140,7 @@ Details that help:
 
 ## Change log
 
-- 2026-12-20: `/dining` condensed to one line per hall (top 3 dishes, tap for stations), tabs abbreviated B, L, D, LN (Br for brunch), shows the meal period and its hours with "Serving now", dropped the "UCLA dining" eyebrow.
+- 2026-12-20: `/dining` condensed to one line per hall (top 3 dishes, tap for stations), tabs Breakfast, Lunch, Dinner, LN (widget uses B, L, D, LN), shows the meal period and its hours with "Serving now", dropped the "UCLA dining" eyebrow.
 - 2026-12-20: `/tools`: UCLA dining first; descriptions collapse to one line and expand on tap.
 - 2026-12-20: Header nav no longer overflows on phones (nav `flex-shrink:0`, 18px gap under 440px wide, on every page and onewheel.css). Removed the duplicate "Tools" eyebrow on /tools.
 - 2026-12-20: `/dining` Late night tab now lists the food trucks at Sproul and Rieber instead of hall menus.
