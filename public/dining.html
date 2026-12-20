@@ -23,6 +23,7 @@ button{font:inherit;color:inherit}
 .hd .nm{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px;color:#16181D;text-decoration:none}
 .hd nav{display:flex;gap:24px;font-size:15px}
 .hd nav a{color:#44464D;text-decoration:none;padding:10px 0}.hd nav a:hover{color:#16181D}
+.hd nav a.on{color:#16181D;font-weight:600}
 main{max-width:1080px;margin:0 auto;padding:24px 24px 96px}
 .eye{margin:0;font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
 h1{margin:8px 0 0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;overflow-wrap:anywhere}
@@ -51,7 +52,7 @@ footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#
 <body>
 <header class="hd"><div>
 <a href="/" class="nm">Jared Mellinger</a>
-<nav aria-label="Site"><a href="/">Projects</a><a href="/about">About</a></nav>
+<nav aria-label="Site"><a href="/">Projects</a><a href="/tools" class="on" aria-current="page">Tools</a><a href="/about">About</a></nav>
 </div></header>
 <main id="app" aria-live="polite"><p class="eye">UCLA dining</p><h1>Today’s mains</h1><p class="mut" style="margin-top:14px">Loading…</p></main>
 <footer>© 2026 Jared Mellinger · Menus from <a href="https://dining.ucla.edu/menus-at-a-glance/">dining.ucla.edu</a>, checked every hour</footer>
@@ -66,10 +67,16 @@ const cap=s=>s.replace(/\b\w/g,c=>c.toUpperCase());
 let D=null,meal=null;
 
 const served=()=>MEALS.filter(m=>ORDER.some(id=>{const p=D.places[id];return p&&p.meals&&(p.meals[m]||[]).some(r=>r.dish)}));
+// Open on the meal being served right now (UCLA time). Between meals, open on dinner.
+// Periods follow UCLA's residential hours: breakfast 7–10, lunch 11–2, dinner 5–9, extended dinner 10–midnight.
+function laHour(){
+  const p=new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',hour:'numeric',minute:'numeric',hourCycle:'h23'}).formatToParts(new Date());
+  const g=t=>+p.find(x=>x.type===t).value;return g('hour')+g('minute')/60;
+}
 function pick(list){
-  const h=new Date().getHours()+new Date().getMinutes()/60;
-  const pref=h<10.5?['breakfast','brunch','lunch']:h<16?['lunch','brunch','dinner']:h<21.5?['dinner','extended dinner']:['late night','extended dinner','dinner'];
-  return pref.find(m=>list.includes(m))||list[0]||null;
+  const h=laHour();
+  const now=h>=7&&h<10?['breakfast','brunch']:h>=11&&h<14?['lunch','brunch']:h>=17&&h<21?['dinner']:h>=22?['extended dinner','late night']:[];
+  return now.find(m=>list.includes(m))||(list.includes('dinner')?'dinner':list[list.length-1])||null;
 }
 function card(p){
   const rows=(meal&&p.meals&&p.meals[meal]?p.meals[meal]:[]).filter(r=>r.dish||!p.special);

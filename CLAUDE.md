@@ -39,12 +39,13 @@ public/
   spline.html       /spline     7075 driveshaft spline torque test for UCLA Baja
   amradio.html      /amradio    Hand-built AM radio receiver
   metalwork.html    /metalwork  Metal and woodworking gallery (11 builds)
-  study.html        /study      Study sets: flashcards, Learn, Match (not linked in the nav, noindex)
+  tools.html        /tools      Tools: cards linking the non-project pages below (in the nav)
+  study.html        /study      Study sets: flashcards, Learn, Match (linked from /tools, noindex)
   study-data/sets.json          The study sets that /study shows (edit only with tools/add_study_set.py)
-  sheets.html       /sheets     Equation sheets by class (not linked in the nav, noindex)
+  sheets.html       /sheets     Equation sheets by class (linked from /tools, noindex)
   sheets-data/sheets.json       The list of classes and sheets (edit only with tools/add_sheet.py)
   sheets/<class-id>/            The sheet files (PDFs and images)
-  dining.html       /dining     UCLA dining hall mains today (not linked in the nav, noindex)
+  dining.html       /dining     UCLA dining hall mains today (linked from /tools, noindex)
   404.html                      Shown for any URL that doesn't exist
   <project>-media/              Photos/videos for that project page
 tools/add_study_set.py          Adds a study set to public/study-data/sets.json (not served)
@@ -58,7 +59,7 @@ Pages are served without `.html` (`public/gokart.html` is `/gokart`, and `/gokar
 ### Where to find things
 
 - **Homepage project cards:** `public/index.html`, inside `<section aria-label="Projects" class="s11">`. Each card is one `<a class="card-link" href="/page">` holding a cover image (or the go-kart's autoplay video), a "Project" label, a title, a one-line summary, three stat chips (`<span class="s16">`) and "Read more →". Card order on the page follows the order in the HTML.
-- **Name, nav and footer:** repeated at the top and bottom of **every** page. The nav has two links, Projects (`/`) and About (`/about`). Changing them means editing every HTML file.
+- **Name, nav and footer:** repeated at the top and bottom of **every** page. The nav has three links, Projects (`/`), Tools (`/tools`) and About (`/about`). Changing them means editing every HTML file. On `index.html`, `about.html` and `onewheel.html` the current page's link uses the bold class (`.s4` or `.s5`, check the file); on the other pages it gets `class="on" aria-current="page"`. Study, Sheets and Dining mark Tools as current.
 - **Contact / LinkedIn:** `public/about.html`.
 - **Images and video:** `public/<project>-media/`. Videos are `.mp4` with a `-poster.jpg` still beside them.
 - **Fonts:** Google Fonts (Inter for body text, Space Grotesk for headings, IBM Plex Mono for labels), linked in each page's `<head>`.
@@ -83,6 +84,10 @@ Pages are served without `.html` (`public/gokart.html` is `/gokart`, and `/gokar
 
 **Replace a photo:** keep the same file name to avoid editing HTML. Otherwise update every `src`/`poster` that points to it.
 
+## Tools page (/tools)
+
+`/tools` lists the site's non-project pages (Study sets, Equation sheets, UCLA dining) as cards, each with a label, a title, a one- or two-sentence purpose and "Open →". To add a future tool: build its page, then copy one `<a class="tool">` block in `public/tools.html` and set its `href`, label, title and description. In the new page's nav, mark Tools as current.
+
 ## Study sets (/study)
 
 `/study` is Jared's flashcard page (Flashcards, Learn multiple choice, timed Match). It has **no import or edit buttons on purpose**: only Jared adds sets, by giving them to Claude in a chat. Claude adds them to the repo and pushes to `main`.
@@ -91,7 +96,7 @@ Pages are served without `.html` (`public/gokart.html` is `/gokart`, and `/gokar
 - Add a set: save the cards as a text file, one card per line, term TAB definition (Quizlet's Export, Copy text format), then run `python3 tools/add_study_set.py "Set title" cards.txt`. To add cards to an existing set: `--to <set-id>`. See all sets: `--list`. The script makes ids, so don't hand-edit ids: changing one resets visitors' progress for that card.
 - From a screenshot or a pasted list, turn it into that text file first. Check the script's count against what Jared sent.
 - Stars, Learn progress and Match best times are saved in each visitor's own browser (localStorage keys `study.prog.v1`, `study.star.v1`, `study.best.v1`), so they don't sync between devices.
-- Anyone with the link can view the sets. The page has `noindex` and no nav link or homepage card.
+- Anyone with the link can view the sets. The page has `noindex`; it's linked from `/tools` but has no homepage card.
 - Links: `/study#<set-id>` opens a set, `/study#<set-id>/flash` (or `/learn`, `/match`) opens a mode.
 
 ## Equation sheets (/sheets)
@@ -110,6 +115,7 @@ Pages are served without `.html` (`public/gokart.html` is `/gokart`, and `/gokar
 - The page is `public/dining.html` (style only). Its data comes from `/api/dining`, which is **not** in this repo: a separate Cloudflare Worker **`deneve-menu`** serves it through zone routes `jaredmellinger.com/api/dining*` and `jaredmellinger.com/api/deneve*`. Those routes are more specific than `jaredmellinger.com/*`, so they win; leave them alone.
 - `deneve-menu` scrapes the dining.ucla.edu menu pages every hour (cron `7 * * * *`) and caches the result in KV namespace `deneve-menu`. It drops items with the vegetarian/vegan icon. When a configured station has no meat dish it falls back to that station's first two items, tagged `veg`.
 - Which stations show is set in the `PLACES` list at the top of that Worker's code. De Neve: The Front Burner, The Kitchen, Harvest Kitchen (labelled Chicken/Pork), plus a "Ceviche" row that says whether a shrimp/ceviche dish is on any station. The Grill is left out on purpose. Rendezvous and Bruin Café keep only stations named like "special". Bruin Plate, Epicuria and Feast show every station's first meat dish until their stations get picked (menus were empty over winter break 2026).
+- The page opens on the meal being served right now in UCLA time (breakfast 7–10, lunch 11–2, dinner 5–9, extended dinner 10–midnight) and on dinner between meals. The Scriptable widget uses the same rule.
 - JSON shape: `{date, updated, places:{<id>:{id,name,special,meals:{<meal>:[{station,dish,veg?,watch?,missing?}]}}}}`. `?hall=<id>` returns one place. Debug a hall's full parse at `https://deneve-menu.jaredmellinger00.workers.dev/?debug=<id>`.
 
 ## Adding a new project
@@ -133,6 +139,8 @@ Details that help:
 
 ## Change log
 
+- 2026-12-20: `/dining` now opens on the current meal period, or dinner between meals.
+- 2026-12-20: Added a Tools tab to the nav on every page and `/tools` (tools.html) linking Study sets, Equation sheets and UCLA dining.
 - 2026-12-20: Added `/dining` (dining.html), styled like `/sheets`, reading `/api/dining` from the separate `deneve-menu` Worker.
 - 2026-12-20: Added `/sheets` (sheets.html, sheets-data/sheets.json, sheets/, tools/add_sheet.py) and a link to it from `/study`.
 - 2026-12-20: Added `/study` (study.html, study-data/sets.json, tools/add_study_set.py). Not linked from the nav.
