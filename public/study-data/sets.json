@@ -1,3 +1,60 @@
 {
-  "sets": []
+ "sets": [
+  {
+   "id": "test-set-material-properties",
+   "title": "Test set: material properties",
+   "cards": [
+    {
+     "id": "b9d08f95",
+     "t": "Yield strength",
+     "d": "Stress at which a material begins to deform plastically, so it no longer returns to its original shape."
+    },
+    {
+     "id": "c2605309",
+     "t": "Ultimate tensile strength",
+     "d": "Maximum engineering stress a material can carry in tension before necking begins."
+    },
+    {
+     "id": "1b61a05b",
+     "t": "Young’s modulus",
+     "d": "Slope of the stress-strain curve in the elastic region: stress divided by strain."
+    },
+    {
+     "id": "648a3431",
+     "t": "Poisson’s ratio",
+     "d": "Negative ratio of lateral strain to axial strain under uniaxial load."
+    },
+    {
+     "id": "963d2727",
+     "t": "Ductility",
+     "d": "How much a material can deform plastically before fracture, often given as percent elongation."
+    },
+    {
+     "id": "058ec88d",
+     "t": "Toughness",
+     "d": "Energy a material absorbs per unit volume before fracturing; the area under the stress-strain curve."
+    },
+    {
+     "id": "876f5850",
+     "t": "Hardness",
+     "d": "Resistance to localized plastic deformation such as indentation or scratching."
+    },
+    {
+     "id": "f27736b1",
+     "t": "Fatigue limit",
+     "d": "Stress amplitude below which a material can endure an essentially unlimited number of load cycles."
+    },
+    {
+     "id": "8ea977fb",
+     "t": "Creep",
+     "d": "Slow, time-dependent plastic deformation under constant load, especially at high temperature."
+    },
+    {
+     "id": "11fb17bf",
+     "t": "Monel",
+     "d": "Family of nickel-copper alloys known for strength and corrosion resistance, especially in seawater."
+    }
+   ]
+  }
+ ]
 }
