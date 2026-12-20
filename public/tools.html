@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
 <!--
   Tools: the index of the site's non-project pages. To add a tool, copy one
-  <a class="tool"> block below (see CLAUDE.md, "Tools page").
+  <div class="tool"> block below (see CLAUDE.md, "Tools page").
 -->
 <style>
 *{box-sizing:border-box;min-width:0}
@@ -29,11 +29,15 @@ h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22p
 p{margin:0}
 .lede{margin-top:14px;max-width:640px;color:#33353B;font-size:18px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px;margin-top:28px}
-.tool{display:grid;gap:10px;align-content:start;padding:22px;border-radius:12px;border:1px solid #E2E0DA;background:#fff;text-decoration:none;color:#16181D}
-.tool:hover{border-color:#B4410C;color:#16181D}
+.tool{position:relative;display:grid;gap:10px;align-content:start;padding:22px;border-radius:12px;border:1px solid #E2E0DA;background:#fff;color:#16181D}
+.tool:hover{border-color:#B4410C}
+.tool h2 a{color:#16181D;text-decoration:none}
+.tool h2 a::after{content:"";position:absolute;inset:0;border-radius:12px}
+.tool .desc{position:relative;z-index:1;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;margin:0;color:#44464D;font-size:16px;line-height:1.6;cursor:pointer}
+.tool .desc[aria-expanded=true]{display:block}
 .tool .lab{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
-.tool p{color:#44464D;font-size:16px}
 .tool .go{color:#B4410C;font-weight:500;font-size:15px;margin-top:4px}
+.tool .go::before{content:"Open →"}
 footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#5A5C63}
 </style>
 </head>
@@ -47,27 +51,35 @@ footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#
 <p class="lede">Small web tools I built for school and life on campus. They aren’t engineering projects, just things I use every week.</p>
 
 <section class="grid" aria-label="Tools">
-<a class="tool" href="/dining">
+<div class="tool">
 <span class="lab">Campus</span>
-<h2>UCLA dining</h2>
-<p>Today’s main dishes at UCLA’s dining halls, cut down to the entrées I actually eat, plus the Rendezvous and Bruin Café specials. It checks UCLA’s menus every hour and also feeds a widget on my iPhone.</p>
-<span class="go">Open →</span>
-</a>
+<h2><a href="/dining">UCLA dining</a></h2>
+<p class="desc" role="button" tabindex="0" aria-expanded="false" title="Show more">Today’s main dishes at UCLA’s dining halls, cut down to the entrées I actually eat, plus the Rendezvous and Bruin Café specials. It checks UCLA’s menus every hour and also feeds a widget on my iPhone.</p>
+<span class="go" aria-hidden="true"></span>
+</div>
 
-<a class="tool" href="/study">
+<div class="tool">
 <span class="lab">School</span>
-<h2>Study sets</h2>
-<p>Flashcards for my classes, with a multiple-choice Learn mode and a timed Match game. I use it in place of Quizlet, and it keeps my progress on each device.</p>
-<span class="go">Open →</span>
-</a>
+<h2><a href="/study">Study sets</a></h2>
+<p class="desc" role="button" tabindex="0" aria-expanded="false" title="Show more">Flashcards for my classes, with a multiple-choice Learn mode and a timed Match game. I use it in place of Quizlet, and it keeps my progress on each device.</p>
+<span class="go" aria-hidden="true"></span>
+</div>
 
-<a class="tool" href="/sheets">
+<div class="tool">
 <span class="lab">School</span>
-<h2>Equation sheets</h2>
-<p>My equation sheets for each class in one place, so I can pull one up on my phone or print it before an exam.</p>
-<span class="go">Open →</span>
-</a>
+<h2><a href="/sheets">Equation sheets</a></h2>
+<p class="desc" role="button" tabindex="0" aria-expanded="false" title="Show more">My equation sheets for each class in one place, so I can pull one up on my phone or print it before an exam.</p>
+<span class="go" aria-hidden="true"></span>
+</div>
 </section>
 </main>
+<script>
+// Descriptions start as one line ending in "…"; tap to expand, tap again to collapse.
+document.querySelectorAll('.tool .desc').forEach(b=>{
+  const toggle=()=>{const open=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',open);b.title=open?'Show less':'Show more'};
+  b.addEventListener('click',toggle);
+  b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}});
+});
+</script>
 <footer>© 2026 Jared Mellinger</footer>
 </body></html>

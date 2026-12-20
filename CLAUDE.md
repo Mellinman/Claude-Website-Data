@@ -86,7 +86,7 @@ Pages are served without `.html` (`public/gokart.html` is `/gokart`, and `/gokar
 
 ## Tools page (/tools)
 
-`/tools` lists the site's non-project pages (Study sets, Equation sheets, UCLA dining) as cards, each with a label, a title, a one- or two-sentence purpose and "Open →". Each tool page ends with an "About <tool>" section (`<section class="about">`, after `</main>`) with a Features paragraph and a Design decisions paragraph; keep it accurate when the tool changes. To add a future tool: build its page, give it that section, then copy one `<a class="tool">` block in `public/tools.html` and set its `href`, label, title and description. In the new page's nav, mark Tools as current.
+`/tools` lists the site's non-project pages (Study sets, Equation sheets, UCLA dining) as cards, each with a label, a title, a one- or two-sentence purpose and "Open →". Each tool page ends with an "About <tool>" section (`<section class="about">`, after `</main>`) with a Features paragraph and a Design decisions paragraph; keep it accurate when the tool changes. To add a future tool: build its page, give it that section, then copy one `<div class="tool">` block in `public/tools.html` and set its link (`<h2><a href>`), label, title and description. Descriptions show as one line ending in "…" and expand when tapped; tapping anywhere else on the card opens the tool. In the new page's nav, mark Tools as current.
 
 ## Study sets (/study)
 
@@ -140,6 +140,7 @@ Details that help:
 
 ## Change log
 
+- 2026-12-20: `/tools`: UCLA dining first; descriptions collapse to one line and expand on tap.
 - 2026-12-20: Header nav no longer overflows on phones (nav `flex-shrink:0`, 18px gap under 440px wide, on every page and onewheel.css). Removed the duplicate "Tools" eyebrow on /tools.
 - 2026-12-20: `/dining` Late night tab now lists the food trucks at Sproul and Rieber instead of hall menus.
 - 2026-12-20: Added "About" sections (features and design decisions) to the bottom of `/study`, `/sheets` and `/dining`.
