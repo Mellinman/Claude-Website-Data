@@ -20,7 +20,7 @@ Jared builds and updates the site from Claude chats, not from his own computer. 
 | Zone `jaredmellinger.com` | DNS and routes for the domain | Live |
 | Pages project `jaredmellinger` | An **older** copy of the site (only 5 pages). The domain is still listed on it, but the Worker routes take over, so it serves nothing on jaredmellinger.com | **Stale.** Don't deploy to it or edit it |
 | Worker `gokart-media` / repo `Mellinman/gokart-media` | Older experiment for hosting go-kart media. The site doesn't use it: its media is in `public/gokart-media/` | Unused |
-| Worker `ucla-rooms` | Serves `/api/rooms` (zone route `jaredmellinger.com/api/rooms*`), KV namespace `ucla-rooms`, crons `* * * * *` and `13 9 * * *`. Source copy in `workers/ucla-rooms/` | **Live.** Deployed through the Cloudflare API, not by pushes |
+| Worker `ucla-rooms` | Serves `/api/rooms` (zone routes `jaredmellinger.com/api/rooms*` and `www.jaredmellinger.com/api/rooms*`), KV namespace `ucla-rooms`, crons `* * * * *` and `13 9 * * *`. Source copy in `workers/ucla-rooms/` | **Live.** Deployed through the Cloudflare API, not by pushes |
 | Repo `Mellinman/pintpack-medi` | Older media repo for the Onewheel page | Unused by the site |
 
 The Worker's version list includes versions 8–10 from Dec 17, 2026, labeled "temp source view / temp test (not deployed)". They were never deployed and can be ignored.
@@ -116,7 +116,7 @@ Pages are served without `.html` (`public/gokart.html` is `/gokart`, and `/gokar
 
 `/dining` shows the main meat dishes at UCLA's dining halls today: De Neve, Bruin Plate, Epicuria at Covel, Feast at Rieber, plus only the special at Rendezvous and the daily special at Bruin Café. Jared also reads the same data in an iPhone Scriptable widget.
 
-- The page is `public/dining.html` (style only). Its data comes from `/api/dining`, which is **not** in this repo: a separate Cloudflare Worker **`deneve-menu`** serves it through zone routes `jaredmellinger.com/api/dining*` and `jaredmellinger.com/api/deneve*`. Those routes are more specific than `jaredmellinger.com/*`, so they win; leave them alone.
+- The page is `public/dining.html` (style only). Its data comes from `/api/dining`, which is **not** in this repo: a separate Cloudflare Worker **`deneve-menu`** serves it through zone routes `jaredmellinger.com/api/dining*` and `jaredmellinger.com/api/deneve*`, plus the same two on `www.jaredmellinger.com`. Those routes are more specific than the site's `/*` routes, so they win; leave them alone. **Any new API route needs a www copy too**, or pages opened on www.jaredmellinger.com get a 404 for it.
 - `deneve-menu` scrapes the dining.ucla.edu menu pages every hour (cron `7 * * * *`) and caches the result in KV namespace `deneve-menu`. It drops items with the vegetarian/vegan icon. When a configured station has no meat dish it falls back to that station's first two items, tagged `veg`.
 - Which stations show is set in the `PLACES` list at the top of that Worker's code. De Neve: The Front Burner, The Kitchen, Harvest Kitchen (labelled Chicken/Pork), plus a "Ceviche" row that says whether a shrimp/ceviche dish is on any station. The Grill is left out on purpose. Rendezvous and Bruin Café keep only stations named like "special". Bruin Plate, Epicuria and Feast show every station's first meat dish until their stations get picked (menus were empty over winter break 2026).
 - Breakfast, Lunch, Dinner and Late night tabs always show (Brunch only on days it's served). The page opens on the meal being served right now in UCLA time (breakfast 7–10, lunch 11–2, dinner 5–9, Late night 9–midnight) and on dinner between meals. The Scriptable widget uses the same rule.
@@ -156,6 +156,8 @@ Details that help:
 - Local preview, if a machine has Node: `npx wrangler dev` serves the site at http://localhost:8787.
 
 ## Change log
+
+- 2026-12-20: Added www.jaredmellinger.com copies of the `/api/dining`, `/api/deneve` and `/api/rooms` routes (pages on www were getting 404 for their data).
 
 - 2026-12-20: `/rooms` room info (seats, kind, seating, AV, photo, UCLA page) is now the permanent file `public/rooms-data/rooms.json` (replaces capacity.json); the `ucla-rooms` Worker now crawls only the schedule.
 
