@@ -1,0 +1,388 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study sets · Jared Mellinger</title>
+<meta name="description" content="Flashcards, Learn and Match for Jared Mellinger's study sets.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<!--
+  Study page. Read-only: the sets come from /study-data/sets.json, which is only
+  changed by committing to this repo (see CLAUDE.md, "Study sets").
+  Stars, Learn progress and Match best times are kept in each visitor's own browser.
+-->
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#F7F7F4;color:#16181D;font-family:Inter,system-ui,-apple-system,sans-serif;font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%;overflow-x:clip}
+a{color:#B4410C}a:hover{color:#7C2D12}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #B4410C;outline-offset:2px}
+.hd{border-bottom:1px solid #E2E0DA;background:#F7F7F4;position:sticky;top:0;z-index:10}
+.hd div{max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.hd .nm{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px;color:#16181D;text-decoration:none}
+.hd nav{display:flex;gap:24px;font-size:15px}
+.hd nav a{color:#44464D;text-decoration:none;padding:10px 0}.hd nav a:hover{color:#16181D}
+main{max-width:1080px;margin:0 auto;padding:24px 24px 96px}
+.eye{margin:0;font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+h1{margin:8px 0 0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;overflow-wrap:anywhere}
+h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px;line-height:1.2}
+p{margin:0}
+.mut{color:#5A5C63}.sm{font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.bar{justify-content:space-between;align-items:end;gap:12px}
+.b{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #E2E0DA;background:#fff;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;color:#16181D}
+.b:hover{border-color:#B4410C}.b:disabled{opacity:.45;cursor:not-allowed}
+.b.p{background:#B4410C;border-color:#B4410C;color:#fff}.b.p:hover{background:#7C2D12}
+.b.on{background:#16181D;border-color:#16181D;color:#fff}
+.b.q{background:transparent;border-color:transparent}
+.b svg{width:20px;height:20px;flex:none}
+input[type=search]{width:100%;font-size:16px;border:1px solid #E2E0DA;background:#fff;border-radius:10px;padding:11px 14px;min-height:46px}
+.back{background:none;border:0;color:#5A5C63;cursor:pointer;padding:0;min-height:44px;font-weight:500;display:inline-flex;align-items:center;gap:6px}
+.back:hover{color:#16181D}.back svg{width:18px;height:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:16px;margin-top:20px}
+.set{display:grid;gap:10px;text-align:left;padding:20px;border-radius:12px;border:1px solid #E2E0DA;background:#fff;cursor:pointer;min-height:140px;align-content:start}
+.set:hover{border-color:#B4410C}
+.set h2{font-size:19px;overflow-wrap:anywhere}
+.meter{height:8px;border-radius:8px;background:#EDEBE5;overflow:hidden;display:flex}
+.meter i{display:block;height:100%}
+.m2{background:#16181D}.m1{background:#B4410C}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-block:22px}
+.mode{display:flex;align-items:center;gap:12px;padding:16px;border-radius:12px;border:1px solid #E2E0DA;background:#fff;cursor:pointer;font-weight:600;font-size:17px;text-align:left;min-height:64px}
+.mode:hover{border-color:#B4410C}.mode svg{width:30px;height:30px;flex:none;color:#B4410C}
+@media(max-width:520px){.modes{grid-template-columns:1fr}}
+.terms{display:grid;gap:8px;margin-top:14px}
+.term{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) auto auto;gap:14px;align-items:center;padding:14px 12px 14px 16px;border-radius:12px;background:#fff;border:1px solid #E2E0DA}
+.term .t{font-weight:600;white-space:pre-wrap;overflow-wrap:anywhere}.term .d{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:600px){.term{grid-template-columns:minmax(0,1fr) auto auto}.term .d{grid-column:1/-1;grid-row:2}}
+.chip{font-size:13px;padding:3px 10px;border-radius:99px;background:#EDEBE5;color:#5A5C63;white-space:nowrap}
+.chip.l1{background:#F8E4D9;color:#9A370A}.chip.l2{background:#16181D;color:#fff}
+.star{width:44px;height:44px;border-radius:10px;border:0;background:none;cursor:pointer;color:#5A5C63;display:grid;place-items:center}
+.star svg{width:22px;height:22px}.star[aria-pressed=true]{color:#E09200}
+.seg{display:inline-flex;border:1px solid #E2E0DA;border-radius:10px;overflow:hidden;flex-wrap:wrap}
+.seg button{border:0;min-height:42px;padding:0 14px;background:#fff;cursor:pointer;font-weight:500}
+.seg button[aria-pressed=true]{background:#16181D;color:#fff}.seg button:disabled{opacity:.45;cursor:not-allowed}
+.fc{perspective:1500px;height:clamp(250px,46vh,440px);cursor:pointer;margin-top:18px;touch-action:pan-y;user-select:none;-webkit-user-select:none;border-radius:16px}
+.fc .in{position:relative;width:100%;height:100%;transition:transform .42s cubic-bezier(.3,.7,.3,1);transform-style:preserve-3d}
+.fc.flip .in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;align-items:center;justify-content:center;padding:clamp(20px,4vw,44px);border-radius:16px;background:#fff;border:1px solid #E2E0DA;box-shadow:0 8px 24px rgb(22 24 29/.06);font-size:clamp(20px,3.2vw,32px);line-height:1.3;text-align:center;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.face .lab{position:absolute;top:14px;left:18px;font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+.face.bk{transform:rotateY(180deg);background:#FBFAF7}
+.ctl{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:18px}
+.ctl .b{width:56px;padding:0;border-radius:99px}
+.count{font-weight:600;min-width:80px;text-align:center}
+.tools{justify-content:center;margin-top:16px}
+.done{text-align:center;padding:clamp(28px,6vw,64px) 16px;border-radius:16px;background:#fff;border:1px solid #E2E0DA;margin-top:18px;display:grid;gap:14px;justify-items:center}
+.lhead{display:grid;gap:8px;margin-top:14px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:#5A5C63}.legend b{color:#16181D}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.qcard{margin-top:18px;padding:clamp(20px,4vw,36px);border-radius:16px;background:#fff;border:1px solid #E2E0DA}
+.prompt{font-size:clamp(20px,3vw,28px);line-height:1.3;white-space:pre-wrap;overflow-wrap:anywhere;margin-block:8px 22px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:600px){.opts{grid-template-columns:1fr}}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:14px 16px;border-radius:12px;border:2px solid #E2E0DA;background:#F7F7F4;cursor:pointer;min-height:56px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.4}
+.opt:hover:not(:disabled){border-color:#B4410C}.opt:disabled{cursor:default}
+.opt .k{flex:none;width:26px;height:26px;border-radius:8px;background:#EDEBE5;display:grid;place-items:center;font-size:13px;font-weight:600}
+.opt.good{border-color:#0F7A3D;background:#E6F3EB}.opt.wrong{border-color:#C0352A;background:#FBE8E6}
+.fb{margin-top:16px;font-weight:600}.fb.good{color:#0F7A3D}.fb.wrong{color:#C0352A}
+.mhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}
+.clock{font-family:'Space Grotesk',sans-serif;font-size:clamp(28px,4vw,40px);font-weight:700;font-variant-numeric:tabular-nums}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));gap:12px;margin-top:18px}
+.tile{min-height:118px;padding:14px;border-radius:12px;border:2px solid #E2E0DA;background:#fff;cursor:pointer;font-size:16px;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere;transition:opacity .25s,transform .25s}
+.tile.sel{border-color:#B4410C;background:#FBF1EB}
+.tile.hit{border-color:#0F7A3D;opacity:0;transform:scale(.92);pointer-events:none}
+.tile.gone{visibility:hidden}
+.tile.miss{border-color:#C0352A;animation:shake .32s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#16181D;color:#fff;padding:8px 8px 8px 18px;border-radius:12px;display:flex;gap:12px;align-items:center;z-index:60;max-width:calc(100% - 32px)}
+.toast .b{background:transparent;color:#fff;border-color:transparent;text-decoration:underline}
+footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#5A5C63}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="hd"><div>
+<a href="/" class="nm">Jared Mellinger</a>
+<nav aria-label="Site"><a href="/">Projects</a><a href="/about">About</a></nav>
+</div></header>
+<main id="app" aria-live="polite"><p class="eye">Study</p><h1>Study sets</h1><p class="mut" style="margin-top:14px">Loading sets…</p></main>
+<footer>© 2026 Jared Mellinger</footer>
+<div id="layer"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const app=$('#app'),layer=$('#layer');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const STAR=on=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.7 5.5 6 .9-4.4 4.2 1 6-5.3-2.8-5.3 2.8 1-6L3.3 9.6l6-.9z" fill="${on?'currentColor':'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
+const ICON={
+flash:'<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="7" y="4" width="20" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2" transform="rotate(8 17 11)"/><rect x="4" y="12" width="22" height="15" rx="3" fill="currentColor"/></svg>',
+learn:'<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12" fill="currentColor"/><path d="M10.5 16.5l3.8 3.8 7.5-8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+match:'<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="4" width="11" height="11" rx="3" fill="currentColor"/><rect x="17" y="4" width="11" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><rect x="4" y="17" width="11" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><rect x="17" y="17" width="11" height="11" rx="3" fill="currentColor"/></svg>',
+left:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+right:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+};
+
+/* sets come from the repo; progress lives in this browser */
+let SETS=[];
+const PK='study.prog.v1',SK='study.star.v1',BK='study.best.v1';
+let PROG=store.get(PK,{}),STARS=store.get(SK,{}),BEST=store.get(BK,{});
+const saveLocal=()=>{store.set(PK,PROG);store.set(SK,STARS);store.set(BK,BEST)};
+const progOf=s=>PROG[s.id]||(PROG[s.id]={});
+const lvl=(s,c)=>{const v=(PROG[s.id]||{})[c.id];return v===1||v===2?v:0};
+const starred=(s,c)=>(STARS[s.id]||[]).includes(c.id);
+function toggleStar(s,c){const a=STARS[s.id]||[];STARS[s.id]=a.includes(c.id)?a.filter(x=>x!==c.id):[...a,c.id];saveLocal()}
+
+let S={view:'home',sid:null,q:'',filter:'all'};
+let fl=null,ln=null,mt=null;
+const cur=()=>SETS.find(s=>s.id===S.sid);
+function toast(msg,undo){
+  layer.querySelector('.toast')?.remove();
+  const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');
+  t.innerHTML=`<span></span>${undo?'<button class="b">Undo</button>':''}`;t.firstChild.textContent=msg;
+  if(undo)t.querySelector('button').onclick=()=>{t.remove();undo()};
+  layer.appendChild(t);setTimeout(()=>t.remove(),undo?7000:3500);
+}
+function stopTimers(){if(mt&&mt.timer){clearInterval(mt.timer);mt.timer=null}if(ln)ln.tok++}
+function go(view,sid){
+  stopTimers();
+  S.view=view;if(sid!==undefined)S.sid=sid;
+  if(view==='flash')startFlash();
+  if(view==='learn')startLearn();
+  if(view==='match')mt={state:'ready'};
+  const h=view==='home'?'':'#'+encodeURIComponent(S.sid)+(view==='set'?'':'/'+view);
+  if(location.hash!==h)history.pushState(null,'',h||location.pathname);
+  render();window.scrollTo(0,0);
+}
+function fromHash(){
+  stopTimers();
+  const [rawId,v]=location.hash.slice(1).split('/');
+  let id='';try{id=decodeURIComponent(rawId||'')}catch(e){}
+  if(id&&SETS.some(s=>s.id===id)){
+    S.sid=id;S.view=['flash','learn','match'].includes(v)?v:'set';
+    if(S.view==='flash')startFlash();
+    if(S.view==='learn')startLearn();
+    if(S.view==='match')mt={state:'ready'};
+  }else S.view='home';
+  render();window.scrollTo(0,0);
+}
+
+function render(){
+  if(S.view!=='home'&&!cur())S.view='home';
+  if(S.view==='flash'&&!fl)startFlash();
+  if(S.view==='learn'&&!ln)startLearn();
+  if(S.view==='match'&&!mt)mt={state:'ready'};
+  app.innerHTML=({home:vHome,set:vSet,flash:vFlash,learn:vLearn,match:vMatch})[S.view]();
+  if(S.view==='match'&&mt.state==='play')tick();
+}
+function mastery(s){const n=s.cards.length;let a=0,b=0;s.cards.forEach(c=>{const l=lvl(s,c);if(l===2)a++;else if(l===1)b++});return {n,m:a,f:b}}
+function setCard(s){
+  const {n,m,f}=mastery(s);
+  return `<button class="set" data-act="open" data-id="${esc(s.id)}"><h2>${esc(s.title)}</h2><span class="mut sm">${n} ${n===1?'term':'terms'} · ${m} mastered</span><div class="meter" aria-hidden="true"><i class="m2" style="width:${n?m/n*100:0}%"></i><i class="m1" style="width:${n?f/n*100:0}%"></i></div></button>`;
+}
+function gridHTML(){
+  const q=S.q.trim().toLowerCase();
+  const f=q?SETS.filter(s=>s.title.toLowerCase().includes(q)||s.cards.some(c=>(c.t+'\n'+c.d).toLowerCase().includes(q))):SETS;
+  return f.map(setCard).join('')||'<p class="mut">No sets match that search.</p>';
+}
+function vHome(){
+  if(!SETS.length)return `<p class="eye">Study</p><h1>Study sets</h1><div class="done" style="justify-items:start;text-align:left"><h2>No sets yet.</h2><p class="mut">Sets show up here once they’re added.</p></div>`;
+  return `<p class="eye">Study</p><div class="row bar"><h1>Study sets</h1><span class="mut">${SETS.length} ${SETS.length===1?'set':'sets'}</span></div>
+  <div style="margin-top:18px"><input id="q" type="search" placeholder="Search sets and terms" aria-label="Search sets and terms" value="${esc(S.q)}"></div>
+  <div class="grid" id="grid">${gridHTML()}</div>`;
+}
+function vSet(){
+  const s=cur(),{n,m,f}=mastery(s);
+  const st=s.cards.filter(c=>starred(s,c)).length;
+  if(S.filter==='star'&&!st)S.filter='all';
+  const list=S.filter==='star'?s.cards.filter(c=>starred(s,c)):s.cards;
+  const best=BEST[s.id];
+  return `<button class="back" data-act="home">${ICON.left}All sets</button>
+  <h1>${esc(s.title)}</h1>
+  <p class="mut" style="margin-top:10px">${n} ${n===1?'term':'terms'} · ${m} mastered · ${f} still learning${best?` · Match best ${best.toFixed(1)}s`:''}</p>
+  <div class="modes"><button class="mode" data-act="flash">${ICON.flash}Flashcards</button><button class="mode" data-act="learn">${ICON.learn}Learn</button><button class="mode" data-act="match">${ICON.match}Match</button></div>
+  <div class="row bar" style="margin-top:30px"><h2>Terms in this set</h2><div class="seg" role="group" aria-label="Show"><button data-act="filter" data-v="all" aria-pressed="${S.filter==='all'}">All ${n}</button><button data-act="filter" data-v="star" aria-pressed="${S.filter==='star'}" ${st?'':'disabled'}>Starred ${st}</button></div></div>
+  <div class="terms">${list.map(c=>{const l=lvl(s,c),on=starred(s,c);return `<div class="term"><div class="t">${esc(c.t)||'<span class="mut">No term</span>'}</div><div class="d">${esc(c.d)||'<span class="mut">No definition</span>'}</div><span class="chip l${l}">${['Not studied','Learning','Mastered'][l]}</span><button class="star" data-act="star" data-cid="${esc(c.id)}" aria-pressed="${on}" aria-label="Star this term">${STAR(on)}</button></div>`}).join('')}</div>`;
+}
+
+/* flashcards */
+function startFlash(){
+  const s=cur();if(!s){fl=null;return}
+  const keep=fl&&fl.sid===s.id?fl:{shuf:false,star:false,front:'t'};
+  let ids=s.cards.filter(c=>!keep.star||starred(s,c)).map(c=>c.id);
+  if(!ids.length){keep.star=false;ids=s.cards.map(c=>c.id)}
+  fl={sid:s.id,order:keep.shuf?shuffle(ids):ids,i:0,flip:false,shuf:keep.shuf,star:keep.star,front:keep.front};
+}
+function vFlash(){
+  const s=cur(),n=fl.order.length;
+  const head=`<button class="back" data-act="open" data-id="${esc(s.id)}">${ICON.left}${esc(s.title)}</button><h1>Flashcards</h1>`;
+  if(!n)return head+`<div class="done"><h2>This set has no cards yet.</h2></div>`;
+  const tools=`<div class="row tools"><button class="b ${fl.shuf?'on':''}" data-act="fshuf" aria-pressed="${fl.shuf}">Shuffle</button><button class="b ${fl.star?'on':''}" data-act="fstar" aria-pressed="${fl.star}" ${s.cards.some(c=>starred(s,c))?'':'disabled'}>Starred only</button><div class="seg" role="group" aria-label="Show first"><button data-act="ffront" data-v="t" aria-pressed="${fl.front==='t'}">Term first</button><button data-act="ffront" data-v="d" aria-pressed="${fl.front==='d'}">Definition first</button></div></div>`;
+  if(fl.i>=n)return head+`<div class="done"><h2>You went through all ${n} cards.</h2><p class="mut">Go again, or check what stuck in Learn.</p><div class="row" style="justify-content:center"><button class="b" data-act="frestart">Start over</button><button class="b p" data-act="learn">Go to Learn</button></div></div>`+tools;
+  const c=s.cards.find(x=>x.id===fl.order[fl.i]);
+  if(!c){startFlash();return vFlash()}
+  const a=fl.front==='t'?c.t:c.d,b=fl.front==='t'?c.d:c.t,on=starred(s,c);
+  return head+`<div class="fc ${fl.flip?'flip':''}" id="fc" tabindex="0" role="button" aria-label="Flashcard. Press space to flip.">
+  <div class="in"><div class="face"><span class="lab">${fl.front==='t'?'Term':'Definition'}</span>${esc(a)||'<span class="mut">Blank</span>'}</div><div class="face bk"><span class="lab">${fl.front==='t'?'Definition':'Term'}</span>${esc(b)||'<span class="mut">Blank</span>'}</div></div></div>
+  <div class="ctl"><button class="b" data-act="fprev" aria-label="Previous card" ${fl.i?'':'disabled'}>${ICON.left}</button><span class="count">${fl.i+1} / ${n}</span><button class="b" data-act="fnext" aria-label="Next card">${ICON.right}</button><button class="star" data-act="star" data-cid="${esc(c.id)}" aria-pressed="${on}" aria-label="Star this card">${STAR(on)}</button></div>
+  ${tools}<p class="mut sm" style="text-align:center;margin-top:14px">Tap or press Space to flip · swipe or use ← → to move · S to star</p>`;
+}
+function flip(){const el=$('#fc');if(!el)return;fl.flip=!fl.flip;el.classList.toggle('flip',fl.flip)}
+function fmove(d){if(!fl)return;const n=fl.order.length;const i=Math.max(0,Math.min(n,fl.i+d));if(i===fl.i)return;fl.i=i;fl.flip=false;render()}
+
+/* learn */
+function learnPool(s){let cs=s.cards.filter(c=>c.t&&c.d);if(ln&&ln.star&&cs.some(c=>starred(s,c)))cs=cs.filter(c=>starred(s,c));return cs}
+function startLearn(){
+  const s=cur();if(!s){ln=null;return}
+  const keep=ln&&ln.sid===s.id?ln:{ans:'d',star:false};
+  ln={sid:s.id,ans:keep.ans,star:keep.star,round:[],k:0,q:null,picked:null,summary:false,tok:0};
+  newRound();
+}
+function newRound(){
+  const s=cur(),pool=learnPool(s).filter(c=>lvl(s,c)<2);
+  ln.summary=false;ln.picked=null;ln.tok++;
+  if(!pool.length){ln.round=[];ln.q=null;return}
+  const sorted=shuffle(pool).sort((a,b)=>lvl(s,a)-lvl(s,b));
+  ln.round=sorted.slice(0,7).map(c=>c.id);ln.k=0;makeQ();
+}
+function makeQ(){
+  const s=cur(),c=s.cards.find(x=>x.id===ln.round[ln.k]);
+  if(!c){ln.k++;if(ln.k<ln.round.length)makeQ();else ln.summary=true;return}
+  const ansOf=x=>ln.ans==='d'?x.d:x.t;
+  const right=ansOf(c);
+  const others=[...new Set(learnPool(s).filter(x=>x.id!==c.id).map(ansOf).filter(t=>t&&t!==right))];
+  ln.q={cid:c.id,prompt:ln.ans==='d'?c.t:c.d,right,opts:shuffle([right,...shuffle(others).slice(0,3)])};ln.picked=null;
+}
+function pick(j){
+  if(!ln.q||ln.picked!==null)return;
+  const s=cur(),c=s.cards.find(x=>x.id===ln.q.cid);
+  ln.picked=j;const ok=j>=0&&ln.q.opts[j]===ln.q.right;
+  if(c){const p=progOf(s),l=lvl(s,c),nl=ok?Math.min(2,l+1):0;if(nl)p[c.id]=nl;else delete p[c.id];saveLocal()}
+  ln.ok=ok;render();
+  if(ok){const t=++ln.tok;setTimeout(()=>{if(ln&&ln.tok===t&&S.view==='learn')advance()},750)}
+  else app.querySelector('[data-act=lcont]')?.focus();
+}
+function advance(){ln.tok++;ln.k++;if(ln.k>=ln.round.length){ln.summary=true;ln.q=null}else makeQ();render()}
+function vLearn(){
+  const s=cur(),pool=learnPool(s);
+  const head=`<button class="back" data-act="open" data-id="${esc(s.id)}">${ICON.left}${esc(s.title)}</button><h1>Learn</h1>`;
+  if(pool.length<2)return head+`<div class="done"><h2>Learn needs at least 2 cards with both a term and a definition.</h2></div>`;
+  let a=0,b=0;pool.forEach(c=>{const l=lvl(s,c);if(l===2)a++;else if(l===1)b++});const n=pool.length;
+  const top=`<div class="lhead"><div class="meter" style="height:12px" aria-hidden="true"><i class="m2" style="width:${a/n*100}%"></i><i class="m1" style="width:${b/n*100}%"></i></div>
+  <div class="legend"><span><i class="dot m2"></i>Mastered <b>${a}</b></span><span><i class="dot m1"></i>Learning <b>${b}</b></span><span><i class="dot" style="background:#EDEBE5"></i>Not studied <b>${n-a-b}</b></span></div></div>`;
+  const tools=`<div class="row tools"><div class="seg" role="group" aria-label="Answer with"><button data-act="lans" data-v="d" aria-pressed="${ln.ans==='d'}">Answer with definition</button><button data-act="lans" data-v="t" aria-pressed="${ln.ans==='t'}">Answer with term</button></div><button class="b ${ln.star?'on':''}" data-act="lstar" aria-pressed="${ln.star}" ${s.cards.some(c=>starred(s,c))?'':'disabled'}>Starred only</button><button class="b q" data-act="lreset">Reset progress</button></div>`;
+  if(!ln.q&&!ln.summary)return head+top+`<div class="done"><h2>You’ve mastered all ${n} terms.</h2><p class="mut">Each one answered right twice in a row.</p><div class="row" style="justify-content:center"><button class="b" data-act="lreset">Study again from scratch</button><button class="b p" data-act="match">Play Match</button></div></div>`+tools;
+  if(ln.summary){
+    const rs=ln.round.map(id=>s.cards.find(c=>c.id===id)).filter(Boolean);
+    return head+top+`<div class="qcard"><h2>Round done</h2><div class="terms">${rs.map(c=>{const l=lvl(s,c);return `<div class="term" style="grid-template-columns:minmax(0,1fr) auto"><div class="t">${esc(c.t)}</div><span class="chip l${l}">${['Missed','Learning','Mastered'][l]}</span></div>`}).join('')}</div><div class="row" style="margin-top:18px;justify-content:flex-end"><button class="b p" data-act="lnext">Continue</button></div></div>`+tools;
+  }
+  const q=ln.q,done=ln.picked!==null;
+  return head+top+`<div class="qcard"><span class="mut sm">${ln.ans==='d'?'Term':'Definition'} · question ${ln.k+1} of ${ln.round.length}</span>
+  <p class="prompt">${esc(q.prompt)}</p><span class="mut sm">Choose the matching ${ln.ans==='d'?'definition':'term'}</span>
+  <div class="opts" style="margin-top:10px">${q.opts.map((o,j)=>{let cl='';if(done){if(o===q.right)cl='good';else if(j===ln.picked)cl='wrong'}return `<button class="opt ${cl}" data-act="pick" data-j="${j}" ${done?'disabled':''}><span class="k">${j+1}</span><span>${esc(o)}</span></button>`}).join('')}</div>
+  ${done?(ln.ok?`<p class="fb good">Correct!</p>`:`<div class="row bar" style="margin-top:16px"><p class="fb wrong" style="margin:0">${ln.picked<0?'No problem, here’s the answer.':'Not quite. The right answer is highlighted.'}</p><button class="b p" data-act="lcont">Continue</button></div>`):`<div class="row" style="margin-top:16px;justify-content:flex-end"><button class="b q" data-act="pick" data-j="-1">Don’t know</button></div>`}</div>
+  <p class="mut sm" style="margin-top:10px">Press 1–${q.opts.length} to answer, Enter to continue.</p>`+tools;
+}
+
+/* match */
+function startMatch(){
+  const s=cur(),cs=shuffle(s.cards.filter(c=>c.t&&c.d)).slice(0,6);
+  mt={state:'play',tiles:shuffle(cs.flatMap(c=>[{k:c.id,txt:c.t},{k:c.id,txt:c.d}])),sel:null,t0:performance.now(),pen:0,left:cs.length,timer:null,lock:false};
+  render();
+}
+function tick(){
+  if(mt.timer)clearInterval(mt.timer);
+  const up=()=>{const el=$('#clock');if(el)el.textContent=((performance.now()-mt.t0)/1000+mt.pen).toFixed(1)+'s'};
+  up();mt.timer=setInterval(up,100);
+}
+function vMatch(){
+  const s=cur(),ok=s.cards.filter(c=>c.t&&c.d).length,best=BEST[s.id];
+  const head=`<button class="back" data-act="open" data-id="${esc(s.id)}">${ICON.left}${esc(s.title)}</button><h1>Match</h1>`;
+  if(ok<2)return head+`<div class="done"><h2>Match needs at least 2 cards with both a term and a definition.</h2></div>`;
+  if(mt.state==='ready')return head+`<div class="done"><h2>Match ${Math.min(6,ok)} terms with their definitions as fast as you can.</h2><p class="mut">Tap one tile, then its partner. Each wrong pair adds 1 second.${best?` Your best is ${best.toFixed(1)}s.`:''}</p><button class="b p" data-act="mstart">Start game</button></div>`;
+  if(mt.state==='done')return head+`<div class="done"><p class="mut">Your time</p><p class="clock">${mt.time.toFixed(1)}s</p><p class="mut">${mt.newBest?'New best time!':best?`Best ${best.toFixed(1)}s`:''}${mt.pen?` · includes ${mt.pen}s in penalties`:''}</p><div class="row" style="justify-content:center"><button class="b p" data-act="mstart">Play again</button><button class="b" data-act="learn">Go to Learn</button></div></div>`;
+  return head+`<div class="mhead"><span class="clock" id="clock">0.0s</span><button class="b" data-act="mstop">Quit game</button></div>
+  <div class="tiles">${mt.tiles.map((t,i)=>`<button class="tile" data-act="tile" data-i="${i}">${esc(t.txt)}</button>`).join('')}</div>`;
+}
+function tapTile(i,el){
+  if(mt.state!=='play'||mt.lock||mt.tiles[i].done)return;
+  const all=app.querySelectorAll('.tile');
+  if(mt.sel===null){mt.sel=i;el.classList.add('sel');return}
+  if(mt.sel===i){mt.sel=null;el.classList.remove('sel');return}
+  const a=mt.tiles[mt.sel],b=mt.tiles[i],ea=all[mt.sel];
+  if(a.k===b.k){
+    a.done=b.done=true;mt.sel=null;ea.classList.remove('sel');ea.classList.add('hit');el.classList.add('hit');
+    setTimeout(()=>{ea.classList.add('gone');el.classList.add('gone')},260);
+    if(--mt.left===0){
+      clearInterval(mt.timer);mt.timer=null;
+      mt.time=(performance.now()-mt.t0)/1000+mt.pen;
+      const s=cur(),best=BEST[s.id];mt.newBest=!best||mt.time<best;
+      if(mt.newBest){BEST[s.id]=Math.round(mt.time*10)/10;saveLocal()}
+      mt.state='done';setTimeout(()=>{if(S.view==='match')render()},320);
+    }
+  }else{
+    mt.pen+=1;mt.lock=true;ea.classList.remove('sel');ea.classList.add('miss');el.classList.add('miss');mt.sel=null;
+    setTimeout(()=>{ea.classList.remove('miss');el.classList.remove('miss');mt.lock=false},340);
+  }
+}
+
+/* events */
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-act]');if(!el||el.disabled)return;
+  const a=el.dataset.act,s=cur();
+  switch(a){
+    case 'home':go('home');break;
+    case 'open':go('set',el.dataset.id);break;
+    case 'flash':case 'learn':case 'match':go(a);break;
+    case 'filter':S.filter=el.dataset.v;render();break;
+    case 'star':{const c=s&&s.cards.find(x=>x.id===el.dataset.cid);if(!c)break;toggleStar(s,c);const on=starred(s,c);el.setAttribute('aria-pressed',on);el.innerHTML=STAR(on);if(S.view==='set')render();break}
+    case 'fprev':fmove(-1);break;
+    case 'fnext':fmove(1);break;
+    case 'frestart':fl.i=0;fl.flip=false;if(fl.shuf)fl.order=shuffle(fl.order);render();break;
+    case 'fshuf':fl.shuf=!fl.shuf;startFlash();render();break;
+    case 'fstar':fl.star=!fl.star;startFlash();render();break;
+    case 'ffront':fl.front=el.dataset.v;fl.flip=false;render();break;
+    case 'pick':pick(+el.dataset.j);break;
+    case 'lcont':advance();break;
+    case 'lnext':newRound();render();break;
+    case 'lans':ln.ans=el.dataset.v;newRound();render();break;
+    case 'lstar':ln.star=!ln.star;newRound();render();break;
+    case 'lreset':{const p=progOf(s),prev={...p};learnPool(s).forEach(c=>delete p[c.id]);saveLocal();newRound();render();toast('Learn progress reset',()=>{PROG[s.id]=prev;saveLocal();newRound();render()});break}
+    case 'mstart':startMatch();break;
+    case 'mstop':stopTimers();mt={state:'ready'};render();break;
+    case 'tile':tapTile(+el.dataset.i,el);break;
+  }
+});
+document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;const g=$('#grid');if(g)g.innerHTML=gridHTML()}});
+let px=null,py=0;
+document.addEventListener('pointerdown',e=>{if(e.target.closest('#fc')&&!e.target.closest('button')){px=e.clientX;py=e.clientY}else px=null});
+document.addEventListener('pointerup',e=>{
+  if(px===null||!e.target.closest('#fc'))return;
+  const dx=e.clientX-px,dy=e.clientY-py;px=null;
+  if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy))fmove(dx<0?1:-1);else flip();
+});
+document.addEventListener('keydown',e=>{
+  const tag=e.target.tagName;if(/INPUT|TEXTAREA|SELECT/.test(tag)||e.metaKey||e.ctrlKey||e.altKey)return;
+  const onBtn=tag==='BUTTON';
+  if(S.view==='flash'&&fl){
+    if(e.key==='ArrowRight'){e.preventDefault();fmove(1)}
+    else if(e.key==='ArrowLeft'){e.preventDefault();fmove(-1)}
+    else if((e.key===' '||e.key==='ArrowUp'||e.key==='ArrowDown'||(e.key==='Enter'&&e.target.id==='fc'))&&!onBtn){e.preventDefault();flip()}
+    else if(e.key.toLowerCase()==='s')app.querySelector('.ctl [data-act=star]')?.click();
+  }else if(S.view==='learn'&&ln&&ln.q){
+    if(ln.picked===null&&/^[1-4]$/.test(e.key)&&+e.key<=ln.q.opts.length){e.preventDefault();pick(+e.key-1)}
+    else if(ln.picked!==null&&!ln.ok&&(e.key==='Enter'||e.key===' ')&&!onBtn){e.preventDefault();advance()}
+  }
+});
+addEventListener('popstate',fromHash);
+
+/* load */
+fetch('/study-data/sets.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{
+  SETS=(Array.isArray(d&&d.sets)?d.sets:[]).filter(s=>s&&s.id).map(s=>({id:String(s.id),title:String(s.title||'Untitled set'),cards:(Array.isArray(s.cards)?s.cards:[]).filter(c=>c&&c.id).map(c=>({id:String(c.id),t:String(c.t??''),d:String(c.d??'')}))}));
+  fromHash();
+}).catch(()=>{app.innerHTML='<p class="eye">Study</p><h1>Study sets</h1><p class="mut" style="margin-top:14px">The sets couldn’t load. Check your connection and refresh.</p>'});
+}
+</script>
+</body></html>

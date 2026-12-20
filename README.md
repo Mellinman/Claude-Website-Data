@@ -29,6 +29,7 @@ public/
   metalwork.html    /metalwork
   drones.html       /drones
   spline.html       /spline
+  study.html        /study  (flashcards; sets in study-data/sets.json, added with tools/add_study_set.py)
   404.html          shown for pages that don't exist
   gokart-media/     go-kart photos and videos
   onewheel-media/   Onewheel battery photo

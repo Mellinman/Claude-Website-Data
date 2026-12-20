@@ -39,8 +39,11 @@ public/
   spline.html       /spline     7075 driveshaft spline torque test for UCLA Baja
   amradio.html      /amradio    Hand-built AM radio receiver
   metalwork.html    /metalwork  Metal and woodworking gallery (11 builds)
+  study.html        /study      Study sets: flashcards, Learn, Match (not linked in the nav, noindex)
+  study-data/sets.json          The study sets that /study shows (edit only with tools/add_study_set.py)
   404.html                      Shown for any URL that doesn't exist
   <project>-media/              Photos/videos for that project page
+tools/add_study_set.py          Adds a study set to public/study-data/sets.json (not served)
 wrangler.jsonc                  Cloudflare deploy settings (read its comments)
 README.md                       Human-readable version of these notes
 ```
@@ -75,6 +78,17 @@ Pages are served without `.html` (`public/gokart.html` is `/gokart`, and `/gokar
 
 **Replace a photo:** keep the same file name to avoid editing HTML. Otherwise update every `src`/`poster` that points to it.
 
+## Study sets (/study)
+
+`/study` is Jared's flashcard page (Flashcards, Learn multiple choice, timed Match). It has **no import or edit buttons on purpose**: only Jared adds sets, by giving them to Claude in a chat. Claude adds them to the repo and pushes to `main`.
+
+- Sets live in `public/study-data/sets.json` as `{"sets":[{"id","title","cards":[{"id","t","d"}]}]}`. The page fetches it on load.
+- Add a set: save the cards as a text file, one card per line, term TAB definition (Quizlet's Export, Copy text format), then run `python3 tools/add_study_set.py "Set title" cards.txt`. To add cards to an existing set: `--to <set-id>`. See all sets: `--list`. The script makes ids, so don't hand-edit ids: changing one resets visitors' progress for that card.
+- From a screenshot or a pasted list, turn it into that text file first. Check the script's count against what Jared sent.
+- Stars, Learn progress and Match best times are saved in each visitor's own browser (localStorage keys `study.prog.v1`, `study.star.v1`, `study.best.v1`), so they don't sync between devices.
+- Anyone with the link can view the sets. The page has `noindex` and no nav link or homepage card.
+- Links: `/study#<set-id>` opens a set, `/study#<set-id>/flash` (or `/learn`, `/match`) opens a mode.
+
 ## Adding a new project
 
 To add a project, make a new branch in the Claude-Website-Data repo. Copy an existing page like `public/amradio.html` to `public/yourproject.html` and rewrite the text. Put its photos in a new `public/yourproject-media/` folder and point the `<img>` tags at `/yourproject-media/photo.jpg`. Then add a card for it to the projects grid in `public/index.html`, copying one of the existing `<a class="card-link">` blocks.
@@ -96,5 +110,6 @@ Details that help:
 
 ## Change log
 
+- 2026-12-20: Added `/study` (study.html, study-data/sets.json, tools/add_study_set.py). Not linked from the nav.
 - 2026-12-17: Added the driveshaft spline torque test page (`/spline`, media in `public/spline-media/`) and its homepage card after FPV drones.
 - 2026-12-17: Reduced the top padding under the header from 56px to 24px on all pages (commit "Tighten space under the header"). Added this file.
