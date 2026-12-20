@@ -48,7 +48,7 @@ public/
   sheets/<class-id>/            The sheet files (PDFs and images)
   dining.html       /dining     UCLA dining hall mains today (linked from /tools, noindex)
   rooms.html        /rooms      UCLA classrooms free right now (linked from /tools, noindex)
-  rooms-data/capacity.json      Registrar's 2021 classroom inventory (seats, room type), fallback seat counts
+  rooms-data/rooms.json         Permanent room info for /rooms: 190 classrooms' building, seats, kind, seating, AV, photo, UCLA page
   404.html                      Shown for any URL that doesn't exist
   <project>-media/              Photos/videos for that project page
 tools/add_study_set.py          Adds a study set to public/study-data/sets.json (not served)
@@ -127,12 +127,14 @@ Pages are served without `.html` (`public/gokart.html` is `/gokart`, and `/gokar
 
 `/rooms` lists UCLA classrooms with no class scheduled at a chosen time (now by default), how long each stays free, and filters for building (dropdown lists every building from the inventory and the schedule; quick buttons for Boelter and MS that can be combined and override the dropdown), size (seats), "free for at least", sort (free longest, building, biggest, smallest) and "Classrooms only" (the 190 general-assignment rooms). Each room shows UCLA's photo; tapping it shows that day's schedule, seating and AV tags, a link to UCLA's room page and Apple Maps directions.
 
-- The page is `public/rooms.html`; all the free/busy math runs in the browser. Quarter dates and holidays are in `TERMS` near the top of its script. Seat counts fall back to `public/rooms-data/capacity.json` (Registrar inventory, Oct 2021) when UCLA's classroom pages lack one.
-- Data comes from `/api/rooms`, served by the separate Worker **`ucla-rooms`** (not deployed by pushes to this repo; `workers/ucla-rooms/worker.js` is a copy, keep it in sync). It crawls the public Schedule of Classes (sa.ucla.edu/ro/Public/SOC): every subject, then course pages (CourseTitlesView for page 2+), then each course's sections (GetCourseSummary), then each lecture's discussions. Each section row gives days, time and room. It also reads https://dts.ucla.edu/classroom-search once per crawl for each classroom's photo URL, seats, seating type, AV display and laptop inputs. Photos are shown from UCLA's site with a credit.
+- **Two kinds of data.** Permanent room info lives in this repo as `public/rooms-data/rooms.json` (keyed "Building Room", e.g. "Boelter Hall 5249": `building, room, seats, kind` (Classroom / Seminar room / Auditorium, from the Registrar's Oct 2021 inventory), `type` (seating), `av`, `inputs`, `feat[]`, `img` (photo URL on dts.ucla.edu), `url` (UCLA's room page)). It only changes when someone edits it. The weekly class schedule is the only thing the Worker rebuilds each quarter.
+- To change a room (new photo, seat count, a room UCLA added): edit `rooms.json` and push. To compare with UCLA's current classroom list, open `https://jaredmellinger.com/api/rooms?debug=dts&key=…` (UCLA calls Young Hall "WG Young" and writes "CS 24"; rooms.json uses the Registrar names). Photos are UCLA's and load from their site with a credit; if UCLA changes an image URL, update `img`.
+- The page is `public/rooms.html`; all the free/busy math runs in the browser, joining the schedule to rooms.json by the building's first word plus room number. Quarter dates and holidays are in `TERMS` near the top of its script.
+- Data comes from `/api/rooms`, served by the separate Worker **`ucla-rooms`** (not deployed by pushes to this repo; `workers/ucla-rooms/worker.js` is a copy, keep it in sync). It crawls the public Schedule of Classes (sa.ucla.edu/ro/Public/SOC): every subject, then course pages (CourseTitlesView for page 2+), then each course's sections (GetCourseSummary), then each lecture's discussions. Each section row gives days, time and room.
 - **Crawls once per quarter.** The 1:13 am (09:13 UTC) cron checks `TERMS` in the Worker and starts a crawl when the next quarter (from 7 days before instruction) hasn't been built yet. The every-minute cron works the queue 25 fetches at a time, so a crawl takes a few hours, with one KV write per minute (free plan: 1,000 writes a day). The last finished crawl stays live; a crawl with under 20 rooms is not published. **Add next year's quarters to `TERMS` in both the Worker and rooms.html each summer**; past the last row it stops crawling.
 - Progress: `https://jaredmellinger.com/api/rooms?status=1`. Debugging, manual steps and restarts need `key=` matching the Worker's `KICK_KEY` variable (Cloudflare, Workers, ucla-rooms, Settings, Variables): `?kick=1&key=…` (add `&term=27S` to pick a quarter), `?step=1&key=…`, `?debug=dts&key=…`, `?debug=<SOC path>&parse=home|models|sections&key=…` or `&grep=text`.
 - To change the Worker: edit `workers/ucla-rooms/worker.js`, then upload it with the Cloudflare API (PUT `/accounts/{account}/workers/scripts/ucla-rooms` as an ES module with bindings `ROOMS` = KV namespace `ucla-rooms` and plain-text `KICK_KEY`; reuse the current key value from the dashboard). GET `.../scripts/ucla-rooms/content/v2` returns the deployed source as multipart.
-- JSON shape: `{term, built, crawlMinutes, requests, errors, rooms:{"Boelter Hall 5249":[[day 0-6, startMin, endMin, "COM SCI 35L Lec 1"],...]}, details:{"boelter 5249":{name,url,img,seats,type,av,inputs,feat[]}}}`. Details are keyed by the first word of the building plus the room number, lowercase.
+- JSON shape: `{term, built, crawlMinutes, requests, errors, rooms:{"Boelter Hall 5249":[[day 0-6, startMin, endMin, "COM SCI 35L Lec 1"],...]}}` (schedule only).
 
 ## Adding a new project
 
@@ -154,6 +156,8 @@ Details that help:
 - Local preview, if a machine has Node: `npx wrangler dev` serves the site at http://localhost:8787.
 
 ## Change log
+
+- 2026-12-20: `/rooms` room info (seats, kind, seating, AV, photo, UCLA page) is now the permanent file `public/rooms-data/rooms.json` (replaces capacity.json); the `ucla-rooms` Worker now crawls only the schedule.
 
 - 2026-12-20: `/rooms`: building dropdown lists every building (fills before the schedule loads); quick Boelter and MS buttons.
 

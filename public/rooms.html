@@ -10,6 +10,7 @@
 <!--
   UCLA open classrooms. Read-only: the data comes from /api/rooms, which the separate
   Cloudflare Worker "ucla-rooms" serves (it crawls the Schedule of Classes once a quarter).
+  Room info (seats, photos, equipment) is the permanent file /rooms-data/rooms.json.
   Its source is copied in workers/ucla-rooms/worker.js (see CLAUDE.md, "UCLA open rooms").
   Quarter dates are in TERMS below; update them each year.
 -->
@@ -107,7 +108,7 @@ footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#
 <h3>Features</h3>
 <p>It lists every UCLA room that has classes scheduled this quarter and shows which ones have nothing in them right now, grouped by building, with how long each stays free (“free until 2 pm” or “free rest of day”). Pick another day and time to plan ahead, set how long you need the room for, and filter by building (every campus building is in the list, with one-tap buttons for Boelter and Math Sciences, which can be combined) and by size. Sort by how long rooms stay free, by building, or by size, biggest or smallest first. “Classrooms only” limits the list to UCLA’s 190 general-assignment classrooms and hides department labs and offices. Each classroom shows a photo; tap it to see its whole schedule for that day, a bigger photo, the seating (fixed, movable tables), the screens and laptop hookups, a link to UCLA’s page for the room and walking directions. It knows UCLA’s quarter dates and holidays, so on breaks and holidays it says every room is class-free instead of pretending the weekly schedule applies.</p>
 <h3>Design decisions</h3>
-<p>UCLA doesn’t publish a room calendar, but the public Schedule of Classes lists the days, time and room of every lecture and discussion, so the room schedule can be rebuilt from it. Once a quarter, about a week before classes start, a Cloudflare Worker crawls the whole schedule (every subject, course and section) at a couple dozen requests a minute so it stays on the free tier and never hammers the Registrar, reads UCLA’s classroom list for each room’s photo, seat count and equipment, and publishes one compact file of room → weekly meetings at /api/rooms. All the “is it free” math happens on the phone, so changing the time or filter is instant and the server only has to serve one cached file. The last complete crawl is kept, so a failed crawl never blanks the page. It only knows about scheduled classes: review sessions, exams and events booked separately won’t show, and some rooms may be locked.</p>
+<p>UCLA doesn’t publish a room calendar, but the public Schedule of Classes lists the days, time and room of every lecture and discussion, so the room schedule can be rebuilt from it. Once a quarter, about a week before classes start, a Cloudflare Worker crawls the whole schedule (every subject, course and section) at a couple dozen requests a minute so it stays on the free tier and never hammers the Registrar, and publishes one compact file of room → weekly meetings at /api/rooms. The things that don’t change each quarter (building, seats, seating, equipment, photo) live in a permanent file on the site instead, so the quarterly crawl only has to fetch the schedule. All the “is it free” math happens on the phone, so changing the time or filter is instant and the server only has to serve one cached file. The last complete crawl is kept, so a failed crawl never blanks the page. It only knows about scheduled classes: review sessions, exams and events booked separately won’t show, and some rooms may be locked.</p>
 </div></section>
 <footer>© 2026 Jared Mellinger · Schedules from the <a href="https://sa.ucla.edu/ro/Public/SOC">UCLA Schedule of Classes</a>, rebuilt each quarter</footer>
 
@@ -148,11 +149,9 @@ const norm=s=>{const w=s.trim().split(/\s+/);return (w[0]+' '+w[w.length-1]).toL
 
 // One list of rooms: every room with classes, plus classrooms from the inventory that have none (free all day).
 function build(){
- const caps={},det=D.details||{};
- for(const [k,v] of Object.entries(ROOMS.rooms))caps[norm(k)]={name:k,seats:v[0],type:v[1]};
- // Rooms on UCLA's classroom pages that the 2021 inventory doesn't have
- for(const [k,v] of Object.entries(det))if(!caps[k]&&v.seats)caps[k]={name:v.name,seats:v.seats,type:v.type||'Classroom'};
- for(const [k,c] of Object.entries(caps))if(det[k]&&det[k].seats)c.seats=det[k].seats; // newer seat counts win
+ // Permanent room info (public/rooms-data/rooms.json): building, seats, kind, seating, AV, photo, UCLA page.
+ const caps={},det={};
+ for(const [k,v] of Object.entries(ROOMS.rooms)){caps[norm(k)]={name:k,seats:v.seats,type:v.kind};det[norm(k)]=v}
  const list=[],used=new Set();
  for(const [loc,meets] of Object.entries(D.rooms)){
   const i=loc.lastIndexOf(' ');if(i<0)continue;
@@ -232,7 +231,7 @@ function render(){
    html+=`<section class="bld"><div class="bh"><h2>${esc(b)}</h2><span class="ct">${rs.filter(x=>x.ok).length} free</span></div>${rs.map(x=>row(x,w,false)).join('')}</section>`;
   }
  }
- html+=`<p class="mut sm" style="margin-top:18px">${esc(termName(D.term))} schedule, rebuilt ${new Date(D.built).toLocaleString('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}. Photos, seats and equipment from UCLA’s classroom pages and the Registrar’s inventory. Only scheduled classes are counted.</p>`;
+ html+=`<p class="mut sm" style="margin-top:18px">${esc(termName(D.term))} schedule, rebuilt ${new Date(D.built).toLocaleString('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}. Room photos and details from UCLA’s classroom pages and the Registrar’s inventory. Only scheduled classes are counted.</p>`;
  out.innerHTML=html;
 }
 
@@ -253,7 +252,7 @@ gaEl.onchange=()=>{save();render()};
 qEl.oninput=render;
 setInterval(()=>{if(live)render()},60000);
 setNow();
-const capP=fetch('/rooms-data/capacity.json').then(r=>r.json()).then(c=>{ROOMS=c;fillBuildings();return c});
+const capP=fetch('/rooms-data/rooms.json').then(r=>r.json()).then(c=>{ROOMS=c;fillBuildings();return c});
 Promise.all([fetch('/api/rooms').then(r=>r.json()),capP]).then(([d,c])=>{
  if(!d.rooms){out.innerHTML='<p class="mut" style="margin-top:18px">The room schedule is still being built. Check back in a few hours.</p>';return}
  D=d;LIST=build();fillBuildings();render();

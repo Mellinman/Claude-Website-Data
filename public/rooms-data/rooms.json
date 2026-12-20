@@ -1,0 +1,2691 @@
+{
+"about": "Permanent room info for /rooms: building, room, seats, kind (Registrar inventory), seating type, AV, laptop inputs, features, photo and UCLA page (dts.ucla.edu classroom pages). The class schedule is NOT here: it comes from /api/rooms and is rebuilt each quarter. Edit by hand or refresh with the ucla-rooms Worker debug=dts (see CLAUDE.md).",
+"updated": "2026-12-20",
+"rooms": {
+"Boelter Hall 2444": {
+"building": "Boelter Hall",
+"room": "2444",
+"seats": 80,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "HDMI Input, VGA Input, USB-C",
+"feat": [
+"BruinCast Audio",
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Boelter-2444.jpeg?itok=DjOsY_Uc",
+"url": "https://dts.ucla.edu/classroom/boelter-2444"
+},
+"Boelter Hall 2760": {
+"building": "Boelter Hall",
+"room": "2760",
+"seats": 124,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Multiple Flat Screen",
+"inputs": "Microphone Ceiling Array, USB-C",
+"feat": [
+"BruinCast Video",
+"BruinCast Audio",
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/media/images/boelter-2760.png?itok=Mn3qB6c1",
+"url": "https://dts.ucla.edu/classroom/boelter-2760"
+},
+"Boelter Hall 3400": {
+"building": "Boelter Hall",
+"room": "3400",
+"seats": 174,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "Blu-ray/DVD, Document Camera, HDMI Input, VGA Input, USB-C",
+"feat": [
+"BruinCast Audio"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Boelter-3400.jpeg?itok=yqE70M8t",
+"url": "https://dts.ucla.edu/classroom/boelter-3400"
+},
+"Boelter Hall 4283": {
+"building": "Boelter Hall",
+"room": "4283",
+"seats": 30,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "VGA Input, USB-C",
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Boelter-4283.jpeg?itok=_8x4RO-C",
+"url": "https://dts.ucla.edu/classroom/boelter-4283"
+},
+"Boelter Hall 4413": {
+"building": "Boelter Hall",
+"room": "4413",
+"seats": 30,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "VGA Input, USB-C",
+"feat": [
+"BruinCast Audio"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Boelter-4413.jpeg?itok=K0UbVvHh",
+"url": "https://dts.ucla.edu/classroom/boelter-4413"
+},
+"Boelter Hall 5249": {
+"building": "Boelter Hall",
+"room": "5249",
+"seats": 92,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "HDMI Input, VGA Input, USB-C",
+"feat": [
+"BruinCast Audio",
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Boelter-5249.jpeg?itok=z7O4gAJb",
+"url": "https://dts.ucla.edu/classroom/boelter-5249"
+},
+"Boelter Hall 5252": {
+"building": "Boelter Hall",
+"room": "5252",
+"seats": 34,
+"kind": "Classroom",
+"av": "Single Projection",
+"inputs": "HDMI Input, VGA Input, USB-C",
+"feat": [
+"Moveable Tablet Desk"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Boelter-5252.jpeg?itok=987HXADw",
+"url": "https://dts.ucla.edu/classroom/boelter-5252"
+},
+"Boelter Hall 5264": {
+"building": "Boelter Hall",
+"room": "5264",
+"seats": 48,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "HDMI Input, VGA Input",
+"feat": [
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Boelter-5264.jpeg?itok=LGoaiVC6",
+"url": "https://dts.ucla.edu/classroom/boelter-5264"
+},
+"Boelter Hall 5272": {
+"building": "Boelter Hall",
+"room": "5272",
+"seats": 39,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "HDMI Input, VGA Input",
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Boelter-5272.jpeg?itok=rIR9T4Hb",
+"url": "https://dts.ucla.edu/classroom/boelter-5272"
+},
+"Boelter Hall 5273": {
+"building": "Boelter Hall",
+"room": "5273",
+"seats": 41,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "HDMI Input, VGA Input",
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Boelter-5273.jpeg?itok=gKwM5SLO",
+"url": "https://dts.ucla.edu/classroom/boelter-5273"
+},
+"Boelter Hall 5280": {
+"building": "Boelter Hall",
+"room": "5280",
+"seats": 40,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "HDMI Input, VGA Input",
+"feat": [
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Boelter-5280.jpeg?itok=Igyerxg4",
+"url": "https://dts.ucla.edu/classroom/boelter-5280"
+},
+"Boelter Hall 5419": {
+"building": "Boelter Hall",
+"room": "5419",
+"seats": 40,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "HDMI Input, VGA Input",
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Boelter-5419.jpeg?itok=Gp1DDnUD",
+"url": "https://dts.ucla.edu/classroom/boelter-5419"
+},
+"Boelter Hall 5420": {
+"building": "Boelter Hall",
+"room": "5420",
+"seats": 40,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "HDMI Input, VGA Input",
+"feat": [
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Boelter-5420.jpeg?itok=xWaPBQmi",
+"url": "https://dts.ucla.edu/classroom/boelter-5420"
+},
+"Boelter Hall 5422": {
+"building": "Boelter Hall",
+"room": "5422",
+"seats": 40,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "HDMI Input, VGA Input",
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Boelter-5422.jpeg?itok=0tTf5BIL",
+"url": "https://dts.ucla.edu/classroom/boelter-5422"
+},
+"Boelter Hall 5436": {
+"building": "Boelter Hall",
+"room": "5436",
+"seats": 49,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "HDMI Input, VGA Input",
+"feat": [
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Boelter-5436.jpeg?itok=gghyQ-4v",
+"url": "https://dts.ucla.edu/classroom/boelter-5436"
+},
+"Boelter Hall 5440": {
+"building": "Boelter Hall",
+"room": "5440",
+"seats": 44,
+"kind": "Classroom",
+"type": "Active Learning Room",
+"av": "Multiple Projection",
+"inputs": "HDMI Input, VGA Input",
+"feat": [
+"Movable Tables",
+"Movable Chairs"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Boelter-5440.jpeg?itok=FIxq3TmY",
+"url": "https://dts.ucla.edu/classroom/boelter-5440"
+},
+"Boelter Hall 5514": {
+"building": "Boelter Hall",
+"room": "5514",
+"seats": 14,
+"kind": "Seminar room",
+"av": "Single Projection",
+"inputs": "HDMI Input, VGA Input",
+"feat": [
+"Movable Chairs"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Boelter-5514.jpeg?itok=uPb4RYRP",
+"url": "https://dts.ucla.edu/classroom/boelter-5514"
+},
+"Boelter Hall 9436": {
+"building": "Boelter Hall",
+"room": "9436",
+"seats": 47,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "HDMI Input, VGA Input, USB-C",
+"feat": [
+"BruinCast Audio",
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Boelter-9436.jpeg?itok=ACfrbCI2",
+"url": "https://dts.ucla.edu/classroom/boelter-9436"
+},
+"Broad Art Center 2100A": {
+"building": "Broad Art Center",
+"room": "2100A",
+"seats": 83,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "VGA Input",
+"feat": [
+"BruinCast Audio"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Broad-2100A.jpeg?itok=U2lsdGui",
+"url": "https://dts.ucla.edu/classroom/broad-2100a"
+},
+"Broad Art Center 2160E": {
+"building": "Broad Art Center",
+"room": "2160E",
+"seats": 406,
+"kind": "Auditorium",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "VGA Input",
+"feat": [
+"BruinCast Video",
+"BruinCast Audio"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Broad-2160E.jpeg?itok=IBU11m6W",
+"url": "https://dts.ucla.edu/classroom/broad-2160e"
+},
+"Bunche Hall 1209B": {
+"building": "Bunche Hall",
+"room": "1209B",
+"seats": 221,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Multiple Projection",
+"inputs": "Blu-ray/DVD, Document Camera, HDMI Input, USB-C",
+"feat": [
+"BruinCast Video",
+"BruinCast Audio"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Bunche-1209B.jpeg?itok=n942sdKN",
+"url": "https://dts.ucla.edu/classroom/bunche-1209b"
+},
+"Bunche Hall 1221A": {
+"building": "Bunche Hall",
+"room": "1221A",
+"seats": 34,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "VGA Input",
+"feat": [
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Bunche-1221A.jpeg?itok=TPpCk8Pj",
+"url": "https://dts.ucla.edu/classroom/bunche-1221a"
+},
+"Bunche Hall 1265": {
+"building": "Bunche Hall",
+"room": "1265",
+"seats": 16,
+"kind": "Seminar room",
+"av": "Single Projection",
+"inputs": "Blu-ray/DVD, Document Camera, HDMI Input, VGA Input, Microphone Ceiling Array",
+"feat": [
+"Movable Tables",
+"Movable Chairs"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Bunche-1265.jpeg?itok=i8Z-i1zS",
+"url": "https://dts.ucla.edu/classroom/bunche-1265"
+},
+"Bunche Hall 2121": {
+"building": "Bunche Hall",
+"room": "2121",
+"seats": 16,
+"kind": "Seminar room",
+"av": "Single Projection",
+"inputs": "VGA Input, Microphone Ceiling Array, USB-C",
+"feat": [
+"Movable Tables",
+"Movable Chairs",
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Bunche-2121.jpeg?itok=3Ss5NRYL",
+"url": "https://dts.ucla.edu/classroom/bunche-2121"
+},
+"Bunche Hall 2150": {
+"building": "Bunche Hall",
+"room": "2150",
+"seats": 16,
+"kind": "Seminar room",
+"av": "Single Projection",
+"inputs": "VGA Input, Microphone Ceiling Array, USB-C",
+"feat": [
+"Movable Tables",
+"Movable Chairs",
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Bunche-2150.jpeg?itok=-_YCTFly",
+"url": "https://dts.ucla.edu/classroom/bunche-2150"
+},
+"Bunche Hall 2156": {
+"building": "Bunche Hall",
+"room": "2156",
+"seats": 28,
+"kind": "Classroom",
+"av": "Single Projection",
+"inputs": "VGA Input",
+"feat": [
+"Moveable Tablet Desk",
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Bunche-2156.jpeg?itok=6IttL292",
+"url": "https://dts.ucla.edu/classroom/bunche-2156"
+},
+"Bunche Hall 2160": {
+"building": "Bunche Hall",
+"room": "2160",
+"seats": 40,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "VGA Input, USB-C",
+"feat": [
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Bunche-2160.jpeg?itok=rtl_qDNH",
+"url": "https://dts.ucla.edu/classroom/bunche-2160"
+},
+"Bunche Hall 2168": {
+"building": "Bunche Hall",
+"room": "2168",
+"seats": 28,
+"kind": "Classroom",
+"av": "Single Projection",
+"inputs": "VGA Input, Microphone Ceiling Array, USB-C",
+"feat": [
+"Moveable Tablet Desk",
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Bunche-2168.jpeg?itok=qnRmSu4U",
+"url": "https://dts.ucla.edu/classroom/bunche-2168"
+},
+"Bunche Hall 2173": {
+"building": "Bunche Hall",
+"room": "2173",
+"seats": 16,
+"kind": "Seminar room",
+"av": "Single Projection",
+"inputs": "VGA Input, Microphone Ceiling Array, USB-C",
+"feat": [
+"Movable Tables",
+"Movable Chairs",
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Bunche-2173.jpeg?itok=ezsKANh5",
+"url": "https://dts.ucla.edu/classroom/bunche-2173"
+},
+"Bunche Hall 2174": {
+"building": "Bunche Hall",
+"room": "2174",
+"seats": 16,
+"kind": "Seminar room",
+"av": "Single Projection",
+"inputs": "VGA Input, Microphone Ceiling Array, USB-C",
+"feat": [
+"Movable Tables",
+"Movable Chairs",
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Bunche-2174.jpeg?itok=MA5f5aBj",
+"url": "https://dts.ucla.edu/classroom/bunche-2174"
+},
+"Bunche Hall 2178": {
+"building": "Bunche Hall",
+"room": "2178",
+"seats": 38,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "VGA Input, Microphone Ceiling Array, USB-C",
+"feat": [
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Bunche-2178.jpeg?itok=AN75-POG",
+"url": "https://dts.ucla.edu/classroom/bunche-2178"
+},
+"Bunche Hall 2181": {
+"building": "Bunche Hall",
+"room": "2181",
+"seats": 26,
+"kind": "Classroom",
+"av": "Single Projection",
+"inputs": "VGA Input, Microphone Ceiling Array",
+"feat": [
+"Moveable Tablet Desk",
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Bunche-2181.jpeg?itok=BNqeAmQ2",
+"url": "https://dts.ucla.edu/classroom/bunche-2181"
+},
+"Bunche Hall 2209A": {
+"building": "Bunche Hall",
+"room": "2209A",
+"seats": 221,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Multiple Projection",
+"inputs": "Blu-ray/DVD, Document Camera, HDMI Input",
+"feat": [
+"BruinCast Video",
+"BruinCast Audio"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Bunche-2209A.jpeg?itok=nqrKU4S9",
+"url": "https://dts.ucla.edu/classroom/bunche-2209a"
+},
+"Bunche Hall 3117": {
+"building": "Bunche Hall",
+"room": "3117",
+"seats": 27,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "VGA Input, Microphone Ceiling Array",
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Bunche-3117.jpeg?itok=87c8cFRc",
+"url": "https://dts.ucla.edu/classroom/bunche-3117"
+},
+"Bunche Hall 3123": {
+"building": "Bunche Hall",
+"room": "3123",
+"seats": 26,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "VGA Input, USB-C",
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Bunche-3123.jpeg?itok=v_DMgri4",
+"url": "https://dts.ucla.edu/classroom/bunche-3123"
+},
+"Bunche Hall 3143": {
+"building": "Bunche Hall",
+"room": "3143",
+"seats": 37,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "VGA Input, USB-C",
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Bunche-3143.jpeg?itok=YPuGeXIQ",
+"url": "https://dts.ucla.edu/classroom/bunche-3143"
+},
+"Bunche Hall 3150": {
+"building": "Bunche Hall",
+"room": "3150",
+"seats": 36,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "VGA Input, Microphone Ceiling Array, USB-C",
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Bunche-3150.jpeg?itok=pfChudNn",
+"url": "https://dts.ucla.edu/classroom/bunche-3150"
+},
+"Bunche Hall 3153": {
+"building": "Bunche Hall",
+"room": "3153",
+"seats": 36,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "VGA Input, USB-C",
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Bunche-3153.jpeg?itok=n-_nGe4U",
+"url": "https://dts.ucla.edu/classroom/bunche-3153"
+},
+"Bunche Hall 3156": {
+"building": "Bunche Hall",
+"room": "3156",
+"seats": 40,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "VGA Input, USB-C",
+"feat": [
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Bunche-3156.jpeg?itok=n2JpO5ez",
+"url": "https://dts.ucla.edu/classroom/bunche-3156"
+},
+"Bunche Hall 3157": {
+"building": "Bunche Hall",
+"room": "3157",
+"seats": 41,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "VGA Input, USB-C",
+"feat": [
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Bunche-3157.jpeg?itok=_7euGxJo",
+"url": "https://dts.ucla.edu/classroom/bunche-3157"
+},
+"Bunche Hall 3164": {
+"building": "Bunche Hall",
+"room": "3164",
+"seats": 40,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "VGA Input, USB-C",
+"feat": [
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Bunche-3164.jpeg?itok=YvVQGmXG",
+"url": "https://dts.ucla.edu/classroom/bunche-3164"
+},
+"Bunche Hall 3170": {
+"building": "Bunche Hall",
+"room": "3170",
+"seats": 40,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "VGA Input, USB-C",
+"feat": [
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Bunche-3170.jpeg?itok=6O5u5r3y",
+"url": "https://dts.ucla.edu/classroom/bunche-3170"
+},
+"Bunche Hall 3178": {
+"building": "Bunche Hall",
+"room": "3178",
+"seats": 44,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "Blu-ray/DVD, HDMI Input",
+"feat": [
+"BruinCast Audio"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Bunche-3178.jpeg?itok=2sA9N9EA",
+"url": "https://dts.ucla.edu/classroom/bunche-3178"
+},
+"Bunche Hall 3211": {
+"building": "Bunche Hall",
+"room": "3211",
+"seats": 45,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "Blu-ray/DVD, HDMI Input, USB-C",
+"feat": [
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Bunche-3211.jpeg?itok=XqOAuAhI",
+"url": "https://dts.ucla.edu/classroom/bunche-3211"
+},
+"Bunche Hall A152": {
+"building": "Bunche Hall",
+"room": "A152",
+"seats": 25,
+"kind": "Seminar room",
+"av": "Single Flat Screen",
+"inputs": "HDMI Input, VGA Input",
+"feat": [
+"Movable Tables",
+"Movable Chairs"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Bunche-A152.jpeg?itok=UGZBM-jp",
+"url": "https://dts.ucla.edu/classroom/bunche-a152"
+},
+"Dodd Hall 121": {
+"building": "Dodd Hall",
+"room": "121",
+"seats": 158,
+"kind": "Auditorium",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "Blu-ray/DVD, Document Camera, HDMI Input, VGA Input",
+"feat": [
+"BruinCast Video",
+"BruinCast Audio"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Dodd-121.jpeg?itok=Eglwx4fj",
+"url": "https://dts.ucla.edu/classroom/dodd-121"
+},
+"Dodd Hall 146": {
+"building": "Dodd Hall",
+"room": "146",
+"seats": 89,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "Blu-ray/DVD, Document Camera, HDMI Input, USB-C",
+"feat": [
+"BruinCast Audio",
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Dodd-146.jpeg?itok=9OQ83DIS",
+"url": "https://dts.ucla.edu/classroom/dodd-146"
+},
+"Dodd Hall 147": {
+"building": "Dodd Hall",
+"room": "147",
+"seats": 366,
+"kind": "Auditorium",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "Blu-ray/DVD, Document Camera, HDMI Input, VGA Input",
+"feat": [
+"BruinCast Video",
+"BruinCast Audio"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Dodd-147.jpeg?itok=2Kea4Pss",
+"url": "https://dts.ucla.edu/classroom/dodd-147"
+},
+"Dodd Hall 154": {
+"building": "Dodd Hall",
+"room": "154",
+"seats": 34,
+"kind": "Classroom",
+"av": "Single Projection",
+"inputs": "Blu-ray/DVD, Document Camera, HDMI Input, VGA Input, USB-C",
+"feat": [
+"Moveable Tablet Desk"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Dodd-154.jpeg?itok=jzRK7N4p",
+"url": "https://dts.ucla.edu/classroom/dodd-154"
+},
+"Dodd Hall 161": {
+"building": "Dodd Hall",
+"room": "161",
+"seats": 106,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Multiple Projection",
+"inputs": "Blu-ray/DVD, Document Camera, HDMI Input, VGA Input, USB-C",
+"feat": [
+"BruinCast Audio",
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Dodd-161.jpeg?itok=zvl5Ssqc",
+"url": "https://dts.ucla.edu/classroom/dodd-161"
+},
+"Dodd Hall 162": {
+"building": "Dodd Hall",
+"room": "162",
+"seats": 32,
+"kind": "Classroom",
+"av": "Single Projection",
+"inputs": "Blu-ray/DVD, Document Camera, HDMI Input, VGA Input, USB-C",
+"feat": [
+"Moveable Tablet Desk"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Dodd-162.jpeg?itok=VLdgXOGk",
+"url": "https://dts.ucla.edu/classroom/dodd-162"
+},
+"Dodd Hall 167": {
+"building": "Dodd Hall",
+"room": "167",
+"seats": 58,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "Blu-ray/DVD, Document Camera, HDMI Input, VGA Input, USB-C",
+"feat": [
+"BruinCast Audio",
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Dodd-167.jpeg?itok=sfu2iC3o",
+"url": "https://dts.ucla.edu/classroom/dodd-167"
+},
+"Dodd Hall 170": {
+"building": "Dodd Hall",
+"room": "170",
+"seats": 62,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "Document Camera, HDMI Input, VGA Input, USB-C",
+"feat": [
+"BruinCast Audio",
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Dodd-170.jpeg?itok=P-4Dvx98",
+"url": "https://dts.ucla.edu/classroom/dodd-170"
+},
+"Dodd Hall 175": {
+"building": "Dodd Hall",
+"room": "175",
+"seats": 98,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Multiple Projection",
+"inputs": "Blu-ray/DVD, Document Camera, HDMI Input, VGA Input, USB-C",
+"feat": [
+"BruinCast Audio",
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Dodd-175.jpeg?itok=0HtpAqkB",
+"url": "https://dts.ucla.edu/classroom/dodd-175"
+},
+"Dodd Hall 178": {
+"building": "Dodd Hall",
+"room": "178",
+"seats": 32,
+"kind": "Classroom",
+"av": "Single Projection",
+"inputs": "Blu-ray/DVD, Document Camera, HDMI Input, VGA Input",
+"feat": [
+"Moveable Tablet Desk"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Dodd-178.jpeg?itok=LH2kLBKZ",
+"url": "https://dts.ucla.edu/classroom/dodd-178"
+},
+"Dodd Hall 78": {
+"building": "Dodd Hall",
+"room": "78",
+"seats": 50,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "Blu-ray/DVD, Document Camera, HDMI Input, VGA Input",
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Dodd-78.jpeg?itok=TrufnHl0",
+"url": "https://dts.ucla.edu/classroom/dodd-78"
+},
+"Fowler Museum A103B": {
+"building": "Fowler Museum",
+"room": "A103B",
+"seats": 320,
+"kind": "Auditorium",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "Blu-ray/DVD, HDMI Input",
+"feat": [
+"BruinCast Video",
+"BruinCast Audio"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Fowler-A103B.jpeg?itok=hWWd1Hew",
+"url": "https://dts.ucla.edu/classroom/fowler-a103b"
+},
+"Fowler Museum A139": {
+"building": "Fowler Museum",
+"room": "A139",
+"seats": 104,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "Blu-ray/DVD, HDMI Input, Microphone Ceiling Array",
+"feat": [
+"BruinCast Audio"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Fowler-A139.jpeg?itok=dEHlSlc_",
+"url": "https://dts.ucla.edu/classroom/fowler-a139"
+},
+"Franz Hall 1178": {
+"building": "Franz Hall",
+"room": "1178",
+"seats": 296,
+"kind": "Auditorium",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "Microphone Ceiling Array, USB-C",
+"feat": [
+"BruinCast Video",
+"BruinCast Audio",
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/media/images/FRANZ_1178-Full_Room-320-214.jpg?itok=hBUL89y_",
+"url": "https://dts.ucla.edu/classroom/franz-1178"
+},
+"Franz Hall 1260": {
+"building": "Franz Hall",
+"room": "1260",
+"seats": 147,
+"kind": "Auditorium",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "VGA Input",
+"feat": [
+"BruinCast Audio"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Franz-1260.jpeg?itok=eAUUUR4t",
+"url": "https://dts.ucla.edu/classroom/franz-1260"
+},
+"Franz Hall 2258A": {
+"building": "Franz Hall",
+"room": "2258A",
+"seats": 82,
+"kind": "Auditorium",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "VGA Input",
+"feat": [
+"BruinCast Audio"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Franz-2258A.jpeg?itok=Af5BShA-",
+"url": "https://dts.ucla.edu/classroom/franz-2258a"
+},
+"Franz Hall 2288": {
+"building": "Franz Hall",
+"room": "2288",
+"seats": 30,
+"kind": "Seminar room",
+"av": "Single Projection",
+"inputs": "HDMI Input, VGA Input",
+"feat": [
+"Movable Tables",
+"Movable Chairs"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Franz-2288.jpeg?itok=P1QLt0cP",
+"url": "https://dts.ucla.edu/classroom/franz-2288"
+},
+"Geology Building 3656": {
+"building": "Geology Building",
+"room": "3656",
+"seats": 81,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "Blu-ray/DVD, Document Camera, HDMI Input, VGA Input, USB-C",
+"feat": [
+"BruinCast Audio"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Geology-3656.jpeg?itok=BeNNzUpj",
+"url": "https://dts.ucla.edu/classroom/geology-3656"
+},
+"Geology Building 4645": {
+"building": "Geology Building",
+"room": "4645",
+"seats": 48,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "Blu-ray/DVD, Document Camera, HDMI Input, VGA Input",
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Geology-4645.jpeg?itok=78HeU1U3",
+"url": "https://dts.ucla.edu/classroom/geology-4645"
+},
+"Geology Building 4660": {
+"building": "Geology Building",
+"room": "4660",
+"seats": 70,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "Blu-ray/DVD, Document Camera, HDMI Input, VGA Input",
+"feat": [
+"BruinCast Audio"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Geology-4660.jpeg?itok=qyLmlWTk",
+"url": "https://dts.ucla.edu/classroom/geology-4660"
+},
+"Geology Building 6704": {
+"building": "Geology Building",
+"room": "6704",
+"seats": 47,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "Blu-ray/DVD, Document Camera, HDMI Input, VGA Input",
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Geology-6704.jpeg?itok=QV_oWPKD",
+"url": "https://dts.ucla.edu/classroom/geology-6704"
+},
+"Haines Hall 110": {
+"building": "Haines Hall",
+"room": "110",
+"seats": 20,
+"kind": "Seminar room",
+"av": "Single Projection",
+"inputs": "HDMI Input, VGA Input",
+"feat": [
+"Movable Tables",
+"Movable Chairs"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Haines-110.jpeg?itok=Lf4il18n",
+"url": "https://dts.ucla.edu/classroom/haines-110"
+},
+"Haines Hall 118": {
+"building": "Haines Hall",
+"room": "118",
+"seats": 122,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Multiple Projection",
+"inputs": "Blu-ray/DVD, Document Camera, HDMI Input",
+"feat": [
+"BruinCast Audio"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Haines-118.jpeg?itok=dvSruyc-",
+"url": "https://dts.ucla.edu/classroom/haines-118"
+},
+"Haines Hall 122": {
+"building": "Haines Hall",
+"room": "122",
+"seats": 20,
+"kind": "Seminar room",
+"av": "Single Projection",
+"inputs": "HDMI Input, VGA Input",
+"feat": [
+"Movable Tables",
+"Movable Chairs"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Haines-122.jpeg?itok=EAL3g-Mo",
+"url": "https://dts.ucla.edu/classroom/haines-122"
+},
+"Haines Hall 220": {
+"building": "Haines Hall",
+"room": "220",
+"seats": 122,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Multiple Projection",
+"inputs": "Blu-ray/DVD, Document Camera, HDMI Input",
+"feat": [
+"BruinCast Audio"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Haines-220.jpeg?itok=2Bo4OPYd",
+"url": "https://dts.ucla.edu/classroom/haines-220"
+},
+"Haines Hall 39": {
+"building": "Haines Hall",
+"room": "39",
+"seats": 419,
+"kind": "Auditorium",
+"type": "Fixed Seating",
+"av": "Multiple Projection",
+"inputs": "Blu-ray/DVD, Document Camera, HDMI Input, VGA Input, USB-C",
+"feat": [
+"BruinCast Video",
+"BruinCast Audio",
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Haines-39.jpeg?itok=i2CDVKzU",
+"url": "https://dts.ucla.edu/classroom/haines-39"
+},
+"Haines Hall A18": {
+"building": "Haines Hall",
+"room": "A18",
+"seats": 140,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Multiple Projection",
+"inputs": "Blu-ray/DVD, Document Camera, HDMI Input, VGA Input, Microphone Ceiling Array, USB-C",
+"feat": [
+"BruinCast Audio",
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Haines-A18.jpeg?itok=sURUlB5g",
+"url": "https://dts.ucla.edu/classroom/haines-a18"
+},
+"Haines Hall A2": {
+"building": "Haines Hall",
+"room": "A2",
+"seats": 138,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Multiple Projection",
+"inputs": "Blu-ray/DVD, Document Camera, HDMI Input, VGA Input",
+"feat": [
+"BruinCast Audio"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Haines-A2.jpeg?itok=AfVk3D1R",
+"url": "https://dts.ucla.edu/classroom/haines-a2"
+},
+"Haines Hall A20": {
+"building": "Haines Hall",
+"room": "A20",
+"seats": 26,
+"kind": "Seminar room",
+"av": "Single Projection",
+"inputs": "HDMI Input, VGA Input",
+"feat": [
+"Moveable Tablet Desk",
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Haines-A20.jpeg?itok=bQr1jFaI",
+"url": "https://dts.ucla.edu/classroom/haines-a20"
+},
+"Haines Hall A24": {
+"building": "Haines Hall",
+"room": "A24",
+"seats": 28,
+"kind": "Classroom",
+"av": "Single Projection",
+"inputs": "HDMI Input, VGA Input",
+"feat": [
+"Moveable Tablet Desk",
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Haines-A24.jpeg?itok=qLo1Hkn6",
+"url": "https://dts.ucla.edu/classroom/haines-a24"
+},
+"Haines Hall A25": {
+"building": "Haines Hall",
+"room": "A25",
+"seats": 73,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "Blu-ray/DVD, HDMI Input, VGA Input, USB-C",
+"feat": [
+"BruinCast Audio",
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Haines-A25.jpeg?itok=AwnpMtAf",
+"url": "https://dts.ucla.edu/classroom/haines-a25"
+},
+"Haines Hall A28": {
+"building": "Haines Hall",
+"room": "A28",
+"seats": 24,
+"kind": "Seminar room",
+"av": "Single Projection",
+"inputs": "HDMI Input, VGA Input",
+"feat": [
+"Movable Tables",
+"Movable Chairs",
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Haines-A28.jpeg?itok=GA2u-H_i",
+"url": "https://dts.ucla.edu/classroom/haines-a28"
+},
+"Haines Hall A44": {
+"building": "Haines Hall",
+"room": "A44",
+"seats": 40,
+"kind": "Classroom",
+"type": "Active Learning Room",
+"av": "Multiple Projection",
+"inputs": "Blu-ray/DVD, Document Camera, HDMI Input, VGA Input",
+"feat": [
+"Movable Tables",
+"Movable Chairs",
+"BruinCast Audio"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Haines-A44.jpeg?itok=x0eOiw5v",
+"url": "https://dts.ucla.edu/classroom/haines-a44"
+},
+"Haines Hall A6": {
+"building": "Haines Hall",
+"room": "A6",
+"seats": 20,
+"kind": "Seminar room",
+"av": "Single Projection",
+"inputs": "HDMI Input, VGA Input",
+"feat": [
+"Movable Tables",
+"Movable Chairs",
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Haines-A6.jpeg?itok=YhN8Gpt9",
+"url": "https://dts.ucla.edu/classroom/haines-a6"
+},
+"Haines Hall A74": {
+"building": "Haines Hall",
+"room": "A74",
+"seats": 26,
+"kind": "Classroom",
+"av": "Single Projection",
+"inputs": "HDMI Input, VGA Input",
+"feat": [
+"Moveable Tablet Desk",
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Haines-A74.jpeg?itok=IhG3LB9w",
+"url": "https://dts.ucla.edu/classroom/haines-a74"
+},
+"Haines Hall A76": {
+"building": "Haines Hall",
+"room": "A76",
+"seats": 24,
+"kind": "Classroom",
+"av": "Single Projection",
+"inputs": "HDMI Input, VGA Input",
+"feat": [
+"Moveable Tablet Desk",
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Haines-A76.jpeg?itok=HVTXFXXs",
+"url": "https://dts.ucla.edu/classroom/haines-a76"
+},
+"Haines Hall A78": {
+"building": "Haines Hall",
+"room": "A78",
+"seats": 20,
+"kind": "Seminar room",
+"av": "Single Projection",
+"inputs": "HDMI Input, VGA Input",
+"feat": [
+"Movable Tables",
+"Movable Chairs",
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Haines-A78.jpeg?itok=21xPR4Pp",
+"url": "https://dts.ucla.edu/classroom/haines-a78"
+},
+"Haines Hall A82": {
+"building": "Haines Hall",
+"room": "A82",
+"seats": 24,
+"kind": "Classroom",
+"av": "Single Projection",
+"inputs": "HDMI Input, VGA Input",
+"feat": [
+"Moveable Tablet Desk",
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Haines-A82.jpeg?itok=IOjcsJxq",
+"url": "https://dts.ucla.edu/classroom/haines-a82"
+},
+"Kaplan Hall 135": {
+"building": "Kaplan Hall",
+"room": "135",
+"seats": 115,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "VGA Input, USB-C",
+"feat": [
+"BruinCast Audio",
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Humanities-135.jpeg?itok=ejKoQHYY",
+"url": "https://dts.ucla.edu/classroom/kaplan-135"
+},
+"Kaplan Hall 169": {
+"building": "Kaplan Hall",
+"room": "169",
+"seats": 115,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "VGA Input, USB-C",
+"feat": [
+"BruinCast Audio",
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Humanities-169.jpeg?itok=TAjkQJTO",
+"url": "https://dts.ucla.edu/classroom/kaplan-169"
+},
+"Kaplan Hall A26": {
+"building": "Kaplan Hall",
+"room": "A26",
+"seats": 32,
+"kind": "Seminar room",
+"av": "Single Projection",
+"inputs": "Microphone Ceiling Array, USB-C",
+"feat": [
+"Movable Tables",
+"Movable Chairs",
+"BruinCast Video",
+"BruinCast Audio",
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/media/images/KAPLAN_A26-Full_Room-2-320x213.jpg?itok=fmlogLsa",
+"url": "https://dts.ucla.edu/classroom/kaplan-a26"
+},
+"Kaplan Hall A30": {
+"building": "Kaplan Hall",
+"room": "A30",
+"seats": 16,
+"kind": "Seminar room",
+"av": "Single Projection",
+"inputs": "VGA Input",
+"feat": [
+"Movable Tables",
+"Movable Chairs"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Humanities-A30.jpeg?itok=tuNthTfe",
+"url": "https://dts.ucla.edu/classroom/kaplan-a30"
+},
+"Kaplan Hall A32": {
+"building": "Kaplan Hall",
+"room": "A32",
+"seats": 24,
+"kind": "Seminar room",
+"av": "Single Projection",
+"inputs": "VGA Input",
+"feat": [
+"Movable Tables",
+"Movable Chairs"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Humanities-A32.jpeg?itok=MNLcI3M_",
+"url": "https://dts.ucla.edu/classroom/kaplan-a32"
+},
+"Kaplan Hall A40": {
+"building": "Kaplan Hall",
+"room": "A40",
+"seats": 20,
+"kind": "Seminar room",
+"av": "Single Projection",
+"inputs": "Microphone Ceiling Array, USB-C",
+"feat": [
+"Movable Tables",
+"Movable Chairs",
+"BruinCast Video",
+"BruinCast Audio",
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/media/images/kaplan-A40.png?itok=avCcm55e",
+"url": "https://dts.ucla.edu/classroom/kaplan-a40"
+},
+"Kaplan Hall A46": {
+"building": "Kaplan Hall",
+"room": "A46",
+"seats": 24,
+"kind": "Seminar room",
+"av": "Single Projection",
+"inputs": "VGA Input",
+"feat": [
+"Movable Tables",
+"Movable Chairs"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Humanities-A46.jpeg?itok=kaPc9B06",
+"url": "https://dts.ucla.edu/classroom/kaplan-a46"
+},
+"Kaplan Hall A48": {
+"building": "Kaplan Hall",
+"room": "A48",
+"seats": 24,
+"kind": "Seminar room",
+"av": "Single Projection",
+"inputs": "Microphone Ceiling Array, USB-C",
+"feat": [
+"Movable Tables",
+"Movable Chairs",
+"BruinCast Video",
+"BruinCast Audio",
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/media/images/kaplan-A48.png?itok=1qWKpGUX",
+"url": "https://dts.ucla.edu/classroom/kaplan-a48"
+},
+"Kaplan Hall A51": {
+"building": "Kaplan Hall",
+"room": "A51",
+"seats": 290,
+"kind": "Auditorium",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "Blu-ray/DVD, HDMI Input",
+"feat": [
+"BruinCast Video",
+"BruinCast Audio"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Humanities-A51.jpeg?itok=X4pabUzh",
+"url": "https://dts.ucla.edu/classroom/kaplan-a51"
+},
+"Kaplan Hall A56": {
+"building": "Kaplan Hall",
+"room": "A56",
+"seats": 20,
+"kind": "Seminar room",
+"av": "Single Projection",
+"inputs": "VGA Input",
+"feat": [
+"Movable Tables",
+"Movable Chairs"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Humanities-A56.jpeg?itok=qMdqG-Vt",
+"url": "https://dts.ucla.edu/classroom/kaplan-a56"
+},
+"Kaplan Hall A60": {
+"building": "Kaplan Hall",
+"room": "A60",
+"seats": 20,
+"kind": "Seminar room",
+"av": "Single Projection",
+"inputs": "VGA Input",
+"feat": [
+"Movable Tables",
+"Movable Chairs"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Humanities-A60.jpeg?itok=xoTS9Icw",
+"url": "https://dts.ucla.edu/classroom/kaplan-a60"
+},
+"Kaplan Hall A65": {
+"building": "Kaplan Hall",
+"room": "A65",
+"seats": 100,
+"kind": "Classroom",
+"av": "Single Projection",
+"inputs": "Microphone Ceiling Array, USB-C",
+"feat": [
+"Movable Tables",
+"Movable Chairs",
+"Moveable Tablet Desk",
+"BruinCast Video",
+"BruinCast Audio",
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/media/images/KAPLAN_A65-Full_Room-320x213.jpg?itok=zIMLJENu",
+"url": "https://dts.ucla.edu/classroom/kaplan-a65"
+},
+"Kaplan Hall A66": {
+"building": "Kaplan Hall",
+"room": "A66",
+"seats": 24,
+"kind": "Seminar room",
+"av": "Single Projection",
+"inputs": "HDMI Input, VGA Input",
+"feat": [
+"Movable Tables",
+"Movable Chairs"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Humanities-A66.jpeg?itok=P6TUHQ2Q",
+"url": "https://dts.ucla.edu/classroom/kaplan-a66"
+},
+"Kaplan Hall A68": {
+"building": "Kaplan Hall",
+"room": "A68",
+"seats": 24,
+"kind": "Seminar room",
+"av": "Single Projection",
+"inputs": "VGA Input",
+"feat": [
+"Movable Tables",
+"Movable Chairs"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Humanities-A68.jpeg?itok=gh9e19VQ",
+"url": "https://dts.ucla.edu/classroom/kaplan-a68"
+},
+"Kaufman Hall 101": {
+"building": "Kaufman Hall",
+"room": "101",
+"seats": 52,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "VGA Input",
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Kaufman-101.jpeg?itok=rvUkcDYL",
+"url": "https://dts.ucla.edu/classroom/kaufman-101"
+},
+"Kaufman Hall 136": {
+"building": "Kaufman Hall",
+"room": "136",
+"seats": 12,
+"kind": "Seminar room",
+"av": "Single Flat Screen",
+"inputs": "HDMI Input, VGA Input",
+"feat": [
+"Movable Tables",
+"Movable Chairs"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Kaufman-136.jpeg?itok=Nf02JPiS",
+"url": "https://dts.ucla.edu/classroom/kaufman-136"
+},
+"Kaufman Hall 153": {
+"building": "Kaufman Hall",
+"room": "153",
+"seats": 26,
+"kind": "Classroom",
+"av": "Single Projection",
+"inputs": "VGA Input",
+"feat": [
+"Moveable Tablet Desk"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Kaufman-153.jpeg?itok=tyr3OmRp",
+"url": "https://dts.ucla.edu/classroom/kaufman-153"
+},
+"Kinsey Pavilion 1200B": {
+"building": "Kinsey Pavilion",
+"room": "1200B",
+"seats": 122,
+"kind": "Auditorium",
+"type": "Fixed Seating",
+"av": "Multiple Projection",
+"inputs": "Document Camera, HDMI Input, VGA Input, USB-C",
+"feat": [
+"BruinCast Audio",
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Kinsey%20Pavilion-1200B.jpeg?itok=9qmGlAcL",
+"url": "https://dts.ucla.edu/classroom/kinsey-pavilion-1200b"
+},
+"Kinsey Pavilion 1220B": {
+"building": "Kinsey Pavilion",
+"room": "1220B",
+"seats": 178,
+"kind": "Auditorium",
+"type": "Fixed Seating",
+"av": "Multiple Projection",
+"inputs": "Document Camera, HDMI Input, VGA Input",
+"feat": [
+"BruinCast Video",
+"BruinCast Audio"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Kinsey%20Pavilion-1220B.jpeg?itok=A9K4YiP1",
+"url": "https://dts.ucla.edu/classroom/kinsey-pavilion-1220b"
+},
+"Kinsey Pavilion 1240B": {
+"building": "Kinsey Pavilion",
+"room": "1240B",
+"seats": 122,
+"kind": "Auditorium",
+"type": "Fixed Seating",
+"av": "Multiple Projection",
+"inputs": "Document Camera, HDMI Input, VGA Input, USB-C",
+"feat": [
+"BruinCast Audio",
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Kinsey%20Pavilion-1240B.jpeg?itok=dZ1SzOrk",
+"url": "https://dts.ucla.edu/classroom/kinsey-pavilion-1240b"
+},
+"La Kretz Hall 100": {
+"building": "La Kretz Hall",
+"room": "100",
+"seats": 22,
+"kind": "Seminar room",
+"av": "Single Projection",
+"inputs": "VGA Input, USB-C",
+"feat": [
+"Movable Tables",
+"Movable Chairs",
+"BruinCast Audio"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/La%20Kretz-100.jpeg?itok=pxbgHABQ",
+"url": "https://dts.ucla.edu/classroom/la-kretz-100"
+},
+"La Kretz Hall 101": {
+"building": "La Kretz Hall",
+"room": "101",
+"seats": 22,
+"kind": "Seminar room",
+"av": "Single Projection",
+"inputs": "Blu-ray/DVD, HDMI Input, USB-C",
+"feat": [
+"Movable Tables",
+"Movable Chairs",
+"BruinCast Audio"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/La%20Kretz-101.jpeg?itok=G3mnEUZ9",
+"url": "https://dts.ucla.edu/classroom/la-kretz-101"
+},
+"La Kretz Hall 110": {
+"building": "La Kretz Hall",
+"room": "110",
+"seats": 352,
+"kind": "Auditorium",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "Blu-ray/DVD, Document Camera, HDMI Input, VGA Input",
+"feat": [
+"BruinCast Video",
+"BruinCast Audio"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/La%20Kretz-110.jpeg?itok=PfCRZ-zc",
+"url": "https://dts.ucla.edu/classroom/la-kretz-110"
+},
+"La Kretz Hall 120": {
+"building": "La Kretz Hall",
+"room": "120",
+"seats": 46,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "VGA Input, USB-C",
+"feat": [
+"BruinCast Audio"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/La%20Kretz-120.jpeg?itok=j-NtEXH7",
+"url": "https://dts.ucla.edu/classroom/la-kretz-120"
+},
+"Mathematical Sciences 3915A": {
+"building": "Mathematical Sciences",
+"room": "3915A",
+"seats": 24,
+"kind": "Seminar room",
+"av": "Single Projection",
+"inputs": "HDMI Input, VGA Input, USB-C",
+"feat": [
+"Movable Tables",
+"Movable Chairs"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Mathematical%20Sciences-3915A.jpeg?itok=fia5O8ga",
+"url": "https://dts.ucla.edu/classroom/mathematical-sciences-3915a"
+},
+"Mathematical Sciences 3915D": {
+"building": "Mathematical Sciences",
+"room": "3915D",
+"seats": 24,
+"kind": "Seminar room",
+"av": "Single Projection",
+"inputs": "HDMI Input, VGA Input, USB-C",
+"feat": [
+"Movable Tables",
+"Movable Chairs"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Mathematical%20Sciences-3915D.jpeg?itok=GyHTPPr8",
+"url": "https://dts.ucla.edu/classroom/mathematical-sciences-3915d"
+},
+"Mathematical Sciences 3915G": {
+"building": "Mathematical Sciences",
+"room": "3915G",
+"seats": 24,
+"kind": "Seminar room",
+"av": "Single Projection",
+"inputs": "HDMI Input, USB-C",
+"feat": [
+"Movable Tables",
+"Movable Chairs"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Mathematical%20Sciences-3915G.jpeg?itok=XO6Ruvy9",
+"url": "https://dts.ucla.edu/classroom/mathematical-sciences-3915g"
+},
+"Mathematical Sciences 3915H": {
+"building": "Mathematical Sciences",
+"room": "3915H",
+"seats": 24,
+"kind": "Seminar room",
+"av": "Single Projection",
+"inputs": "HDMI Input, VGA Input, USB-C",
+"feat": [
+"Movable Tables",
+"Movable Chairs"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Mathematical%20Sciences-3915H.jpeg?itok=t4Rrtao5",
+"url": "https://dts.ucla.edu/classroom/mathematical-sciences-3915h"
+},
+"Mathematical Sciences 4000A": {
+"building": "Mathematical Sciences",
+"room": "4000A",
+"seats": 210,
+"kind": "Auditorium",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "Blu-ray/DVD, HDMI Input, VGA Input",
+"feat": [
+"BruinCast Video",
+"BruinCast Audio"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Mathematical%20Sciences-4000A.jpeg?itok=dKAyrzGx",
+"url": "https://dts.ucla.edu/classroom/mathematical-sciences-4000a"
+},
+"Mathematical Sciences 5117": {
+"building": "Mathematical Sciences",
+"room": "5117",
+"seats": 40,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "HDMI Input, VGA Input, Microphone Ceiling Array, USB-C",
+"feat": [
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Mathematical%20Sciences-5117.jpeg?itok=sWDW4Vqg",
+"url": "https://dts.ucla.edu/classroom/mathematical-sciences-5117"
+},
+"Mathematical Sciences 5118": {
+"building": "Mathematical Sciences",
+"room": "5118",
+"seats": 40,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "HDMI Input, VGA Input, Microphone Ceiling Array, USB-C",
+"feat": [
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Mathematical%20Sciences-5118.jpeg?itok=gIR2cvgY",
+"url": "https://dts.ucla.edu/classroom/mathematical-sciences-5118"
+},
+"Mathematical Sciences 5127": {
+"building": "Mathematical Sciences",
+"room": "5127",
+"seats": 40,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "HDMI Input, VGA Input, Microphone Ceiling Array, USB-C",
+"feat": [
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Mathematical%20Sciences-5127.jpeg?itok=PRqJBNEj",
+"url": "https://dts.ucla.edu/classroom/mathematical-sciences-5127"
+},
+"Mathematical Sciences 5128": {
+"building": "Mathematical Sciences",
+"room": "5128",
+"seats": 40,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "HDMI Input, VGA Input, Microphone Ceiling Array, USB-C",
+"feat": [
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Mathematical%20Sciences-5128.jpeg?itok=7ppX-Sgh",
+"url": "https://dts.ucla.edu/classroom/mathematical-sciences-5128"
+},
+"Mathematical Sciences 5137": {
+"building": "Mathematical Sciences",
+"room": "5137",
+"seats": 40,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "HDMI Input, VGA Input, Microphone Ceiling Array, USB-C",
+"feat": [
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Mathematical%20Sciences-5137.jpeg?itok=eYOEBfaK",
+"url": "https://dts.ucla.edu/classroom/mathematical-sciences-5137"
+},
+"Mathematical Sciences 5138": {
+"building": "Mathematical Sciences",
+"room": "5138",
+"seats": 40,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "HDMI Input, VGA Input, Microphone Ceiling Array, USB-C",
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Mathematical%20Sciences-5138.jpeg?itok=iNa3tyBV",
+"url": "https://dts.ucla.edu/classroom/mathematical-sciences-5138"
+},
+"Mathematical Sciences 5147": {
+"building": "Mathematical Sciences",
+"room": "5147",
+"seats": 39,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "HDMI Input, VGA Input, Microphone Ceiling Array, USB-C",
+"feat": [
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Mathematical%20Sciences-5147.jpeg?itok=6KZKofMH",
+"url": "https://dts.ucla.edu/classroom/mathematical-sciences-5147"
+},
+"Mathematical Sciences 5148": {
+"building": "Mathematical Sciences",
+"room": "5148",
+"seats": 26,
+"kind": "Classroom",
+"av": "Single Projection",
+"inputs": "HDMI Input, VGA Input",
+"feat": [
+"Moveable Tablet Desk"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Mathematical%20Sciences-5148.jpeg?itok=ARSWDDrQ",
+"url": "https://dts.ucla.edu/classroom/mathematical-sciences-5148"
+},
+"Mathematical Sciences 5200": {
+"building": "Mathematical Sciences",
+"room": "5200",
+"seats": 130,
+"kind": "Auditorium",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "VGA Input, USB-C",
+"feat": [
+"BruinCast Audio",
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Mathematical%20Sciences-5200.jpeg?itok=2o_LTzx1",
+"url": "https://dts.ucla.edu/classroom/mathematical-sciences-5200"
+},
+"Mathematical Sciences 5203": {
+"building": "Mathematical Sciences",
+"room": "5203",
+"seats": 30,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "HDMI Input, VGA Input, USB-C",
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Mathematical%20Sciences-5203.jpeg?itok=cdOgERYS",
+"url": "https://dts.ucla.edu/classroom/mathematical-sciences-5203"
+},
+"Mathematical Sciences 5217": {
+"building": "Mathematical Sciences",
+"room": "5217",
+"seats": 28,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "HDMI Input, VGA Input, USB-C",
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Mathematical%20Sciences-5217.jpeg?itok=paduju88",
+"url": "https://dts.ucla.edu/classroom/mathematical-sciences-5217"
+},
+"Mathematical Sciences 5225": {
+"building": "Mathematical Sciences",
+"room": "5225",
+"seats": 29,
+"kind": "Classroom",
+"av": "Single Projection",
+"inputs": "HDMI Input, VGA Input, USB-C",
+"feat": [
+"Moveable Tablet Desk"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Mathematical%20Sciences-5225.jpeg?itok=Jw-_YSGZ",
+"url": "https://dts.ucla.edu/classroom/mathematical-sciences-5225"
+},
+"Mathematical Sciences 5233": {
+"building": "Mathematical Sciences",
+"room": "5233",
+"seats": 30,
+"kind": "Classroom",
+"av": "Single Projection",
+"inputs": "HDMI Input, VGA Input, USB-C",
+"feat": [
+"Moveable Tablet Desk",
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Mathematical%20Sciences-5233.jpeg?itok=EG-sghTo",
+"url": "https://dts.ucla.edu/classroom/mathematical-sciences-5233"
+},
+"Mathematical Sciences 6201": {
+"building": "Mathematical Sciences",
+"room": "6201",
+"seats": 28,
+"kind": "Seminar room",
+"av": "Single Projection",
+"inputs": "HDMI Input, VGA Input, USB-C",
+"feat": [
+"Movable Tables",
+"Movable Chairs"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Mathematical%20Sciences-6201.jpeg?itok=HoZvFGE6",
+"url": "https://dts.ucla.edu/classroom/mathematical-sciences-6201"
+},
+"Mathematical Sciences 6229": {
+"building": "Mathematical Sciences",
+"room": "6229",
+"seats": 51,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "VGA Input, USB-C",
+"feat": [
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Mathematical%20Sciences-6229.jpeg?itok=sAJ60r9n",
+"url": "https://dts.ucla.edu/classroom/mathematical-sciences-6229"
+},
+"Mathematical Sciences 7608": {
+"building": "Mathematical Sciences",
+"room": "7608",
+"seats": 22,
+"kind": "Classroom",
+"av": "Single Projection",
+"inputs": "HDMI Input, VGA Input",
+"feat": [
+"Moveable Tablet Desk"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Mathematical%20Sciences-7608.jpeg?itok=R6p8f1Fj",
+"url": "https://dts.ucla.edu/classroom/mathematical-sciences-7608"
+},
+"Moore Hall 100": {
+"building": "Moore Hall",
+"room": "100",
+"seats": 442,
+"kind": "Auditorium",
+"type": "Fixed Seating",
+"av": "Multiple Projection",
+"inputs": "Blu-ray/DVD, Document Camera, HDMI Input, VGA Input",
+"feat": [
+"BruinCast Video",
+"BruinCast Audio"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Moore-100.jpeg?itok=RzFgkKyb",
+"url": "https://dts.ucla.edu/classroom/moore-100"
+},
+"Moore Hall 1003": {
+"building": "Moore Hall",
+"room": "1003",
+"seats": 25,
+"kind": "Seminar room",
+"av": "Single Projection",
+"inputs": "HDMI Input, VGA Input, USB-C",
+"feat": [
+"Movable Tables",
+"Movable Chairs",
+"BruinCast Audio",
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Moore-1003.jpeg?itok=FAuNsFJ5",
+"url": "https://dts.ucla.edu/classroom/moore-1003"
+},
+"Perloff Hall 1102": {
+"building": "Perloff Hall",
+"room": "1102",
+"seats": 146,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "VGA Input",
+"feat": [
+"BruinCast Audio"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Perloff-1102.jpeg?itok=xorYGWBX",
+"url": "https://dts.ucla.edu/classroom/perloff-1102"
+},
+"Physics and Astronomy Building 1425": {
+"building": "Physics and Astronomy Building",
+"room": "1425",
+"seats": 188,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Multiple Projection",
+"inputs": "Document Camera, VGA Input",
+"feat": [
+"BruinCast Video",
+"BruinCast Audio"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Physics%20%26%20Astronomy-1425.jpeg?itok=6R7O8yIR",
+"url": "https://dts.ucla.edu/classroom/physics-astronomy-1425"
+},
+"Physics and Astronomy Building 1434A": {
+"building": "Physics and Astronomy Building",
+"room": "1434A",
+"seats": 95,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "Document Camera, HDMI Input, VGA Input, USB-C",
+"feat": [
+"BruinCast Audio",
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Physics%20%26%20Astronomy-1434A.jpeg?itok=By-JYbDF",
+"url": "https://dts.ucla.edu/classroom/physics-astronomy-1434a"
+},
+"Physics and Astronomy Building 1749": {
+"building": "Physics and Astronomy Building",
+"room": "1749",
+"seats": 40,
+"kind": "Classroom",
+"av": "Single Projection",
+"inputs": "Microphone Ceiling Array, USB-C",
+"feat": [
+"Movable Tables",
+"Movable Chairs",
+"BruinCast Video",
+"BruinCast Audio",
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/media/images/pab-1749.png?itok=DV9oingl",
+"url": "https://dts.ucla.edu/classroom/physics-astronomy-1749"
+},
+"Physics and Astronomy Building 2434": {
+"building": "Physics and Astronomy Building",
+"room": "2434",
+"seats": 48,
+"kind": "Classroom",
+"av": "Single Projection",
+"inputs": "Microphone Ceiling Array, USB-C",
+"feat": [
+"Movable Tables",
+"Movable Chairs",
+"BruinCast Video",
+"BruinCast Audio",
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/media/images/PAB2434-Full_Room-1-resized2.jpg?itok=n942irDT",
+"url": "https://dts.ucla.edu/classroom/physics-astronomy-2434"
+},
+"Physics and Astronomy Building 2748": {
+"building": "Physics and Astronomy Building",
+"room": "2748",
+"seats": 43,
+"kind": "Classroom",
+"av": "Single Projection",
+"inputs": "HDMI Input, VGA Input",
+"feat": [
+"Movable Tables",
+"Movable Chairs",
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Physics%20%26%20Astronomy-2748.jpeg?itok=4iGBrH8O",
+"url": "https://dts.ucla.edu/classroom/physics-astronomy-2748"
+},
+"Public Affairs Building 1222": {
+"building": "Public Affairs Building",
+"room": "1222",
+"seats": 93,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "VGA Input, USB-C",
+"feat": [
+"BruinCast Audio",
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Public%20Affairs-1222.jpeg?itok=nGzxc9p3",
+"url": "https://dts.ucla.edu/classroom/public-affairs-1222"
+},
+"Public Affairs Building 1234": {
+"building": "Public Affairs Building",
+"room": "1234",
+"seats": 93,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "VGA Input, USB-C",
+"feat": [
+"BruinCast Audio",
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Public%20Affairs-1234.jpeg?itok=6NCsaCpc",
+"url": "https://dts.ucla.edu/classroom/public-affairs-1234"
+},
+"Public Affairs Building 1246": {
+"building": "Public Affairs Building",
+"room": "1246",
+"seats": 93,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "VGA Input, USB-C",
+"feat": [
+"BruinCast Audio",
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Public%20Affairs-1246.jpeg?itok=LUOfmziQ",
+"url": "https://dts.ucla.edu/classroom/public-affairs-1246"
+},
+"Public Affairs Building 1256": {
+"building": "Public Affairs Building",
+"room": "1256",
+"seats": 32,
+"kind": "Seminar room",
+"av": "Single Projection",
+"inputs": "VGA Input, USB-C",
+"feat": [
+"Movable Tables",
+"Movable Chairs",
+"BruinCast Audio"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Public%20Affairs-1256.jpeg?itok=Ve2AGOq1",
+"url": "https://dts.ucla.edu/classroom/public-affairs-1256"
+},
+"Public Affairs Building 1264": {
+"building": "Public Affairs Building",
+"room": "1264",
+"seats": 28,
+"kind": "Seminar room",
+"av": "Single Projection",
+"inputs": "VGA Input, USB-C",
+"feat": [
+"Movable Tables",
+"Movable Chairs",
+"BruinCast Audio"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Public%20Affairs-1264.jpeg?itok=RrZaGsFJ",
+"url": "https://dts.ucla.edu/classroom/public-affairs-1264"
+},
+"Public Affairs Building 1270": {
+"building": "Public Affairs Building",
+"room": "1270",
+"seats": 28,
+"kind": "Seminar room",
+"av": "Single Projection",
+"inputs": "VGA Input",
+"feat": [
+"Movable Tables",
+"Movable Chairs"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Public%20Affairs-1270.jpeg?itok=pnXrvSwn",
+"url": "https://dts.ucla.edu/classroom/public-affairs-1270"
+},
+"Public Affairs Building 1278": {
+"building": "Public Affairs Building",
+"room": "1278",
+"seats": 28,
+"kind": "Seminar room",
+"av": "Single Projection",
+"inputs": "VGA Input, USB-C",
+"feat": [
+"Movable Tables",
+"Movable Chairs"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Public%20Affairs-1278.jpeg?itok=10C6CJWU",
+"url": "https://dts.ucla.edu/classroom/public-affairs-1278"
+},
+"Public Affairs Building 1284": {
+"building": "Public Affairs Building",
+"room": "1284",
+"seats": 32,
+"kind": "Seminar room",
+"av": "Single Projection",
+"inputs": "VGA Input, USB-C",
+"feat": [
+"Movable Tables",
+"Movable Chairs"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Public%20Affairs-1284.jpeg?itok=VMVinaIM",
+"url": "https://dts.ucla.edu/classroom/public-affairs-1284"
+},
+"Public Affairs Building 1323": {
+"building": "Public Affairs Building",
+"room": "1323",
+"seats": 28,
+"kind": "Seminar room",
+"av": "Single Projection",
+"inputs": "VGA Input, USB-C",
+"feat": [
+"Movable Tables",
+"Movable Chairs"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Public%20Affairs-1323.jpeg?itok=_dEFAPmR",
+"url": "https://dts.ucla.edu/classroom/public-affairs-1323"
+},
+"Public Affairs Building 1329": {
+"building": "Public Affairs Building",
+"room": "1329",
+"seats": 32,
+"kind": "Seminar room",
+"av": "Single Projection",
+"inputs": "VGA Input, USB-C",
+"feat": [
+"Movable Tables",
+"Movable Chairs"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Public%20Affairs-1329.jpeg?itok=5jbDKOlW",
+"url": "https://dts.ucla.edu/classroom/public-affairs-1329"
+},
+"Public Affairs Building 1337": {
+"building": "Public Affairs Building",
+"room": "1337",
+"seats": 46,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "VGA Input, USB-C",
+"feat": [
+"BruinCast Audio",
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Public%20Affairs-1337.jpeg?itok=BO14naGk",
+"url": "https://dts.ucla.edu/classroom/public-affairs-1337"
+},
+"Public Affairs Building 1343": {
+"building": "Public Affairs Building",
+"room": "1343",
+"seats": 32,
+"kind": "Seminar room",
+"av": "Single Projection",
+"inputs": "VGA Input, USB-C",
+"feat": [
+"Movable Tables",
+"Movable Chairs"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Public%20Affairs-1343.jpeg?itok=4TVYwecs",
+"url": "https://dts.ucla.edu/classroom/public-affairs-1343"
+},
+"Public Affairs Building 2214": {
+"building": "Public Affairs Building",
+"room": "2214",
+"seats": 85,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "VGA Input, USB-C",
+"feat": [
+"BruinCast Audio",
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Public%20Affairs-2214.jpeg?itok=2LkhlaID",
+"url": "https://dts.ucla.edu/classroom/public-affairs-2214"
+},
+"Public Affairs Building 2232": {
+"building": "Public Affairs Building",
+"room": "2232",
+"seats": 57,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "VGA Input, USB-C",
+"feat": [
+"BruinCast Audio",
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Public%20Affairs-2232.jpeg?itok=IYSVnBsp",
+"url": "https://dts.ucla.edu/classroom/public-affairs-2232"
+},
+"Public Affairs Building 2238": {
+"building": "Public Affairs Building",
+"room": "2238",
+"seats": 46,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "VGA Input, USB-C",
+"feat": [
+"BruinCast Audio",
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Public%20Affairs-2238.jpeg?itok=xjlC0ukx",
+"url": "https://dts.ucla.edu/classroom/public-affairs-2238"
+},
+"Public Affairs Building 2242": {
+"building": "Public Affairs Building",
+"room": "2242",
+"seats": 50,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "VGA Input, USB-C",
+"feat": [
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Public%20Affairs-2242.jpeg?itok=uP6kaP_M",
+"url": "https://dts.ucla.edu/classroom/public-affairs-2242"
+},
+"Public Affairs Building 2250": {
+"building": "Public Affairs Building",
+"room": "2250",
+"seats": 60,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "VGA Input, USB-C",
+"feat": [
+"BruinCast Audio",
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Public%20Affairs-2250.jpeg?itok=cKaN1eF2",
+"url": "https://dts.ucla.edu/classroom/public-affairs-2250"
+},
+"Public Affairs Building 2270": {
+"building": "Public Affairs Building",
+"room": "2270",
+"seats": 73,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "VGA Input",
+"feat": [
+"BruinCast Audio"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Public%20Affairs-2270.jpeg?itok=V5Ulcepm",
+"url": "https://dts.ucla.edu/classroom/public-affairs-2270"
+},
+"Public Affairs Building 2278": {
+"building": "Public Affairs Building",
+"room": "2278",
+"seats": 28,
+"kind": "Seminar room",
+"av": "Single Projection",
+"inputs": "VGA Input, USB-C",
+"feat": [
+"Movable Tables",
+"Movable Chairs"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Public%20Affairs-2278.jpeg?itok=vxqSwVMJ",
+"url": "https://dts.ucla.edu/classroom/public-affairs-2278"
+},
+"Public Affairs Building 2284": {
+"building": "Public Affairs Building",
+"room": "2284",
+"seats": 28,
+"kind": "Seminar room",
+"av": "Single Projection",
+"inputs": "VGA Input, USB-C",
+"feat": [
+"Movable Tables",
+"Movable Chairs",
+"BruinCast Audio"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Public%20Affairs-2284.jpeg?itok=lqq5AUyz",
+"url": "https://dts.ucla.edu/classroom/public-affairs-2284"
+},
+"Public Affairs Building 2292": {
+"building": "Public Affairs Building",
+"room": "2292",
+"seats": 16,
+"kind": "Seminar room",
+"av": "Single Projection",
+"inputs": "HDMI Input, VGA Input, USB-C",
+"feat": [
+"Movable Tables",
+"Movable Chairs"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Public%20Affairs-2292.jpeg?itok=1BToGwbI",
+"url": "https://dts.ucla.edu/classroom/public-affairs-2292"
+},
+"Public Affairs Building 2317": {
+"building": "Public Affairs Building",
+"room": "2317",
+"seats": 28,
+"kind": "Seminar room",
+"av": "Single Projection",
+"inputs": "HDMI Input, VGA Input",
+"feat": [
+"Movable Tables",
+"Movable Chairs"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Public%20Affairs-2317.jpeg?itok=5_U7C72V",
+"url": "https://dts.ucla.edu/classroom/public-affairs-2317"
+},
+"Public Affairs Building 2319": {
+"building": "Public Affairs Building",
+"room": "2319",
+"seats": 28,
+"kind": "Seminar room",
+"av": "Single Projection",
+"inputs": "HDMI Input, VGA Input",
+"feat": [
+"Movable Tables",
+"Movable Chairs"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Public%20Affairs-2319.jpeg?itok=S-10aYMs",
+"url": "https://dts.ucla.edu/classroom/public-affairs-2319"
+},
+"Public Affairs Building 2325": {
+"building": "Public Affairs Building",
+"room": "2325",
+"seats": 28,
+"kind": "Seminar room",
+"av": "Single Projection",
+"inputs": "VGA Input, USB-C",
+"feat": [
+"Movable Tables",
+"Movable Chairs",
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Public%20Affairs-2325.jpeg?itok=iF7OoH6G",
+"url": "https://dts.ucla.edu/classroom/public-affairs-2325"
+},
+"Public Affairs Building 2333": {
+"building": "Public Affairs Building",
+"room": "2333",
+"seats": 28,
+"kind": "Seminar room",
+"av": "Single Projection",
+"inputs": "VGA Input, USB-C",
+"feat": [
+"Movable Tables",
+"Movable Chairs"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Public%20Affairs-2333.jpeg?itok=mJW6ZNIj",
+"url": "https://dts.ucla.edu/classroom/public-affairs-2333"
+},
+"Rolfe Hall 1200": {
+"building": "Rolfe Hall",
+"room": "1200",
+"seats": 292,
+"kind": "Auditorium",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "Blu-ray/DVD, VGA Input",
+"feat": [
+"BruinCast Audio"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Rolfe-1200.jpeg?itok=qrh-9pem",
+"url": "https://dts.ucla.edu/classroom/rolfe-1200"
+},
+"Rolfe Hall 3105": {
+"building": "Rolfe Hall",
+"room": "3105",
+"seats": 35,
+"kind": "Classroom",
+"av": "Single Projection",
+"inputs": "HDMI Input, VGA Input",
+"feat": [
+"Moveable Tablet Desk"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Rolfe-3105.jpeg?itok=pfpqFAQp",
+"url": "https://dts.ucla.edu/classroom/rolfe-3105"
+},
+"Rolfe Hall 3108": {
+"building": "Rolfe Hall",
+"room": "3108",
+"seats": 36,
+"kind": "Seminar room",
+"av": "Single Projection",
+"inputs": "HDMI Input, VGA Input",
+"feat": [
+"Movable Tables",
+"Movable Chairs"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Rolfe-3108.jpeg?itok=iJ9RLEMz",
+"url": "https://dts.ucla.edu/classroom/rolfe-3108"
+},
+"Rolfe Hall 3115": {
+"building": "Rolfe Hall",
+"room": "3115",
+"seats": 16,
+"kind": "Seminar room",
+"av": "Single Projection",
+"inputs": "HDMI Input, VGA Input",
+"feat": [
+"Movable Tables",
+"Movable Chairs"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Rolfe-3115.jpeg?itok=FoRlWWyu",
+"url": "https://dts.ucla.edu/classroom/rolfe-3115"
+},
+"Rolfe Hall 3116": {
+"building": "Rolfe Hall",
+"room": "3116",
+"seats": 36,
+"kind": "Seminar room",
+"av": "Single Projection",
+"inputs": "HDMI Input, VGA Input",
+"feat": [
+"Movable Tables",
+"Movable Chairs"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Rolfe-3116.jpeg?itok=GsxgWppF",
+"url": "https://dts.ucla.edu/classroom/rolfe-3116"
+},
+"Rolfe Hall 3120": {
+"building": "Rolfe Hall",
+"room": "3120",
+"seats": 16,
+"kind": "Seminar room",
+"av": "Single Projection",
+"inputs": "HDMI Input, VGA Input",
+"feat": [
+"Movable Tables",
+"Movable Chairs"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Rolfe-3120.jpeg?itok=2HoT0tmG",
+"url": "https://dts.ucla.edu/classroom/rolfe-3120"
+},
+"Rolfe Hall 3121": {
+"building": "Rolfe Hall",
+"room": "3121",
+"seats": 36,
+"kind": "Seminar room",
+"av": "Single Projection",
+"inputs": "HDMI Input, VGA Input",
+"feat": [
+"Movable Tables",
+"Movable Chairs"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Rolfe-3121.jpeg?itok=DpY9mtqQ",
+"url": "https://dts.ucla.edu/classroom/rolfe-3121"
+},
+"Rolfe Hall 3126": {
+"building": "Rolfe Hall",
+"room": "3126",
+"seats": 52,
+"kind": "Classroom",
+"av": "Single Projection",
+"inputs": "HDMI Input",
+"feat": [
+"Moveable Tablet Desk",
+"BruinCast Audio"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Rolfe-3126.jpeg?itok=RSUNF3mS",
+"url": "https://dts.ucla.edu/classroom/rolfe-3126"
+},
+"Rolfe Hall 3129": {
+"building": "Rolfe Hall",
+"room": "3129",
+"seats": 36,
+"kind": "Seminar room",
+"av": "Single Projection",
+"inputs": "HDMI Input, VGA Input",
+"feat": [
+"Movable Tables",
+"Movable Chairs"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Rolfe-3129.jpeg?itok=2b9lBenK",
+"url": "https://dts.ucla.edu/classroom/rolfe-3129"
+},
+"Rolfe Hall 3134": {
+"building": "Rolfe Hall",
+"room": "3134",
+"seats": 48,
+"kind": "Classroom",
+"av": "Single Projection",
+"inputs": "Blu-ray/DVD, HDMI Input",
+"feat": [
+"Moveable Tablet Desk"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Rolfe-3134.jpeg?itok=Fb6FBoty",
+"url": "https://dts.ucla.edu/classroom/rolfe-3134"
+},
+"Rolfe Hall 3135": {
+"building": "Rolfe Hall",
+"room": "3135",
+"seats": 45,
+"kind": "Classroom",
+"av": "Single Projection",
+"inputs": "Blu-ray/DVD, HDMI Input",
+"feat": [
+"Moveable Tablet Desk"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Rolfe-3135.jpeg?itok=Go0iWtxE",
+"url": "https://dts.ucla.edu/classroom/rolfe-3135"
+},
+"Royce Hall 148": {
+"building": "Royce Hall",
+"room": "148",
+"seats": 24,
+"kind": "Classroom",
+"av": "Single Projection",
+"inputs": "Blu-ray/DVD, Document Camera, HDMI Input, VGA Input, USB-C",
+"feat": [
+"Movable Tables",
+"Movable Chairs",
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Royce-148.jpeg?itok=MUHfg-_8",
+"url": "https://dts.ucla.edu/classroom/royce-148"
+},
+"Royce Hall 150": {
+"building": "Royce Hall",
+"room": "150",
+"seats": 37,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "VGA Input, USB-C",
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Royce-150.jpeg?itok=EhC-LrG5",
+"url": "https://dts.ucla.edu/classroom/royce-150"
+},
+"Royce Hall 152": {
+"building": "Royce Hall",
+"room": "152",
+"seats": 30,
+"kind": "Seminar room",
+"av": "Single Projection",
+"inputs": "VGA Input, USB-C",
+"feat": [
+"Movable Tables",
+"Movable Chairs",
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Royce-152.jpeg?itok=px0CcUIV",
+"url": "https://dts.ucla.edu/classroom/royce-152"
+},
+"Royce Hall 154": {
+"building": "Royce Hall",
+"room": "154",
+"seats": 50,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "VGA Input, USB-C",
+"feat": [
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Royce-154.jpeg?itok=pLrf3BDY",
+"url": "https://dts.ucla.edu/classroom/royce-154"
+},
+"Royce Hall 156": {
+"building": "Royce Hall",
+"room": "156",
+"seats": 52,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "Blu-ray/DVD, Document Camera, HDMI Input, VGA Input, USB-C",
+"feat": [
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Royce-156.jpeg?itok=8Ay_0dat",
+"url": "https://dts.ucla.edu/classroom/royce-156"
+},
+"Royce Hall 160": {
+"building": "Royce Hall",
+"room": "160",
+"seats": 43,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "VGA Input, USB-C",
+"feat": [
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Royce-160.jpeg?itok=TAM_93wz",
+"url": "https://dts.ucla.edu/classroom/royce-160"
+},
+"Royce Hall 162": {
+"building": "Royce Hall",
+"room": "162",
+"seats": 45,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "Blu-ray/DVD, Document Camera, HDMI Input, VGA Input, USB-C",
+"feat": [
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Royce-162.jpeg?itok=-IQFVxLV",
+"url": "https://dts.ucla.edu/classroom/royce-162"
+},
+"Royce Hall 164": {
+"building": "Royce Hall",
+"room": "164",
+"seats": 50,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "VGA Input, USB-C",
+"feat": [
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Royce-164.jpeg?itok=Jum6LL4h",
+"url": "https://dts.ucla.edu/classroom/royce-164"
+},
+"Royce Hall 166": {
+"building": "Royce Hall",
+"room": "166",
+"seats": 20,
+"kind": "Seminar room",
+"av": "Single Projection",
+"inputs": "VGA Input, USB-C",
+"feat": [
+"Movable Tables",
+"Movable Chairs"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Royce-166.jpeg?itok=8O3GWQvm",
+"url": "https://dts.ucla.edu/classroom/royce-166"
+},
+"Royce Hall 190": {
+"building": "Royce Hall",
+"room": "190",
+"seats": 122,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "VGA Input, USB-C",
+"feat": [
+"BruinCast Audio"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Royce-190.jpeg?itok=XsIKQUMF",
+"url": "https://dts.ucla.edu/classroom/royce-190"
+},
+"Royce Hall 362": {
+"building": "Royce Hall",
+"room": "362",
+"seats": 133,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "VGA Input, USB-C",
+"feat": [
+"BruinCast Audio"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Royce-362.jpeg?itok=zf--_Vsh",
+"url": "https://dts.ucla.edu/classroom/royce-362"
+},
+"Slichter 2834": {
+"building": "Slichter",
+"room": "2834",
+"seats": 20,
+"kind": "Seminar room",
+"av": "Single Projection",
+"inputs": "Blu-ray/DVD, Document Camera, HDMI Input, VGA Input",
+"feat": [
+"Movable Tables",
+"Movable Chairs"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/Slichter-2834.jpeg?itok=AsbTNFi3",
+"url": "https://dts.ucla.edu/classroom/slichter-2834"
+},
+"Young Hall 1044": {
+"building": "Young Hall",
+"room": "1044",
+"seats": 47,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "Blu-ray/DVD, Document Camera, HDMI Input, VGA Input",
+"feat": [
+"BruinCast Audio"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/WG%20Young-1044.jpeg?itok=N0_fpHhs",
+"url": "https://dts.ucla.edu/classroom/wg-young-1044"
+},
+"Young Hall 2200": {
+"building": "Young Hall",
+"room": "2200",
+"seats": 98,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "Blu-ray/DVD, Document Camera, HDMI Input, VGA Input",
+"feat": [
+"BruinCast Audio"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/WG%20Young-2200.jpeg?itok=_T_DODFq",
+"url": "https://dts.ucla.edu/classroom/wg-young-2200"
+},
+"Young Hall 4216": {
+"building": "Young Hall",
+"room": "4216",
+"seats": 62,
+"kind": "Classroom",
+"type": "Fixed Seating",
+"av": "Single Projection",
+"inputs": "Blu-ray/DVD, Document Camera, HDMI Input, VGA Input",
+"feat": [
+"BruinCast Audio"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/WG%20Young-4216.jpeg?itok=L4cIyKh8",
+"url": "https://dts.ucla.edu/classroom/wg-young-4216"
+},
+"Young Hall CS24": {
+"building": "Young Hall",
+"room": "CS24",
+"seats": 254,
+"kind": "Auditorium",
+"type": "Fixed Seating",
+"av": "Multiple Projection",
+"inputs": "Blu-ray/DVD, Document Camera, HDMI Input, VGA Input, USB-C",
+"feat": [
+"BruinCast Video",
+"BruinCast Audio",
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/WG%20Young-CS%2024.jpeg?itok=BJC8RGBW",
+"url": "https://dts.ucla.edu/classroom/wg-young-cs-24"
+},
+"Young Hall CS50": {
+"building": "Young Hall",
+"room": "CS50",
+"seats": 351,
+"kind": "Auditorium",
+"type": "Fixed Seating",
+"av": "Multiple Projection",
+"inputs": "Blu-ray/DVD, Document Camera, HDMI Input, VGA Input, USB-C",
+"feat": [
+"BruinCast Video",
+"BruinCast Audio",
+"Zoom Streaming"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/WG%20Young-CS%2050.jpeg?itok=T4kblogx",
+"url": "https://dts.ucla.edu/classroom/wg-young-cs-50"
+},
+"Young Hall CS76": {
+"building": "Young Hall",
+"room": "CS76",
+"seats": 256,
+"kind": "Auditorium",
+"type": "Fixed Seating",
+"av": "Multiple Projection",
+"inputs": "Blu-ray/DVD, Document Camera, HDMI Input, VGA Input, USB-C",
+"feat": [
+"BruinCast Video",
+"BruinCast Audio",
+"Zoom Streaming",
+"Search Filters",
+"Building",
+"Boelter"
+],
+"img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/WG%20Young-CS%2076.jpeg?itok=mIwP9E-s",
+"url": "https://dts.ucla.edu/classroom/wg-young-cs-76"
+}
+}
+}

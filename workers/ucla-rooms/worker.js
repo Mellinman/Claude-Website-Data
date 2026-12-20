@@ -13,8 +13,9 @@
 //   The last finished crawl is what /api/rooms serves.
 //
 // Endpoints
-//   /api/rooms            -> {term, built, rooms:{"Building Room":[[day,startMin,endMin,"label"],...]},
-//                             details:{"boelter 5440":{name,url,img,seats,type,av,inputs,feat:[...]}}}
+//   /api/rooms            -> {term, built, rooms:{"Building Room":[[day,startMin,endMin,"label"],...]}}
+//   Only the schedule lives here. Permanent room info (seats, photos, equipment) is the static file
+//   public/rooms-data/rooms.json in the site repo; ?debug=dts shows UCLA's current list to refresh it by hand.
 //   /api/rooms?status     -> crawl progress
 //   debug and kick need ?key= matching the Worker's KICK_KEY variable (Cloudflare dashboard -> ucla-rooms -> Settings)
 //   /api/rooms?debug=URL  -> raw SOC response for a path (&parse=home|models|sections, &grep=text)
@@ -126,7 +127,7 @@ function parseSections(html, label) {
   return meets;
 }
 
-// ---- room photos and details (UCLA DTS classroom pages) ---------------------
+// ---- room photos and details (UCLA DTS classroom pages), used only by ?debug=dts --------
 // https://dts.ucla.edu/classroom-search lists every general-assignment classroom as a card:
 // a photo, a link to /classroom/<slug>, then "Capacity:", "Room Type:", "AV Display:", "Source Options:"
 // and short feature lines ("Movable Tables", "Zoom Streaming"). Room pages can add a note such as
@@ -180,9 +181,6 @@ async function startCrawl(env, want) {
   const home = await get('/ro/Public/SOC');
   const term = want || targetTerm(laDate()) || parseTerm(home);
   const subjects = parseSubjects(home);
-  let details = {};
-  try { details = await getDts(); } catch (e) { details = JSON.parse(await env.ROOMS.get('details') || '{}'); }
-  if (Object.keys(details).length > 20) await env.ROOMS.put('details', JSON.stringify(details));
   const state = { term, started: Date.now(), queue: subjects.map(s => ['subj', s]), seen: {}, done: 0, errors: 0, lastError: null, subjects: subjects.length, meets: [] };
   await env.ROOMS.put('crawl', JSON.stringify(state));
   return state;
@@ -226,7 +224,7 @@ async function step(env) {
     }
     for (const r of Object.values(rooms)) r.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
     const out = { term: state.term, built: new Date().toISOString(), crawlMinutes: Math.round((Date.now() - state.started) / 60000),
-      requests: state.done, errors: state.errors, rooms, details: JSON.parse(await env.ROOMS.get('details') || '{}') };
+      requests: state.done, errors: state.errors, rooms };
     if (Object.keys(rooms).length > 20) { // keep the old data if a crawl comes back empty
       await env.ROOMS.put('rooms', JSON.stringify(out));
       await env.ROOMS.put('builtTerm', state.term);
