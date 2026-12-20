@@ -1,0 +1,109 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Equation sheets · Jared Mellinger</title>
+<meta name="description" content="Jared Mellinger's equation sheets, grouped by class.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<!--
+  Equation sheets. Read-only: the list comes from /sheets-data/sheets.json and the
+  files live in /sheets/<class-id>/. Both change only by committing to this repo
+  with tools/add_sheet.py (see CLAUDE.md, "Equation sheets").
+-->
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#F7F7F4;color:#16181D;font-family:Inter,system-ui,-apple-system,sans-serif;font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%;overflow-x:clip}
+a{color:#B4410C}a:hover{color:#7C2D12}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #B4410C;outline-offset:2px}
+.hd{border-bottom:1px solid #E2E0DA;background:#F7F7F4;position:sticky;top:0;z-index:10}
+.hd div{max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.hd .nm{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px;color:#16181D;text-decoration:none}
+.hd nav{display:flex;gap:24px;font-size:15px}
+.hd nav a{color:#44464D;text-decoration:none;padding:10px 0}.hd nav a:hover{color:#16181D}
+main{max-width:1080px;margin:0 auto;padding:24px 24px 96px}
+.eye{margin:0;font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+h1{margin:8px 0 0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;overflow-wrap:anywhere}
+h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2;overflow-wrap:anywhere}
+p{margin:0}
+.mut{color:#5A5C63}.sm{font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.bar{justify-content:space-between;align-items:end;gap:12px}
+input[type=search]{width:100%;font-size:16px;border:1px solid #E2E0DA;background:#fff;border-radius:10px;padding:11px 14px;min-height:46px}
+.back{background:none;border:0;color:#5A5C63;cursor:pointer;text-decoration:none;padding:0;min-height:44px;font-weight:500;display:inline-flex;align-items:center;gap:6px}
+.back:hover{color:#16181D}.back svg{width:18px;height:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:16px;margin-top:20px}
+.cls{display:grid;gap:8px;text-align:left;padding:20px;border-radius:12px;border:1px solid #E2E0DA;background:#fff;cursor:pointer;min-height:120px;align-content:start}
+.cls:hover{border-color:#B4410C}
+.list{display:grid;gap:12px;margin-top:20px}
+.sh{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 16px;border-radius:12px;background:#fff;border:1px solid #E2E0DA;text-decoration:none;color:#16181D}
+.sh:hover{border-color:#B4410C;color:#16181D}
+.sh .ic{width:46px;height:56px;border-radius:6px;background:#F8E4D9;color:#9A370A;display:grid;place-items:center;font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:500;overflow:hidden}
+.sh .ic img{width:100%;height:100%;object-fit:cover}
+.sh .go{color:#B4410C;font-weight:500;white-space:nowrap;font-size:15px}
+.done{padding:clamp(24px,5vw,48px);border-radius:16px;background:#fff;border:1px solid #E2E0DA;margin-top:18px;display:grid;gap:10px}
+.view{margin-top:18px;display:grid;gap:14px}
+.view img{width:100%;height:auto;border-radius:12px;border:1px solid #E2E0DA;background:#fff}
+.b{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #E2E0DA;background:#fff;font-weight:500;display:inline-flex;align-items:center;gap:8px;color:#16181D;text-decoration:none}
+.b:hover{border-color:#B4410C;color:#16181D}.b.p{background:#B4410C;border-color:#B4410C;color:#fff}.b.p:hover{background:#7C2D12;color:#fff}
+footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#5A5C63}
+</style>
+</head>
+<body>
+<header class="hd"><div>
+<a href="/" class="nm">Jared Mellinger</a>
+<nav aria-label="Site"><a href="/">Projects</a><a href="/about">About</a></nav>
+</div></header>
+<main id="app" aria-live="polite"><p class="eye">Study</p><h1>Equation sheets</h1><p class="mut" style="margin-top:14px">Loading…</p></main>
+<footer>© 2026 Jared Mellinger</footer>
+
+<script>
+{
+const app=document.getElementById('app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LEFT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const IMG=/\.(png|jpe?g|webp|gif)$/i;
+let C=[],q='';
+const url=(c,s)=>'/sheets/'+encodeURIComponent(c.id)+'/'+encodeURIComponent(s.file);
+const kb=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+const date=d=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||'');return m?new Date(+m[1],m[2]-1,+m[3]).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):''};
+const head=`<p class="eye">Study · <a href="/study">Flashcards</a></p>`;
+
+function home(){
+  if(!C.length)return head+`<h1>Equation sheets</h1><div class="done"><h2>No sheets yet.</h2><p class="mut">Sheets show up here once they’re added, grouped by class.</p></div>`;
+  const t=q.trim().toLowerCase();
+  const f=t?C.filter(c=>c.name.toLowerCase().includes(t)||c.sheets.some(s=>s.title.toLowerCase().includes(t))):C;
+  return head+`<div class="row bar"><h1>Equation sheets</h1><span class="mut">${C.length} ${C.length===1?'class':'classes'}</span></div>
+  <div style="margin-top:18px"><input id="q" type="search" placeholder="Search classes and sheets" aria-label="Search classes and sheets" value="${esc(q)}"></div>
+  <div class="grid">${f.map(c=>`<a class="cls" href="#${encodeURIComponent(c.id)}" style="text-decoration:none;color:#16181D"><h2>${esc(c.name)}</h2><span class="mut sm">${c.sheets.length} ${c.sheets.length===1?'sheet':'sheets'}</span></a>`).join('')||'<p class="mut">Nothing matches that search.</p>'}</div>`;
+}
+function cls(c){
+  return `<a class="back" href="#">${LEFT}All classes</a><h1>${esc(c.name)}</h1><p class="mut" style="margin-top:10px">${c.sheets.length} ${c.sheets.length===1?'sheet':'sheets'}</p>
+  <div class="list">${c.sheets.map((s,i)=>{const img=IMG.test(s.file);return `<a class="sh" href="${img?'#'+encodeURIComponent(c.id)+'/'+i:url(c,s)}" ${img?'':'target="_blank" rel="noopener"'}>
+  <span class="ic">${img?`<img src="${url(c,s)}" alt="" loading="lazy">`:esc((s.file.split('.').pop()||'').toUpperCase())}</span>
+  <span><b style="display:block;overflow-wrap:anywhere">${esc(s.title)}</b><span class="mut sm">${[date(s.added),s.size?kb(s.size):''].filter(Boolean).join(' · ')}</span></span>
+  <span class="go">${img?'View':'Open'}</span></a>`}).join('')}</div>`;
+}
+function sheet(c,s){
+  return `<a class="back" href="#${encodeURIComponent(c.id)}">${LEFT}${esc(c.name)}</a><h1>${esc(s.title)}</h1>
+  <div class="view"><img src="${url(c,s)}" alt="${esc(s.title)}"><div class="row"><a class="b p" href="${url(c,s)}" target="_blank" rel="noopener">Open full size</a></div></div>`;
+}
+function route(){
+  const [a,b]=location.hash.slice(1).split('/');
+  let id='';try{id=decodeURIComponent(a||'')}catch(e){}
+  const c=C.find(x=>x.id===id);
+  const s=c&&b!==undefined?c.sheets[+b]:null;
+  app.innerHTML=s?sheet(c,s):c?cls(c):home();
+  window.scrollTo(0,0);
+}
+document.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;const pos=e.target.selectionStart;app.innerHTML=home();const el=document.getElementById('q');el.focus();el.setSelectionRange(pos,pos)}});
+addEventListener('hashchange',route);
+fetch('/sheets-data/sheets.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
+  C=(Array.isArray(d&&d.classes)?d.classes:[]).filter(c=>c&&c.id).map(c=>({id:String(c.id),name:String(c.name||c.id),sheets:(Array.isArray(c.sheets)?c.sheets:[]).filter(s=>s&&s.file).map(s=>({title:String(s.title||s.file),file:String(s.file),added:String(s.added||''),size:+s.size||0}))}));
+  route();
+}).catch(()=>{app.innerHTML=head+'<h1>Equation sheets</h1><p class="mut" style="margin-top:14px">The sheets couldn’t load. Check your connection and refresh.</p>'});
+}
+</script>
+</body></html>

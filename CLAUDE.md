@@ -41,9 +41,13 @@ public/
   metalwork.html    /metalwork  Metal and woodworking gallery (11 builds)
   study.html        /study      Study sets: flashcards, Learn, Match (not linked in the nav, noindex)
   study-data/sets.json          The study sets that /study shows (edit only with tools/add_study_set.py)
+  sheets.html       /sheets     Equation sheets by class (not linked in the nav, noindex)
+  sheets-data/sheets.json       The list of classes and sheets (edit only with tools/add_sheet.py)
+  sheets/<class-id>/            The sheet files (PDFs and images)
   404.html                      Shown for any URL that doesn't exist
   <project>-media/              Photos/videos for that project page
 tools/add_study_set.py          Adds a study set to public/study-data/sets.json (not served)
+tools/add_sheet.py              Adds an equation sheet to /sheets (not served)
 wrangler.jsonc                  Cloudflare deploy settings (read its comments)
 README.md                       Human-readable version of these notes
 ```
@@ -89,6 +93,15 @@ Pages are served without `.html` (`public/gokart.html` is `/gokart`, and `/gokar
 - Anyone with the link can view the sets. The page has `noindex` and no nav link or homepage card.
 - Links: `/study#<set-id>` opens a set, `/study#<set-id>/flash` (or `/learn`, `/match`) opens a mode.
 
+## Equation sheets (/sheets)
+
+`/sheets` lists Jared's equation sheets grouped by class. Like `/study`, it has no upload button: Jared sends a sheet to Claude, Claude adds it and pushes to `main`. `/study` and `/sheets` link to each other in their small label above the title.
+
+- Add a sheet: `python3 tools/add_sheet.py "MAE 101 Statics" file.pdf "Midterm 1 sheet"`. The class is created if new (matched by name, case-insensitive). PDFs are copied as is; images are shrunk to 2400 px on the long side. List everything with `--list`.
+- PDFs open in a new tab. Images open on their own page with an Open full size button.
+- Each file must be under 25 MiB (Cloudflare's per-file limit; the script refuses bigger ones). Compress or split large PDFs.
+- To remove a sheet, delete its file in `public/sheets/<class-id>/` and its entry in `sheets.json`.
+
 ## Adding a new project
 
 To add a project, make a new branch in the Claude-Website-Data repo. Copy an existing page like `public/amradio.html` to `public/yourproject.html` and rewrite the text. Put its photos in a new `public/yourproject-media/` folder and point the `<img>` tags at `/yourproject-media/photo.jpg`. Then add a card for it to the projects grid in `public/index.html`, copying one of the existing `<a class="card-link">` blocks.
@@ -110,6 +123,7 @@ Details that help:
 
 ## Change log
 
+- 2026-12-20: Added `/sheets` (sheets.html, sheets-data/sheets.json, sheets/, tools/add_sheet.py) and a link to it from `/study`.
 - 2026-12-20: Added `/study` (study.html, study-data/sets.json, tools/add_study_set.py). Not linked from the nav.
 - 2026-12-17: Added the driveshaft spline torque test page (`/spline`, media in `public/spline-media/`) and its homepage card after FPV drones.
 - 2026-12-17: Reduced the top padding under the header from 56px to 24px on all pages (commit "Tighten space under the header"). Added this file.
