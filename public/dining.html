@@ -149,8 +149,8 @@ function render(){
   if(meal===LATE){
     const L=(D.trucks&&D.trucks.locations)||{};
     const names=Object.keys(L).length?Object.keys(L):['Sproul','Rieber'];
-    grid=periodLine()+`<p class="mut sm" style="margin-top:4px">Food trucks at Sproul and Rieber</p><div class="list" style="margin-top:12px">${names.map(n=>truckRow(n,L[n])).join('')}</div>`;
-  }else grid=periodLine()+`<div class="list" style="margin-top:12px">${ORDER.map(id=>D.places[id]).filter(Boolean).map(hallRow).join('')}</div>`;
+    grid=`<p class="mut sm" style="margin-top:16px">Food trucks · 9 p.m.–midnight</p><div class="list" style="margin-top:8px">${names.map(n=>truckRow(n,L[n])).join('')}</div>`;
+  }else grid=`<div class="list">${ORDER.map(id=>D.places[id]).filter(Boolean).map(hallRow).join('')}</div>`;
   app.innerHTML=head+tabs+grid;
 }
 app.addEventListener('click',e=>{const b=e.target.closest('.tab');if(b){meal=b.dataset.m;render();return}
