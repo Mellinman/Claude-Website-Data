@@ -1,0 +1,160 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fillet weld strength · Jared Mellinger</title>
+<meta name="description" content="Fillet weld capacity by AISC 360 (ASD or LRFD) for any leg size, length, electrode and load angle, required weld length, and AISC minimum and maximum fillet sizes.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<!--
+  Fillet weld strength: static, browser-only page. Nothing is sent anywhere. See CLAUDE.md, "Engineering and campus tools (Dec 20 batch)".
+-->
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#F7F7F4;color:#16181D;font-family:Inter,system-ui,-apple-system,sans-serif;font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%;overflow-x:clip}
+a{color:#B4410C}a:hover{color:#7C2D12}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #B4410C;outline-offset:2px}
+.hd{border-bottom:1px solid #E2E0DA;background:#F7F7F4;position:sticky;top:0;z-index:10}
+.hd div{max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.hd .nm{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px;color:#16181D;text-decoration:none}
+.hd nav{display:flex;gap:24px;font-size:15px;flex-shrink:0}
+@media (max-width:440px){.hd nav{gap:18px}}
+.hd nav a{color:#44464D;text-decoration:none;padding:10px 0}.hd nav a:hover{color:#16181D}
+.hd nav a.on{color:#16181D;font-weight:600}
+main{max-width:1080px;margin:0 auto;padding:24px 24px 96px}
+.eye{margin:0;font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+h1{margin:8px 0 0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;overflow-wrap:anywhere}
+h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+p{margin:0}
+.lede{margin-top:14px;max-width:640px;color:#33353B;font-size:18px}
+.mut{color:#5A5C63}.sm{font-size:14px}
+.panel{margin-top:22px;padding:20px;border-radius:12px;border:1px solid #E2E0DA;background:#fff}
+.panel>h2{margin-bottom:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-weight:500;font-size:15px;cursor:pointer}
+.btn:hover{border-color:#B4410C}
+.btn.pri{background:#B4410C;border-color:#B4410C;color:#fff}
+.btn.pri:hover{background:#7C2D12;border-color:#7C2D12}
+.in{width:100%;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid #CFCDC6;background:#fff;font-size:16px}
+.in:hover{border-color:#B4410C}
+.big{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(26px,4.5vw,36px);line-height:1.15;letter-spacing:-.01em;overflow-wrap:anywhere}
+.big em{font-style:normal;color:#B4410C}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-top:16px}
+.stat{padding:12px 14px;border-radius:10px;background:#F7F7F4;border:1px solid #EFEDE7}
+.stat b{display:block;font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:600}
+.stat span{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+table{width:100%;border-collapse:collapse;margin-top:6px;font-size:16px}
+th{text-align:left;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63;padding:8px 8px 8px 0;border-bottom:1px solid #E2E0DA}
+td{padding:9px 8px 9px 0;border-bottom:1px solid #EFEDE7}
+.chip{display:inline-block;padding:0 8px;border-radius:6px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.c-ok{background:#E6F0E3;color:#2F5E28}
+.c-go{background:#F8E4D9;color:#9A370A}
+.c-no{background:#EDEBE5;color:#5A5C63}
+details summary{cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+.about{max-width:1080px;margin:0 auto;padding:0 24px 64px}
+.about div{max-width:760px;padding-top:28px;border-top:1px solid #E2E0DA;display:grid;gap:12px}
+.about h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px}
+.about h3{margin:8px 0 0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+.about p{margin:0;color:#33353B;font-size:16px;line-height:1.65}
+footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#5A5C63}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.fl{display:grid;gap:4px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+.fl .in,.fl select{text-transform:none;letter-spacing:0;font-family:Inter,system-ui,sans-serif;color:#16181D}
+select.in{appearance:auto}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tw table{min-width:520px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:38px;padding:0 12px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-size:14px;font-weight:500;cursor:pointer}
+.seg button[aria-pressed=true]{background:#16181D;border-color:#16181D;color:#fff}
+.warn{color:#9A370A}
+.note{margin-top:12px;font-size:14px;color:#5A5C63}
+mono,.mono{font-family:'IBM Plex Mono',monospace}
+[hidden]{display:none!important}
+.g{text-transform:none;font-style:normal}
+
+
+</style>
+</head>
+<body>
+<header class="hd"><div>
+<a href="/" class="nm">Jared Mellinger</a>
+<nav aria-label="Site"><a href="/">Projects</a><a href="/tools" class="on" aria-current="page">Tools</a><a href="/about">About</a></nav>
+</div></header>
+<main>
+<p class="eye"><a href="/tools" style="color:inherit;text-decoration:none">Shop</a></p>
+<h1>Fillet weld strength</h1>
+<p class="lede">Enter the leg size, how much weld there is and the load. It gives the weld's capacity, the length you actually need, and whether the size is allowed for the plate thickness.</p>
+<section class="panel" aria-label="Weld">
+<h2>Weld</h2>
+<div class="grid2">
+<label class="fl">Units<select class="in" id="un"><option value="in">inch, kip</option><option value="mm">mm, kN</option></select></label>
+<label class="fl" id="wl">Leg size w (in)<input class="in" id="w" inputmode="decimal"></label>
+<label class="fl" id="ll">Total weld length (in)<input class="in" id="L" inputmode="decimal"></label>
+<label class="fl">Electrode<select class="in" id="ex"><option value="60">E60XX / E6010-13</option><option value="70" selected>E70XX / ER70S</option><option value="80">E80XX</option><option value="90">E90XX</option><option value="100">E100XX</option><option value="110">E110XX</option></select></label>
+<label class="fl">Load angle to weld axis °<input class="in" id="th" inputmode="decimal"></label>
+<label class="fl">Method<select class="in" id="md"><option value="asd">ASD (Ω = 2.00)</option><option value="lrfd">LRFD (φ = 0.75)</option></select></label>
+<label class="fl" id="pl">Load (kip)<input class="in" id="P" inputmode="decimal"></label>
+<label class="fl" id="tl">Thinner part thickness (in)<input class="in" id="t" inputmode="decimal"></label>
+</div>
+<p class="note">Load angle: 0° when the load runs along the weld (longitudinal), 90° when it pulls straight across it (transverse, 50% stronger). Use the service load for ASD and the factored load for LRFD.</p>
+<div class="stats" id="out"></div>
+<p class="note" id="nt"></p>
+</section>
+<section class="panel" aria-label="Quick table"><h2>Capacity per inch, E70, 0°</h2><div class="tw"><table id="qt" style="min-width:0"></table></div></section>
+</main>
+<section class="about" aria-label="About this tool"><div>
+<h2>About fillet weld strength</h2>
+<h3>Features</h3>
+<p>Fillet weld capacity from AISC 360 Chapter J2: nominal strength, allowable (ASD) or design (LRFD) strength, the weld length needed for a load, capacity per unit length and per sixteenth of leg, and the effective throat. It also checks the leg size against AISC’s minimum fillet size for the thinner part (Table J2.4) and the maximum along an edge. A quick table gives E70 capacity per inch for common leg sizes.</p>
+<h3>Design decisions</h3>
+<p>Strength is Rn = 0.60 F_EXX × 0.707w × L × (1.0 + 0.50 sin^1.5 θ), with Ω = 2.00 or φ = 0.75. The directional increase only applies to a linear weld group loaded through its center; for welds loaded in several directions at once, use 0° to stay safe. The page checks the weld metal only: base metal shear or tension rupture next to the weld can control, especially with big welds on thin plate. Checked against the familiar 0.928 kip/in per sixteenth (ASD) and 1.392 (LRFD) for E70. Saved in this browser.</p>
+</div></section>
+<footer>© 2026 Jared Mellinger</footer>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=v=>{let t=String(v??'').trim().replace(/,/g,'');if(t==='')return null;const m=t.match(/^(-?\d+)?\s*(?:(\d+)\/(\d+))?$/);if(m&&(m[2]||m[1])&&!/\./.test(t)&&m[2]){return (+(m[1]||0))+(+m[2])/(+m[3])}if(isNaN(+t))return null;return +t};
+const sig=(x,n=4)=>{if(x==null||!isFinite(x))return '—';if(x===0)return '0';const a=Math.abs(x);if(a>=1e6||a<1e-3)return x.toExponential(n-1).replace('e+','e');return (+x.toPrecision(n)).toLocaleString('en-US',{maximumFractionDigits:8})};
+const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const frac=(x,den=64)=>{const w=Math.floor(x+1e-9),f=Math.round((x-w)*den);if(f===0)return String(w);let n=f,d=den;while(n%2===0){n/=2;d/=2}if(n===d)return String(w+1);return (w?w+'-':'')+n+'/'+d};
+
+const st=load('fillet.v1')||{un:'in',w:'0.25',L:'6',ex:'70',th:'0',md:'asd',P:'20',t:'0.375'};
+['un','w','L','ex','th','md','P','t'].forEach(k=>$(k).value=st[k]);let lastUn=st.un;
+function qt(){const mm=$('un').value==='mm',f=$('md').value==='asd'?1/2:0.75;
+  const sizes=mm?[3,4,5,6,8,10,12]:[1/8,3/16,1/4,5/16,3/8,1/2,5/8];
+  const F=mm?482.6:70;// MPa or ksi
+  $('qt').innerHTML=`<thead><tr><th>Leg</th><th>${mm?'kN/mm':'kip/in'} (${$('md').value.toUpperCase()})</th><th>${mm?'kN per 100 mm':'kip per 6 in'}</th></tr></thead><tbody>`+sizes.map(w=>{const q=0.6*F*0.707*w*f/(mm?1000:1);return `<tr><td>${mm?w+' mm':frac(w)+'″'}</td><td>${sig(q,3)}</td><td>${sig(q*(mm?100:6),3)}</td></tr>`}).join('')+'</tbody>'}
+function run(){
+  const mm=$('un').value==='mm';
+  if(mm!==(lastUn==='mm')){const f=mm?25.4:1/25.4,fp=mm?4.44822:1/4.44822;[['w',f],['L',f],['t',f],['P',fp]].forEach(([k,s])=>{const v=num($(k).value);if(v!=null)$(k).value=String(+(v*s).toPrecision(3))});lastUn=$('un').value}
+  ['un','w','L','ex','th','md','P','t'].forEach(k=>st[k]=$(k).value);save('fillet.v1',st);
+  const u=mm?'mm':'in',fu=mm?'kN':'kip';
+  $('wl').firstChild.textContent=`Leg size w (${u})`;$('ll').firstChild.textContent=`Total weld length (${u})`;$('pl').firstChild.textContent=`Load (${fu})`;$('tl').firstChild.textContent=`Thinner part thickness (${u})`;
+  qt();
+  const w=num($('w').value),L=num($('L').value),th=(num($('th').value)||0)*Math.PI/180,P=num($('P').value),t=num($('t').value);
+  const F=mm?+$('ex').value*6.89476:+$('ex').value; // MPa or ksi
+  const asd=$('md').value==='asd',fac=asd?0.5:0.75;
+  if(!(w>0)){$('out').innerHTML='';$('nt').textContent='Enter a leg size.';return}
+  const kd=1+0.5*Math.pow(Math.abs(Math.sin(th)),1.5),te=0.707*w;
+  const qn=0.6*F*te*kd/(mm?1000:1); // nominal per length (kip/in or kN/mm)
+  const qa=qn*fac;
+  let h=`<div class="stat"><b>${sig(te,3)}</b><span>Throat ${u}</span></div><div class="stat"><b>${sig(qa,3)}</b><span>${asd?'Allowable':'Design'} ${fu}/${u}</span></div><div class="stat"><b>${sig(kd,3)}</b><span>Direction factor</span></div>`;
+  if(L>0)h+=`<div class="stat"><b>${sig(qn*L,4)}</b><span>Nominal Rn ${fu}</span></div><div class="stat"><b>${sig(qa*L,4)}</b><span>${asd?'Rn/Ω':'φRn'} ${fu}</span></div>`;
+  if(P>0){const Lr=P/qa;h+=`<div class="stat"><b>${sig(Lr,3)}</b><span>Weld length needed ${u}</span></div>`;if(L>0){const r=P/(qa*L);h+=`<div class="stat"><b>${sig(r*100,3)}% <span class="chip ${r<=1?'c-ok':'c-no'}">${r<=1?'ok':'over'}</span></b><span>Utilization</span></div>`}}
+  $('out').innerHTML=h;
+  let nt='';
+  if(t>0){const ti=mm?t/25.4:t,wi=mm?w/25.4:w;const mn=ti<=0.25?1/8:ti<=0.5?3/16:ti<=0.75?1/4:5/16,mx=ti<0.25?ti:ti-1/16;
+    nt+=`AISC minimum fillet for a ${mm?sig(t,3)+' mm':frac(ti)+' in'} part: ${mm?sig(mn*25.4,2)+' mm':frac(mn)+' in'}${wi+1e-6<mn?' (this weld is too small)':''}. Largest along that edge: ${mm?sig(mx*25.4,3)+' mm':frac(mx)+' in'}${wi>mx+1e-6?' (this weld is too big for an edge)':''}. `;}
+  if(L>0&&L<4*w)nt+='Effective length must be at least 4 times the leg size. ';
+  if(L>0&&L>100*w)nt+='Over 100 times the leg size, end-loaded welds need the AISC length reduction factor. ';
+  nt+='Weld metal only; check the base metal next to the weld too.';
+  $('nt').textContent=nt;
+}
+['un','w','L','ex','th','md','P','t'].forEach(id=>$(id).addEventListener('input',run));
+run();
+
+</script>
+</body></html>

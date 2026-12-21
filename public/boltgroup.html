@@ -1,0 +1,177 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bolt group loads · Jared Mellinger</title>
+<meta name="description" content="Force on each bolt in a pattern with an offset load (direct shear plus torsion, elastic method), the worst bolt, its shear stress and safety factor for SAE or metric grades.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<!--
+  Bolt group loads: static, browser-only page. Nothing is sent anywhere. See CLAUDE.md, "Engineering and campus tools (Dec 20 batch)".
+-->
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#F7F7F4;color:#16181D;font-family:Inter,system-ui,-apple-system,sans-serif;font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%;overflow-x:clip}
+a{color:#B4410C}a:hover{color:#7C2D12}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #B4410C;outline-offset:2px}
+.hd{border-bottom:1px solid #E2E0DA;background:#F7F7F4;position:sticky;top:0;z-index:10}
+.hd div{max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.hd .nm{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px;color:#16181D;text-decoration:none}
+.hd nav{display:flex;gap:24px;font-size:15px;flex-shrink:0}
+@media (max-width:440px){.hd nav{gap:18px}}
+.hd nav a{color:#44464D;text-decoration:none;padding:10px 0}.hd nav a:hover{color:#16181D}
+.hd nav a.on{color:#16181D;font-weight:600}
+main{max-width:1080px;margin:0 auto;padding:24px 24px 96px}
+.eye{margin:0;font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+h1{margin:8px 0 0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;overflow-wrap:anywhere}
+h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+p{margin:0}
+.lede{margin-top:14px;max-width:640px;color:#33353B;font-size:18px}
+.mut{color:#5A5C63}.sm{font-size:14px}
+.panel{margin-top:22px;padding:20px;border-radius:12px;border:1px solid #E2E0DA;background:#fff}
+.panel>h2{margin-bottom:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-weight:500;font-size:15px;cursor:pointer}
+.btn:hover{border-color:#B4410C}
+.btn.pri{background:#B4410C;border-color:#B4410C;color:#fff}
+.btn.pri:hover{background:#7C2D12;border-color:#7C2D12}
+.in{width:100%;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid #CFCDC6;background:#fff;font-size:16px}
+.in:hover{border-color:#B4410C}
+.big{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(26px,4.5vw,36px);line-height:1.15;letter-spacing:-.01em;overflow-wrap:anywhere}
+.big em{font-style:normal;color:#B4410C}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-top:16px}
+.stat{padding:12px 14px;border-radius:10px;background:#F7F7F4;border:1px solid #EFEDE7}
+.stat b{display:block;font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:600}
+.stat span{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+table{width:100%;border-collapse:collapse;margin-top:6px;font-size:16px}
+th{text-align:left;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63;padding:8px 8px 8px 0;border-bottom:1px solid #E2E0DA}
+td{padding:9px 8px 9px 0;border-bottom:1px solid #EFEDE7}
+.chip{display:inline-block;padding:0 8px;border-radius:6px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.c-ok{background:#E6F0E3;color:#2F5E28}
+.c-go{background:#F8E4D9;color:#9A370A}
+.c-no{background:#EDEBE5;color:#5A5C63}
+details summary{cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+.about{max-width:1080px;margin:0 auto;padding:0 24px 64px}
+.about div{max-width:760px;padding-top:28px;border-top:1px solid #E2E0DA;display:grid;gap:12px}
+.about h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px}
+.about h3{margin:8px 0 0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+.about p{margin:0;color:#33353B;font-size:16px;line-height:1.65}
+footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#5A5C63}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.fl{display:grid;gap:4px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+.fl .in,.fl select{text-transform:none;letter-spacing:0;font-family:Inter,system-ui,sans-serif;color:#16181D}
+select.in{appearance:auto}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tw table{min-width:520px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:38px;padding:0 12px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-size:14px;font-weight:500;cursor:pointer}
+.seg button[aria-pressed=true]{background:#16181D;border-color:#16181D;color:#fff}
+.warn{color:#9A370A}
+.note{margin-top:12px;font-size:14px;color:#5A5C63}
+mono,.mono{font-family:'IBM Plex Mono',monospace}
+[hidden]{display:none!important}
+.g{text-transform:none;font-style:normal}
+
+#gv{width:100%;max-width:420px;height:auto;display:block;margin:14px auto 0;background:#FBFAF7;border:1px solid #EFEDE7;border-radius:10px}.bx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;align-items:end;margin-top:8px}.x{width:44px;height:44px;border:0;border-radius:8px;background:none;color:#5A5C63;font-size:22px;cursor:pointer}.x:hover{background:#F2F0EA;color:#B4410C}
+</style>
+</head>
+<body>
+<header class="hd"><div>
+<a href="/" class="nm">Jared Mellinger</a>
+<nav aria-label="Site"><a href="/">Projects</a><a href="/tools" class="on" aria-current="page">Tools</a><a href="/about">About</a></nav>
+</div></header>
+<main>
+<p class="eye"><a href="/tools" style="color:inherit;text-decoration:none">Engineering</a></p>
+<h1>Bolt group loads</h1>
+<p class="lede">Lay out the bolts and where the load hits. It splits the load into direct shear and twisting about the pattern's center and finds the bolt that takes the most.</p>
+<section class="panel" aria-label="Bolts">
+<h2>Bolt pattern</h2>
+<div class="grid2"><label class="fl">Units<select class="in" id="un"><option value="in">inch, lbf</option><option value="mm">mm, N</option></select></label></div>
+<div class="btns" style="margin-top:12px"><button class="btn" data-p="r22" type="button">2 × 2</button><button class="btn" data-p="r23" type="button">2 × 3</button><button class="btn" data-p="c4" type="button">4 on a circle</button><button class="btn" data-p="c6" type="button">6 on a circle</button><button class="btn" data-p="l3" type="button">3 in a line</button></div>
+<div id="bl"></div>
+<div class="btns" style="margin-top:12px"><button class="btn pri" id="add" type="button">+ Add a bolt</button></div>
+</section>
+<section class="panel" aria-label="Load">
+<h2>Load and bolts</h2>
+<div class="grid2">
+<label class="fl">Load point x<input class="in" id="lx" inputmode="decimal"></label>
+<label class="fl">Load point y<input class="in" id="ly" inputmode="decimal"></label>
+<label class="fl">Force Fx<input class="in" id="fx" inputmode="decimal"></label>
+<label class="fl">Force Fy (down = negative)<input class="in" id="fy" inputmode="decimal"></label>
+<label class="fl">Bolt diameter (shank in shear)<input class="in" id="bd" inputmode="decimal"></label>
+<label class="fl">Grade<select class="in" id="gr"></select></label>
+</div>
+<div class="stats" id="out"></div>
+<svg id="gv" viewBox="0 0 400 300" aria-label="Bolt pattern with forces"></svg>
+<div class="tw" style="margin-top:12px"><table id="bt" style="min-width:0"></table></div>
+<p class="note" id="nt"></p>
+</section>
+</main>
+<section class="about" aria-label="About this tool"><div>
+<h2>About bolt group loads</h2>
+<h3>Features</h3>
+<p>Takes any bolt layout (with presets for rectangles, circles and a line) and a force at any point, finds the pattern’s centroid and polar moment, and gives each bolt’s direct shear, torsional shear and resultant force, drawn as arrows to scale. The worst bolt’s shear stress is compared with the grade’s shear strength for a safety factor.</p>
+<h3>Design decisions</h3>
+<p>Uses the elastic method from Shigley: every bolt takes P/n directly, and the moment about the centroid is shared in proportion to distance, F = M·r/Σr², assuming equal bolts and a rigid plate. That is conservative compared with AISC’s instantaneous-center method. Shear strength is taken as 0.577 × proof strength on the shank area, so put the threads outside the shear plane or enter the minor diameter. It ignores friction from preload, which is how slip-critical joints actually carry load. Saved in this browser.</p>
+</div></section>
+<footer>© 2026 Jared Mellinger</footer>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=v=>{let t=String(v??'').trim().replace(/,/g,'');if(t==='')return null;const m=t.match(/^(-?\d+)?\s*(?:(\d+)\/(\d+))?$/);if(m&&(m[2]||m[1])&&!/\./.test(t)&&m[2]){return (+(m[1]||0))+(+m[2])/(+m[3])}if(isNaN(+t))return null;return +t};
+const sig=(x,n=4)=>{if(x==null||!isFinite(x))return '—';if(x===0)return '0';const a=Math.abs(x);if(a>=1e6||a<1e-3)return x.toExponential(n-1).replace('e+','e');return (+x.toPrecision(n)).toLocaleString('en-US',{maximumFractionDigits:8})};
+const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const frac=(x,den=64)=>{const w=Math.floor(x+1e-9),f=Math.round((x-w)*den);if(f===0)return String(w);let n=f,d=den;while(n%2===0){n/=2;d/=2}if(n===d)return String(w+1);return (w?w+'-':'')+n+'/'+d};
+
+// name, proof strength (ksi or MPa)
+const GR=[['SAE Grade 2 (≤3/4)',55,null],['SAE Grade 5',85,null],['SAE Grade 8',120,null],['ISO 8.8',null,600],['ISO 10.9',null,830],['ISO 12.9',null,970],['A307 / mild',36,250]];
+$('gr').innerHTML=GR.map((g,i)=>`<option value="${i}">${g[0]}</option>`).join('');
+const st=load('boltgroup.v1')||{un:'in',b:[['0','0'],['3','0'],['0','3'],['3','3']],lx:'9',ly:'1.5',fx:'0',fy:'-2000',bd:'0.5',gr:'1'};
+['un','lx','ly','fx','fy','bd','gr'].forEach(k=>$(k).value=st[k]);let B=st.b,lastUn=st.un;
+const PRE={r22:[[0,0],[3,0],[0,3],[3,3]],r23:[[0,0],[3,0],[0,3],[3,3],[0,6],[3,6]],l3:[[0,0],[0,3],[0,6]],c4:4,c6:6};
+function rows(){$('bl').innerHTML=B.map((b,i)=>`<div class="bx"><label class="fl">Bolt ${i+1} x<input class="in" data-i="${i}" data-k="0" inputmode="decimal" value="${esc(b[0])}"></label><label class="fl">y<input class="in" data-i="${i}" data-k="1" inputmode="decimal" value="${esc(b[1])}"></label><button class="x" data-x="${i}" type="button" aria-label="Remove">×</button></div>`).join('');run()}
+$('bl').addEventListener('input',e=>{const t=e.target;if(t.dataset.i==null)return;B[+t.dataset.i][+t.dataset.k]=t.value;run()});
+$('bl').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b||B.length<2)return;B.splice(+b.dataset.x,1);rows()});
+$('add').onclick=()=>{const l=B[B.length-1]||['0','0'];B.push([l[0],String((num(l[1])||0)+(mm()?75:3))]);rows()};
+const mm=()=>$('un').value==='mm';
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const p=PRE[b.dataset.p],s=mm()?25:1;
+  B=typeof p==='number'?Array.from({length:p},(_,i)=>{const a=Math.PI/2+2*Math.PI*i/p;return [String(+(3*s*Math.cos(a)).toFixed(3)),String(+(3*s*Math.sin(a)).toFixed(3))]}):p.map(q=>[String(q[0]*s),String(q[1]*s)]);rows()});
+['un','lx','ly','fx','fy','bd','gr'].forEach(id=>$(id).addEventListener('input',()=>{
+  if(id==='un'&&mm()!==(lastUn==='mm')){const f=mm()?25.4:1/25.4,ff=mm()?4.44822:1/4.44822;B=B.map(b=>b.map(v=>{const n=num(v);return n==null?v:String(+(n*f).toFixed(2))}));['lx','ly','bd'].forEach(k=>{const n=num($(k).value);if(n!=null)$(k).value=String(+(n*f).toFixed(2))});['fx','fy'].forEach(k=>{const n=num($(k).value);if(n!=null)$(k).value=String(+(n*ff).toPrecision(3))});lastUn=$('un').value;rows();return}
+  run()}));
+function run(){
+  ['un','lx','ly','fx','fy','bd','gr'].forEach(k=>st[k]=$(k).value);st.b=B;save('boltgroup.v1',st);
+  const M_=mm(),u=M_?'mm':'in',fu=M_?'N':'lbf';
+  const P=B.map(b=>[num(b[0]),num(b[1])]);
+  if(P.some(p=>p[0]==null||p[1]==null)){$('out').innerHTML='';$('nt').textContent='Every bolt needs an x and y.';return}
+  const n=P.length,cx=P.reduce((s,p)=>s+p[0],0)/n,cy=P.reduce((s,p)=>s+p[1],0)/n;
+  const lx=num($('lx').value)||0,ly=num($('ly').value)||0,Fx=num($('fx').value)||0,Fy=num($('fy').value)||0;
+  const M=(lx-cx)*Fy-(ly-cy)*Fx; // CCW positive
+  const J=P.reduce((s,p)=>s+(p[0]-cx)**2+(p[1]-cy)**2,0);
+  const R=P.map(p=>{const dx=p[0]-cx,dy=p[1]-cy;const tx=J>0?-M*dy/J:0,ty=J>0?M*dx/J:0;const fx=Fx/n+tx,fy=Fy/n+ty;return {dx,dy,r:Math.hypot(dx,dy),t:Math.hypot(tx,ty),fx,fy,f:Math.hypot(fx,fy)}});
+  const worst=R.reduce((a,b,i)=>b.f>R[a].f+1e-9?i:a,0),W=R[worst];
+  const d=num($('bd').value),g=GR[+$('gr').value];
+  let h=`<div class="stat"><b>(${sig(cx,3)}, ${sig(cy,3)})</b><span>Centroid ${u}</span></div><div class="stat"><b>${sig(Math.abs(M),3)}</b><span>Moment ${fu}·${u} ${M>0?'CCW':M<0?'CW':''}</span></div><div class="stat"><b>${sig(Math.hypot(Fx,Fy)/n,3)}</b><span>Direct per bolt ${fu}</span></div><div class="stat"><b>${sig(W.f,4)}</b><span>Worst bolt (#${worst+1}) ${fu}</span></div>`;
+  let sf=null;
+  if(d>0){const A=Math.PI*d*d/4,tau=W.f/A;let Sp=M_?(g[2]??g[1]*6.89476):(g[1]??g[2]/6.89476);if(!M_)Sp*=1000;sf=0.577*Sp/tau;
+    h+=`<div class="stat"><b>${sig(tau,3)}</b><span>Shear stress ${M_?'MPa':'psi'}</span></div><div class="stat"><b>${sig(sf,3)} <span class="chip ${sf>=2?'c-ok':sf>=1?'c-go':'c-no'}">${sf>=2?'ok':sf>=1?'low':'fails'}</span></b><span>SF vs shear strength</span></div>`}
+  $('out').innerHTML=h;
+  $('bt').innerHTML=`<thead><tr><th>Bolt</th><th>r ${u}</th><th>Torsion ${fu}</th><th>Resultant ${fu}</th></tr></thead><tbody>`+R.map((r,i)=>`<tr${i===worst?' style="font-weight:600"':''}><td>${i+1}</td><td>${sig(r.r,3)}</td><td>${sig(r.t,3)}</td><td>${sig(r.f,4)}</td></tr>`).join('')+'</tbody>';
+  // drawing
+  const xs=[...P.map(p=>p[0]),lx,cx],ys=[...P.map(p=>p[1]),ly,cy];const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const s=Math.min(300/Math.max(x1-x0,1e-6),200/Math.max(y1-y0,1e-6)),X=x=>50+(x-x0)*s+(300-(x1-x0)*s)/2,Y=y=>250-(y-y0)*s-(200-(y1-y0)*s)/2;
+  const fmax=Math.max(...R.map(r=>r.f),1e-9),al=45/fmax;
+  const arrow=(x,y,fx,fy,c,k)=>{const ex=x+fx*k,ey=y-fy*k,a=Math.atan2(ey-y,ex-x);return `<path d="M${x} ${y}L${ex} ${ey}M${ex} ${ey}l${-8*Math.cos(a-0.4)} ${-8*Math.sin(a-0.4)}M${ex} ${ey}l${-8*Math.cos(a+0.4)} ${-8*Math.sin(a+0.4)}" stroke="${c}" stroke-width="2" fill="none"/>`};
+  let svg=`<path d="M${X(cx)-6} ${Y(cy)}h12M${X(cx)} ${Y(cy)-6}v12" stroke="#5A5C63" stroke-width="1.5"/>`;
+  R.forEach((r,i)=>{const x=X(P[i][0]),y=Y(P[i][1]);svg+=`<circle cx="${x}" cy="${y}" r="9" fill="${i===worst?'#F8E4D9':'#fff'}" stroke="#16181D" stroke-width="2"/><text x="${x}" y="${y+4}" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="10">${i+1}</text>`+arrow(x,y,r.fx,r.fy,'#B4410C',al)});
+  const FL=Math.hypot(Fx,Fy);if(FL>0)svg+=`<circle cx="${X(lx)}" cy="${Y(ly)}" r="4" fill="#16181D"/>`+arrow(X(lx),Y(ly),Fx,Fy,'#16181D',50/FL);
+  $('gv').innerHTML=svg;
+  $('nt').textContent=`Orange arrows show the force the plate pushes onto each bolt (scaled to the worst bolt); black is the applied load. Elastic method, equal bolts, rigid plate.${d>0?` Shear strength taken as 0.577 × ${M_?(g[2]??Math.round(g[1]*6.89476))+' MPa':(g[1]??Math.round(g[2]/6.89476))+' ksi'} proof on the full shank area.`:''} Check bearing on the plate and edge distance too.`;
+}
+rows();
+
+</script>
+</body></html>
