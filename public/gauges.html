@@ -1,0 +1,158 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sheet metal gauges · Jared Mellinger</title>
+<meta name="description" content="Sheet metal gauge to thickness for steel, galvanized, stainless, aluminum, copper and brass, weight per square foot and per sheet, and nearest gauge from a measured thickness.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<!--
+  Sheet metal gauges: static, browser-only page. Nothing is sent anywhere. See CLAUDE.md, "Engineering and campus tools (Dec 20 batch)".
+-->
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#F7F7F4;color:#16181D;font-family:Inter,system-ui,-apple-system,sans-serif;font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%;overflow-x:clip}
+a{color:#B4410C}a:hover{color:#7C2D12}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #B4410C;outline-offset:2px}
+.hd{border-bottom:1px solid #E2E0DA;background:#F7F7F4;position:sticky;top:0;z-index:10}
+.hd div{max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.hd .nm{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px;color:#16181D;text-decoration:none}
+.hd nav{display:flex;gap:24px;font-size:15px;flex-shrink:0}
+@media (max-width:440px){.hd nav{gap:18px}}
+.hd nav a{color:#44464D;text-decoration:none;padding:10px 0}.hd nav a:hover{color:#16181D}
+.hd nav a.on{color:#16181D;font-weight:600}
+main{max-width:1080px;margin:0 auto;padding:24px 24px 96px}
+.eye{margin:0;font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+h1{margin:8px 0 0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;overflow-wrap:anywhere}
+h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+p{margin:0}
+.lede{margin-top:14px;max-width:640px;color:#33353B;font-size:18px}
+.mut{color:#5A5C63}.sm{font-size:14px}
+.panel{margin-top:22px;padding:20px;border-radius:12px;border:1px solid #E2E0DA;background:#fff}
+.panel>h2{margin-bottom:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-weight:500;font-size:15px;cursor:pointer}
+.btn:hover{border-color:#B4410C}
+.btn.pri{background:#B4410C;border-color:#B4410C;color:#fff}
+.btn.pri:hover{background:#7C2D12;border-color:#7C2D12}
+.in{width:100%;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid #CFCDC6;background:#fff;font-size:16px}
+.in:hover{border-color:#B4410C}
+.big{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(26px,4.5vw,36px);line-height:1.15;letter-spacing:-.01em;overflow-wrap:anywhere}
+.big em{font-style:normal;color:#B4410C}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-top:16px}
+.stat{padding:12px 14px;border-radius:10px;background:#F7F7F4;border:1px solid #EFEDE7}
+.stat b{display:block;font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:600}
+.stat span{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+table{width:100%;border-collapse:collapse;margin-top:6px;font-size:16px}
+th{text-align:left;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63;padding:8px 8px 8px 0;border-bottom:1px solid #E2E0DA}
+td{padding:9px 8px 9px 0;border-bottom:1px solid #EFEDE7}
+.chip{display:inline-block;padding:0 8px;border-radius:6px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.c-ok{background:#E6F0E3;color:#2F5E28}
+.c-go{background:#F8E4D9;color:#9A370A}
+.c-no{background:#EDEBE5;color:#5A5C63}
+details summary{cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+.about{max-width:1080px;margin:0 auto;padding:0 24px 64px}
+.about div{max-width:760px;padding-top:28px;border-top:1px solid #E2E0DA;display:grid;gap:12px}
+.about h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px}
+.about h3{margin:8px 0 0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+.about p{margin:0;color:#33353B;font-size:16px;line-height:1.65}
+footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#5A5C63}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.fl{display:grid;gap:4px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+.fl .in,.fl select{text-transform:none;letter-spacing:0;font-family:Inter,system-ui,sans-serif;color:#16181D}
+select.in{appearance:auto}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tw table{min-width:520px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:38px;padding:0 12px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-size:14px;font-weight:500;cursor:pointer}
+.seg button[aria-pressed=true]{background:#16181D;border-color:#16181D;color:#fff}
+.warn{color:#9A370A}
+.note{margin-top:12px;font-size:14px;color:#5A5C63}
+mono,.mono{font-family:'IBM Plex Mono',monospace}
+[hidden]{display:none!important}
+.g{text-transform:none;font-style:normal}
+
+.hl td{background:#FBF1EA;font-weight:600}
+</style>
+</head>
+<body>
+<header class="hd"><div>
+<a href="/" class="nm">Jared Mellinger</a>
+<nav aria-label="Site"><a href="/">Projects</a><a href="/tools" class="on" aria-current="page">Tools</a><a href="/about">About</a></nav>
+</div></header>
+<main>
+<p class="eye"><a href="/tools" style="color:inherit;text-decoration:none">Shop</a></p>
+<h1>Sheet metal gauges</h1>
+<p class="lede">Gauge numbers mean different thicknesses for different metals. Pick a material and gauge to get the real thickness and weight, or type what your calipers read to find the gauge.</p>
+<section class="panel" aria-label="Gauge">
+<h2>Gauge to thickness</h2>
+<div class="grid2">
+<label class="fl">Material<select class="in" id="mt"></select></label>
+<label class="fl">Gauge<select class="in" id="ga"></select></label>
+<label class="fl">Sheet width (in)<input class="in" id="sw" inputmode="decimal"></label>
+<label class="fl">Sheet length (in)<input class="in" id="sl" inputmode="decimal"></label>
+<label class="fl">Number of sheets<input class="in" id="qn" inputmode="decimal"></label>
+</div>
+<div class="btns" style="margin-top:12px"><button class="btn" data-s="48,96" type="button">4 × 8 ft</button><button class="btn" data-s="48,120" type="button">4 × 10 ft</button><button class="btn" data-s="24,24" type="button">2 × 2 ft</button><button class="btn" data-s="12,12" type="button">1 × 1 ft</button></div>
+<div class="stats" id="go"></div>
+</section>
+<section class="panel" aria-label="Measured">
+<h2>What gauge is this?</h2>
+<div class="grid2"><label class="fl">Measured thickness<input class="in" id="ms" inputmode="decimal" placeholder="0.060"></label><label class="fl">Units<select class="in" id="mu"><option value="in">inch</option><option value="mm">mm</option></select></label></div>
+<div class="tw"><table id="mo" style="min-width:0"></table></div>
+</section>
+<section class="panel" aria-label="Chart"><h2>Full chart (inches)</h2><div class="tw"><table id="ch"></table></div><p class="note">Highlighted row is the gauge picked above. Blank cells aren't standard sizes for that material.</p></section>
+</main>
+<section class="about" aria-label="About this tool"><div>
+<h2>About sheet metal gauges</h2>
+<h3>Features</h3>
+<p>Converts a gauge number to thickness (inch and mm) for plain steel, galvanized steel, stainless, aluminum, copper and brass, with weight per square foot, per sheet and for a stack of sheets. Type a caliper reading and it lists the nearest gauge in every system and how far off it is. A full side-by-side chart is at the bottom.</p>
+<h3>Design decisions</h3>
+<p>Steel uses the Manufacturers’ Standard Gauge, galvanized its own heavier gauge, stainless the common fractional-based chart, and aluminum, copper and brass the Brown &amp; Sharpe (AWG) series, worked out from its formula d = 0.005 × 92^((36 − n)/39) in. These are nominal: mills roll to a tolerance, so a real sheet can be a few thou off, and suppliers increasingly sell by decimal thickness, which is what to put on a drawing. Weights use typical densities and don’t include galvanized coating weight. Saved in this browser.</p>
+</div></section>
+<footer>© 2026 Jared Mellinger</footer>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=v=>{let t=String(v??'').trim().replace(/,/g,'');if(t==='')return null;const m=t.match(/^(-?\d+)?\s*(?:(\d+)\/(\d+))?$/);if(m&&(m[2]||m[1])&&!/\./.test(t)&&m[2]){return (+(m[1]||0))+(+m[2])/(+m[3])}if(isNaN(+t))return null;return +t};
+const sig=(x,n=4)=>{if(x==null||!isFinite(x))return '—';if(x===0)return '0';const a=Math.abs(x);if(a>=1e6||a<1e-3)return x.toExponential(n-1).replace('e+','e');return (+x.toPrecision(n)).toLocaleString('en-US',{maximumFractionDigits:8})};
+const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const frac=(x,den=64)=>{const w=Math.floor(x+1e-9),f=Math.round((x-w)*den);if(f===0)return String(w);let n=f,d=den;while(n%2===0){n/=2;d/=2}if(n===d)return String(w+1);return (w?w+'-':'')+n+'/'+d};
+
+const MSG={3:.2391,4:.2242,5:.2092,6:.1943,7:.1793,8:.1644,9:.1495,10:.1345,11:.1196,12:.1046,13:.0897,14:.0747,15:.0673,16:.0598,17:.0538,18:.0478,19:.0418,20:.0359,21:.0329,22:.0299,23:.0269,24:.0239,25:.0209,26:.0179,27:.0164,28:.0149,29:.0135,30:.012};
+const GAL={8:.1681,9:.1532,10:.1382,11:.1233,12:.1084,13:.0934,14:.0785,15:.071,16:.0635,17:.0575,18:.0516,19:.0456,20:.0396,21:.0366,22:.0336,23:.0306,24:.0276,25:.0247,26:.0217,27:.0202,28:.0187,29:.0172,30:.0157};
+const SS={7:.1875,8:.1719,9:.1563,10:.1406,11:.125,12:.1094,13:.0938,14:.0781,15:.0703,16:.0625,17:.0563,18:.05,19:.0438,20:.0375,21:.0344,22:.0312,23:.0281,24:.025,25:.0219,26:.0187,27:.0172,28:.0156,29:.0141,30:.0125};
+const BS={};for(let n=3;n<=30;n++)BS[n]=+(0.005*Math.pow(92,(36-n)/39)).toFixed(4);
+// [name, table, density lb/in³]
+const MT=[['Steel (plain, CR/HR)',MSG,.2836,'Manufacturers\' Standard'],['Galvanized steel',GAL,.2836,'Galvanized'],['Stainless steel',SS,.289,'Stainless'],['Aluminum',BS,.0975,'B&S'],['Copper',BS,.323,'B&S'],['Brass',BS,.307,'B&S']];
+$('mt').innerHTML=MT.map((m,i)=>`<option value="${i}">${m[0]}</option>`).join('');
+const st=load('gauges.v1')||{mt:'0',ga:'16',sw:'48',sl:'96',qn:'1',ms:'',mu:'in'};
+$('mt').value=st.mt;
+function fillGa(){const t=MT[+$('mt').value][1];const cur=$('ga').value||st.ga;$('ga').innerHTML=Object.keys(t).map(g=>`<option value="${g}">${g} ga</option>`).join('');$('ga').value=t[cur]?cur:(t[16]?'16':Object.keys(t)[0])}
+fillGa();$('ga').value=MT[+st.mt][1][st.ga]?st.ga:$('ga').value;
+['sw','sl','qn','ms','mu'].forEach(k=>$(k).value=st[k]);
+function chart(){const g=+$('ga').value,cols=[MSG,GAL,SS,BS];
+  $('ch').innerHTML='<thead><tr><th>Gauge</th><th>Steel</th><th>Galv.</th><th>Stainless</th><th>Al / Cu / brass</th></tr></thead><tbody>'+Array.from({length:28},(_,i)=>i+3).map(n=>`<tr class="${n===g?'hl':''}"><td>${n}</td>${cols.map(c=>`<td>${c[n]?c[n].toFixed(4):''}</td>`).join('')}</tr>`).join('')+'</tbody>'}
+function run(){
+  ['mt','ga','sw','sl','qn','ms','mu'].forEach(k=>st[k]=$(k).value);save('gauges.v1',st);
+  const m=MT[+$('mt').value],t=m[1][+$('ga').value],w=num($('sw').value),l=num($('sl').value),q=num($('qn').value)||1;
+  const psf=t*144*m[2];
+  let h=`<div class="stat"><b>${t.toFixed(4)}″</b><span>Thickness in</span></div><div class="stat"><b>${sig(t*25.4,3)}</b><span>Thickness mm</span></div><div class="stat"><b>${sig(psf,3)}</b><span>lb per sq ft</span></div><div class="stat"><b>${sig(psf*4.88243,3)}</b><span>kg per m²</span></div>`;
+  if(w>0&&l>0){const sh=psf*w*l/144;h+=`<div class="stat"><b>${sig(sh,3)} lb</b><span>One sheet (${sig(sh*0.453592,3)} kg)</span></div>`;if(q>1)h+=`<div class="stat"><b>${sig(sh*q,3)} lb</b><span>${q} sheets</span></div>`}
+  $('go').innerHTML=h;chart();
+  const v=num($('ms').value);
+  if(!(v>0)){$('mo').innerHTML='';return}
+  const vi=$('mu').value==='mm'?v/25.4:v;
+  const sys=[['Steel',MSG],['Galvanized',GAL],['Stainless',SS],['Al / Cu / brass (B&S)',BS]];
+  $('mo').innerHTML='<thead><tr><th>System</th><th>Nearest gauge</th><th>Nominal</th><th>Off by</th></tr></thead><tbody>'+sys.map(([n,tb])=>{let best=null;for(const g in tb){const d=Math.abs(tb[g]-vi);if(!best||d<best.d)best={g,d,t:tb[g]}}const pct=best.d/best.t;return `<tr><td>${n}</td><td><b>${best.g} ga</b> ${pct<0.05?'<span class="chip c-ok">match</span>':pct<0.12?'<span class="chip c-go">close</span>':'<span class="chip c-no">not a gauge</span>'}</td><td>${best.t.toFixed(4)}″</td><td>${sig((vi-best.t)*1000,2)} thou</td></tr>`}).join('')+'</tbody>';
+}
+$('mt').addEventListener('input',()=>{fillGa();run()});
+['ga','sw','sl','qn','ms','mu'].forEach(id=>$(id).addEventListener('input',run));
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const [w,l]=b.dataset.s.split(',');$('sw').value=w;$('sl').value=l;run()});
+run();
+
+</script>
+</body></html>

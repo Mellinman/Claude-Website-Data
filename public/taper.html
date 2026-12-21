@@ -1,0 +1,160 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lathe tapers · Jared Mellinger</title>
+<meta name="description" content="Taper per inch and per foot, included angle, compound rest setting, tailstock offset and sine bar height for turning a taper, with Morse, 7:24 and metric presets.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<!--
+  Lathe tapers: static, browser-only page. Nothing is sent anywhere. See CLAUDE.md, "Engineering and campus tools (Dec 20 batch)".
+-->
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#F7F7F4;color:#16181D;font-family:Inter,system-ui,-apple-system,sans-serif;font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%;overflow-x:clip}
+a{color:#B4410C}a:hover{color:#7C2D12}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #B4410C;outline-offset:2px}
+.hd{border-bottom:1px solid #E2E0DA;background:#F7F7F4;position:sticky;top:0;z-index:10}
+.hd div{max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.hd .nm{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px;color:#16181D;text-decoration:none}
+.hd nav{display:flex;gap:24px;font-size:15px;flex-shrink:0}
+@media (max-width:440px){.hd nav{gap:18px}}
+.hd nav a{color:#44464D;text-decoration:none;padding:10px 0}.hd nav a:hover{color:#16181D}
+.hd nav a.on{color:#16181D;font-weight:600}
+main{max-width:1080px;margin:0 auto;padding:24px 24px 96px}
+.eye{margin:0;font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+h1{margin:8px 0 0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;overflow-wrap:anywhere}
+h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+p{margin:0}
+.lede{margin-top:14px;max-width:640px;color:#33353B;font-size:18px}
+.mut{color:#5A5C63}.sm{font-size:14px}
+.panel{margin-top:22px;padding:20px;border-radius:12px;border:1px solid #E2E0DA;background:#fff}
+.panel>h2{margin-bottom:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-weight:500;font-size:15px;cursor:pointer}
+.btn:hover{border-color:#B4410C}
+.btn.pri{background:#B4410C;border-color:#B4410C;color:#fff}
+.btn.pri:hover{background:#7C2D12;border-color:#7C2D12}
+.in{width:100%;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid #CFCDC6;background:#fff;font-size:16px}
+.in:hover{border-color:#B4410C}
+.big{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(26px,4.5vw,36px);line-height:1.15;letter-spacing:-.01em;overflow-wrap:anywhere}
+.big em{font-style:normal;color:#B4410C}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-top:16px}
+.stat{padding:12px 14px;border-radius:10px;background:#F7F7F4;border:1px solid #EFEDE7}
+.stat b{display:block;font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:600}
+.stat span{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+table{width:100%;border-collapse:collapse;margin-top:6px;font-size:16px}
+th{text-align:left;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63;padding:8px 8px 8px 0;border-bottom:1px solid #E2E0DA}
+td{padding:9px 8px 9px 0;border-bottom:1px solid #EFEDE7}
+.chip{display:inline-block;padding:0 8px;border-radius:6px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.c-ok{background:#E6F0E3;color:#2F5E28}
+.c-go{background:#F8E4D9;color:#9A370A}
+.c-no{background:#EDEBE5;color:#5A5C63}
+details summary{cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+.about{max-width:1080px;margin:0 auto;padding:0 24px 64px}
+.about div{max-width:760px;padding-top:28px;border-top:1px solid #E2E0DA;display:grid;gap:12px}
+.about h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px}
+.about h3{margin:8px 0 0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+.about p{margin:0;color:#33353B;font-size:16px;line-height:1.65}
+footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#5A5C63}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.fl{display:grid;gap:4px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+.fl .in,.fl select{text-transform:none;letter-spacing:0;font-family:Inter,system-ui,sans-serif;color:#16181D}
+select.in{appearance:auto}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tw table{min-width:520px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:38px;padding:0 12px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-size:14px;font-weight:500;cursor:pointer}
+.seg button[aria-pressed=true]{background:#16181D;border-color:#16181D;color:#fff}
+.warn{color:#9A370A}
+.note{margin-top:12px;font-size:14px;color:#5A5C63}
+mono,.mono{font-family:'IBM Plex Mono',monospace}
+[hidden]{display:none!important}
+.g{text-transform:none;font-style:normal}
+
+#tv{width:100%;height:auto;display:block;margin-top:14px;background:#FBFAF7;border:1px solid #EFEDE7;border-radius:10px}
+</style>
+</head>
+<body>
+<header class="hd"><div>
+<a href="/" class="nm">Jared Mellinger</a>
+<nav aria-label="Site"><a href="/">Projects</a><a href="/tools" class="on" aria-current="page">Tools</a><a href="/about">About</a></nav>
+</div></header>
+<main>
+<p class="eye"><a href="/tools" style="color:inherit;text-decoration:none">Shop</a></p>
+<h1>Lathe tapers</h1>
+<p class="lede">Give the big and small diameters and the taper length, or pick a standard taper. It tells you where to set the compound, how far to offset the tailstock, and the sine bar stack to check it.</p>
+<section class="panel" aria-label="Taper">
+<h2>Taper</h2>
+<div class="grid2">
+<label class="fl">Units<select class="in" id="un"><option value="in">inch</option><option value="mm">mm</option></select></label>
+<label class="fl">Standard taper<select class="in" id="ps"></select></label>
+<label class="fl">Large diameter D<input class="in" id="D" inputmode="decimal"></label>
+<label class="fl">Small diameter d<input class="in" id="d" inputmode="decimal"></label>
+<label class="fl">Taper length l<input class="in" id="l" inputmode="decimal"></label>
+<label class="fl">Whole part length (tailstock method)<input class="in" id="Lw" inputmode="decimal"></label>
+<label class="fl">Sine bar length<input class="in" id="sb" inputmode="decimal"></label>
+</div>
+<p class="note">Picking a standard fills in D, d and l for that taper (Morse uses the gauge-line diameter and shank taper length). Change any number afterwards and the preset switches back to Custom.</p>
+<div class="stats" id="out"></div>
+<svg id="tv" viewBox="0 0 600 160" aria-label="Taper sketch"></svg>
+<p class="note" id="nt"></p>
+</section>
+</main>
+<section class="about" aria-label="About this tool"><div>
+<h2>About lathe tapers</h2>
+<h3>Features</h3>
+<p>From the two diameters and the taper length it gives taper per inch, taper per foot, the ratio (1:x), the included angle, the compound rest setting in degrees and degrees-minutes, the tailstock offset for turning between centers, the taper attachment setting and the gauge block stack for a sine bar check. Presets cover Morse tapers 0 to 6, 7:24 (CAT, BT, NMTB), metric 1:20 and Jarno.</p>
+<h3>Design decisions</h3>
+<p>Angles are exact: half angle = atan((D − d)/2l). Tailstock offset uses the usual (D − d)/2 × L/l, which is close enough when the offset is small; the page warns when the offset passes about 1/4 in (6 mm), past which the centers sit badly in the center holes. The sine bar is set to the included angle, because with the part lying on the bar its top edge is level at that angle. Morse dimensions are typical published values; check a handbook before making a precision socket. Saved in this browser.</p>
+</div></section>
+<footer>© 2026 Jared Mellinger</footer>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=v=>{let t=String(v??'').trim().replace(/,/g,'');if(t==='')return null;const m=t.match(/^(-?\d+)?\s*(?:(\d+)\/(\d+))?$/);if(m&&(m[2]||m[1])&&!/\./.test(t)&&m[2]){return (+(m[1]||0))+(+m[2])/(+m[3])}if(isNaN(+t))return null;return +t};
+const sig=(x,n=4)=>{if(x==null||!isFinite(x))return '—';if(x===0)return '0';const a=Math.abs(x);if(a>=1e6||a<1e-3)return x.toExponential(n-1).replace('e+','e');return (+x.toPrecision(n)).toLocaleString('en-US',{maximumFractionDigits:8})};
+const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const frac=(x,den=64)=>{const w=Math.floor(x+1e-9),f=Math.round((x-w)*den);if(f===0)return String(w);let n=f,d=den;while(n%2===0){n/=2;d/=2}if(n===d)return String(w+1);return (w?w+'-':'')+n+'/'+d};
+
+// name, D (in), tpf (in/ft), l (in) ; tpf-only presets use D,l from current inputs
+const PS=[['Custom'],['Morse 0',.3561,.6246,2],['Morse 1',.475,.59858,2.125],['Morse 2',.7,.59941,2.5625],['Morse 3',.938,.60235,3.1875],['Morse 4',1.231,.62326,4.0625],['Morse 5',1.748,.63151,5.1875],['Morse 6',2.494,.62565,7.25],['7:24 steep (CAT/BT/NMTB)',null,3.5],['Metric 1:20',null,.6],['Jarno (0.6 in/ft)',null,.6]];
+$('ps').innerHTML=PS.map((p,i)=>`<option value="${i}">${p[0]}</option>`).join('');
+const st=load('taper.v1')||{un:'in',ps:'3',D:'0.938',d:'0.778',l:'3.1875',Lw:'8',sb:'5'};
+['un','ps','D','d','l','Lw','sb'].forEach(k=>$(k).value=st[k]);
+let lastUn=st.un;
+$('ps').addEventListener('input',()=>{const p=PS[+$('ps').value];if(p.length<2){run();return}const k=$('un').value==='mm'?25.4:1;
+  let D=p[1]!=null?p[1]*k:num($('D').value),l=p[3]!=null?p[3]*k:num($('l').value);if(!(D>0))D=1*k;if(!(l>0))l=2*k;
+  const d=D-p[2]/12*l;$('D').value=String(+D.toFixed(4));$('l').value=String(+l.toFixed(4));$('d').value=String(+d.toFixed(4));run()});
+['D','d','l'].forEach(id=>$(id).addEventListener('input',()=>{$('ps').value='0';run()}));
+['Lw','sb'].forEach(id=>$(id).addEventListener('input',run));
+$('un').addEventListener('input',()=>{const mm=$('un').value==='mm';if(mm!==(lastUn==='mm')){const f=mm?25.4:1/25.4;['D','d','l','Lw','sb'].forEach(k=>{const v=num($(k).value);if(v!=null)$(k).value=String(+(v*f).toFixed(mm?3:4))});lastUn=$('un').value}run()});
+const dms=a=>{let dg=Math.floor(a),m=Math.round((a-dg)*60);if(m===60){dg++;m=0}return `${dg}° ${String(m).padStart(2,'0')}′`};
+function run(){
+  ['un','ps','D','d','l','Lw','sb'].forEach(k=>st[k]=$(k).value);save('taper.v1',st);
+  const mm=$('un').value==='mm',u=mm?'mm':'in',D=num($('D').value),d=num($('d').value),l=num($('l').value),Lw=num($('Lw').value),sb=num($('sb').value);
+  if(!(D>0)||d==null||d<0||!(l>0)){$('out').innerHTML='';$('tv').innerHTML='';$('nt').textContent='Enter D, d and l.';return}
+  if(d>D){$('out').innerHTML='';$('nt').textContent='The small diameter is bigger than the large one; swap them.';return}
+  const tpu=(D-d)/l,half=Math.atan((D-d)/(2*l))*180/Math.PI,inc=2*half;
+  let h=`<div class="stat"><b>${sig(half,4)}°</b><span>Compound setting (${dms(half)})</span></div><div class="stat"><b>${sig(inc,4)}°</b><span>Included angle (${dms(inc)})</span></div>`;
+  h+=mm?`<div class="stat"><b>1 : ${sig(1/tpu,4)}</b><span>Taper ratio</span></div><div class="stat"><b>${sig(tpu*100,4)}</b><span>mm per 100 mm on dia</span></div>`:`<div class="stat"><b>${sig(tpu,4)}</b><span>Taper per inch (on dia)</span></div><div class="stat"><b>${sig(tpu*12,4)}</b><span>Taper per foot</span></div><div class="stat"><b>1 : ${sig(1/tpu,4)}</b><span>Taper ratio</span></div>`;
+  h+=`<div class="stat"><b>${sig((D-d)/2,4)}</b><span>Radial change ${u}</span></div>`;
+  if(Lw>0)h+=`<div class="stat"><b>${sig((D-d)/2*Lw/l,4)}</b><span>Tailstock offset ${u}</span></div>`;
+  h+=`<div class="stat"><b>${sig(tpu/2*(mm?100:12),4)}</b><span>Taper attachment ${mm?'mm/100 radial':'in/ft radial'}</span></div>`;
+  if(sb>0)h+=`<div class="stat"><b>${sig(sb*Math.sin(inc*Math.PI/180),5)}</b><span>Sine bar stack ${u}</span></div>`;
+  $('out').innerHTML=h;
+  let nt='Set the compound to the half angle measured from the spindle axis. Many compound dials read from the cross slide instead; then set it to 90° minus that. ';
+  const off=(D-d)/2*Lw/l;if(Lw>0&&(off>(mm?6:0.25)||half>3))nt+=`A ${sig(off,3)} ${u} tailstock offset is more than most lathes and centers handle well (about ${mm?'6 mm':'1/4 in'}); use the compound or a taper attachment. `;
+  if(Lw>0&&Lw<l)nt+='Whole part length should be at least the taper length. ';
+  nt+='Check the taper by bluing it into a gauge or on a sine bar set to the included angle, indicating along the top.';
+  $('nt').textContent=nt;
+  const W=600,s=Math.min(520/l,110/D),x0=40,x1=x0+l*s,y=80;
+  $('tv').innerHTML=`<path d="M${x0} ${y-D/2*s}L${x1} ${y-d/2*s}L${x1} ${y+d/2*s}L${x0} ${y+D/2*s}Z" fill="#fff" stroke="#16181D" stroke-width="2"/><path d="M${x0-20} ${y}H${x1+20}" stroke="#5A5C63" stroke-dasharray="8 4 2 4"/><text x="${x0}" y="${y+D/2*s+16}" font-family="IBM Plex Mono,monospace" font-size="11" fill="#5A5C63">D ${sig(D,4)}</text><text x="${x1}" y="${y+d/2*s+16}" text-anchor="end" font-family="IBM Plex Mono,monospace" font-size="11" fill="#5A5C63">d ${sig(d,4)}</text><text x="${(x0+x1)/2}" y="16" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="11" fill="#5A5C63">l ${sig(l,4)} ${u} · ${sig(half,3)}° per side</text>`;
+}
+run();
+
+</script>
+</body></html>

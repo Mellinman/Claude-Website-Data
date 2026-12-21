@@ -1,0 +1,190 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keys and keyways · Jared Mellinger</title>
+<meta name="description" content="Standard parallel key size for a shaft (ANSI B17.1 inch, DIN 6885 metric), keyseat depths for milling, and key shear and crushing safety factors.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<!--
+  Keys and keyways: static, browser-only page. Nothing is sent anywhere. See CLAUDE.md, "Engineering and campus tools (Dec 20 batch)".
+-->
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#F7F7F4;color:#16181D;font-family:Inter,system-ui,-apple-system,sans-serif;font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%;overflow-x:clip}
+a{color:#B4410C}a:hover{color:#7C2D12}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #B4410C;outline-offset:2px}
+.hd{border-bottom:1px solid #E2E0DA;background:#F7F7F4;position:sticky;top:0;z-index:10}
+.hd div{max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.hd .nm{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px;color:#16181D;text-decoration:none}
+.hd nav{display:flex;gap:24px;font-size:15px;flex-shrink:0}
+@media (max-width:440px){.hd nav{gap:18px}}
+.hd nav a{color:#44464D;text-decoration:none;padding:10px 0}.hd nav a:hover{color:#16181D}
+.hd nav a.on{color:#16181D;font-weight:600}
+main{max-width:1080px;margin:0 auto;padding:24px 24px 96px}
+.eye{margin:0;font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+h1{margin:8px 0 0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;overflow-wrap:anywhere}
+h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+p{margin:0}
+.lede{margin-top:14px;max-width:640px;color:#33353B;font-size:18px}
+.mut{color:#5A5C63}.sm{font-size:14px}
+.panel{margin-top:22px;padding:20px;border-radius:12px;border:1px solid #E2E0DA;background:#fff}
+.panel>h2{margin-bottom:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-weight:500;font-size:15px;cursor:pointer}
+.btn:hover{border-color:#B4410C}
+.btn.pri{background:#B4410C;border-color:#B4410C;color:#fff}
+.btn.pri:hover{background:#7C2D12;border-color:#7C2D12}
+.in{width:100%;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid #CFCDC6;background:#fff;font-size:16px}
+.in:hover{border-color:#B4410C}
+.big{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(26px,4.5vw,36px);line-height:1.15;letter-spacing:-.01em;overflow-wrap:anywhere}
+.big em{font-style:normal;color:#B4410C}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-top:16px}
+.stat{padding:12px 14px;border-radius:10px;background:#F7F7F4;border:1px solid #EFEDE7}
+.stat b{display:block;font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:600}
+.stat span{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+table{width:100%;border-collapse:collapse;margin-top:6px;font-size:16px}
+th{text-align:left;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63;padding:8px 8px 8px 0;border-bottom:1px solid #E2E0DA}
+td{padding:9px 8px 9px 0;border-bottom:1px solid #EFEDE7}
+.chip{display:inline-block;padding:0 8px;border-radius:6px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.c-ok{background:#E6F0E3;color:#2F5E28}
+.c-go{background:#F8E4D9;color:#9A370A}
+.c-no{background:#EDEBE5;color:#5A5C63}
+details summary{cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+.about{max-width:1080px;margin:0 auto;padding:0 24px 64px}
+.about div{max-width:760px;padding-top:28px;border-top:1px solid #E2E0DA;display:grid;gap:12px}
+.about h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px}
+.about h3{margin:8px 0 0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+.about p{margin:0;color:#33353B;font-size:16px;line-height:1.65}
+footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#5A5C63}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.fl{display:grid;gap:4px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+.fl .in,.fl select{text-transform:none;letter-spacing:0;font-family:Inter,system-ui,sans-serif;color:#16181D}
+select.in{appearance:auto}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tw table{min-width:520px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:38px;padding:0 12px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-size:14px;font-weight:500;cursor:pointer}
+.seg button[aria-pressed=true]{background:#16181D;border-color:#16181D;color:#fff}
+.warn{color:#9A370A}
+.note{margin-top:12px;font-size:14px;color:#5A5C63}
+mono,.mono{font-family:'IBM Plex Mono',monospace}
+[hidden]{display:none!important}
+.g{text-transform:none;font-style:normal}
+
+#kv{width:100%;max-width:340px;height:auto;display:block;margin:14px auto 0}
+</style>
+</head>
+<body>
+<header class="hd"><div>
+<a href="/" class="nm">Jared Mellinger</a>
+<nav aria-label="Site"><a href="/">Projects</a><a href="/tools" class="on" aria-current="page">Tools</a><a href="/about">About</a></nav>
+</div></header>
+<main>
+<p class="eye"><a href="/tools" style="color:inherit;text-decoration:none">Shop</a></p>
+<h1>Keys and keyways</h1>
+<p class="lede">Enter a shaft diameter to get the standard key and how deep to cut the keyseat. Add the torque and key length to check whether the key shears or crushes first.</p>
+<section class="panel" aria-label="Shaft">
+<h2>Shaft</h2>
+<div class="grid2">
+<label class="fl">Standard<select class="in" id="un"><option value="in">Inch (ANSI B17.1)</option><option value="mm">Metric (DIN 6885)</option></select></label>
+<label class="fl" id="dl">Shaft diameter (in)<input class="in" id="D" inputmode="decimal"></label>
+<label class="fl">Key shape<select class="in" id="sh"><option value="sq">Square</option><option value="re">Rectangular</option></select></label>
+</div>
+<div class="stats" id="ko"></div>
+<svg id="kv" viewBox="0 0 240 240" aria-label="Shaft cross section with keyseat"></svg>
+<p class="note" id="kn"></p>
+</section>
+<section class="panel" aria-label="Strength">
+<h2>Will it hold?</h2>
+<div class="grid2">
+<label class="fl" id="tl">Torque (lbf·in)<input class="in" id="T" inputmode="decimal"></label>
+<label class="fl" id="ll">Key length (in)<input class="in" id="L" inputmode="decimal"></label>
+<label class="fl">Key material<select class="in" id="km"></select></label>
+<label class="fl">Target safety factor<input class="in" id="n" inputmode="decimal"></label>
+</div>
+<div class="stats" id="so"></div>
+<p class="note" id="sn"></p>
+</section>
+<section class="panel" aria-label="Table"><details><summary>Full key size table</summary><div class="tw"><table id="tb" style="min-width:0"></table></div></details></section>
+</main>
+<section class="about" aria-label="About this tool"><div>
+<h2>About keys and keyways</h2>
+<h3>Features</h3>
+<p>Looks up the standard parallel key for any shaft size, in inch (ANSI B17.1 square and rectangular) or metric (DIN 6885 form A) sizes, and gives the keyseat depth in the shaft and hub plus the chordal height, so you know how far to feed an end mill from the top of the shaft. With a torque and key length it gives shear and crushing stress, safety factors against the key material’s yield and the shortest key that meets a target safety factor. The full size table is below.</p>
+<h3>Design decisions</h3>
+<p>Strength follows Shigley: the force at the shaft surface is F = 2T/D, shear is F/(wL), crushing is F over the half of the key height that bears on each side, and shear yield is taken as 0.577 Sy. It checks the key only, not the shaft or hub, which can fail first if they are softer than the key. Metric depths are the DIN 6885 t1 and t2 values; inch depths are half the key height, the nominal ANSI keyseat. Fractions like 1-1/4 can be typed straight in. Saved in this browser.</p>
+</div></section>
+<footer>© 2026 Jared Mellinger</footer>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=v=>{let t=String(v??'').trim().replace(/,/g,'');if(t==='')return null;const m=t.match(/^(-?\d+)?\s*(?:(\d+)\/(\d+))?$/);if(m&&(m[2]||m[1])&&!/\./.test(t)&&m[2]){return (+(m[1]||0))+(+m[2])/(+m[3])}if(isNaN(+t))return null;return +t};
+const sig=(x,n=4)=>{if(x==null||!isFinite(x))return '—';if(x===0)return '0';const a=Math.abs(x);if(a>=1e6||a<1e-3)return x.toExponential(n-1).replace('e+','e');return (+x.toPrecision(n)).toLocaleString('en-US',{maximumFractionDigits:8})};
+const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const frac=(x,den=64)=>{const w=Math.floor(x+1e-9),f=Math.round((x-w)*den);if(f===0)return String(w);let n=f,d=den;while(n%2===0){n/=2;d/=2}if(n===d)return String(w+1);return (w?w+'-':'')+n+'/'+d};
+
+// ANSI B17.1: [over, through, width, rect height] in inches (square key height = width)
+const IN=[[5/16,7/16,3/32,null],[7/16,9/16,1/8,3/32],[9/16,7/8,3/16,1/8],[7/8,1.25,1/4,3/16],[1.25,1.375,5/16,1/4],[1.375,1.75,3/8,1/4],[1.75,2.25,1/2,3/8],[2.25,2.75,5/8,7/16],[2.75,3.25,3/4,1/2],[3.25,3.75,7/8,5/8],[3.75,4.5,1,3/4],[4.5,5.5,1.25,7/8],[5.5,6.5,1.5,1]];
+// DIN 6885 A: [over, through, b, h, t1 shaft, t2 hub] mm
+const MM=[[6,8,2,2,1.2,1],[8,10,3,3,1.8,1.4],[10,12,4,4,2.5,1.8],[12,17,5,5,3,2.3],[17,22,6,6,3.5,2.8],[22,30,8,7,4,3.3],[30,38,10,8,5,3.3],[38,44,12,8,5,3.3],[44,50,14,9,5.5,3.8],[50,58,16,10,6,4.3],[58,65,18,11,7,4.4],[65,75,20,12,7.5,4.9],[75,85,22,14,9,5.4],[85,95,25,14,9,5.4],[95,110,28,16,10,6.4],[110,130,32,18,11,7.4]];
+const KM=[['1018 cold drawn',54,370],['1045 cold drawn',77,530],['C45 / 1045 normalized',49,340],['4140 annealed',60,415],['4140 Q&T (28 HRC)',95,655],['Keystock, generic',50,345]];
+$('km').innerHTML=KM.map((k,i)=>`<option value="${i}">${k[0]}</option>`).join('');
+const st=load('keys.v1')||{un:'in',D:'1',sh:'sq',T:'1500',L:'1',km:'0',n:'2'};
+['un','D','sh','T','L','km','n'].forEach(k=>$(k).value=st[k]);
+let lastUn=st.un;
+function find(D,mm){const t=mm?MM:IN;return t.find(r=>D>r[0]+1e-9&&D<=r[1]+1e-9)||(Math.abs(D-t[0][0])<1e-9?t[0]:null)}
+function table(){const mm=$('un').value==='mm';
+  $('tb').innerHTML=mm?'<thead><tr><th>Shaft mm</th><th>Key b×h</th><th>Shaft t1</th><th>Hub t2</th></tr></thead><tbody>'+MM.map(r=>`<tr><td>${r[0]}–${r[1]}</td><td>${r[2]}×${r[3]}</td><td>${r[4]}</td><td>${r[5]}</td></tr>`).join('')+'</tbody>'
+  :'<thead><tr><th>Shaft dia (in)</th><th>Square</th><th>Rectangular</th></tr></thead><tbody>'+IN.map(r=>`<tr><td>over ${frac(r[0])} to ${frac(r[1])}</td><td>${frac(r[2])}</td><td>${r[3]?frac(r[2])+' × '+frac(r[3]):'—'}</td></tr>`).join('')+'</tbody>'}
+function run(){
+  const mm=$('un').value==='mm';
+  if(mm!==(lastUn==='mm')){ // switching standard: convert entries
+    const f=mm?25.4:1/25.4,ft=mm?0.112985:1/0.112985;
+    [['D',f],['L',f],['T',ft]].forEach(([k,s])=>{const v=num($(k).value);if(v!=null)$(k).value=String(+(v*s).toPrecision(3))});
+    lastUn=$('un').value;table();}
+  ['un','D','sh','T','L','km','n'].forEach(k=>st[k]=$(k).value);save('keys.v1',st);
+  const u=mm?'mm':'in',fp=x=>mm?sig(x,3):sig(x,4),f=x=>mm?sig(x,3):sig(x,4)+(x<4?' <span class="mut sm">('+frac(x)+')</span>':'');
+  $('sh').closest('label').hidden=mm;$('dl').firstChild.textContent=`Shaft diameter (${u})`;$('ll').firstChild.textContent=`Key length (${u})`;$('tl').firstChild.textContent=mm?'Torque (N·m)':'Torque (lbf·in)';
+  const D=num($('D').value),r=D>0?find(D,mm):null;
+  if(!r){$('ko').innerHTML='';$('kv').innerHTML='';$('so').innerHTML='';$('kn').textContent=D>0?`No standard key in this table for that size (${mm?'6–130 mm':'5/16 to 6-1/2 in'}).`:'Enter a shaft diameter.';$('sn').textContent='';return}
+  let W,H,t1,t2,rectNA=false;
+  if(mm){W=r[2];H=r[3];t1=r[4];t2=r[5]}
+  else{W=r[2];H=W;if($('sh').value==='re'){if(r[3])H=r[3];else rectNA=true}t1=H/2;t2=H/2}
+  const Y=(D-Math.sqrt(D*D-W*W))/2, cut=t1+Y;
+  $('ko').innerHTML=`<div class="stat"><b>${mm?W+'×'+H:frac(W)+(H!==W?' × '+frac(H):'')}</b><span>Key ${mm?'b×h mm':'size in'}</span></div><div class="stat"><b>${f(t1)}</b><span>Shaft depth at side ${u}</span></div><div class="stat"><b>${f(cut)}</b><span>Feed from shaft top ${u}</span></div><div class="stat"><b>${f(t2)}</b><span>Hub depth ${u}</span></div><div class="stat"><b>${f(D+t2)}</b><span>Bore + hub seat ${u}</span></div><div class="stat"><b>${sig(Y,3)}</b><span>Chordal height ${u}</span></div>`;
+  // drawing
+  const R=95,c=120,s=R/(D/2),w=W*s,yTop=c-R,hy=Y*s,dep=t1*s,hd=t2*s,hw=w;
+  const xL=c-w/2,xR=c+w/2,yBot=yTop+hy+dep;
+  $('kv').innerHTML=`<rect x="8" y="8" width="224" height="224" rx="12" fill="#EFEDE7"/><circle cx="${c}" cy="${c}" r="${R+2}" fill="#F7F7F4"/>
+  <rect x="${xL}" y="${yTop+hy-hd}" width="${w}" height="${hd+2}" fill="#F7F7F4"/>
+  <path d="M${xL} ${yTop+hy} L${xL} ${yBot} L${xR} ${yBot} L${xR} ${yTop+hy} A${R} ${R} 0 1 1 ${xL} ${yTop+hy}Z" fill="#fff" stroke="#16181D" stroke-width="2"/>
+  <rect x="${xL+1}" y="${yBot-H*s}" width="${w-2}" height="${H*s}" fill="#F8E4D9" stroke="#B4410C" stroke-width="1.5"/>
+  <text x="${c}" y="${c+30}" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="12" fill="#5A5C63">shaft</text><text x="${c}" y="22" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="12" fill="#5A5C63">hub</text>`;
+  let kn=`Cut the keyseat ${fp(t1)} ${u} deep measured at its side wall. On the centerline that's ${fp(cut)} ${u} down from the top of the round shaft, since the shaft curves away by the chordal height. `;
+  if(rectNA)kn+='There\'s no rectangular key for this size in B17.1, so a square key is shown. ';
+  if(!mm)kn+='Inch keyseats are cut to half the key height in shaft and hub; check your coupling\'s drawing for its exact tolerances. ';
+  else kn+='Depths are DIN 6885 t1 (shaft) and t2 (hub). ';
+  kn+=`Keys are usually no longer than about 1.5 times the shaft diameter; for more torque use two keys at 180° or a spline.`;
+  $('kn').textContent=kn;
+  // strength
+  const T=num($('T').value),L=num($('L').value),n=num($('n').value)||2,km=KM[+$('km').value],Sy=mm?km[2]:km[1]*1000;
+  if(!(T>0)||!(L>0)){$('so').innerHTML='';$('sn').textContent='Enter torque and key length.';return}
+  const Tn=mm?T*1000:T; // N·mm or lbf·in
+  const F=2*Tn/D,tau=F/(W*L);
+  // metric: crushing on the smaller of hub engagement (h - t1) and shaft engagement t1
+  const sBear=mm?F/(L*Math.min(H-t1,t1)):F/(L*H/2);
+  const nS=0.577*Sy/tau,nC=Sy/sBear;
+  const Lreq=Math.max(n*F/(0.577*Sy*W),n*F/(Sy*(mm?Math.min(H-t1,t1):H/2)));
+  const su=mm?'MPa':'psi',ff=mm?'N':'lbf',ch=x=>x>=n?'c-ok':x>=1?'c-go':'c-no';
+  $('so').innerHTML=`<div class="stat"><b>${sig(F,3)}</b><span>Force at shaft ${ff}</span></div><div class="stat"><b>${sig(tau,3)}</b><span>Shear ${su}</span></div><div class="stat"><b>${sig(sBear,3)}</b><span>Crushing ${su}</span></div><div class="stat"><b>${sig(nS,3)} <span class="chip ${ch(nS)}">${nS>=n?'ok':nS>=1?'low':'fails'}</span></b><span>SF shear</span></div><div class="stat"><b>${sig(nC,3)} <span class="chip ${ch(nC)}">${nC>=n?'ok':nC>=1?'low':'fails'}</span></b><span>SF crushing</span></div><div class="stat"><b>${f(Lreq)}</b><span>Shortest key for SF ${n} ${u}</span></div>`;
+  $('sn').textContent=`${nC<nS?'Crushing':'Shear'} governs. Yield of ${km[0]} taken as ${mm?km[2]+' MPa':km[1]+' ksi'} (typical, check your stock). This checks the key only; a soft hub or shaft can crush before the key does, so rerun with the weaker part\'s yield if it\'s lower. For shock loads use a higher safety factor.`;
+}
+['un','D','sh','T','L','km','n'].forEach(id=>$(id).addEventListener('input',run));
+table();run();
+
+</script>
+</body></html>
