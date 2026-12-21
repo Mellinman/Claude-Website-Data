@@ -74,7 +74,7 @@ Pages are served without `.html` (`public/gokart.html` is `/gokart`, and `/gokar
 
 ### Where to find things
 
-- **Homepage project cards:** `public/index.html`, inside `<section aria-label="Projects" class="s11">`. Each card is one `<a class="card-link" href="/page">` holding a cover image (or the go-kart's autoplay video), a "Project" label, a title, a one-line summary, three stat chips (`<span class="s16">`) and "Read more →". Card order on the page follows the order in the HTML.
+- **Homepage project cards:** `public/index.html`, inside `<section aria-label="Projects" class="s11">`. Each card is one `<a class="card-link" href="/page">` holding a cover image (or the go-kart's autoplay video), a "Project" label, a title, a one-line summary, three stat chips (`<span class="s16">`) and "Read more →". Card order on the page follows the order in the HTML. The **last card is always the "Check out the tools" suggestion** (`class="card-link tools-next"`, links to `/tools`): Jared wants it to stay last, so put new project cards before it.
 - **Name, nav and footer:** repeated at the top and bottom of **every** page. The nav has three links, Projects (`/`), Tools (`/tools`) and About (`/about`). Changing them means editing every HTML file. On `index.html`, `about.html` and `onewheel.html` the current page's link uses the bold class (`.s4` or `.s5`, check the file); on the other pages it gets `class="on" aria-current="page"`. Study, Sheets, Dining and Rooms mark Tools as current.
 - **Contact / LinkedIn:** `public/about.html`.
 - **Images and video:** `public/<project>-media/`. Videos are `.mp4` with a `-poster.jpg` still beside them.
@@ -225,6 +225,7 @@ Details that help:
 
 ## Change log
 
+- 2026-12-20: Homepage: added a "Check out the tools" card linking to `/tools` as the last card in the projects grid (it always stays last).
 - 2026-12-20: `/tools` card order is now Weld workmanship, Rod finder, UCLA dining, Open classrooms, then the rest as before.
 - 2026-12-20: Moved the rod finder and shop inventory from `/weld` to their own page `/rods`, with its own card on `/tools`.
 - 2026-12-20: `/workmanship`: added Sharp irregularities as its own defect.
