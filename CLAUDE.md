@@ -225,6 +225,7 @@ Details that help:
 
 ## Change log
 
+- 2026-12-20: `/tools` card order is now Weld workmanship, Rod finder, UCLA dining, Open classrooms, then the rest as before.
 - 2026-12-20: Moved the rod finder and shop inventory from `/weld` to their own page `/rods`, with its own card on `/tools`.
 - 2026-12-20: `/workmanship`: added Sharp irregularities as its own defect.
 - 2026-12-20: Added `/workmanship` (visual weld defects with drawings, causes, fixes, acceptance limits, knob chart and D1.1 checkers), its card on `/tools` and a link from `/weld`.
