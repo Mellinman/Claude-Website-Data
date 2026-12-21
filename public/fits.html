@@ -81,6 +81,10 @@ td:first-child{font-family:Inter,sans-serif;white-space:normal}
 .about h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px}
 .about h3{margin:8px 0 0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
 .about p{margin:0;color:#33353B;font-size:16px;line-height:1.65}
+details summary{cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+.mono{font-family:'IBM Plex Mono',monospace;font-weight:500}
+.leg h3{margin:18px 0 2px;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+tr.cur td{background:#FBF1EA;font-weight:600}
 footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#5A5C63}
 </style>
 </head>
@@ -111,6 +115,14 @@ footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#
 <div id="out"></div>
 </section>
 
+<section class="panel" aria-label="What the letters and numbers mean">
+<details id="leg">
+<summary>What the letters and numbers mean</summary>
+<p class="sm" style="margin-top:12px;color:#33353B">A fit code like <b class="mono">H7</b> has two parts. The <b>letter</b> says where the tolerance band sits compared with the nominal size; the <b>number</b> (IT grade) says how wide the band is. Capitals are holes, small letters are shafts. <b class="mono">H</b> holes start exactly at nominal and only go bigger; <b class="mono">h</b> shafts start at nominal and only go smaller. Letters before H/h are looser, letters after it are tighter.</p>
+<div id="legout"></div>
+</details>
+</section>
+
 <section class="panel" aria-label="Preferred fits">
 <h2>Preferred fits (hole basis)</h2>
 <p class="sm mut" style="margin-bottom:8px">The ISO 286-2 / ANSI B4.2 preferred fits, loosest to tightest. Tap one to use it.</p>
@@ -121,7 +133,7 @@ footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#
 <section class="about" aria-label="About this tool"><div>
 <h2>About fits and tolerances</h2>
 <h3>Features</h3>
-<p>Enter a nominal size in millimeters or inches and an ISO 286 tolerance class for a hole, a shaft or both. It works out the upper and lower deviations, the largest and smallest allowed sizes, the middle of the band to machine to, and, for a pair, the loosest and tightest the fit can be and whether it is a clearance, transition or interference fit. A to-scale diagram shows both tolerance zones against the nominal line. Inch output uses thousandths of an inch so it reads like a print. The preferred-fit list runs from loose running to force fits, and a link like /fits#25/H7-g6 opens a fit directly.</p>
+<p>Enter a nominal size in millimeters or inches and an ISO 286 tolerance class for a hole, a shaft or both. It works out the upper and lower deviations, the largest and smallest allowed sizes, the middle of the band to machine to, and, for a pair, the loosest and tightest the fit can be and whether it is a clearance, transition or interference fit. A to-scale diagram shows both tolerance zones against the nominal line, and a hideable “What the letters and numbers mean” section charts where every letter’s band sits at your size and how wide each IT grade is, with the machining process that usually holds it. Inch output uses thousandths of an inch so it reads like a print. The preferred-fit list runs from loose running to force fits, and a link like /fits#25/H7-g6 opens a fit directly.</p>
 <h3>Design decisions</h3>
 <p>Machinists write a fit as one short code, so the page takes the code as typed instead of making you pick a letter and a grade from separate menus. Every number comes from the ISO 286-1 tables of standard tolerance grades and fundamental deviations, stored in the page, including the Δ correction for K, M, N and P to U holes and the odd-tolerance rounding for js, so results match the printed tables rather than an approximate formula. Inch sizes are converted to millimeters to find the size range, which is how ISO fits are applied to inch parts; the ANSI B4.1 inch classes (RC, LC, LT, LN, FN) are a different table and aren’t included. It runs entirely in the browser, and only your last size and fit are saved in this browser.</p>
 </div></section>
@@ -253,6 +265,35 @@ function diagram(H,Sh,hc,sc){
     s+=`<text x="${x+w/2}" y="${(y1+y2)/2+5}" font-family="Inter" font-size="15" font-weight="600" fill="${z.c}" text-anchor="middle">${z.n}</text>`});
   return s+'</svg>';
 }
+
+const LH=['C','D','E','F','G','H','JS','K','M','N','P','R','S','T','U'];
+// Typical tolerance grade by process: a rough shop guide, not part of ISO 286.
+const PROC={5:'Lapping, honing, fine grinding',6:'Grinding, honing',7:'Reaming, fine boring, fine turning',8:'Turning, boring, reaming',9:'Turning, milling',10:'Milling, shaping',11:'Drilling, rough turning',12:'Drilling, punching'};
+function letterChart(mm,isHole,g,cur){
+  const L=LH.map(x=>isHole?x:x.toLowerCase()),Z=L.map(x=>{try{return isHole?hole(x,g,mm):shaft(x,g,mm)}catch(e){return null}});
+  let hi=0,lo=0;Z.forEach(z=>{if(z){hi=Math.max(hi,z.up);lo=Math.min(lo,z.lo)}});
+  const W=440,H=200,t=14,b=H-34,y=v=>t+(hi-v)/Math.max(hi-lo,1)*(b-t),bw=W/L.length;
+  let s=`<svg class="dia" viewBox="0 0 ${W} ${H}" role="img" aria-label="${isHole?'Hole':'Shaft'} tolerance zones for each letter, grade ${g}">`;
+  s+=`<line x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="#16181D" stroke-width="1.2"/>`;
+  L.forEach((x,i)=>{const z=Z[i],on=cur&&cur===x,cx=i*bw+bw/2;
+    if(z){const y1=y(z.up),h=Math.max(y(z.lo)-y1,2);s+=`<rect x="${i*bw+4}" y="${y1}" width="${bw-8}" height="${h}" rx="2" fill="${on?'#B4410C':isHole?'#F8E4D9':'#E7E5DF'}" stroke="${isHole?'#B4410C':'#44464D'}" stroke-width="1"/>`}
+    else s+=`<text x="${cx}" y="${y(0)-6}" text-anchor="middle" font-family="IBM Plex Mono" font-size="13" fill="#9A9890">–</text>`;
+    s+=`<text x="${cx}" y="${H-12}" text-anchor="middle" font-family="IBM Plex Mono" font-size="${x.length>1?12:15}" font-weight="${on?700:500}" fill="${on?'#B4410C':'#16181D'}">${x}</text>`});
+  s+=`<text x="${W-2}" y="${y(0)-5}" text-anchor="end" font-family="IBM Plex Mono" font-size="12" fill="#5A5C63">nominal</text>`;
+  return s+'</svg>';
+}
+function legend(mm,p){
+  const el=$('legout');if(!el)return;
+  const hg=p&&p.h?p.h.g:7,sg=p&&p.s?p.s.g:6,mi=idxOf(MAIN,mm);
+  const curG=new Set([p&&p.h&&p.h.g,p&&p.s&&p.s.g].filter(Boolean));
+  let h=`<div class="leg"><h3>Letters: hole zones at ${+mm.toFixed(3)} mm, grade ${hg}</h3>${letterChart(mm,true,hg,p&&p.h&&p.h.L)}`;
+  h+=`<h3>Letters: shaft zones at ${+mm.toFixed(3)} mm, grade ${sg}</h3>${letterChart(mm,false,sg,p&&p.s&&p.s.L)}`;
+  h+=`<p class="sm mut" style="margin-top:6px">Each bar is one letter’s band above or below nominal, drawn to scale. Your letters are filled in. A dash means that letter isn’t defined at this size.</p>`;
+  h+=`<h3>Numbers: band width at ${+mm.toFixed(3)} mm</h3><table><thead><tr><th>Grade</th><th style="text-transform:none">µm</th><th>thou</th><th>Usually made by</th></tr></thead><tbody>`;
+  for(let g=5;g<=12;g++){const v=itv(mi,g);h+=`<tr${curG.has(g)?' class="cur"':''}><td class="mono">IT${g}</td><td>${v}</td><td>${(v/25.4).toFixed(v/25.4<1?2:1)}</td><td style="font-family:Inter,sans-serif;white-space:normal">${PROC[g]}</td></tr>`}
+  h+=`</tbody></table><p class="sm mut" style="margin-top:8px">Smaller number = tighter band and a more expensive part. Bands also grow with size, which is why the same H7 is 10 µm at 3 mm and 63 µm at 500 mm. The process column is a rough shop guide, not part of the standard.</p></div>`;
+  el.innerHTML=h;
+}
 function calc(){
   const out=$('out');let nom=parseFloat(String(S.size).replace(',','.'));
   try{
@@ -279,6 +320,7 @@ function calc(){
     h+='<div class="grid2">'+(H?partHTML('Hole',hc,H,mm):'')+(Sh?partHTML('Shaft',sc,Sh,mm):'')+'</div>';
     h+=diagram(H,Sh,hc,sc);
     out.innerHTML=h;
+    legend(mm,p);
     history.replaceState(null,'','#'+encodeURIComponent(S.size)+(S.unit==='in'?'in':'')+'/'+S.fit.replace(/\s*\/\s*|\s+/g,'-'));
   }catch(e){out.innerHTML=`<p class="err">${typeof e==='string'?e:'Something went wrong with that input.'}</p>`;if(typeof e!=='string')console.error(e)}
   document.querySelectorAll('#quick .btn').forEach(b=>b.classList.toggle('on',norm(b.textContent)===norm(S.fit)));
@@ -297,6 +339,7 @@ $('size').addEventListener('input',e=>{S.size=e.target.value;save();calc()});
 $('fit').addEventListener('input',e=>{S.fit=e.target.value;save();calc()});
 document.querySelectorAll('[data-u]').forEach(b=>b.addEventListener('click',()=>setUnit(b.dataset.u)));
 window.addEventListener('hashchange',()=>{fromHash();$('size').value=S.size;$('fit').value=S.fit;setUnit(S.unit)});
+$('leg').open=!!S.leg;$('leg').addEventListener('toggle',()=>{S.leg=$('leg').open;save()});
 $('size').value=S.size;$('fit').value=S.fit;setUnit(S.unit);
 </script>
 </body></html>

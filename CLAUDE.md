@@ -211,6 +211,7 @@ Three small tools with **no server and no data files**: each page is a single HT
 
 - **Input:** nominal size (mm or in; inches are converted to mm to pick the size range) and a code like `H7/g6`, `H7 g6`, `H7` or `g6`. Capital = hole, small = shaft.
 - **Tables in the script:** `IT` (IT1-IT16 in µm, 13 main ranges to 500 mm), `DEV` (d, e, f, g, k, m, n, p by main range) and `SUB` (c, r, s, t, u by the 25 sub-ranges). Covered: holes C-H, JS, K, M, N, P-U; shafts c-h, js, k, m, n, p-u. Not covered: A, B, a, b, J, j, V-ZC, sizes over 500 mm, ANSI B4.1 inch classes (RC, LC, LT, LN, FN).
+- **Explainer:** a `<details id="leg">` section, "What the letters and numbers mean", hidden until tapped (open state saved as `leg` in `fits.v1`). `legend()` draws every hole letter (C-U) and shaft letter (c-u) at the current size and grade (7 for holes, 6 for shafts if none typed) and highlights the typed ones, plus an IT5-IT12 table with µm, thou and `PROC` (typical process, a rough shop guide).
 - **Hole rules:** A-H holes use EI = -es; K, M, N up to IT8 and P-U up to IT7 add Δ = IT(n) - IT(n-1) (Δ = 0 at 3 mm and under); M6 at 250-315 mm is -9 (ISO exception); N at 3 mm and under is ES -4. js/JS: ±IT/2, rounded down to even for odd IT7-IT11.
 - Checked on 2026-12-20 against 29 printed table values (H7, g6, p6, s6, u6, K7, K8, M7, N7, N9, P7, S7, U7, c11, d9, n6, f7, H8, k6, js7, js9, F8, C11, G7, M6 at 300 mm, small sizes). Rerun a check like that after any edit to the tables.
 
@@ -235,6 +236,7 @@ Details that help:
 
 ## Change log
 
+- 2026-12-20: `/fits`: added the hideable "What the letters and numbers mean" chart and IT-grade table.
 - 2026-12-20: Homepage: added a "Check out the tools" card linking to `/tools` as the last card in the projects grid (it always stays last).
 - 2026-12-20: Added `/fits` (ISO 286 fits and tolerances calculator) and its card on `/tools` after Rod finder.
 - 2026-12-20: `/tools` card order is now Weld workmanship, Rod finder, UCLA dining, Open classrooms, then the rest as before.
