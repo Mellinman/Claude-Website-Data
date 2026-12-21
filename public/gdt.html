@@ -1,0 +1,586 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GD&amp;T symbols · Jared Mellinger</title>
+<meta name="description" content="Every GD&amp;T symbol (ASME Y14.5) with what it controls, its tolerance zone and how to call it out, plus a feature control frame builder that reads the frame back in plain English.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<!--
+  GD&T reference: browser-only, no data files. The 14 characteristics are the C
+  array, the rules for what each may carry are in C[].r, modifiers and other
+  drawing symbols are the MODS array, glyphs are drawn by glyph(). The builder's
+  last frame is saved in localStorage (key gdt.v1). Links: /gdt#pos opens a symbol.
+  See CLAUDE.md, "GD&T symbols".
+-->
+<style>
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:#F7F7F4;color:#16181D;font-family:Inter,system-ui,-apple-system,sans-serif;font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%;overflow-x:clip}
+a{color:#B4410C}a:hover{color:#7C2D12}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #B4410C;outline-offset:2px}
+.hd{border-bottom:1px solid #E2E0DA;background:#F7F7F4;position:sticky;top:0;z-index:10}
+.hd div{max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.hd .nm{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px;color:#16181D;text-decoration:none}
+.hd nav{display:flex;gap:24px;font-size:15px;flex-shrink:0}
+@media (max-width:440px){.hd nav{gap:18px}}
+.hd nav a{color:#44464D;text-decoration:none;padding:10px 0}.hd nav a:hover{color:#16181D}
+.hd nav a.on{color:#16181D;font-weight:600}
+main{max-width:1080px;margin:0 auto;padding:24px 24px 96px}
+.eye{margin:0;font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+h1{margin:8px 0 0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;overflow-wrap:anywhere}
+h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+h3{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px;line-height:1.25}
+p{margin:0}
+.lede{margin-top:14px;max-width:660px;color:#33353B;font-size:18px}
+.mut{color:#5A5C63}.sm{font-size:14px}
+.panel{margin-top:22px;padding:20px;border-radius:12px;border:1px solid #E2E0DA;background:#fff}
+.panel>h2{margin-bottom:6px}
+.jump{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.jump a{font-family:'IBM Plex Mono',monospace;font-size:13px;padding:6px 12px;border:1px solid #E2E0DA;border-radius:999px;background:#fff;text-decoration:none;color:#33353B}
+.jump a:hover{border-color:#B4410C;color:#B4410C}
+.grp{margin:18px 0 8px;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+.grp span{text-transform:none;letter-spacing:0;font-family:Inter,sans-serif;font-size:13px;margin-left:6px}
+.syms{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:8px}
+.sym{all:unset;box-sizing:border-box;display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid #E2E0DA;border-radius:10px;cursor:pointer;background:#fff;font-size:15px;font-weight:500;line-height:1.25}
+.sym:hover{border-color:#B4410C}
+.sym.on{border-color:#B4410C;background:#FBF1EA;box-shadow:inset 0 0 0 1px #B4410C}
+.sym .gl{flex-shrink:0;width:38px;height:38px;border:1.5px solid #16181D;border-radius:4px;display:grid;place-items:center;background:#fff}
+.sym small{display:block;font-size:12px;color:#5A5C63;font-weight:400}
+.sym .old{color:#9A370A}
+.gl svg{width:28px;height:28px;display:block}
+.det{margin-top:16px;padding:18px;border-radius:10px;background:#F7F7F4;border:1px solid #EFEDE7}
+.det .top{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.det .big{width:64px;height:64px;border:2px solid #16181D;border-radius:6px;display:grid;place-items:center;background:#fff;flex-shrink:0}
+.det .big svg{width:48px;height:48px}
+.det h3{font-size:24px}
+.facts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{display:inline-block;padding:1px 8px;border-radius:6px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;background:#EFEDE7;color:#44464D}
+.chip.y{background:#E6F0E3;color:#2F5E28}.chip.n{background:#F8E4D9;color:#9A370A}.chip.m{background:#F3EBD3;color:#7A5A12}
+.rows{display:grid;gap:12px;margin-top:14px}
+.rows>div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px}
+@media (max-width:600px){.rows>div{grid-template-columns:1fr;gap:2px}}
+.rows b{font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C;padding-top:3px}
+.rows p{font-size:16px;color:#33353B}
+.frame{display:block;max-width:100%;height:auto;overflow:visible}
+.exs{display:grid;gap:10px;margin-top:4px}
+.ex{display:grid;gap:4px}
+.btn{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-weight:500;font-size:14px;cursor:pointer;font-family:Inter,sans-serif}
+.btn:hover{border-color:#B4410C}
+.btn.pri{background:#B4410C;border-color:#B4410C;color:#fff}
+.btn.pri:hover{background:#7C2D12}
+.bld{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:14px}
+label.f{display:grid;gap:4px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+.in,select.in{width:100%;min-height:46px;padding:0 10px;border-radius:8px;border:1px solid #CFCDC6;background:#fff;font-size:17px;font-family:'IBM Plex Mono',monospace;text-transform:none;letter-spacing:0;color:#16181D}
+.in:hover{border-color:#B4410C}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:40px;padding:0 12px;border:1px solid #CFCDC6;border-radius:8px;background:#fff;font-size:14px;cursor:pointer;font-family:'IBM Plex Mono',monospace;text-transform:none;letter-spacing:0}
+.seg button[aria-pressed="true"]{background:#16181D;border-color:#16181D;color:#fff}
+.seg button:disabled{opacity:.35;cursor:not-allowed}
+.dat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.dat>div{display:grid;gap:4px}
+.dat .seg{flex-wrap:nowrap;gap:4px}.dat .seg button{flex:1;padding:0 2px;font-size:12px}
+.out{margin-top:18px;padding:18px;border-radius:10px;background:#F7F7F4;border:1px solid #EFEDE7;display:grid;gap:12px}
+.out .copy{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.out code{font-family:'IBM Plex Mono',monospace;font-size:16px;background:#fff;border:1px solid #E2E0DA;border-radius:6px;padding:4px 8px;overflow-wrap:anywhere}
+.read{font-size:17px;color:#16181D}
+.read p+p{margin-top:8px}
+.warn{display:grid;gap:6px}
+.warn p{font-size:15px;padding:8px 12px;border-radius:8px;background:#F8E4D9;color:#7A2C08}
+.warn p.ok{background:#E6F0E3;color:#2F5E28}
+.warn p.tip{background:#F3EBD3;color:#5E450D}
+.bonus{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.res{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px}
+.res em{font-style:normal;color:#B4410C}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63;padding:6px 10px 6px 0;border-bottom:1px solid #E2E0DA}
+td{padding:9px 10px 9px 0;border-bottom:1px solid #EFEDE7;vertical-align:top;font-size:15px;color:#33353B}
+td.g{width:64px}
+td.g svg{display:block}
+td b{color:#16181D;font-weight:600}
+@media (max-width:640px){
+ .mt thead{display:none}
+ .mt tr{display:grid;grid-template-columns:60px minmax(0,1fr);column-gap:10px;padding:10px 0;border-bottom:1px solid #EFEDE7}
+ .mt td{border:0;padding:0}
+ .mt td.g{grid-row:span 3}
+}
+.how{display:grid;gap:14px;margin-top:10px}
+.how ol{margin:0;padding-left:22px;display:grid;gap:6px;color:#33353B;font-size:16px}
+.how p{color:#33353B;font-size:16px}
+.how h3{margin-top:10px}
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.cmp div{padding:12px 14px;border-radius:10px;border:1px solid #EFEDE7;background:#FBFBF9}
+.cmp b{display:block;font-family:'Space Grotesk',sans-serif;font-size:17px}
+.cmp p{font-size:15px}
+.about{max-width:1080px;margin:0 auto;padding:0 24px 64px}
+.about div{max-width:760px;padding-top:28px;border-top:1px solid #E2E0DA;display:grid;gap:12px}
+.about h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px}
+.about h3{margin:8px 0 0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+.about p{margin:0;color:#33353B;font-size:16px;line-height:1.65}
+footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#5A5C63}
+</style>
+</head>
+<body>
+<header class="hd"><div>
+<a href="/" class="nm">Jared Mellinger</a>
+<nav aria-label="Site"><a href="/">Projects</a><a href="/tools" class="on" aria-current="page">Tools</a><a href="/about">About</a></nav>
+</div></header>
+<main>
+<p class="eye"><a href="/tools" style="color:inherit;text-decoration:none">Shop</a> · <a href="/fits" style="color:inherit">Fits</a></p>
+<h1>GD&amp;T symbols</h1>
+<p class="lede">All 14 geometric characteristics and the modifiers that go with them, what each one actually controls, and how to call it out on a drawing. Build a feature control frame below and it tells you what it means and whether it's legal.</p>
+<nav class="jump" aria-label="On this page"><a href="#lib">Symbols</a><a href="#bld">Frame builder</a><a href="#mods">Modifiers</a><a href="#read">How to read a frame</a></nav>
+
+<section class="panel" id="lib" aria-label="Symbols">
+<h2>The 14 characteristics</h2>
+<p class="sm mut">ASME Y14.5-2018 (ISO 1101 uses the same symbols). Tap one for what it means and how to reference it.</p>
+<div id="syms"></div>
+<div class="det" id="det"></div>
+</section>
+
+<section class="panel" id="bld" aria-label="Feature control frame builder">
+<h2>Feature control frame builder</h2>
+<p class="sm mut">Pick a characteristic and fill in the frame. It draws it, reads it back, and flags anything the standard doesn't allow.</p>
+<div class="bld">
+<label class="f">Characteristic<select class="in" id="bc"></select></label>
+<label class="f">Tolerance<input class="in" id="bt" inputmode="decimal" autocomplete="off" value="0.25"></label>
+<label class="f">Zone shape<div class="seg" id="bdia"><button type="button" data-v="0">Width</button><button type="button" data-v="1">Ø diameter</button></div></label>
+<label class="f">Material condition<div class="seg" id="bmc"><button type="button" data-v="">RFS</button><button type="button" data-v="M">Ⓜ MMC</button><button type="button" data-v="L">Ⓛ LMC</button></div></label>
+</div>
+<div class="bld">
+<label class="f">Other modifiers<div class="seg" id="bx"><button type="button" data-v="P">Ⓟ projected</button><button type="button" data-v="F">Ⓕ free state</button><button type="button" data-v="T">Ⓣ tangent</button><button type="button" data-v="U">Ⓤ unequal</button><button type="button" data-v="ST">ST statistical</button><button type="button" data-v="CF">CF continuous</button></div></label>
+<label class="f" id="bpw" hidden>Projected height<input class="in" id="bp" inputmode="decimal" autocomplete="off" value="12"></label>
+<label class="f" id="buw" hidden>Ⓤ amount toward added material<input class="in" id="bu" inputmode="decimal" autocomplete="off" value="0.1"></label>
+</div>
+<div class="bld">
+<div class="f"><span class="f" style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63">Datums (primary, secondary, tertiary)</span>
+<div class="dat" id="bdat"></div></div>
+</div>
+<div class="out" id="bout" aria-live="polite"></div>
+</section>
+
+<section class="panel" id="mods" aria-label="Modifiers and other symbols">
+<h2>Modifiers and other drawing symbols</h2>
+<p class="sm mut" style="margin-bottom:10px">What goes inside the frame after the tolerance, on the leader, or on the dimensions it works with.</p>
+<table class="mt"><thead><tr><th>Symbol</th><th>Name</th><th>What it means and where it goes</th></tr></thead><tbody id="mt"></tbody></table>
+</section>
+
+<section class="panel" id="read" aria-label="How to read and reference a frame">
+<h2>How to read and reference a frame</h2>
+<div class="how">
+<div id="anat"></div>
+<ol>
+<li><b>Geometric characteristic</b>: what is being controlled (here, position).</li>
+<li><b>Zone shape</b>: Ø means the zone is a cylinder (an axis or center point); no Ø means two parallel planes or lines.</li>
+<li><b>Tolerance</b>: the total width or diameter of the zone. It is never ± in GD&amp;T.</li>
+<li><b>Tolerance modifiers</b>: Ⓜ/Ⓛ, then any of Ⓟ, Ⓕ, Ⓣ, Ⓤ, ST, CF. No modifier means RFS (regardless of feature size).</li>
+<li><b>Datum references</b> in order of precedence, each in its own box, with Ⓜ/Ⓛ (MMB/LMB) if the datum feature may shift.</li>
+</ol>
+<h3>Attaching the frame to the part</h3>
+<div class="cmp">
+<div><b>Leader to a surface</b><p>Arrow touches the surface or an extension line of it, clearly offset from any dimension line. The tolerance applies to the surface itself.</p></div>
+<div><b>Under the size dimension</b><p>Frame placed with the Ø or width dimension of a hole, pin, slot or tab. The tolerance applies to the axis or center plane, and Ⓜ/Ⓛ become possible.</p></div>
+<div><b>Lined up with a dimension line</b><p>Leader or extension in line with the dimension arrow: same as under the size dimension, it controls the center.</p></div>
+</div>
+<h3>Datum reference frame</h3>
+<p>Datums are read left to right. The <b>primary</b> datum feature constrains the part first (a flat face rests on at least 3 high points), the <b>secondary</b> next (2 points), the <b>tertiary</b> last (1 point). Changing the order changes how the part sits in the inspection setup, so A|B|C and B|A|C are different requirements. Datum features are labeled on the drawing with the datum feature symbol (a boxed letter on a triangle). Letters I, O and Q aren't used.</p>
+<h3>Basic dimensions</h3>
+<p>Any dimension that locates or orients a tolerance zone (true position, true profile, the angle for angularity) is a basic dimension, drawn in a box. Basic dimensions have no tolerance of their own: all the variation goes into the feature control frame.</p>
+<h3>Rule #1 and its exceptions</h3>
+<p>Unless noted, a feature of size can't go beyond a perfect-form boundary at MMC (envelope rule). So a Ø10.0–10.2 pin is automatically straight within 0.2. Straightness or flatness applied to an axis or median plane at MMC, stock like bar and tube, and parts in the free state are the usual exceptions. ISO works the other way: features are independent unless marked Ⓔ.</p>
+<h3>Which control to reach for</h3>
+<div class="cmp">
+<div><b>Holes and pins that bolt together</b><p>Position at Ⓜ to datums. Add Ⓟ for threaded or press-fit holes so the zone covers the mating part.</p></div>
+<div><b>A face that seals or mounts</b><p>Flatness on its own, or perpendicularity / parallelism to a datum if orientation matters too.</p></div>
+<div><b>Spinning parts</b><p>Circular runout for a quick, cheap check; total runout when the whole surface matters (bearing seats, seal surfaces).</p></div>
+<div><b>Irregular or contoured shapes</b><p>Profile of a surface to datums. It can control size, form, orientation and location at once.</p></div>
+</div>
+</div>
+</section>
+</main>
+
+<section class="about" aria-label="About this tool"><div>
+<h2>About GD&amp;T symbols</h2>
+<h3>Features</h3>
+<p>A reference for all 14 geometric characteristics in ASME Y14.5-2018, grouped by type: form, orientation, location, profile and runout, with concentricity and symmetry marked as removed from ASME but still used in ISO and on older drawings. Each symbol shows what it controls, the shape of its tolerance zone, whether it needs or forbids datums, Ø and MMC, how to attach it on a drawing, how it's usually inspected, and example frames. The frame builder draws a feature control frame from your choices, reads it back as a plain-English requirement, gives the text with GD&amp;T characters for notes, flags combinations the standard doesn't allow, and works out bonus tolerance when the frame is at MMC or LMC. A table covers the modifiers and other symbols that show up next to frames: MMC, LMC, projected zone, free state, tangent plane, statistical, continuous feature, unequal profile, all around, between, datum features and targets, basic dimensions and the hole and size symbols.</p>
+<h3>Design decisions</h3>
+<p>The builder warns instead of greying out illegal choices, because seeing why a circularity callout can't take a datum is the point of a reference like this. The rules it checks follow Y14.5-2018 and keep to the clear-cut ones (datums on form controls, MMC on surfaces and runout, Ø on profile); edge cases that depend on the drawing get a note instead of a verdict. Symbols are drawn as SVG rather than with font characters, since most fonts don't include the GD&amp;T glyphs and phones would show empty boxes. Everything runs in the browser, and the last frame is kept on this device so it's still there next time.</p>
+</div></section>
+
+<footer>© 2026 Jared Mellinger</footer>
+<script>
+const KEY='gdt.v1';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+// Glyphs on a 24x24 grid, stroked.
+const AH=(x,y,a)=>{const r=a*Math.PI/180,l=5,w=0.45;return `<path d="M${x} ${y}L${(x-l*Math.cos(r-w)).toFixed(2)} ${(y+l*Math.sin(r-w)).toFixed(2)}L${(x-l*Math.cos(r+w)).toFixed(2)} ${(y+l*Math.sin(r+w)).toFixed(2)}Z" fill="currentColor" stroke="none"/>`};
+const G={
+straight:'<path d="M3 12H21"/>',
+flat:'<path d="M7.5 7.5H21L16.5 16.5H3Z"/>',
+circ:'<circle cx="12" cy="12" r="7.5"/>',
+cyl:'<circle cx="12" cy="12" r="6"/><path d="M3.2 20.5L10.6 3.5M13.4 20.5L20.8 3.5"/>',
+pline:'<path d="M3 17A9 9 0 0 1 21 17"/>',
+psurf:'<path d="M3 17A9 9 0 0 1 21 17Z"/>',
+perp:'<path d="M12 4V19M4 19H20"/>',
+ang:'<path d="M20 19H4L18 7"/>',
+par:'<path d="M5 19L12 5M12 19L19 5"/>',
+pos:'<circle cx="12" cy="12" r="6"/><path d="M12 2V22M2 12H22"/>',
+conc:'<circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="8.5"/>',
+sym:'<path d="M3 12H21M7 7H17M7 17H17"/>',
+crun:'<path d="M6 19L17 8"/>'+AH(19,6,45),
+trun:'<path d="M3 20H15M3 20L12 9M9 20L18 9"/>'+AH(13.5,7.2,50)+AH(19.5,7.2,50),
+dia:'<circle cx="12" cy="12" r="6.5"/><path d="M5 19L19 5"/>'
+};
+function glyph(id,sz){return `<svg viewBox="0 0 24 24" width="${sz||28}" height="${sz||28}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${G[id]}</svg>`}
+
+// r: rules. d: datums 'no' | 'req' | 'opt'; dia: Ø allowed; mc: Ⓜ/Ⓛ 'no' | 'fos' (only on a feature of size) | 'yes'; dm: Ⓜ/Ⓛ on datums; x: extra modifiers allowed.
+const C=[
+{id:'straight',n:'Straightness',t:'Form',u:'⏤',r:{d:'no',dia:1,mc:'fos',dm:0,x:'F ST CF'},
+ what:'How straight a line on a surface has to be, or how straight the axis of a pin or hole has to be.',
+ zone:'On a surface: two parallel lines the tolerance apart, checked in each line element on its own. On an axis (frame under the size dimension, with Ø): a cylinder the tolerance in diameter that the derived median line has to stay inside.',
+ ref:'Leader to the surface in the view where the line elements show as straight lines. To control the axis, put the frame under the Ø size dimension and add Ø before the tolerance.',
+ chk:'Surface: indicator run along each line element with the part on a surface plate, or a straight edge and feeler gauge. Axis: CMM, or at MMC a GO ring gauge at the virtual condition.',
+ note:'Surface straightness must be smaller than the size tolerance, since Rule #1 already limits it. Axis straightness at MMC is one of the few ways to let a part exceed Rule #1 (long pins that may bow).',
+ ex:[{t:'0.05',note:'Each line element straight within 0.05'},{t:'0.1',dia:1,mc:'M',note:'Axis inside a Ø0.1 cylinder at MMC (under the Ø dimension)'}]},
+{id:'flat',n:'Flatness',t:'Form',u:'⏥',r:{d:'no',dia:0,mc:'fos',dm:0,x:'F ST CF'},
+ what:'How flat a surface has to be, on its own, without reference to anything else.',
+ zone:'Two parallel planes the tolerance apart. The whole surface has to fit between them, and they can sit at any angle.',
+ ref:'Leader to the surface, or to an extension line of it. Never to a datum or dimension. Placed under a width dimension it controls the derived median plane instead, and then Ⓜ is allowed.',
+ chk:'Part on three adjustable jacks leveled to the surface plate, then indicator over the whole face (full indicator movement), or a CMM. Not the same as resting it on the plate, which measures parallelism to the opposite face.',
+ note:'Flatness has to be tighter than any size, parallelism or profile tolerance that already controls the face. Common on sealing, mounting and datum faces.',
+ ex:[{t:'0.02',note:'Surface between two planes 0.02 apart'}]},
+{id:'circ',n:'Circularity (roundness)',t:'Form',u:'○',r:{d:'no',dia:0,mc:'no',dm:0,x:'F ST'},
+ what:'How round each cross-section of a cylinder, cone or sphere has to be.',
+ zone:'In each cross-section perpendicular to the axis, two concentric circles whose radii differ by the tolerance. The zone is radial, so Ø is never used.',
+ ref:'Leader to the round surface in either the side view or end view.',
+ chk:'Roundness machine (rotating spindle) or CMM. A V-block and indicator gives an approximation that depends on the number of lobes.',
+ note:'Each section is checked by itself, so taper and bow are not controlled. Must be tighter than the size tolerance. Ⓕ is common on thin rings that only go round when assembled.',
+ ex:[{t:'0.01',note:'Each section between two circles 0.01 apart radially'}]},
+{id:'cyl',n:'Cylindricity',t:'Form',u:'⌭',r:{d:'no',dia:0,mc:'no',dm:0,x:'F ST'},
+ what:'Roundness, straightness and taper of a cylinder all at once.',
+ zone:'Two coaxial cylinders whose radii differ by the tolerance. The whole surface has to fit between them.',
+ ref:'Leader to the cylindrical surface, usually in the side view.',
+ chk:'Roundness machine with a vertical axis, or CMM scans at several heights.',
+ note:'The hardest and most expensive form control. Use it on bearing journals and bores; circularity is enough for most other things.',
+ ex:[{t:'0.008',note:'Whole surface between two coaxial cylinders 0.008 apart radially'}]},
+{id:'pline',n:'Profile of a line',t:'Profile',u:'⌒',r:{d:'opt',dia:0,mc:'no',dm:1,x:'U F'},
+ what:'The shape of each 2D cross-section of a surface compared with its true profile.',
+ zone:'Two lines that follow the true profile, the tolerance apart, in each section. Equally split either side of the true profile unless Ⓤ says otherwise.',
+ ref:'Leader to the profile in the view where it shows as a line. The true profile is defined with basic dimensions. Add the all-around circle on the leader elbow if it goes all the way round, or the between symbol to limit the extent.',
+ chk:'Optical comparator or profile gauge for 2D sections, CMM scans compared to the CAD model.',
+ note:'With no datums it controls form only. With datums it also controls orientation and location. Often paired with profile of a surface on extrusions and airfoils.',
+ ex:[{t:'0.1',note:'Each section within 0.1 of the true shape, form only'},{t:'0.2',d:['A','B'],note:'Each section located and oriented to A then B'}]},
+{id:'psurf',n:'Profile of a surface',t:'Profile',u:'⌓',r:{d:'opt',dia:0,mc:'no',dm:1,x:'U F'},
+ what:'The whole 3D surface compared with its true shape. The most versatile control: it can do size, form, orientation and location in one frame.',
+ zone:'Two surfaces offset from the true profile, the tolerance apart, equally disposed unless Ⓤ is shown.',
+ ref:'Leader to the surface, with basic dimensions (or the CAD model) defining the true profile. Use all-around or all-over symbols, or the between symbol (A↔B), to say how much of the part it covers.',
+ chk:'CMM against the CAD model or a fixture with gauges set to the datums.',
+ note:'With no datums it controls form only, like a 3D flatness for curved surfaces. Profile is often the default "everything else" tolerance in a general note.',
+ ex:[{t:'0.5',d:['A','B','C'],note:'Surface within a 0.5 band around the true profile, located to A, B, C'},{t:'0.5',u:'0.4',d:['A','B','C'],note:'0.4 of the band on the material-added side, 0.1 on the other'}]},
+{id:'perp',n:'Perpendicularity',t:'Orientation',u:'⟂',r:{d:'req',dia:1,mc:'fos',dm:1,x:'P T'},
+ what:'How close to exactly 90° a surface, axis or center plane is to a datum.',
+ zone:'Surface: two parallel planes the tolerance apart, at 90° to the datum. Axis with Ø: a cylinder the tolerance in diameter, at 90° to the datum plane.',
+ ref:'Leader to the surface, or the frame under the size dimension of a hole or pin to control its axis. Needs at least one datum, which is usually a plane.',
+ chk:'Part on a datum face against an angle plate or square, indicator along the feature. Axis: CMM, or at MMC a functional pin gauge square to a datum plate.',
+ note:'Orientation doesn\'t locate anything: the zone can float. It also limits flatness of the controlled surface, so flatness on top only makes sense if it\'s tighter.',
+ ex:[{t:'0.05',d:['A'],note:'Face between two planes 0.05 apart, square to A'},{t:'0.1',dia:1,mc:'M',d:['A'],note:'Hole axis in a Ø0.1 cylinder square to A at MMC'}]},
+{id:'ang',n:'Angularity',t:'Orientation',u:'∠',r:{d:'req',dia:1,mc:'fos',dm:1,x:'P T'},
+ what:'How close a surface or axis is to a basic angle from a datum (any angle other than 0° or 90°, though it can cover those too).',
+ zone:'Two parallel planes the tolerance apart, inclined at the basic angle to the datum. Axis with Ø: a cylinder at that angle.',
+ ref:'Leader to the surface, with the angle shown as a boxed basic dimension (e.g. 30° in a box). Needs at least one datum.',
+ chk:'Sine plate or angle block set to the basic angle, then indicate the surface like parallelism. CMM.',
+ note:'The tolerance is a width in length units, not degrees. A ±° angle tolerance gives a wedge-shaped zone; angularity gives a parallel band, which is usually tighter at the far end.',
+ ex:[{t:'0.1',d:['A'],note:'Surface within 0.1 of the basic angle to A'}]},
+{id:'par',n:'Parallelism',t:'Orientation',u:'∥',r:{d:'req',dia:1,mc:'fos',dm:1,x:'P T'},
+ what:'How parallel a surface, axis or center plane is to a datum.',
+ zone:'Two planes the tolerance apart, parallel to the datum. Axis with Ø: a cylinder parallel to the datum.',
+ ref:'Leader to the surface, datum plane on the opposite or another face. Frame under a hole size to control the hole axis.',
+ chk:'Datum face on the surface plate, indicator swept over the controlled face; the full indicator movement is the parallelism.',
+ note:'Parallelism also limits the face\'s flatness. It doesn\'t control the distance between the faces; the size dimension does that.',
+ ex:[{t:'0.03',d:['A'],note:'Face between two planes 0.03 apart parallel to A'}]},
+{id:'pos',n:'Position',t:'Location',u:'⌖',r:{d:'req',dia:1,mc:'yes',dm:1,x:'P ST'},
+ what:'How far the center (axis, center plane or center point) of a feature of size may be from its true position.',
+ zone:'Usually a cylinder the tolerance in diameter (with Ø) centered on the true position, which is set by basic dimensions from the datums. Without Ø: two parallel planes centered on true position (slots, tabs).',
+ ref:'Frame under the size dimension of the hole, pin, slot or pattern (e.g. "4X Ø6.6–6.8"). Basic dimensions locate the true positions. Datums in order of how the part mounts.',
+ chk:'CMM: measure the actual axis and compare. Position = 2 × √(Δx² + Δy²). At MMC, a functional gauge with pins at the virtual condition size is the classic check.',
+ note:'Ⓜ is common for clearance holes because a bigger hole can be farther off and still assemble (bonus tolerance). Use Ⓟ on threaded or press-fit holes. Position replaced concentricity and symmetry in Y14.5-2018.',
+ ex:[{t:'0.25',dia:1,mc:'M',d:['A','B','C'],note:'Hole pattern, Ø0.25 at MMC to A, B, C'},{t:'0.4',dia:1,mc:'M',p:'12',d:['A','B','C'],note:'Threaded hole, zone projected 12 mm out of the part'}]},
+{id:'conc',n:'Concentricity',t:'Location',u:'◎',old:1,r:{d:'req',dia:1,mc:'no',dm:0,x:''},
+ what:'That the median points of a round feature (the midpoints between opposite surface points) lie close to a datum axis.',
+ zone:'A cylinder the tolerance in diameter, coaxial with the datum axis, containing all the median points.',
+ ref:'Frame under the Ø dimension or leader to the feature, datum axis from another diameter. Always RFS on both.',
+ chk:'Needs many opposing point pairs found by CMM, which makes it slow and expensive. That\'s why it was dropped.',
+ note:'Removed from ASME Y14.5-2018. Use position (if mating is what matters), runout (for rotating parts) or profile instead. Still used in ISO 1101 and on older drawings.',
+ ex:[{t:'0.05',dia:1,d:['A'],note:'Median points within Ø0.05 of datum axis A'}]},
+{id:'sym',n:'Symmetry',t:'Location',u:'⌯',old:1,r:{d:'req',dia:0,mc:'no',dm:0,x:''},
+ what:'That the median points of a slot or tab are evenly centered on a datum center plane.',
+ zone:'Two parallel planes the tolerance apart, centered on the datum center plane.',
+ ref:'Frame under the width dimension, datum center plane from another width. Always RFS.',
+ chk:'Opposing point pairs measured on a CMM.',
+ note:'Removed from ASME Y14.5-2018; use position without Ø or profile instead. Still in ISO 1101 and on older drawings.',
+ ex:[{t:'0.1',d:['A'],note:'Slot median plane within 0.1 centered on A'}]},
+{id:'crun',n:'Circular runout',t:'Runout',u:'↗',r:{d:'req',dia:0,mc:'no',dm:0,x:''},
+ what:'How much a surface wobbles as the part spins on its datum axis, one cross-section at a time.',
+ zone:'At each section, the full indicator movement (FIM) during one 360° turn about the datum axis can\'t exceed the tolerance. Covers roundness and off-center together; on a face it covers wobble.',
+ ref:'Leader to the round surface or face. Datum is an axis (often two diameters together, like A-B for bearing journals).',
+ chk:'Part between centers or in V-blocks on the datum diameters, indicator fixed at one spot, rotate one turn; repeat at several spots.',
+ note:'Cheap and fast to check, which is why it\'s the usual choice for shafts. Always RFS.',
+ ex:[{t:'0.05',d:['A-B'],note:'FIM 0.05 max at each section, rotating on A-B'}]},
+{id:'trun',n:'Total runout',t:'Runout',u:'⌰',r:{d:'req',dia:0,mc:'no',dm:0,x:''},
+ what:'Like circular runout, but over the whole surface at once: also catches taper, bow and straightness (or flatness on a face).',
+ zone:'Full indicator movement while the part rotates and the indicator travels along the whole surface (parallel to the axis on a diameter, across a face) can\'t exceed the tolerance.',
+ ref:'Leader to the surface, datum axis as for circular runout.',
+ chk:'Rotate the part on its datum diameters while moving the indicator along a straight path parallel to the datum axis.',
+ note:'Tighter requirement than circular runout with the same number. Good for bearing seats and seal surfaces. Always RFS.',
+ ex:[{t:'0.03',d:['A'],note:'FIM 0.03 max over the whole surface, rotating on A'}]}
+];
+const TYPES=[['Form','No datums. Controls shape only.'],['Orientation','Needs a datum. Controls angle, not location.'],['Location','Needs datums. Controls where a center is.'],['Profile','Datums optional. Can control everything.'],['Runout','Datum axis. Rotating parts.']];
+const byId=Object.fromEntries(C.map(c=>[c.id,c]));
+
+// ---------- Frame drawing ----------
+// cells: array of arrays of tokens. token: {s:'pos'} glyph, {dia:1}, {txt:'0.25'}, {c:'M'} circled, {hex:'ST'}, {pill:'CF'}
+const FS=17,CW=FS*0.6,H=34;
+function tokW(k){if(k.s)return 24;if(k.dia)return 18;if(k.txt!=null)return k.txt.length*CW;if(k.c)return 20;if(k.hex||k.pill)return 30;return 0}
+function tokSvg(k,x){
+  const cy=H/2;
+  if(k.s)return `<g transform="translate(${x},${cy-12})" fill="none" stroke="#16181D" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" style="color:#16181D">${G[k.s]}</g>`;
+  if(k.dia)return `<g transform="translate(${x-3},${cy-12})" fill="none" stroke="#16181D" stroke-width="1.6">${G.dia}</g>`;
+  if(k.txt!=null)return `<text x="${x}" y="${cy+6}" font-family="IBM Plex Mono,monospace" font-size="${FS}" fill="#16181D">${esc(k.txt)}</text>`;
+  if(k.c)return `<circle cx="${x+10}" cy="${cy}" r="9" fill="none" stroke="#16181D" stroke-width="1.4"/><text x="${x+10}" y="${cy+4.5}" text-anchor="middle" font-family="Inter,sans-serif" font-weight="600" font-size="12" fill="#16181D">${k.c}</text>`;
+  if(k.hex)return `<path d="M${x} ${cy}L${x+6} ${cy-9}H${x+24}L${x+30} ${cy}L${x+24} ${cy+9}H${x+6}Z" fill="none" stroke="#16181D" stroke-width="1.4"/><text x="${x+15}" y="${cy+4.5}" text-anchor="middle" font-family="Inter,sans-serif" font-weight="600" font-size="11" fill="#16181D">${k.hex}</text>`;
+  if(k.pill)return `<rect x="${x}" y="${cy-9}" width="30" height="18" rx="9" fill="none" stroke="#16181D" stroke-width="1.4"/><text x="${x+15}" y="${cy+4.5}" text-anchor="middle" font-family="Inter,sans-serif" font-weight="600" font-size="11" fill="#16181D">${k.pill}</text>`;
+  return '';
+}
+function frameSvg(cells,opt){
+  opt=opt||{};const pad=9,gap=4;let x=1,parts=[],ws=[];
+  cells.forEach((cell,i)=>{
+    let w=cell.reduce((a,k,j)=>a+tokW(k)+(j?gap:0),0)+pad*2;
+    if(i===0)w=Math.max(w,H);
+    let cx=x+pad+(i===0?(w-pad*2-cell.reduce((a,k)=>a+tokW(k),0))/2:0);
+    if(i>0&&w<H)cx+=(H-w)/2,w=H;
+    let inner='';cell.forEach((k,j)=>{inner+=tokSvg(k,cx);cx+=tokW(k)+gap});
+    parts.push(`<rect x="${x}" y="1" width="${w}" height="${H}" fill="#fff" stroke="#16181D" stroke-width="1.6"/>`+inner);
+    ws.push([x,w]);x+=w;
+  });
+  let extra='',tw=x+1,th=H+2;
+  if(opt.num){ws.forEach(([sx,w],i)=>{const n=opt.num[i];if(n)extra+=`<line x1="${sx+w/2}" y1="${H+2}" x2="${sx+w/2}" y2="${H+16}" stroke="#B4410C" stroke-width="1.2"/><rect x="${sx+w/2-Math.max(10,n.length*4+6)}" y="${H+17}" width="${2*Math.max(10,n.length*4+6)}" height="20" rx="10" fill="#B4410C"/><text x="${sx+w/2}" y="${H+31.5}" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="12" fill="#fff">${n}</text>`});th=H+40}
+  return `<svg class="frame" viewBox="0 0 ${tw} ${th}" width="${tw}" height="${th}" role="img" aria-label="${esc(opt.label||'Feature control frame')}">${parts.join('')}${extra}</svg>`;
+}
+// Frame spec -> cells. spec: {c, t, dia, mc, x:[...], p, u, d:[...], dm:[...]}
+function cellsOf(f){
+  const tol=[];if(f.dia)tol.push({dia:1});tol.push({txt:f.t||'0'});
+  if(f.mc)tol.push({c:f.mc});
+  (f.x||[]).forEach(m=>{if(m==='P'){tol.push({c:'P'});if(f.p)tol.push({txt:f.p})}else if(m==='U'){tol.push({c:'U'});tol.push({txt:f.u||'0'})}else if(m==='ST')tol.push({hex:'ST'});else if(m==='CF')tol.push({pill:'CF'});else tol.push({c:m})});
+  const cells=[[{s:f.c}],tol];
+  (f.d||[]).forEach((d,i)=>{if(!d)return;const c=[{txt:d}];const m=(f.dm||[])[i];if(m)c.push({c:m});cells.push(c)});
+  return cells;
+}
+const CIRC={M:'Ⓜ',L:'Ⓛ',P:'Ⓟ',F:'Ⓕ',T:'Ⓣ',U:'Ⓤ',S:'Ⓢ'};
+function textOf(f){
+  let s='|'+byId[f.c].u+'|'+(f.dia?'Ø':'')+(f.t||'0')+(f.mc?CIRC[f.mc]:'');
+  (f.x||[]).forEach(m=>{s+=m==='P'?'Ⓟ'+(f.p||''):m==='U'?'Ⓤ'+(f.u||''):m==='ST'?'⟨ST⟩':m==='CF'?'(CF)':CIRC[m]});
+  (f.d||[]).forEach((d,i)=>{if(d)s+='|'+d+((f.dm||[])[i]?CIRC[f.dm[i]]:'')});
+  return s+'|';
+}
+
+// ---------- Library ----------
+let cur=null;
+function lib(){
+  $('syms').innerHTML=TYPES.map(([t,h])=>`<p class="grp">${t}<span>${h}</span></p><div class="syms">${C.filter(c=>c.t===t).map(c=>`<button class="sym" type="button" data-id="${c.id}" aria-pressed="false"><span class="gl">${glyph(c.id)}</span><span>${c.n}${c.old?'<small class="old">Not in Y14.5-2018</small>':`<small>${c.t}</small>`}</span></button>`).join('')}</div>`).join('');
+}
+function chipsOf(r){
+  const d=r.d==='no'?['n','No datums']:r.d==='req'?['y','Datum required']:['m','Datums optional'];
+  const di=r.dia?['y','Ø allowed (axis)']:['n','No Ø'];
+  const mc=r.mc==='yes'?['y','Ⓜ / Ⓛ allowed']:r.mc==='fos'?['m','Ⓜ / Ⓛ only on a feature of size']:['n','Always RFS'];
+  return [d,di,mc].map(([k,t])=>`<span class="chip ${k}">${t}</span>`).join('');
+}
+function show(id,scroll){
+  const c=byId[id];if(!c)return;cur=id;
+  document.querySelectorAll('.sym').forEach(b=>{const on=b.dataset.id===id;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+  $('det').innerHTML=`<div class="top"><span class="big">${glyph(id,48)}</span><div><h3>${c.n}</h3><p class="mut sm">${c.t} tolerance${c.old?' · removed from ASME Y14.5-2018, still in ISO 1101':''} · text character <span style="font-family:'IBM Plex Mono',monospace">${c.u}</span></p><div class="facts">${chipsOf(c.r)}</div></div></div>
+<div class="rows">
+<div><b>What it controls</b><p>${c.what}</p></div>
+<div><b>Tolerance zone</b><p>${c.zone}</p></div>
+<div><b>How to reference it</b><p>${c.ref}</p></div>
+<div><b>Example frames</b><div class="exs">${c.ex.map(e=>{const f=exSpec(c.id,e);return `<div class="ex">${frameSvg(cellsOf(f),{label:textOf(f)})}<p class="sm mut">${e.note}</p></div>`}).join('')}</div></div>
+<div><b>How it's checked</b><p>${c.chk}</p></div>
+<div><b>Watch for</b><p>${c.note}</p></div>
+</div>
+<div style="margin-top:14px"><button class="btn pri" type="button" id="use">Use in the frame builder</button></div>`;
+  $('use').onclick=()=>{const e=c.ex[c.ex.length-1];setB(exSpec(c.id,e));$('bld').scrollIntoView({behavior:'smooth'})};
+  if(scroll)$('det').scrollIntoView({behavior:'smooth',block:'nearest'});
+  if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);
+}
+function exSpec(id,e){return {c:id,t:e.t,dia:e.dia?1:0,mc:e.mc||'',x:[...(e.p?['P']:[]),...(e.u?['U']:[])],p:e.p||'12',u:e.u||'0.1',d:e.d?[...e.d,'','',''].slice(0,3):['','',''],dm:['','','']}}
+$('syms').addEventListener('click',e=>{const b=e.target.closest('.sym');if(b)show(b.dataset.id,true)});
+
+// ---------- Builder ----------
+let B={c:'pos',t:'0.25',dia:1,mc:'M',x:[],p:'12',u:'0.1',d:['A','B','C'],dm:['','','']};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.b&&byId[s.b.c])B=Object.assign(B,s.b)}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({b:B}))}catch(e){}}
+$('bc').innerHTML=TYPES.map(([t])=>`<optgroup label="${t}">${C.filter(c=>c.t===t).map(c=>`<option value="${c.id}">${c.n}${c.old?' (pre-2018)':''}</option>`).join('')}</optgroup>`).join('');
+const LET=['','A','B','C','D','E','F','G','H','J','K','L','M','A-B'];
+$('bdat').innerHTML=['Primary','Secondary','Tertiary'].map((n,i)=>`<div><select class="in" data-di="${i}" aria-label="${n} datum">${LET.map(l=>`<option value="${l}">${l||'—'}</option>`).join('')}</select><div class="seg" data-dmi="${i}"><button type="button" data-v="">RMB</button><button type="button" data-v="M">Ⓜ</button><button type="button" data-v="L">Ⓛ</button></div></div>`).join('');
+function setB(f){B=Object.assign({},B,f);syncUI();build()}
+function syncUI(){
+  $('bc').value=B.c;$('bt').value=B.t;$('bp').value=B.p;$('bu').value=B.u;
+  press('bdia',String(B.dia?1:0));press('bmc',B.mc);
+  document.querySelectorAll('#bx button').forEach(b=>b.setAttribute('aria-pressed',B.x.includes(b.dataset.v)));
+  document.querySelectorAll('[data-di]').forEach(s=>s.value=B.d[+s.dataset.di]||'');
+  document.querySelectorAll('[data-dmi]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',(B.dm[+g.dataset.dmi]||'')===b.dataset.v)));
+  $('bpw').hidden=!B.x.includes('P');$('buw').hidden=!B.x.includes('U');
+}
+function press(id,v){document.querySelectorAll('#'+id+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))}
+const XN={P:'Ⓟ projected tolerance zone',F:'Ⓕ free state',T:'Ⓣ tangent plane',U:'Ⓤ unequal profile',ST:'ST statistical tolerance',CF:'CF continuous feature'};
+
+function issues(f){
+  const c=byId[f.c],r=c.r,W=[],T=[],ds=f.d.filter(Boolean);
+  if(!(parseFloat(f.t)>0))W.push('Enter a tolerance greater than zero.');
+  if(r.d==='no'&&ds.length)W.push(`${c.n} is a form control: it never takes a datum. Remove the datum, or use ${c.id==='flat'?'parallelism or perpendicularity':'an orientation or runout control'} if the relationship to another feature matters.`);
+  if(r.d==='req'&&!ds.length)W.push(c.id==='pos'?'Position needs datums to locate the true position (the only exception is a pattern located to itself, and even then it\'s usually paired with a frame to datums).':`${c.n} has to be related to at least one datum.`);
+  if(f.dia&&!r.dia)W.push(c.id==='circ'||c.id==='cyl'?`${c.n}'s zone is radial (the difference between two radii), so it never gets Ø.`:`${c.n} doesn't take Ø: its zone is a band, not a cylinder.`);
+  if(f.mc){
+    if(r.mc==='no')W.push(`${c.n} is always RFS: Ⓜ and Ⓛ aren't allowed${c.t==='Runout'?' (a rotating surface has no size to give bonus from)':c.t==='Profile'?' on the profile tolerance (only on its datum references)':''}.`);
+    else if(r.mc==='fos')T.push(`Ⓜ/Ⓛ only work when the frame controls a feature of size (an axis or center plane), so place it under the size dimension, not on a leader to a surface.`);
+  }
+  if(c.id==='pos'&&!f.dia)T.push('No Ø: the zone is two parallel planes, right for slots and tabs. For a round hole or pin, add Ø.');
+  if(c.id==='straight'&&f.dia)T.push('With Ø the frame goes under the Ø size dimension and controls the axis.');
+  ['ang'].includes(c.id)&&T.push('Show the angle as a boxed basic dimension on the drawing.');
+  f.x.forEach(m=>{if(!r.x.split(' ').includes(m))W.push(`${XN[m]} isn't used with ${c.n.toLowerCase()}.`)});
+  if(f.x.includes('P')&&!(parseFloat(f.p)>0))W.push('Give the projected height after Ⓟ (usually the thickness of the mating part).');
+  if(f.x.includes('U')){const u=parseFloat(f.u),t=parseFloat(f.t);if(!(u>=0))W.push('Give the Ⓤ amount.');else if(u>t)W.push('The Ⓤ amount can\'t be more than the total tolerance.')}
+  f.dm.forEach((m,i)=>{if(m&&f.d[i]&&!r.dm)W.push(`${c.n} references datums RMB only, so remove Ⓜ/Ⓛ from datum ${f.d[i]}.`)});
+  f.dm.forEach((m,i)=>{if(m&&!f.d[i])W.push(`There's a modifier on the ${['primary','secondary','tertiary'][i]} datum but no letter.`)});
+  const seen={};f.d.forEach(d=>{if(d){if(seen[d])W.push(`Datum ${d} is listed twice.`);seen[d]=1}});
+  for(let i=0;i<3;i++)if(!f.d[i]&&f.d.slice(i+1).some(Boolean)){W.push('Fill the datum boxes left to right: a secondary needs a primary.');break}
+  if(c.old)T.push(`${c.n} was removed from ASME Y14.5-2018. ${c.id==='conc'?'Position, circular runout or profile':'Position without Ø, or profile'} usually says what's meant more clearly.`);
+  return {W,T};
+}
+function reading(f){
+  const c=byId[f.c],t=f.t||'0',ds=f.d.filter(Boolean),D=ds.length?`datum${ds.length>1?'s':''} ${ds.join(', ')}`:'';
+  const z={
+   straight:f.dia?`The axis (derived median line) has to lie inside a cylinder Ø${t}.`:`Each line element of the surface has to lie between two parallel lines ${t} apart.`,
+   flat:f.mc?`The derived median plane has to lie between two parallel planes ${t} apart.`:`The whole surface has to lie between two parallel planes ${t} apart.`,
+   circ:`Each circular cross-section has to lie between two concentric circles ${t} apart radially.`,
+   cyl:`The whole surface has to lie between two coaxial cylinders ${t} apart radially.`,
+   par:f.dia?`The axis has to lie inside a cylinder Ø${t} parallel to ${D||'the datum'}.`:`The surface has to lie between two planes ${t} apart, parallel to ${D||'the datum'}.`,
+   perp:f.dia?`The axis has to lie inside a cylinder Ø${t} perpendicular to ${D||'the datum'}.`:`The surface has to lie between two planes ${t} apart, perpendicular to ${D||'the datum'}.`,
+   ang:f.dia?`The axis has to lie inside a cylinder Ø${t} at the basic angle to ${D||'the datum'}.`:`The surface has to lie between two planes ${t} apart, at the basic angle to ${D||'the datum'}.`,
+   pos:f.dia?`The axis has to lie inside a cylinder Ø${t} centered on its true position, which is set by basic dimensions from ${D||'the datums'}.`:`The center plane has to lie between two planes ${t} apart centered on its true position from ${D||'the datums'}.`,
+   conc:`The median points of the feature have to lie inside a cylinder Ø${t} coaxial with ${D||'the datum axis'}.`,
+   sym:`The median points have to lie between two planes ${t} apart centered on ${D||'the datum center plane'}.`,
+   pline:`Each cross-section has to lie between two lines ${t} apart around the true profile${ds.length?`, located and oriented to ${D}`:' (form only, no datums)'}.`,
+   psurf:`The surface has to lie between two surfaces ${t} apart around the true profile${ds.length?`, located and oriented to ${D}`:' (form only, no datums)'}.`,
+   crun:`At every cross-section, the indicator can move no more than ${t} total while the part turns once about ${D||'the datum axis'}.`,
+   trun:`Over the whole surface, the indicator can move no more than ${t} total while the part turns about ${D||'the datum axis'} and the indicator travels along it.`}[c.id];
+  const out=[z];
+  if((c.id==='pline'||c.id==='psurf')&&!f.x.includes('U'))out.push(`The band is split evenly: ${(parseFloat(t)/2||0).toString()} each side of the true profile.`);
+  if(f.mc==='M')out.push('At MMC: that zone applies when the feature is at its maximum material size (smallest hole, biggest pin). As it moves toward LMC, the zone grows by the same amount (bonus tolerance).');
+  if(f.mc==='L')out.push('At LMC: that zone applies at the least material size (biggest hole, smallest pin) and grows as the feature moves toward MMC. Used to protect minimum wall thickness.');
+  if(!f.mc&&c.r.mc!=='no'&&(f.dia||c.t==='Location'))out.push('RFS: the zone stays the same size whatever the feature\'s actual size.');
+  if(f.x.includes('P'))out.push(`Ⓟ: the zone is projected ${f.p||'?'} above the part, where the mating bolt or pin will be, instead of inside the hole.`);
+  if(f.x.includes('F'))out.push('Ⓕ: checked in the free state, with the part unrestrained.');
+  if(f.x.includes('T'))out.push('Ⓣ: only the plane resting on the surface\'s high points has to be in the zone, not every point.');
+  if(f.x.includes('U'))out.push(`Ⓤ: ${f.u||'?'} of the band is on the side that adds material, the other ${Math.max(0,(parseFloat(t)||0)-(parseFloat(f.u)||0)).toFixed(3).replace(/\.?0+$/,'')} on the side that removes it.`);
+  if(f.x.includes('ST'))out.push('ST: the tolerance is based on statistical process control, so a note on the drawing has to give the required capability.');
+  if(f.x.includes('CF'))out.push('CF: interrupted surfaces (like two lands separated by a groove) are treated as one continuous feature.');
+  if(ds.length){
+    const nm=['primary','secondary','tertiary'];
+    out.push('Datums: '+f.d.map((d,i)=>d?`${d} is ${nm[i]}${f.dm[i]==='M'?' at MMB (it can shift in the gauge, which adds tolerance)':f.dm[i]==='L'?' at LMB':''}`:'').filter(Boolean).join('; ')+'. The part is set up on them in that order.');
+  }
+  return out;
+}
+function bonusBox(f){
+  if(!f.mc||byId[f.c].r.mc==='no')return '';
+  return `<div><h3 style="margin-bottom:8px">Bonus tolerance at ${f.mc==='M'?'MMC':'LMC'}</h3><div class="bonus">
+<label class="f">Feature<select class="in" id="bk"><option value="h">Hole / slot</option><option value="p">Pin / tab</option></select></label>
+<label class="f">Size limit low<input class="in" id="blo" inputmode="decimal" value="${esc(B.lo||'6.6')}"></label>
+<label class="f">Size limit high<input class="in" id="bhi" inputmode="decimal" value="${esc(B.hi||'6.8')}"></label>
+<label class="f">Actual size<input class="in" id="bac" inputmode="decimal" value="${esc(B.ac||'6.7')}"></label>
+</div><p class="res" id="bres" style="margin-top:10px"></p><p class="sm mut" id="bvc"></p></div>`;
+}
+function bonusCalc(){
+  if(!$('bres'))return;
+  const k=$('bk').value,lo=parseFloat($('blo').value),hi=parseFloat($('bhi').value),ac=parseFloat($('bac').value),t=parseFloat(B.t);
+  B.lo=$('blo').value;B.hi=$('bhi').value;B.ac=$('bac').value;B.k=k;save();
+  if(![lo,hi,ac,t].every(isFinite)||hi<=lo){$('bres').textContent='Enter both size limits and the actual size.';$('bvc').textContent='';return}
+  const mmc=k==='h'?lo:hi,lmc=k==='h'?hi:lo;
+  if(ac<lo-1e-9||ac>hi+1e-9){$('bres').innerHTML='<span style="color:#9A370A">Actual size is outside the size limits: the part is rejected for size.</span>';$('bvc').textContent='';return}
+  const b=Math.abs(ac-(B.mc==='M'?mmc:lmc)),tot=t+b,fmt=v=>(+v.toFixed(4)).toString();
+  $('bres').innerHTML=`Bonus ${fmt(b)} · allowed zone <em>${B.dia?'Ø':''}${fmt(tot)}</em>`;
+  const vc=B.mc==='M'?(k==='h'?mmc-t:mmc+t):(k==='h'?lmc+t:lmc-t);
+  $('bvc').textContent=`${B.mc==='M'?'MMC':'LMC'} ${fmt(B.mc==='M'?mmc:lmc)}, max bonus ${fmt(hi-lo)} (zone up to ${fmt(t+hi-lo)} at ${B.mc==='M'?'LMC':'MMC'}). Virtual condition ${fmt(vc)}${B.mc==='M'?`: a functional gauge ${k==='h'?'pin':'ring'} of that size has to fit.`:'.'}`;
+}
+function build(){
+  const f=B,cells=cellsOf(f),txt=textOf(f),{W,T}=issues(f);
+  $('bout').innerHTML=`<div>${frameSvg(cells,{label:txt})}</div>
+<div class="copy"><code id="btxt">${esc(txt)}</code><button class="btn" type="button" id="bcp">Copy text</button></div>
+<div class="read">${reading(f).map(p=>`<p>${p}</p>`).join('')}</div>
+<div class="warn">${W.map(w=>`<p>✕ ${w}</p>`).join('')}${T.map(w=>`<p class="tip">ⓘ ${w}</p>`).join('')}${W.length?'':'<p class="ok">✓ Legal frame per ASME Y14.5-2018.</p>'}</div>${bonusBox(f)}`;
+  $('bcp').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(txt).then(()=>{$('bcp').textContent='Copied'})};
+  if($('bk')){$('bk').value=B.k||'h';['bk','blo','bhi','bac'].forEach(id=>$(id).addEventListener('input',bonusCalc));bonusCalc()}
+  save();
+}
+$('bc').addEventListener('change',e=>{const c=byId[e.target.value];const n={c:c.id};if(!c.r.dia)n.dia=0;if(c.r.mc==='no')n.mc='';if(c.r.d==='no')n.d=['','',''],n.dm=['','',''];if(!c.r.dm)n.dm=['','',''];n.x=B.x.filter(m=>c.r.x.split(' ').includes(m));setB(n)});
+$('bt').addEventListener('input',e=>{B.t=e.target.value.trim();build()});
+$('bp').addEventListener('input',e=>{B.p=e.target.value.trim();build()});
+$('bu').addEventListener('input',e=>{B.u=e.target.value.trim();build()});
+$('bdia').addEventListener('click',e=>{const b=e.target.closest('button');if(b){B.dia=+b.dataset.v;syncUI();build()}});
+$('bmc').addEventListener('click',e=>{const b=e.target.closest('button');if(b){B.mc=b.dataset.v;syncUI();build()}});
+$('bx').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;B.x=B.x.includes(v)?B.x.filter(m=>m!==v):[...B.x,v];syncUI();build()});
+$('bdat').addEventListener('change',e=>{const s=e.target.closest('[data-di]');if(s){B.d=[...B.d];B.d[+s.dataset.di]=s.value;if(!s.value){B.dm=[...B.dm];B.dm[+s.dataset.di]=''}syncUI();build()}});
+$('bdat').addEventListener('click',e=>{const b=e.target.closest('[data-dmi] button');if(b){const i=+b.parentNode.dataset.dmi;B.dm=[...B.dm];B.dm[i]=b.dataset.v;syncUI();build()}});
+
+// ---------- Modifiers table ----------
+const S=(inner,w)=>`<svg viewBox="0 0 ${w||48} 32" width="${w||48}" height="32" fill="none" stroke="#16181D" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${inner}</svg>`;
+const T_=(x,y,s,sz,b)=>`<text x="${x}" y="${y}" text-anchor="middle" font-family="${b?'Inter,sans-serif':'IBM Plex Mono,monospace'}" font-weight="${b?600:500}" font-size="${sz||13}" fill="#16181D" stroke="none">${s}</text>`;
+const CL=L=>S(`<circle cx="24" cy="16" r="11"/>`+T_(24,21,L,14,1));
+const MODS=[
+['Material condition'],
+[CL('M'),'Maximum material condition (MMC)','After a tolerance: the stated zone applies at MMC and grows by the bonus as the feature departs from it. After a datum letter it means MMB: the datum feature may shift. Only on features of size.'],
+[CL('L'),'Least material condition (LMC)','Zone applies at LMC (biggest hole, smallest pin) and grows toward MMC. Used to guarantee minimum wall or edge distance.'],
+[CL('S'),'Regardless of feature size (RFS)','The default since Y14.5-1994, so it isn\'t shown any more. Seen on old drawings. The zone stays the same at any size.'],
+['Other tolerance modifiers'],
+[CL('P'),'Projected tolerance zone','Followed by the height. Moves the position or orientation zone out of the hole to where the mating bolt or pin sits. Use on threaded and press-fit holes.'],
+[CL('F'),'Free state','The tolerance is checked with the part unrestrained. For flexible parts (thin rings, rubber, sheet) that are otherwise checked restrained per a note.'],
+[CL('T'),'Tangent plane','Only the plane touching the high points must be within the zone. Used on mounting faces where only contact matters.'],
+[CL('U'),'Unequal profile','Followed by the amount of the profile band on the side that adds material. Without it profile zones are split equally.'],
+[S(`<path d="M10 16L15 7H33L38 16L33 25H15Z"/>`+T_(24,20.5,'ST',11,1)),'Statistical tolerance','Tolerance based on SPC; a drawing note gives the required capability (e.g. Cpk ≥ 1.33).'],
+[S(`<rect x="9" y="7" width="30" height="18" rx="9"/>`+T_(24,20.5,'CF',11,1)),'Continuous feature','Treats interrupted surfaces (two lands with a groove between, a split bore) as one feature for size and geometry.'],
+[CL('E'),'Envelope requirement (ISO)','ISO 8015 only: puts Rule #1 back on one feature, since ISO doesn\'t apply it by default. Shown after the size dimension.'],
+[CL('I'),'Independency','ASME: removes Rule #1 from a feature of size, so size and form are checked separately. Shown after the size dimension.'],
+['On the leader or dimension'],
+[S(`<path d="M4 26H24L36 10"/><circle cx="24" cy="26" r="4" fill="#fff"/>`),'All around','Circle at the leader elbow: the profile applies all around the outline in that view.'],
+[S(`<path d="M4 26H24L36 10"/><circle cx="24" cy="26" r="4" fill="#fff"/><circle cx="24" cy="26" r="7"/>`),'All over','Double circle: the profile applies to every surface of the part.'],
+[S(`<path d="M8 16H40"/>`+AH(41,16,0).replace(/currentColor/,'#16181D')+AH(7,16,180).replace(/currentColor/,'#16181D')),'Between','Under the frame as "A ↔ B": the tolerance applies from point A to point B only.'],
+[S(`<rect x="10" y="6" width="28" height="20"/>`+T_(24,21,'25',13)),'Basic dimension','A boxed number: theoretically exact. Locates or orients tolerance zones; it has no tolerance of its own.'],
+[S(`<rect x="15" y="2" width="18" height="14"/>`+T_(24,13.5,'A',11,1)+`<path d="M24 16V22"/><path d="M18 30L24 22L30 30Z" fill="#16181D"/>`),'Datum feature symbol','Boxed letter with a triangle on the surface or size dimension: labels the feature that establishes datum A.'],
+[S(`<circle cx="24" cy="16" r="12"/><path d="M12 16H36"/>`+T_(24,13,'Ø6',8,1)+T_(24,26,'A1',8,1)),'Datum target','Circle split in half: target size on top, datum and number below. Points, lines or areas on rough surfaces (castings, forgings) instead of the whole face.'],
+[S(`<path d="M8 16H40"/>`+T_(24,12,'(25)',12)),'Reference dimension','In parentheses: for information only, not inspected.'],
+[S(T_(24,21,'4X',14)),'Number of places','"4X" before a dimension or frame: applies to that many identical features.'],
+['Size and hole symbols'],
+[S(`<g transform="translate(12,4)">${G.dia}</g>`),'Diameter','Before a size or tolerance. In a frame it makes the zone cylindrical.'],
+[S(T_(17,21,'S',13,1)+`<g transform="translate(19,4)">${G.dia}</g>`),'Spherical diameter','SØ: zone or size is a sphere (e.g. position of a ball center).'],
+[S(T_(24,21,'R  CR  SR',11,1),60),'Radius, controlled radius, spherical radius','CR adds that the arc must be a smooth curve with no flats or reversals, inside the radius limits.'],
+[S(`<path d="M14 8V24H34V8"/>`),'Counterbore / spotface','Followed by the Ø and depth: ⌴ Ø11 ↧ 6.'],
+[S(`<path d="M12 8L24 24L36 8"/>`),'Countersink','Followed by the Ø and included angle: ⌵ Ø12 × 90°.'],
+[S(`<path d="M24 5V26M17 26H31"/>`+AH(24,27,-90).replace(/currentColor/,'#16181D')),'Depth','Depth of a hole or counterbore.'],
+[S(`<rect x="16" y="8" width="16" height="16"/>`),'Square','Before a dimension of a square feature.'],
+[S(`<path d="M10 16H38"/><circle cx="10" cy="16" r="4"/>`+AH(39,16,0).replace(/currentColor/,'#16181D')),'Dimension origin','Measurement starts from the circled end.'],
+[S(`<path d="M17 8L33 16L17 24Z"/>`),'Translation','After a datum letter: the datum simulator may move to contact the feature (Y14.5-2009 and later).']
+];
+$('mt').innerHTML=MODS.map(m=>m.length===1?`<tr><td colspan="3" style="padding-top:16px"><span class="grp" style="margin:0">${m[0]}</span></td></tr>`:`<tr><td class="g">${m[0]}</td><td><b>${m[1]}</b></td><td>${m[2]}</td></tr>`).join('');
+
+// ---------- Anatomy ----------
+$('anat').innerHTML=frameSvg(cellsOf({c:'pos',t:'0.25',dia:1,mc:'M',x:[],d:['A','B','C'],dm:['','M','']}),{num:['1','2–4','5','5','5'],label:'Anatomy of a feature control frame: position, diameter 0.25 at MMC, datums A, B at MMB, C'});
+
+// ---------- Start ----------
+lib();syncUI();build();
+function fromHash(){const h=location.hash.slice(1);if(byId[h]){show(h);return true}return false}
+if(!fromHash())show('pos');
+window.addEventListener('hashchange',fromHash);
+</script>
+</body></html>

@@ -59,6 +59,7 @@ public/
   rods.html         /rods       Rod finder (base metal + process -> filler) and shop rod inventory (linked from /tools and /weld, noindex, browser-only)
   workmanship.html  /workmanship  Visual weld defects: drawings, causes, fixes, acceptance limits, checkers (linked from /tools and /weld, noindex, browser-only)
   fits.html         /fits       ISO 286 limits and fits calculator (linked from /tools, noindex, browser-only)
+  gdt.html          /gdt        GD&T symbols reference and feature control frame builder (linked from /tools, noindex, browser-only)
   swipes.html       /swipes     Meal swipes and dining-dollar pace calculator (linked from /tools, noindex, browser-only)
   rooms-data/rooms.json         Permanent room info for /rooms: 190 classrooms' building, seats, kind, seating, AV, photo, UCLA page
   404.html                      Shown for any URL that doesn't exist
@@ -215,6 +216,15 @@ Three small tools with **no server and no data files**: each page is a single HT
 - **Hole rules:** A-H holes use EI = -es; K, M, N up to IT8 and P-U up to IT7 add Δ = IT(n) - IT(n-1) (Δ = 0 at 3 mm and under); M6 at 250-315 mm is -9 (ISO exception); N at 3 mm and under is ES -4. js/JS: ±IT/2, rounded down to even for odd IT7-IT11.
 - Checked on 2026-12-20 against 29 printed table values (H7, g6, p6, s6, u6, K7, K8, M7, N7, N9, P7, S7, U7, c11, d9, n6, f7, H8, k6, js7, js9, F8, C11, G7, M6 at 300 mm, small sizes). Rerun a check like that after any edit to the tables.
 
+## GD&T symbols (/gdt)
+
+`/gdt` (`public/gdt.html`) is a static, browser-only GD&T reference (ASME Y14.5-2018), linked from `/tools` (label Shop, after Fits and tolerances). `noindex`. `/gdt#<id>` opens a symbol (`straight`, `flat`, `circ`, `cyl`, `pline`, `psurf`, `perp`, `ang`, `par`, `pos`, `conc`, `sym`, `crun`, `trun`). The builder's last frame is saved in localStorage `gdt.v1`.
+
+- **Characteristics:** the `C` array, one entry per symbol: name, type, text character `u`, `what`, `zone`, `ref` (how to call it out), `chk` (inspection), `note`, example frames `ex`, and rules `r` (`d` datums no/req/opt, `dia` Ø allowed, `mc` Ⓜ/Ⓛ no/fos/yes, `dm` Ⓜ/Ⓛ on datums, `x` other modifiers allowed). Concentricity and symmetry are flagged `old` (removed in 2018, still ISO).
+- **Builder:** `issues()` turns the rules into errors (✕) and tips; `reading()` writes the plain-English meaning; `bonusCalc()` does bonus tolerance and virtual condition at MMC/LMC. Frames are drawn as SVG by `frameSvg()`/`cellsOf()`; glyphs are paths in `G` (no GD&T font, since phones lack the characters).
+- **Modifiers table:** the `MODS` array (drawn icon, name, meaning).
+- The page has an About section; keep it accurate.
+
 ## Adding a new project
 
 To add a project, make a new branch in the Claude-Website-Data repo. Copy an existing page like `public/amradio.html` to `public/yourproject.html` and rewrite the text. Put its photos in a new `public/yourproject-media/` folder and point the `<img>` tags at `/yourproject-media/photo.jpg`. Then add a card for it to the projects grid in `public/index.html`, copying one of the existing `<a class="card-link">` blocks.
@@ -236,6 +246,7 @@ Details that help:
 
 ## Change log
 
+- 2026-12-20: Added `/gdt` (GD&T symbols, frame builder, modifiers) and its card on `/tools` after Fits and tolerances.
 - 2026-12-20: `/fits`: added the hideable "What the letters and numbers mean" chart and IT-grade table.
 - 2026-12-20: Homepage: added a "Check out the tools" card linking to `/tools` as the last card in the projects grid (it always stays last).
 - 2026-12-20: Added `/fits` (ISO 286 fits and tolerances calculator) and its card on `/tools` after Rod finder.
