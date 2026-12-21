@@ -112,7 +112,7 @@ Pages are served without `.html` (`public/gokart.html` is `/gokart`, and `/gokar
 
 `/tools` lists the site's non-project pages (UCLA dining, Open classrooms, Course tracker, Study sets, Equation sheets) as cards, each with a label, a title, a one- or two-sentence purpose and "Open →". Each tool page ends with an "About <tool>" section (`<section class="about">`, after `</main>`) with a Features paragraph and a Design decisions paragraph; keep it accurate when the tool changes. To add a future tool: build its page, give it that section, then copy one `<div class="tool">` block in `public/tools.html` and set its link (`<h2><a href>`), label, title and description. Descriptions show as one line ending in "…" and expand when tapped; tapping anywhere else on the card opens the tool. In the new page's nav, mark Tools as current.
 
-**Main grid and "More tools" (since 2026-12-21):** `/tools` shows only Jared's ten picks in the first grid, in this order: Weld workmanship, Rod finder, Fits and tolerances, GD&T symbols, UCLA dining, Open classrooms, Course tracker, Study sets, Metric prefixes, Meal swipes. The grid ends with a dashed "More tools" card (`<button id="moreBtn">`, its count is typed in the text, so update it) that shows or hides the second grid `<section id="moreTools">` holding every other card. Open state is saved in localStorage `tools.more`; `/tools#more` opens it. New tools go into `#moreTools` unless Jared asks for them on the main grid. `#moreTools[hidden]{display:none}` is needed because `.grid{display:grid}` would otherwise override `hidden`.
+**Main grid and "More tools" (since 2026-12-21):** `/tools` shows only Jared's picks in the first grid, in this order: Weld workmanship, Rod finder, Fits and tolerances, GD&T symbols, UCLA dining, Open classrooms, Course tracker, Study sets, Equation sheets, Metric prefixes, Meal swipes. The grid ends with a dashed "More tools" card (`<button id="moreBtn">`, its count is typed in the text, so update it) that shows or hides the second grid `<section id="moreTools">` holding every other card. Open state is saved in localStorage `tools.more`; `/tools#more` opens it. New tools go into `#moreTools` unless Jared asks for them on the main grid. `#moreTools[hidden]{display:none}` is needed because `.grid{display:grid}` would otherwise override `hidden`.
 
 ## Crunch weeks, Grade calculator and Meal swipes (/crunch, /grade, /swipes)
 
@@ -278,6 +278,7 @@ Details that help:
 
 ## Change log
 
+- 2026-12-21: `/tools`: Equation sheets moved up to the main grid, after Study sets.
 - 2026-12-21: `/tools` main grid cut to ten picks; all other cards moved under a "More tools" card that expands.
 - 2026-12-20: Added 6 more browser-only tools (/keys, /gauges, /belts, /taper, /fillet, /boltgroup) at the bottom of `/tools`.
 - 2026-12-20: Added 9 more browser-only tools (/deadlines, /interp, /matrix, /section, /fatigue, /columns, /vibration, /cpk, /drawing) at the bottom of `/tools`.
