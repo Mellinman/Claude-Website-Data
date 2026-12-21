@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-20",
+  "updated": "2026-12-21",
   "apUnits": 76,
   "credit": [
     {"id": "MATH 31A", "src": "AP"}
@@ -26,8 +26,8 @@
     {"t": "26F", "ip": true, "courses": [
       {"id": "MECH&AE 101", "u": 4, "g": "A"},
       {"id": "MECH&AE 82", "u": 4},
-      {"id": "MECH&AE 94", "u": 4},
-      {"id": "PHYSICS 4BL", "u": 2}
+      {"id": "MECH&AE 94", "u": 4, "g": "A"},
+      {"id": "PHYSICS 4BL", "u": 2, "g": "A+"}
     ]},
     {"t": "27W", "ip": true, "courses": [
       {"id": "CHEM 20L", "u": 3},
