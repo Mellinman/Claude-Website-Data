@@ -1,0 +1,159 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drawing reference · Jared Mellinger</title>
+<meta name="description" content="Engineering drawing quick reference: hole and thread callouts, drawing abbreviations, line types, first vs. third angle projection, paper sizes and standard scales.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<!--
+  Drawing reference: static, browser-only page. Nothing is sent anywhere. See CLAUDE.md, "Engineering and campus tools (Dec 20 batch)".
+-->
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#F7F7F4;color:#16181D;font-family:Inter,system-ui,-apple-system,sans-serif;font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%;overflow-x:clip}
+a{color:#B4410C}a:hover{color:#7C2D12}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #B4410C;outline-offset:2px}
+.hd{border-bottom:1px solid #E2E0DA;background:#F7F7F4;position:sticky;top:0;z-index:10}
+.hd div{max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.hd .nm{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px;color:#16181D;text-decoration:none}
+.hd nav{display:flex;gap:24px;font-size:15px;flex-shrink:0}
+@media (max-width:440px){.hd nav{gap:18px}}
+.hd nav a{color:#44464D;text-decoration:none;padding:10px 0}.hd nav a:hover{color:#16181D}
+.hd nav a.on{color:#16181D;font-weight:600}
+main{max-width:1080px;margin:0 auto;padding:24px 24px 96px}
+.eye{margin:0;font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+h1{margin:8px 0 0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;overflow-wrap:anywhere}
+h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+p{margin:0}
+.lede{margin-top:14px;max-width:640px;color:#33353B;font-size:18px}
+.mut{color:#5A5C63}.sm{font-size:14px}
+.panel{margin-top:22px;padding:20px;border-radius:12px;border:1px solid #E2E0DA;background:#fff}
+.panel>h2{margin-bottom:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-weight:500;font-size:15px;cursor:pointer}
+.btn:hover{border-color:#B4410C}
+.btn.pri{background:#B4410C;border-color:#B4410C;color:#fff}
+.btn.pri:hover{background:#7C2D12;border-color:#7C2D12}
+.in{width:100%;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid #CFCDC6;background:#fff;font-size:16px}
+.in:hover{border-color:#B4410C}
+.big{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(26px,4.5vw,36px);line-height:1.15;letter-spacing:-.01em;overflow-wrap:anywhere}
+.big em{font-style:normal;color:#B4410C}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-top:16px}
+.stat{padding:12px 14px;border-radius:10px;background:#F7F7F4;border:1px solid #EFEDE7}
+.stat b{display:block;font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:600}
+.stat span{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+table{width:100%;border-collapse:collapse;margin-top:6px;font-size:16px}
+th{text-align:left;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63;padding:8px 8px 8px 0;border-bottom:1px solid #E2E0DA}
+td{padding:9px 8px 9px 0;border-bottom:1px solid #EFEDE7}
+.chip{display:inline-block;padding:0 8px;border-radius:6px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.c-ok{background:#E6F0E3;color:#2F5E28}
+.c-go{background:#F8E4D9;color:#9A370A}
+.c-no{background:#EDEBE5;color:#5A5C63}
+details summary{cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+.about{max-width:1080px;margin:0 auto;padding:0 24px 64px}
+.about div{max-width:760px;padding-top:28px;border-top:1px solid #E2E0DA;display:grid;gap:12px}
+.about h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px}
+.about h3{margin:8px 0 0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+.about p{margin:0;color:#33353B;font-size:16px;line-height:1.65}
+footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#5A5C63}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.fl{display:grid;gap:4px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+.fl .in,.fl select{text-transform:none;letter-spacing:0;font-family:Inter,system-ui,sans-serif;color:#16181D}
+select.in{appearance:auto}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tw table{min-width:520px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:38px;padding:0 12px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-size:14px;font-weight:500;cursor:pointer}
+.seg button[aria-pressed=true]{background:#16181D;border-color:#16181D;color:#fff}
+.warn{color:#9A370A}
+.note{margin-top:12px;font-size:14px;color:#5A5C63}
+mono,.mono{font-family:'IBM Plex Mono',monospace}
+[hidden]{display:none!important}
+.g{text-transform:none;font-style:normal}
+
+.ab td{font-size:15px;vertical-align:top}
+.ab td:first-child{font-family:'IBM Plex Mono',monospace;font-weight:500;color:#B4410C;width:36%}
+.co{font-family:'IBM Plex Mono',monospace;font-size:17px;padding:12px 14px;background:#F7F7F4;border:1px solid #EFEDE7;border-radius:10px;margin-top:10px;overflow-wrap:anywhere}
+.co+p{margin-top:6px;font-size:15px;color:#44464D}
+.lt{display:grid;grid-template-columns:160px minmax(0,1fr);gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid #EFEDE7;font-size:15px}
+.lt svg{width:160px;height:20px}
+.pj{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px}
+.pj div{padding:12px;border:1px solid #EFEDE7;border-radius:10px;background:#FBFAF7}
+.pj svg{width:100%;max-width:200px;height:auto;display:block;margin:6px auto}
+@media (max-width:560px){.pj{grid-template-columns:1fr}.lt{grid-template-columns:110px minmax(0,1fr)}.lt svg{width:110px}}
+</style>
+</head>
+<body>
+<header class="hd"><div>
+<a href="/" class="nm">Jared Mellinger</a>
+<nav aria-label="Site"><a href="/">Projects</a><a href="/tools" class="on" aria-current="page">Tools</a><a href="/about">About</a></nav>
+</div></header>
+<main>
+<p class="eye"><a href="/tools" style="color:inherit;text-decoration:none">Shop</a></p>
+<h1>Drawing reference</h1>
+<p class="lede">How to read and write a print: what the hole and thread callouts mean, every common abbreviation, the line types, how to tell first-angle from third-angle projection, and the standard sheet sizes.</p>
+<section class="panel" aria-label="Search">
+<label class="fl">Search abbreviations and symbols<input class="in" id="q" placeholder="CBORE, TYP, ⌀, MMC…"></label>
+<div class="tw" style="margin-top:12px"><table class="ab" style="min-width:0"><tbody id="ab"></tbody></table></div>
+</section>
+<section class="panel" aria-label="Callouts">
+<h2>Reading callouts</h2>
+<div class="co">⌀.257 THRU<br>⌴ ⌀.438 ↧ .25</div>
+<p>A .257″ through hole, counterbored .438″ diameter by .25″ deep (fits a 1/4″ socket head cap screw).</p>
+<div class="co">⌀6.6 THRU<br>⌵ ⌀12.4 × 90°</div>
+<p>A 6.6 mm through hole, countersunk to 12.4 mm diameter at 90° (an M6 flat head screw).</p>
+<div class="co">1/4-20 UNC-2B ↧ .50<br>⌀.201 ↧ .62</div>
+<p>Tap a 1/4″, 20 threads per inch, coarse, class 2 internal (B = internal, A = external) thread .50″ deep, from a .201″ (#7) tap drill hole .62″ deep.</p>
+<div class="co">M8×1.25-6H ↧ 12</div>
+<p>Metric 8 mm thread, 1.25 mm pitch, tolerance class 6H (capital = internal, small 6g = external), 12 mm full-thread depth. Coarse pitch is often left off: M8 alone means M8×1.25.</p>
+<div class="co">4× ⌀.201 THRU EQ SP ON ⌀2.000 BC</div>
+<p>Four .201″ holes equally spaced on a 2.000″ bolt circle (use the bolt circle tool for the coordinates).</p>
+<div class="co">R.12 TYP 2 PLCS</div>
+<p>A .12″ radius, the same at the two places shown (TYP = typical: applies to every identical feature).</p>
+<div class="co">.500 +.000/−.002 &nbsp; or &nbsp; .498–.500</div>
+<p>Unilateral tolerance and limit dimension: both mean the size must be between .498 and .500. A bare dimension takes the title block tolerance (often .XX ±.01, .XXX ±.005).</p>
+</section>
+<section class="panel" aria-label="Line types">
+<h2>Line types</h2>
+<div id="lines" style="margin-top:8px"></div>
+</section>
+<section class="panel" aria-label="Projection">
+<h2>First angle or third angle?</h2>
+<div class="pj">
+<div><b>Third angle (US, ASME)</b><svg viewBox="0 0 200 90"><circle cx="40" cy="45" r="26" fill="none" stroke="#16181D" stroke-width="3"/><circle cx="40" cy="45" r="12" fill="none" stroke="#16181D" stroke-width="3"/><path d="M110 30L170 22V68L110 60Z" fill="none" stroke="#16181D" stroke-width="3"/><path d="M75 45H195" stroke="#16181D" stroke-width="1" stroke-dasharray="10 3 2 3"/></svg><p class="sm">The cone's small end is drawn next to the circles. Views are placed where you'd see them: the top view goes above the front view and the right side view to the right.</p></div>
+<div><b>First angle (ISO, Europe, Asia)</b><svg viewBox="0 0 200 90"><path d="M30 30L90 22V68L30 60Z" fill="none" stroke="#16181D" stroke-width="3"/><circle cx="160" cy="45" r="26" fill="none" stroke="#16181D" stroke-width="3"/><circle cx="160" cy="45" r="12" fill="none" stroke="#16181D" stroke-width="3"/><path d="M5 45H125" stroke="#16181D" stroke-width="1" stroke-dasharray="10 3 2 3"/></svg><p class="sm">The circles are drawn on the far side, next to the cone's big end. Views are flipped: the top view goes below the front view and the right side view on the left. Check the symbol in the title block before you machine anything.</p></div>
+</div>
+</section>
+<section class="panel" aria-label="Paper sizes">
+<h2>Sheet sizes and scales</h2>
+<div class="tw" style="margin-top:8px"><table style="min-width:0"><thead><tr><th>ANSI</th><th>Inches</th><th>ISO</th><th>mm</th></tr></thead><tbody>
+<tr><td>A</td><td>8.5 × 11</td><td>A4</td><td>210 × 297</td></tr><tr><td>B</td><td>11 × 17</td><td>A3</td><td>297 × 420</td></tr><tr><td>C</td><td>17 × 22</td><td>A2</td><td>420 × 594</td></tr><tr><td>D</td><td>22 × 34</td><td>A1</td><td>594 × 841</td></tr><tr><td>E</td><td>34 × 44</td><td>A0</td><td>841 × 1189</td></tr></tbody></table></div>
+<p class="note">Common scales: 1:1, 1:2, 1:4, 1:5, 1:10 to shrink; 2:1, 4:1, 5:1, 10:1 to enlarge details. Never scale a print with a ruler: if a dimension is missing, ask. A dimension marked with an underline or "NTS" is not to scale.</p>
+</section>
+</main>
+
+<section class="about" aria-label="About this tool"><div>
+<h2>About the drawing reference</h2>
+<h3>Features</h3>
+<p>A searchable list of about fifty drawing abbreviations and symbols (⌀, ⌴, ⌵, ↧, TYP, REF, BSC, EQ SP, UOS and more), worked examples of hole, counterbore, countersink, thread, bolt circle and tolerance callouts in inch and metric, the standard line types drawn out, first-angle versus third-angle projection with both symbols, and ANSI and ISO sheet sizes with standard scales.</p>
+<h3>Design decisions</h3>
+<p>A reference for reading prints on the shop floor, so every callout example is a real, complete one with a plain-English translation. The projection section exists because mixing up first and third angle is an expensive mistake. Nothing is saved; it's all static.</p>
+</div></section>
+<footer>© 2026 Jared Mellinger</footer>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=v=>{const t=String(v??'').trim().replace(/,/g,'');if(t===''||isNaN(+t))return null;return +t};
+const sig=(x,n=4)=>{if(x==null||!isFinite(x))return '—';if(x===0)return '0';const a=Math.abs(x);if(a>=1e6||a<1e-3)return x.toExponential(n-1).replace('e+','e');return (+x.toPrecision(n)).toLocaleString('en-US',{maximumFractionDigits:8})};
+const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const AB=[['⌀','Diameter'],['R','Radius'],['SR, S⌀','Spherical radius, spherical diameter'],['⌴ / CBORE','Counterbore (also spotface SF)'],['⌵ / CSK','Countersink'],['↧ / DP','Depth'],['THRU','Through the whole part'],['TYP','Typical: applies to all identical features'],['REF','Reference dimension, for information only, not inspected'],['( )','A dimension in parentheses is a reference dimension'],['☐ boxed number','Basic dimension: exact, its tolerance comes from a GD&T frame'],['EQ SP','Equally spaced'],['BC / B.C.','Bolt circle'],['PLCS / X','Places: 4X ⌀.25 means four identical holes'],['MAX / MIN','Upper or lower limit only'],['NTS','Not to scale'],['CL / ℄','Centerline'],['C\'BORE, C\'SINK','Older spellings of counterbore and countersink'],['CHAM / C','Chamfer, e.g. .03 × 45° or C0.5'],['FAO','Finish all over'],['√ / ✓ with number','Surface finish symbol (Ra in µin or µm)'],['UNC / UNF / UNEF','Unified coarse, fine, extra-fine threads'],['2A / 2B','Thread class: A external, B internal; 2 is the normal fit, 3 is tighter'],['6g / 6H','Metric thread tolerance: small letter external, capital internal'],['LH','Left-hand thread'],['MMC Ⓜ / LMC Ⓛ','Maximum / least material condition (GD&T modifiers)'],['RFS','Regardless of feature size (default in Y14.5-2009 and later)'],['DATUM A, B, C','Reference features the part is located from for inspection'],['FCF','Feature control frame (the GD&T box)'],['ID / OD','Inside / outside diameter'],['HRC / HRB','Rockwell hardness, C or B scale'],['HT / H/T','Heat treat'],['SS / S/S','Stainless steel'],['CRS / HRS','Cold rolled / hot rolled steel'],['K / KNURL','Knurl, often with pitch (e.g. 33 TPI diamond)'],['R/A or RAD','Radius'],['SYM','Symmetrical'],['TOL','Tolerance'],['BSC','Basic'],['ASSY','Assembly'],['DWG','Drawing'],['REV','Revision'],['ECO / ECN','Engineering change order / notice'],['BOM','Bill of materials'],['P/N','Part number'],['Q.A. / QC','Quality assurance / quality control'],['FAI','First article inspection'],['CMM','Coordinate measuring machine'],['UOS / UNLESS OTHERWISE SPECIFIED','The title block defaults apply to anything not dimensioned otherwise'],['BREAK EDGES','Remove sharp edges, usually .005–.015 max']];
+function ab(){const q=$('q').value.trim().toLowerCase();$('ab').innerHTML=AB.filter(a=>!q||(a[0]+' '+a[1]).toLowerCase().includes(q)).map(a=>`<tr><td>${esc(a[0])}</td><td>${esc(a[1])}</td></tr>`).join('')||'<tr><td colspan="2" class="mut">No match.</td></tr>'}
+$('q').addEventListener('input',ab);ab();
+const LN=[['','3','Visible (object) line: thick, continuous edges you can see'],['8 5','2','Hidden line: thin dashes for edges behind the surface'],['22 4 4 4','1.2','Center line: long and short dashes for axes, hole centers and bolt circles'],['','1','Dimension and extension lines: thin, with arrowheads'],['30 4 4 4 4 4','3','Cutting plane line: thick, shows where a section view is cut'],['16 4 4 4 4 4','1.2','Phantom line: alternate positions, adjacent parts, repeated detail'],['','1','Section lining (hatching): thin 45° lines on cut surfaces'],['zig','1','Break line: shortens a long part or shows a partial view']];
+$('lines').innerHTML=LN.map(l=>{let s;if(l[0]==='zig')s=`<path d="M0 10H60L66 3L74 17L80 10H160" fill="none" stroke="#16181D" stroke-width="${l[1]}"/>`;else if(l[2].startsWith('Section'))s=[0,1,2,3,4,5,6,7,8,9].map(i=>`<path d="M${i*16} 20L${i*16+16} 0" stroke="#16181D" stroke-width="1"/>`).join('');else s=`<path d="M0 10H160" stroke="#16181D" stroke-width="${l[1]}" ${l[0]?`stroke-dasharray="${l[0]}"`:''}/>`;return `<div class="lt"><svg viewBox="0 0 160 20" aria-hidden="true">${s}</svg><span>${esc(l[2])}</span></div>`}).join('');
+</script>
+</body></html>

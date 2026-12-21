@@ -1,0 +1,180 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vibration · Jared Mellinger</title>
+<meta name="description" content="Single degree of freedom vibration: natural frequency, damping ratio, damped frequency, forced response magnification and phase, and isolation transmissibility, with plots.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<!--
+  Vibration: static, browser-only page. Nothing is sent anywhere. See CLAUDE.md, "Engineering and campus tools (Dec 20 batch)".
+-->
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#F7F7F4;color:#16181D;font-family:Inter,system-ui,-apple-system,sans-serif;font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%;overflow-x:clip}
+a{color:#B4410C}a:hover{color:#7C2D12}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #B4410C;outline-offset:2px}
+.hd{border-bottom:1px solid #E2E0DA;background:#F7F7F4;position:sticky;top:0;z-index:10}
+.hd div{max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.hd .nm{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px;color:#16181D;text-decoration:none}
+.hd nav{display:flex;gap:24px;font-size:15px;flex-shrink:0}
+@media (max-width:440px){.hd nav{gap:18px}}
+.hd nav a{color:#44464D;text-decoration:none;padding:10px 0}.hd nav a:hover{color:#16181D}
+.hd nav a.on{color:#16181D;font-weight:600}
+main{max-width:1080px;margin:0 auto;padding:24px 24px 96px}
+.eye{margin:0;font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+h1{margin:8px 0 0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;overflow-wrap:anywhere}
+h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+p{margin:0}
+.lede{margin-top:14px;max-width:640px;color:#33353B;font-size:18px}
+.mut{color:#5A5C63}.sm{font-size:14px}
+.panel{margin-top:22px;padding:20px;border-radius:12px;border:1px solid #E2E0DA;background:#fff}
+.panel>h2{margin-bottom:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-weight:500;font-size:15px;cursor:pointer}
+.btn:hover{border-color:#B4410C}
+.btn.pri{background:#B4410C;border-color:#B4410C;color:#fff}
+.btn.pri:hover{background:#7C2D12;border-color:#7C2D12}
+.in{width:100%;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid #CFCDC6;background:#fff;font-size:16px}
+.in:hover{border-color:#B4410C}
+.big{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(26px,4.5vw,36px);line-height:1.15;letter-spacing:-.01em;overflow-wrap:anywhere}
+.big em{font-style:normal;color:#B4410C}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-top:16px}
+.stat{padding:12px 14px;border-radius:10px;background:#F7F7F4;border:1px solid #EFEDE7}
+.stat b{display:block;font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:600}
+.stat span{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+table{width:100%;border-collapse:collapse;margin-top:6px;font-size:16px}
+th{text-align:left;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63;padding:8px 8px 8px 0;border-bottom:1px solid #E2E0DA}
+td{padding:9px 8px 9px 0;border-bottom:1px solid #EFEDE7}
+.chip{display:inline-block;padding:0 8px;border-radius:6px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.c-ok{background:#E6F0E3;color:#2F5E28}
+.c-go{background:#F8E4D9;color:#9A370A}
+.c-no{background:#EDEBE5;color:#5A5C63}
+details summary{cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+.about{max-width:1080px;margin:0 auto;padding:0 24px 64px}
+.about div{max-width:760px;padding-top:28px;border-top:1px solid #E2E0DA;display:grid;gap:12px}
+.about h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px}
+.about h3{margin:8px 0 0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+.about p{margin:0;color:#33353B;font-size:16px;line-height:1.65}
+footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#5A5C63}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.fl{display:grid;gap:4px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+.fl .in,.fl select{text-transform:none;letter-spacing:0;font-family:Inter,system-ui,sans-serif;color:#16181D}
+select.in{appearance:auto}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tw table{min-width:520px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:38px;padding:0 12px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-size:14px;font-weight:500;cursor:pointer}
+.seg button[aria-pressed=true]{background:#16181D;border-color:#16181D;color:#fff}
+.warn{color:#9A370A}
+.note{margin-top:12px;font-size:14px;color:#5A5C63}
+mono,.mono{font-family:'IBM Plex Mono',monospace}
+[hidden]{display:none!important}
+.g{text-transform:none;font-style:normal}
+
+.pl{width:100%;height:auto;display:block;background:#FBFAF7;border:1px solid #EFEDE7;border-radius:10px;margin-top:10px}
+.t{font-family:'IBM Plex Mono',monospace;font-size:11px;fill:#5A5C63}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:700px){.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="hd"><div>
+<a href="/" class="nm">Jared Mellinger</a>
+<nav aria-label="Site"><a href="/">Projects</a><a href="/tools" class="on" aria-current="page">Tools</a><a href="/about">About</a></nav>
+</div></header>
+<main>
+<p class="eye"><a href="/tools" style="color:inherit;text-decoration:none">Engineering</a></p>
+<h1>Vibration</h1>
+<p class="lede">Mass, spring and damper in, everything about how it vibrates out: natural frequency, damping ratio, how much it shakes at a given driving frequency, and how well a mount isolates vibration.</p>
+<section class="panel" aria-label="System">
+<div class="btns" style="margin-bottom:12px"><div class="seg" id="us"><button type="button" data-u="si" aria-pressed="true">SI (kg, N/m)</button><button type="button" data-u="us" aria-pressed="false">US (lb, lbf/in)</button></div></div>
+<div class="grid2">
+<label class="fl" id="lm">Mass<input class="in" id="m" inputmode="decimal"></label>
+<label class="fl" id="lk">Stiffness k<input class="in" id="k" inputmode="decimal"></label>
+<label class="fl">Damping given as<select class="in" id="dg"><option value="z">Damping ratio ζ</option><option value="c">Damping coefficient c</option></select></label>
+<label class="fl" id="ld">ζ<input class="in" id="d" inputmode="decimal"></label>
+<label class="fl">Driving frequency (Hz or rpm)<input class="in" id="fd" inputmode="decimal"></label>
+<label class="fl">Driving units<select class="in" id="fu"><option value="hz">Hz</option><option value="rpm">rpm</option></select></label>
+<label class="fl" id="lF">Force amplitude F₀ (optional)<input class="in" id="F" inputmode="decimal"></label>
+</div>
+<p class="note">Typical damping ratios: bare steel structure 0.01–0.02, bolted frames 0.03–0.05, rubber mounts 0.05–0.15, vehicle suspension 0.2–0.4.</p>
+</section>
+<section class="panel" aria-label="Results" aria-live="polite">
+<div class="stats" id="out"></div>
+<div class="two">
+<figure style="margin:0"><figcaption class="eye" style="margin-top:14px">Magnification X/(F₀/k)</figcaption><svg class="pl" id="g1" viewBox="0 0 400 220"></svg></figure>
+<figure style="margin:0"><figcaption class="eye" style="margin-top:14px">Transmissibility</figcaption><svg class="pl" id="g2" viewBox="0 0 400 220"></svg></figure>
+</div>
+<p class="note" id="nt"></p>
+</section>
+<section class="panel" aria-label="Static deflection">
+<h2>From static deflection</h2>
+<p class="sm mut" style="margin-top:6px">How far does the mount sag under the machine's weight? That alone gives the natural frequency.</p>
+<div class="grid2" style="margin-top:10px"><label class="fl">Static deflection<input class="in" id="sd" inputmode="decimal"></label><label class="fl">Units<select class="in" id="sdu"><option value="mm">mm</option><option value="in">in</option></select></label></div>
+<div class="stats" id="sout"></div>
+</section>
+</main>
+
+<section class="about" aria-label="About this tool"><div>
+<h2>About the vibration calculator</h2>
+<h3>Features</h3>
+<p>A single degree of freedom mass, spring and damper in SI or US units with damping as a ratio or a coefficient. It gives natural and damped frequency (Hz, rpm, rad/s), damping ratio, Q, critical damping, and at a driving frequency the frequency ratio, magnification, phase lag, transmissibility, vibration amplitude and force passed to the base. Plots show magnification and transmissibility against frequency ratio with your point marked, and a static-deflection shortcut gives a mount's natural frequency from how far it sags.</p>
+<h3>Design decisions</h3>
+<p>Standard textbook SDOF formulas, with plots that also show reference curves at ζ = 0.05, 0.2 and 0.5 so you can see what more damping would do, and the √2 isolation line marked. US mode takes mass as pounds of weight because that's what people know. Inputs are saved in this browser.</p>
+</div></section>
+<footer>© 2026 Jared Mellinger</footer>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=v=>{const t=String(v??'').trim().replace(/,/g,'');if(t===''||isNaN(+t))return null;return +t};
+const sig=(x,n=4)=>{if(x==null||!isFinite(x))return '—';if(x===0)return '0';const a=Math.abs(x);if(a>=1e6||a<1e-3)return x.toExponential(n-1).replace('e+','e');return (+x.toPrecision(n)).toLocaleString('en-US',{maximumFractionDigits:8})};
+const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const st=load('vibration.v1')||{u:'si',m:'10',k:'40000',dg:'z',d:'0.05',fd:'15',fu:'hz',F:'100',sd:'5',sdu:'mm'};
+let U=st.u;const K=['m','k','dg','d','fd','fu','F','sd','sdu'];K.forEach(k=>$(k).value=st[k]);
+const mag=(r,z)=>1/Math.sqrt((1-r*r)**2+(2*z*r)**2),tr=(r,z)=>Math.sqrt(1+(2*z*r)**2)/Math.sqrt((1-r*r)**2+(2*z*r)**2);
+function plot(svg,f,z,r0,lab){
+  const W=400,H=220,p=34,rmax=3,ymax=Math.min(Math.max(4,f(1,z)*1.1),30),X=r=>p+(W-2*p)*r/rmax,Y=v=>H-p-(H-2*p)*Math.min(v,ymax)/ymax;
+  let g=`<path d="M${p} ${H-p}H${W-8}M${p} ${H-p}V8" stroke="#16181D" stroke-width="1.2"/><path d="M${p} ${Y(1)}H${W-8}" stroke="#CFCDC6" stroke-dasharray="3 3"/><text class="t" x="${p-4}" y="${Y(1)+4}" text-anchor="end">1</text>`;
+  [0.05,0.2,0.5].forEach(zz=>{let d='';for(let i=0;i<=150;i++){const r=rmax*i/150;d+=(i?'L':'M')+X(r)+' '+Y(f(r,zz))}g+=`<path d="${d}" fill="none" stroke="#CFCDC6" stroke-width="1"/>`});
+  let d='';for(let i=0;i<=200;i++){const r=rmax*i/200;d+=(i?'L':'M')+X(r)+' '+Y(f(r,z))}g+=`<path d="${d}" fill="none" stroke="#B4410C" stroke-width="2.5"/>`;
+  [1,2,3].forEach(r=>g+=`<text class="t" x="${X(r)}" y="${H-p+14}" text-anchor="middle">${r}</text>`);g+=`<text class="t" x="${W-10}" y="${H-p-6}" text-anchor="end">r = f / fn</text>`;
+  if(lab&&Math.SQRT2<rmax)g+=`<path d="M${X(Math.SQRT2)} ${H-p}V${p}" stroke="#2F5E28" stroke-dasharray="4 3"/><text class="t" x="${X(Math.SQRT2)+4}" y="${p+10}" fill="#2F5E28">√2</text>`;
+  if(r0!=null&&r0<=rmax)g+=`<circle cx="${X(r0)}" cy="${Y(f(r0,z))}" r="5" fill="#16181D"/>`;
+  svg.innerHTML=g;
+}
+function run(){
+  [...$('us').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.u===U));
+  st.u=U;K.forEach(k=>st[k]=$(k).value);save('vibration.v1',st);
+  const us=U==='us';$('lm').firstChild.textContent=us?'Mass (lb weight)':'Mass (kg)';$('lk').firstChild.textContent=us?'Stiffness k (lbf/in)':'Stiffness k (N/m)';
+  const dg=$('dg').value;$('ld').firstChild.textContent=dg==='z'?'ζ (damping ratio)':us?'c (lbf·s/in)':'c (N·s/m)';$('lF').firstChild.textContent=us?'Force amplitude F₀ (lbf, optional)':'Force amplitude F₀ (N, optional)';
+  let m=num($('m').value),k=num($('k').value),dv=num($('d').value),fd=num($('fd').value),F=num($('F').value);
+  if(!(m>0)||!(k>0)){$('out').innerHTML='';$('nt').textContent='Enter mass and stiffness.';return}
+  // to SI
+  const mk=us?m*0.45359237:m,kk=us?k*175.1268:k;
+  const wn=Math.sqrt(kk/mk),fn=wn/(2*Math.PI),cc=2*Math.sqrt(kk*mk);
+  const z=dg==='z'?(dv||0):((us?(dv||0)*175.1268:(dv||0))/cc);
+  const wd=z<1?wn*Math.sqrt(1-z*z):0;
+  const fdh=fd!=null?(($('fu').value==='rpm')?fd/60:fd):null,r=fdh!=null?fdh/fn:null;
+  let h=`<div class="stat"><b>${sig(fn,4)} Hz</b><span>Natural frequency fn</span></div><div class="stat"><b>${sig(fn*60,4)}</b><span>fn in rpm</span></div><div class="stat"><b>${sig(wn,4)}</b><span><i class="g">ω</i>n rad/s</span></div><div class="stat"><b>${sig(z,3)}</b><span>Damping ratio ζ</span></div><div class="stat"><b>${z<1?sig(wd/(2*Math.PI),4)+' Hz':'—'}</b><span>Damped frequency</span></div><div class="stat"><b>${z>0?sig(1/(2*z),3):'∞'}</b><span>Q (peak magnification)</span></div><div class="stat"><b>${us?sig(cc/175.1268,4)+' lbf·s/in':sig(cc,4)+' N·s/m'}</b><span>Critical damping</span></div>`;
+  if(r!=null){const M=mag(r,z),T=tr(r,z),ph=Math.atan2(2*z*r,1-r*r)*180/Math.PI;h+=`<div class="stat"><b>${sig(r,3)}</b><span>Frequency ratio r</span></div><div class="stat"><b>${sig(M,3)}</b><span>Magnification</span></div><div class="stat"><b>${sig(ph,3)}°</b><span>Phase lag</span></div><div class="stat"><b>${sig(T,3)}</b><span>Transmissibility${r>Math.SQRT2?' ('+sig((1-T)*100,3)+'% isolated)':''}</span></div>`;
+    if(F>0){const Fs=us?F*4.44822:F,X=Fs/kk*M;h+=`<div class="stat"><b>${us?sig(X/0.0254,3)+' in':sig(X*1000,3)+' mm'}</b><span>Vibration amplitude</span></div><div class="stat"><b>${us?sig(Fs*T/4.44822,3)+' lbf':sig(Fs*T,3)+' N'}</b><span>Force to the base</span></div>`}}
+  $('out').innerHTML=h;
+  let nt='fn = √(k/m)/2π. ';if(r!=null){if(Math.abs(r-1)<0.2)nt+='The driving frequency is close to resonance: expect large motion. Change the stiffness or mass to move fn away. ';else if(r<Math.SQRT2)nt+='Below √2 × fn a mount amplifies vibration instead of isolating it. ';else nt+='Above √2 × fn the mount isolates; softer mounts (lower fn) isolate better, and too much damping hurts isolation at high frequency. '}
+  nt+=us?'US mode treats mass as pounds of weight (converted to slugs for you).':'';
+  $('nt').textContent=nt;plot($('g1'),mag,z,r,false);plot($('g2'),tr,z,r,true);
+}
+function sdef(){
+  st.sd=$('sd').value;st.sdu=$('sdu').value;save('vibration.v1',st);
+  const d=num($('sd').value);if(!(d>0)){$('sout').innerHTML='';return}
+  const dm=$('sdu').value==='in'?d*0.0254:d/1000,fn=Math.sqrt(9.80665/dm)/(2*Math.PI);
+  $('sout').innerHTML=`<div class="stat"><b>${sig(fn,3)} Hz</b><span>Natural frequency</span></div><div class="stat"><b>${sig(fn*60,4)}</b><span>rpm</span></div><div class="stat"><b>${sig(fn*60*Math.SQRT2,4)}</b><span>Isolates above (rpm)</span></div>`;
+}
+$('us').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.u===U)return;U=b.dataset.u;run()};
+['m','k','dg','d','fd','fu','F'].forEach(k=>$(k).addEventListener('input',run));['sd','sdu'].forEach(k=>$(k).addEventListener('input',sdef));
+run();sdef();
+</script>
+</body></html>

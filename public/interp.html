@@ -1,0 +1,174 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interpolation · Jared Mellinger</title>
+<meta name="description" content="Linear and double interpolation for steam tables and other property tables, plus interpolating from a pasted table.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<!--
+  Interpolation: static, browser-only page. Nothing is sent anywhere. See CLAUDE.md, "Engineering and campus tools (Dec 20 batch)".
+-->
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#F7F7F4;color:#16181D;font-family:Inter,system-ui,-apple-system,sans-serif;font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%;overflow-x:clip}
+a{color:#B4410C}a:hover{color:#7C2D12}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #B4410C;outline-offset:2px}
+.hd{border-bottom:1px solid #E2E0DA;background:#F7F7F4;position:sticky;top:0;z-index:10}
+.hd div{max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.hd .nm{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px;color:#16181D;text-decoration:none}
+.hd nav{display:flex;gap:24px;font-size:15px;flex-shrink:0}
+@media (max-width:440px){.hd nav{gap:18px}}
+.hd nav a{color:#44464D;text-decoration:none;padding:10px 0}.hd nav a:hover{color:#16181D}
+.hd nav a.on{color:#16181D;font-weight:600}
+main{max-width:1080px;margin:0 auto;padding:24px 24px 96px}
+.eye{margin:0;font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+h1{margin:8px 0 0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;overflow-wrap:anywhere}
+h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+p{margin:0}
+.lede{margin-top:14px;max-width:640px;color:#33353B;font-size:18px}
+.mut{color:#5A5C63}.sm{font-size:14px}
+.panel{margin-top:22px;padding:20px;border-radius:12px;border:1px solid #E2E0DA;background:#fff}
+.panel>h2{margin-bottom:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-weight:500;font-size:15px;cursor:pointer}
+.btn:hover{border-color:#B4410C}
+.btn.pri{background:#B4410C;border-color:#B4410C;color:#fff}
+.btn.pri:hover{background:#7C2D12;border-color:#7C2D12}
+.in{width:100%;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid #CFCDC6;background:#fff;font-size:16px}
+.in:hover{border-color:#B4410C}
+.big{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(26px,4.5vw,36px);line-height:1.15;letter-spacing:-.01em;overflow-wrap:anywhere}
+.big em{font-style:normal;color:#B4410C}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-top:16px}
+.stat{padding:12px 14px;border-radius:10px;background:#F7F7F4;border:1px solid #EFEDE7}
+.stat b{display:block;font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:600}
+.stat span{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+table{width:100%;border-collapse:collapse;margin-top:6px;font-size:16px}
+th{text-align:left;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63;padding:8px 8px 8px 0;border-bottom:1px solid #E2E0DA}
+td{padding:9px 8px 9px 0;border-bottom:1px solid #EFEDE7}
+.chip{display:inline-block;padding:0 8px;border-radius:6px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.c-ok{background:#E6F0E3;color:#2F5E28}
+.c-go{background:#F8E4D9;color:#9A370A}
+.c-no{background:#EDEBE5;color:#5A5C63}
+details summary{cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+.about{max-width:1080px;margin:0 auto;padding:0 24px 64px}
+.about div{max-width:760px;padding-top:28px;border-top:1px solid #E2E0DA;display:grid;gap:12px}
+.about h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px}
+.about h3{margin:8px 0 0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+.about p{margin:0;color:#33353B;font-size:16px;line-height:1.65}
+footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#5A5C63}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.fl{display:grid;gap:4px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+.fl .in,.fl select{text-transform:none;letter-spacing:0;font-family:Inter,system-ui,sans-serif;color:#16181D}
+select.in{appearance:auto}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tw table{min-width:520px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:38px;padding:0 12px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-size:14px;font-weight:500;cursor:pointer}
+.seg button[aria-pressed=true]{background:#16181D;border-color:#16181D;color:#fff}
+.warn{color:#9A370A}
+.note{margin-top:12px;font-size:14px;color:#5A5C63}
+mono,.mono{font-family:'IBM Plex Mono',monospace}
+[hidden]{display:none!important}
+.g{text-transform:none;font-style:normal}
+
+.ip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.g3{display:grid;grid-template-columns:110px repeat(2,minmax(0,1fr));gap:8px;align-items:end}
+.g3 .h{font-family:'IBM Plex Mono',monospace;font-size:12px;color:#5A5C63;text-align:center;padding-bottom:10px}
+textarea.in{min-height:150px;padding:10px 12px;font-family:'IBM Plex Mono',monospace;font-size:14px;line-height:1.5;resize:vertical}
+.work{font-family:'IBM Plex Mono',monospace;font-size:14px;color:#33353B;margin-top:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<header class="hd"><div>
+<a href="/" class="nm">Jared Mellinger</a>
+<nav aria-label="Site"><a href="/">Projects</a><a href="/tools" class="on" aria-current="page">Tools</a><a href="/about">About</a></nav>
+</div></header>
+<main>
+<p class="eye"><a href="/tools" style="color:inherit;text-decoration:none">School</a></p>
+<h1>Interpolation</h1>
+<p class="lede">The thermo homework helper: single interpolation between two table rows, double interpolation across a grid (like superheated steam at an in-between pressure and temperature), or paste a whole table column and look up any value.</p>
+<section class="panel" aria-label="Single">
+<h2>Single interpolation</h2>
+<div class="ip" style="margin-top:10px">
+<label class="fl">x₁<input class="in s" id="x1" inputmode="decimal"></label><label class="fl">y₁<input class="in s" id="y1" inputmode="decimal"></label>
+<label class="fl">x₂<input class="in s" id="x2" inputmode="decimal"></label><label class="fl">y₂<input class="in s" id="y2" inputmode="decimal"></label>
+<label class="fl">x (known)<input class="in s" id="x" inputmode="decimal"></label><label class="fl">y (answer)<input class="in" id="y" readonly></label>
+</div>
+<p class="work" id="w1"></p>
+<p class="note">Leave x blank and type y instead to solve backward for x. Example: water at 115 °C between 110 °C (143.4 kPa) and 120 °C (198.7 kPa).</p>
+</section>
+<section class="panel" aria-label="Double">
+<h2>Double interpolation</h2>
+<p class="sm mut" style="margin-top:6px">Rows are one variable (say pressure), columns the other (temperature). Fill in the four table values.</p>
+<div class="g3" style="margin-top:12px">
+<span></span><label class="fl">Column a<input class="in d" id="ca" inputmode="decimal"></label><label class="fl">Column b<input class="in d" id="cb" inputmode="decimal"></label>
+<label class="fl">Row 1<input class="in d" id="r1" inputmode="decimal"></label><label class="fl">Value<input class="in d" id="v1a" inputmode="decimal"></label><label class="fl">Value<input class="in d" id="v1b" inputmode="decimal"></label>
+<label class="fl">Row 2<input class="in d" id="r2" inputmode="decimal"></label><label class="fl">Value<input class="in d" id="v2a" inputmode="decimal"></label><label class="fl">Value<input class="in d" id="v2b" inputmode="decimal"></label>
+</div>
+<div class="ip" style="margin-top:12px"><label class="fl">Row value wanted<input class="in d" id="rq" inputmode="decimal"></label><label class="fl">Column value wanted<input class="in d" id="cq" inputmode="decimal"></label></div>
+<div class="stats" id="dout"></div>
+<p class="work" id="w2"></p>
+</section>
+<section class="panel" aria-label="Table">
+<h2>From a pasted table</h2>
+<label class="fl" style="margin-top:10px">Two columns, x then y, one row per line (spaces, tabs or commas)<textarea class="in" id="tb" spellcheck="false"></textarea></label>
+<div class="ip" style="margin-top:10px"><label class="fl">Look up x<input class="in" id="tx" inputmode="decimal"></label><label class="fl">Method<select class="in" id="tm"><option value="lin">Linear between neighbors</option><option value="quad">Quadratic (3 nearest points)</option></select></label></div>
+<div class="stats" id="tout"></div>
+</section>
+</main>
+
+<section class="about" aria-label="About this tool"><div>
+<h2>About the interpolation tool</h2>
+<h3>Features</h3>
+<p>Single linear interpolation with the worked formula shown (and backward, solving x from y), double interpolation on a 2 × 2 grid with both steps written out the way a thermo solution shows them, and lookups from a pasted two-column table by linear or quadratic interpolation. It warns when you're extrapolating outside the table.</p>
+<h3>Design decisions</h3>
+<p>Built for steam-table homework, so it shows the arithmetic, not just the answer: professors usually want the interpolation line written out. The example values are saturated water pressures and superheated steam enthalpies so the defaults look like the real tables. Inputs are saved in this browser.</p>
+</div></section>
+<footer>© 2026 Jared Mellinger</footer>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=v=>{const t=String(v??'').trim().replace(/,/g,'');if(t===''||isNaN(+t))return null;return +t};
+const sig=(x,n=4)=>{if(x==null||!isFinite(x))return '—';if(x===0)return '0';const a=Math.abs(x);if(a>=1e6||a<1e-3)return x.toExponential(n-1).replace('e+','e');return (+x.toPrecision(n)).toLocaleString('en-US',{maximumFractionDigits:8})};
+const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const st=load('interp.v1')||{s:{x1:'110',y1:'143.38',x2:'120',y2:'198.67',x:'115'},d:{ca:'200',cb:'250',r1:'0.4',r2:'0.6',v1a:'2860.9',v1b:'2964.5',v2a:'2850.6',v2b:'2957.6',rq:'0.5',cq:'220'},tb:'100 101.42\n110 143.38\n120 198.67\n130 270.28\n140 361.53',tx:'125',tm:'lin'};
+const S=['x1','y1','x2','y2','x'],DD=['ca','cb','r1','r2','v1a','v1b','v2a','v2b','rq','cq'];
+S.forEach(k=>$(k).value=st.s[k]??'');DD.forEach(k=>$(k).value=st.d[k]??'');$('tb').value=st.tb;$('tx').value=st.tx;$('tm').value=st.tm;
+let back=false;
+const lerp=(x1,y1,x2,y2,x)=>y1+(x-x1)*(y2-y1)/(x2-x1);
+function one(){
+  S.forEach(k=>st.s[k]=$(k).value);save('interp.v1',st);
+  const [x1,y1,x2,y2,x]=S.map(k=>num($(k).value));
+  if([x1,y1,x2,y2].some(v=>v==null)||x1===x2){$('y').value='';$('w1').textContent='';return}
+  if(x!=null){const y=lerp(x1,y1,x2,y2,x);$('y').value=sig(y,7);$('w1').textContent=`y = ${y1} + (${x} − ${x1}) × (${y2} − ${y1}) / (${x2} − ${x1})\n  = ${sig(y,7)}${x<Math.min(x1,x2)||x>Math.max(x1,x2)?'   (outside the two rows: that is extrapolation)':''}`}
+}
+$('y').readOnly=false;
+$('y').addEventListener('input',()=>{const [x1,y1,x2,y2]=['x1','y1','x2','y2'].map(k=>num($(k).value)),y=num($('y').value);if([x1,y1,x2,y2,y].some(v=>v==null)||y1===y2)return;const x=lerp(y1,x1,y2,x2,y);$('x').value=+x.toPrecision(7);st.s.x=$('x').value;save('interp.v1',st);$('w1').textContent=`x = ${x1} + (${y} − ${y1}) × (${x2} − ${x1}) / (${y2} − ${y1})\n  = ${sig(x,7)}`});
+function two(){
+  DD.forEach(k=>st.d[k]=$(k).value);save('interp.v1',st);
+  const g={};DD.forEach(k=>g[k]=num($(k).value));
+  if(DD.some(k=>g[k]==null)||g.ca===g.cb||g.r1===g.r2){$('dout').innerHTML='<p class="note">Fill in every box.</p>';$('w2').textContent='';return}
+  const a1=lerp(g.ca,g.v1a,g.cb,g.v1b,g.cq),a2=lerp(g.ca,g.v2a,g.cb,g.v2b,g.cq),v=lerp(g.r1,a1,g.r2,a2,g.rq);
+  $('dout').innerHTML=`<div class="stat"><b>${sig(v,7)}</b><span>Answer</span></div><div class="stat"><b>${sig(a1,7)}</b><span>Row 1 at column ${g.cq}</span></div><div class="stat"><b>${sig(a2,7)}</b><span>Row 2 at column ${g.cq}</span></div>`;
+  $('w2').textContent=`Step 1, across each row to column ${g.cq}:\n  row ${g.r1}: ${g.v1a} + (${g.cq} − ${g.ca})/(${g.cb} − ${g.ca}) × (${g.v1b} − ${g.v1a}) = ${sig(a1,7)}\n  row ${g.r2}: ${g.v2a} + (${g.cq} − ${g.ca})/(${g.cb} − ${g.ca}) × (${g.v2b} − ${g.v2a}) = ${sig(a2,7)}\nStep 2, down to row ${g.rq}:\n  ${sig(a1,7)} + (${g.rq} − ${g.r1})/(${g.r2} − ${g.r1}) × (${sig(a2,7)} − ${sig(a1,7)}) = ${sig(v,7)}`;
+}
+function tbl(){
+  st.tb=$('tb').value;st.tx=$('tx').value;st.tm=$('tm').value;save('interp.v1',st);
+  const P=$('tb').value.split(/\n/).map(l=>l.trim().split(/[\s,;]+/).map(Number)).filter(r=>r.length>=2&&!isNaN(r[0])&&!isNaN(r[1])).map(r=>[r[0],r[1]]).sort((a,b)=>a[0]-b[0]);
+  const x=num($('tx').value);
+  if(P.length<2||x==null){$('tout').innerHTML='<p class="note">Paste at least two rows and enter x.</p>';return}
+  let i=P.findIndex(p=>p[0]>=x);if(i<=0)i=i===0?1:P.length-1;
+  let y;
+  if($('tm').value==='quad'&&P.length>=3){const [A,B,C]=P.slice().sort((p,q)=>Math.abs(p[0]-x)-Math.abs(q[0]-x)).slice(0,3).sort((p,q)=>p[0]-q[0]);y=A[1]*(x-B[0])*(x-C[0])/((A[0]-B[0])*(A[0]-C[0]))+B[1]*(x-A[0])*(x-C[0])/((B[0]-A[0])*(B[0]-C[0]))+C[1]*(x-A[0])*(x-B[0])/((C[0]-A[0])*(C[0]-B[0]))}
+  else y=lerp(P[i-1][0],P[i-1][1],P[i][0],P[i][1],x);
+  const out=x<P[0][0]||x>P[P.length-1][0];
+  $('tout').innerHTML=`<div class="stat"><b>${sig(y,7)}</b><span>y at x = ${x}</span></div><div class="stat"><b>${P.length}</b><span>Rows read</span></div><div class="stat"><b>${P[i-1][0]} – ${P[i][0]}</b><span>Between rows${out?' (extrapolated)':''}</span></div>`;
+}
+S.forEach(k=>$(k).addEventListener('input',one));DD.forEach(k=>$(k).addEventListener('input',two));['tb','tx','tm'].forEach(k=>$(k).addEventListener('input',tbl));
+one();two();tbl();
+</script>
+</body></html>

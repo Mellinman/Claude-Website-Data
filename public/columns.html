@@ -1,0 +1,183 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Columns and pressure vessels · Jared Mellinger</title>
+<meta name="description" content="Column buckling load by Euler or Johnson with end conditions and common sections, plus thin- and thick-walled pressure vessel stresses.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<!--
+  Columns and pressure vessels: static, browser-only page. Nothing is sent anywhere. See CLAUDE.md, "Engineering and campus tools (Dec 20 batch)".
+-->
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#F7F7F4;color:#16181D;font-family:Inter,system-ui,-apple-system,sans-serif;font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%;overflow-x:clip}
+a{color:#B4410C}a:hover{color:#7C2D12}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #B4410C;outline-offset:2px}
+.hd{border-bottom:1px solid #E2E0DA;background:#F7F7F4;position:sticky;top:0;z-index:10}
+.hd div{max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.hd .nm{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px;color:#16181D;text-decoration:none}
+.hd nav{display:flex;gap:24px;font-size:15px;flex-shrink:0}
+@media (max-width:440px){.hd nav{gap:18px}}
+.hd nav a{color:#44464D;text-decoration:none;padding:10px 0}.hd nav a:hover{color:#16181D}
+.hd nav a.on{color:#16181D;font-weight:600}
+main{max-width:1080px;margin:0 auto;padding:24px 24px 96px}
+.eye{margin:0;font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+h1{margin:8px 0 0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;overflow-wrap:anywhere}
+h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+p{margin:0}
+.lede{margin-top:14px;max-width:640px;color:#33353B;font-size:18px}
+.mut{color:#5A5C63}.sm{font-size:14px}
+.panel{margin-top:22px;padding:20px;border-radius:12px;border:1px solid #E2E0DA;background:#fff}
+.panel>h2{margin-bottom:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-weight:500;font-size:15px;cursor:pointer}
+.btn:hover{border-color:#B4410C}
+.btn.pri{background:#B4410C;border-color:#B4410C;color:#fff}
+.btn.pri:hover{background:#7C2D12;border-color:#7C2D12}
+.in{width:100%;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid #CFCDC6;background:#fff;font-size:16px}
+.in:hover{border-color:#B4410C}
+.big{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(26px,4.5vw,36px);line-height:1.15;letter-spacing:-.01em;overflow-wrap:anywhere}
+.big em{font-style:normal;color:#B4410C}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-top:16px}
+.stat{padding:12px 14px;border-radius:10px;background:#F7F7F4;border:1px solid #EFEDE7}
+.stat b{display:block;font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:600}
+.stat span{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+table{width:100%;border-collapse:collapse;margin-top:6px;font-size:16px}
+th{text-align:left;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63;padding:8px 8px 8px 0;border-bottom:1px solid #E2E0DA}
+td{padding:9px 8px 9px 0;border-bottom:1px solid #EFEDE7}
+.chip{display:inline-block;padding:0 8px;border-radius:6px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.c-ok{background:#E6F0E3;color:#2F5E28}
+.c-go{background:#F8E4D9;color:#9A370A}
+.c-no{background:#EDEBE5;color:#5A5C63}
+details summary{cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+.about{max-width:1080px;margin:0 auto;padding:0 24px 64px}
+.about div{max-width:760px;padding-top:28px;border-top:1px solid #E2E0DA;display:grid;gap:12px}
+.about h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px}
+.about h3{margin:8px 0 0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+.about p{margin:0;color:#33353B;font-size:16px;line-height:1.65}
+footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#5A5C63}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.fl{display:grid;gap:4px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+.fl .in,.fl select{text-transform:none;letter-spacing:0;font-family:Inter,system-ui,sans-serif;color:#16181D}
+select.in{appearance:auto}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tw table{min-width:520px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:38px;padding:0 12px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-size:14px;font-weight:500;cursor:pointer}
+.seg button[aria-pressed=true]{background:#16181D;border-color:#16181D;color:#fff}
+.warn{color:#9A370A}
+.note{margin-top:12px;font-size:14px;color:#5A5C63}
+mono,.mono{font-family:'IBM Plex Mono',monospace}
+[hidden]{display:none!important}
+.g{text-transform:none;font-style:normal}
+
+#cc{width:100%;max-width:520px;height:auto;display:block;margin:14px auto 0;background:#FBFAF7;border:1px solid #EFEDE7;border-radius:10px}
+.t{font-family:'IBM Plex Mono',monospace;font-size:11px;fill:#5A5C63}
+.ok{color:#2F5E28}.bad{color:#9A370A}
+</style>
+</head>
+<body>
+<header class="hd"><div>
+<a href="/" class="nm">Jared Mellinger</a>
+<nav aria-label="Site"><a href="/">Projects</a><a href="/tools" class="on" aria-current="page">Tools</a><a href="/about">About</a></nav>
+</div></header>
+<main>
+<p class="eye"><a href="/tools" style="color:inherit;text-decoration:none">Engineering</a></p>
+<h1>Columns and pressure vessels</h1>
+<p class="lede">Will this rod, tube or strut buckle? Pick the section, length, end conditions and material for the critical load and safety factor (Euler for long columns, Johnson for short ones). Below that, hoop and axial stresses in a pressure vessel or tube.</p>
+<section class="panel" aria-label="Column">
+<h2>Column buckling</h2>
+<div class="grid2" style="margin-top:10px">
+<label class="fl">Units<select class="in" id="un"><option value="us">in, lbf, psi</option><option value="si">mm, N, MPa</option></select></label>
+<label class="fl">Section<select class="in" id="sec"><option value="rod">Solid round</option><option value="tube">Round tube</option><option value="rect">Solid rectangle</option><option value="sq">Square tube</option></select></label>
+<label class="fl" id="l1">Outside Ø<input class="in" id="a" inputmode="decimal"></label>
+<label class="fl" id="l2">Wall<input class="in" id="b" inputmode="decimal"></label>
+<label class="fl">Length L<input class="in" id="L" inputmode="decimal"></label>
+<label class="fl">Ends<select class="in" id="K"><option value="1">Pinned–pinned (K = 1)</option><option value="0.5">Fixed–fixed (K = 0.5)</option><option value="0.7">Fixed–pinned (K = 0.7)</option><option value="2">Fixed–free, flagpole (K = 2)</option><option value="0.65">Fixed–fixed, design (K = 0.65)</option><option value="0.8">Fixed–pinned, design (K = 0.8)</option><option value="2.1">Fixed–free, design (K = 2.1)</option></select></label>
+<label class="fl">Material<select class="in" id="mat"></select></label>
+<label class="fl">Applied load P<input class="in" id="P" inputmode="decimal"></label>
+</div>
+<div class="stats" id="out"></div>
+<svg id="cc" viewBox="0 0 520 300" aria-label="Column curve"></svg>
+<p class="note" id="nt"></p>
+</section>
+<section class="panel" aria-label="Pressure vessel">
+<h2>Pressure vessel</h2>
+<div class="grid2" style="margin-top:10px">
+<label class="fl">Inside diameter<input class="in" id="vd" inputmode="decimal"></label>
+<label class="fl">Wall thickness<input class="in" id="vt" inputmode="decimal"></label>
+<label class="fl">Internal pressure (psi or MPa)<input class="in" id="vp" inputmode="decimal"></label>
+<label class="fl">Shape<select class="in" id="vs"><option value="cyl">Cylinder (closed ends)</option><option value="sph">Sphere</option></select></label>
+<label class="fl">Yield strength (psi or MPa)<input class="in" id="vy" inputmode="decimal"></label>
+</div>
+<div class="stats" id="vout"></div>
+<p class="note" id="vn"></p>
+</section>
+</main>
+
+<section class="about" aria-label="About this tool"><div>
+<h2>About columns and pressure vessels</h2>
+<h3>Features</h3>
+<p>Buckling of solid round, round tube, solid rectangle and square tube columns with theoretical or AISC design K factors for every end condition and eight materials. It decides between Euler and Johnson from the slenderness ratio and gives the critical load, safety factor, KL/r and the transition value, Euler and crush loads, I and r, and plots your column on the critical-stress curve. A pressure vessel section gives hoop, axial and radial stress, von Mises and safety factor for cylinders and spheres, switching to Lamé thick-wall equations when r/t is under 10.</p>
+<h3>Design decisions</h3>
+<p>Uses the Shigley/AISC approach: Euler above the transition slenderness π√(2E/Sy), the Johnson parabola below. Both the ideal and the more realistic design K values are offered because students get tested on the first and engineers use the second. The vessel section says outright that real vessels follow ASME code. Inputs are saved in this browser.</p>
+</div></section>
+<footer>© 2026 Jared Mellinger</footer>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=v=>{const t=String(v??'').trim().replace(/,/g,'');if(t===''||isNaN(+t))return null;return +t};
+const sig=(x,n=4)=>{if(x==null||!isFinite(x))return '—';if(x===0)return '0';const a=Math.abs(x);if(a>=1e6||a<1e-3)return x.toExponential(n-1).replace('e+','e');return (+x.toPrecision(n)).toLocaleString('en-US',{maximumFractionDigits:8})};
+const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+// E GPa, yield MPa
+const MAT=[['Steel A36',200,250],['4130 normalized',205,460],['1018 cold drawn',205,370],['Stainless 304',193,215],['Aluminum 6061-T6',68.9,276],['Aluminum 7075-T6',71.7,503],['Titanium Ti-6Al-4V',113.8,880],['Carbon fiber tube (approx., axial)',70,600]];
+const st=load('columns.v1')||{un:'us',sec:'tube',a:'1',b:'0.065',L:'24',K:'1',mat:1,P:'2000',vd:'6',vt:'0.25',vp:'500',vs:'cyl',vy:'36000'};
+$('mat').innerHTML=MAT.map((m,i)=>`<option value="${i}">${m[0]}</option>`).join('');
+const KS=['un','sec','a','b','L','K','mat','P','vd','vt','vp','vs','vy'];KS.forEach(k=>$(k).value=st[k]);
+function col(){
+  KS.forEach(k=>st[k]=$(k).value);save('columns.v1',st);
+  const si=$('un').value==='si',s=$('sec').value;
+  $('l1').firstChild.textContent=s==='rect'?'Width b':s==='sq'?'Outside width':'Outside Ø';
+  $('l2').hidden=s==='rod';$('l2').firstChild.textContent=s==='rect'?'Depth h':'Wall';
+  const a=num($('a').value),b=num($('b').value),L=num($('L').value),K=+$('K').value,P=num($('P').value),m=MAT[+$('mat').value];
+  const E=si?m[1]*1000:m[1]*145037.7,Sy=si?m[2]:m[2]*145.0377;
+  let A,I;
+  if(s==='rod'){A=Math.PI*a*a/4;I=Math.PI*a**4/64}
+  else if(s==='tube'){const di=a-2*b;A=Math.PI*(a*a-di*di)/4;I=Math.PI*(a**4-di**4)/64}
+  else if(s==='rect'){A=a*b;I=Math.min(a*b**3,b*a**3)/12}
+  else{const ai=a-2*b;A=a*a-ai*ai;I=(a**4-ai**4)/12}
+  if(!(a>0)||(s!=='rod'&&!(b>0))||!(L>0)||!(A>0)){$('out').innerHTML='';$('nt').textContent='Fill in the section and length.';$('cc').innerHTML='';return}
+  const r=Math.sqrt(I/A),SR=K*L/r,SRt=Math.PI*Math.sqrt(2*E/Sy);
+  const Pe=Math.PI**2*E*I/(K*L)**2;
+  const Pj=A*(Sy-(Sy*SR/(2*Math.PI))**2/E);
+  const long=SR>=SRt,Pcr=long?Pe:Pj;
+  const F=si?'N':'lbf',S=si?'MPa':'psi';
+  $('out').innerHTML=`<div class="stat"><b>${sig(Pcr,4)} ${F}</b><span>Critical load (${long?'Euler':'Johnson'})</span></div>${P>0?`<div class="stat"><b class="${Pcr/P>=2?'ok':'bad'}">${sig(Pcr/P,3)}</b><span>Safety factor</span></div>`:''}<div class="stat"><b>${sig(SR,4)}</b><span>Slenderness KL/r</span></div><div class="stat"><b>${sig(SRt,4)}</b><span>Transition KL/r</span></div><div class="stat"><b>${sig(Pe,4)}</b><span>Euler load ${F}</span></div><div class="stat"><b>${sig(A*Sy,4)}</b><span>Crush load A·Sy ${F}</span></div><div class="stat"><b>${sig(I,4)}</b><span>I min</span></div><div class="stat"><b>${sig(r,4)}</b><span>Radius of gyration r</span></div>${P>0?`<div class="stat"><b>${sig(P/A,4)}</b><span>Axial stress ${S}</span></div>`:''}`;
+  $('nt').textContent=`${long?'Long column: Euler buckling, Pcr = π²EI/(KL)².':'Intermediate column: the Johnson parabola governs because KL/r is below the transition π√(2E/Sy).'} The theoretical K values assume perfect end fixity; the "design" K values (AISC recommended) are safer because real fixed ends flex. Real columns have crookedness and off-center loads, so a safety factor of 2–3 is normal for buckling.${s==='rect'?' The rectangle buckles about its weak axis.':''}${(s==='tube'||s==='sq')&&a/b>40?' Very thin walls can crumple locally before the whole column buckles.':''}`;
+  // chart: critical stress vs slenderness
+  const W=520,H=300,p=44,mxS=Math.max(SR*1.5,SRt*1.6),X=v=>p+(W-2*p)*v/mxS,Y=v=>H-p-(H-2*p)*v/(Sy*1.1);
+  let jp='',ep='';for(let i=0;i<=60;i++){const x=SRt*i/60;jp+=(i?'L':'M')+X(x)+' '+Y(Sy-(Sy*x/(2*Math.PI))**2/E)}for(let i=0;i<=60;i++){const x=SRt+(mxS-SRt)*i/60;ep+=(i?'L':'M')+X(x)+' '+Y(Math.PI**2*E/(x*x))}
+  let ex='';for(let i=0;i<=30;i++){const x=SRt*0.55+(SRt*0.45)*i/30;ex+=(i?'L':'M')+X(x)+' '+Y(Math.min(Sy*1.1,Math.PI**2*E/(x*x)))}
+  $('cc').innerHTML=`<path d="M${p} ${H-p}H${W-p/2}M${p} ${H-p}V${p/2}" stroke="#16181D" stroke-width="1.5"/><path d="${ex}" fill="none" stroke="#2F5FB5" stroke-width="1" stroke-dasharray="4 4"/><path d="${jp}" fill="none" stroke="#16181D" stroke-width="2"/><path d="${ep}" fill="none" stroke="#B4410C" stroke-width="2.5"/><circle cx="${X(SR)}" cy="${Y(Pcr/A)}" r="6" fill="#16181D"/><text class="t" x="${X(SR)+8}" y="${Y(Pcr/A)-8}">your column</text><text class="t" x="${W-p}" y="${H-p+16}" text-anchor="end">KL/r</text><text class="t" x="${p+4}" y="${p/2+8}">Pcr/A</text><text class="t" x="${X(SRt)}" y="${H-p+16}" text-anchor="middle">transition</text><text class="t" x="${X(SRt*0.3)}" y="${Y(Sy)-6}">Johnson</text><text class="t" x="${X(SRt*1.25)}" y="${Y(Math.PI**2*E/(SRt*1.25)**2)-10}" fill="#B4410C">Euler</text>`;
+}
+function vessel(){
+  KS.forEach(k=>st[k]=$(k).value);save('columns.v1',st);
+  const d=num($('vd').value),t=num($('vt').value),p=num($('vp').value),sy=num($('vy').value),sph=$('vs').value==='sph';
+  if(!(d>0)||!(t>0)||p==null){$('vout').innerHTML='';$('vn').textContent='Enter diameter, wall and pressure.';return}
+  const r=d/2,ro=r+t,thin=r/t>=10;
+  const hoopThin=sph?p*r/(2*t):p*r/t,axThin=p*r/(2*t);
+  // Lamé at inner surface
+  const hoopThick=sph?p*(ro**3+2*r**3)/(2*(ro**3-r**3)):p*(ro*ro+r*r)/(ro*ro-r*r),axThick=sph?hoopThick:p*r*r/(ro*ro-r*r);
+  const h=thin?hoopThin:hoopThick,ax=thin?axThin:axThick,rad=-p;
+  const vm=Math.sqrt(((h-ax)**2+(ax-rad)**2+(rad-h)**2)/2);
+  $('vout').innerHTML=`<div class="stat"><b>${sig(h,4)}</b><span>Hoop stress${sph?' (both directions)':''}</span></div>${sph?'':`<div class="stat"><b>${sig(ax,4)}</b><span>Axial stress</span></div>`}<div class="stat"><b>${sig(rad,4)}</b><span>Radial (inner surface)</span></div><div class="stat"><b>${sig(vm,4)}</b><span>Von Mises</span></div>${sy>0?`<div class="stat"><b class="${sy/vm>=3?'ok':'bad'}">${sig(sy/vm,3)}</b><span>Safety factor (yield)</span></div><div class="stat"><b>${sig(p*sy/vm,4)}</b><span>Pressure to yield</span></div>`:''}<div class="stat"><b>${sig(r/t,3)}</b><span>r / t</span></div>`;
+  $('vn').textContent=`${thin?`Thin-walled (r/t ≥ 10): σhoop = pr/t${sph?'/2':''}, σaxial = pr/2t.`:'Thick-walled (r/t < 10): Lamé equations at the inner surface, where stress is highest.'} Pressure vessels are governed by code (ASME Section VIII), which uses higher safety factors (about 3.5–4 on ultimate) and weld joint efficiency. Don't use this to rate a real tank.`;
+}
+['un','sec','a','b','L','K','mat','P'].forEach(k=>$(k).addEventListener('input',col));['vd','vt','vp','vs','vy'].forEach(k=>$(k).addEventListener('input',vessel));
+col();vessel();
+</script>
+</body></html>

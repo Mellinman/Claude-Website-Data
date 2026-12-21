@@ -1,0 +1,170 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matrix solver · Jared Mellinger</title>
+<meta name="description" content="Solve systems of linear equations, and find determinants, inverses, transposes and eigenvalues of symmetric matrices up to 6 × 6.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<!--
+  Matrix solver: static, browser-only page. Nothing is sent anywhere. See CLAUDE.md, "Engineering and campus tools (Dec 20 batch)".
+-->
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#F7F7F4;color:#16181D;font-family:Inter,system-ui,-apple-system,sans-serif;font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%;overflow-x:clip}
+a{color:#B4410C}a:hover{color:#7C2D12}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #B4410C;outline-offset:2px}
+.hd{border-bottom:1px solid #E2E0DA;background:#F7F7F4;position:sticky;top:0;z-index:10}
+.hd div{max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.hd .nm{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px;color:#16181D;text-decoration:none}
+.hd nav{display:flex;gap:24px;font-size:15px;flex-shrink:0}
+@media (max-width:440px){.hd nav{gap:18px}}
+.hd nav a{color:#44464D;text-decoration:none;padding:10px 0}.hd nav a:hover{color:#16181D}
+.hd nav a.on{color:#16181D;font-weight:600}
+main{max-width:1080px;margin:0 auto;padding:24px 24px 96px}
+.eye{margin:0;font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+h1{margin:8px 0 0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;overflow-wrap:anywhere}
+h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+p{margin:0}
+.lede{margin-top:14px;max-width:640px;color:#33353B;font-size:18px}
+.mut{color:#5A5C63}.sm{font-size:14px}
+.panel{margin-top:22px;padding:20px;border-radius:12px;border:1px solid #E2E0DA;background:#fff}
+.panel>h2{margin-bottom:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-weight:500;font-size:15px;cursor:pointer}
+.btn:hover{border-color:#B4410C}
+.btn.pri{background:#B4410C;border-color:#B4410C;color:#fff}
+.btn.pri:hover{background:#7C2D12;border-color:#7C2D12}
+.in{width:100%;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid #CFCDC6;background:#fff;font-size:16px}
+.in:hover{border-color:#B4410C}
+.big{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(26px,4.5vw,36px);line-height:1.15;letter-spacing:-.01em;overflow-wrap:anywhere}
+.big em{font-style:normal;color:#B4410C}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-top:16px}
+.stat{padding:12px 14px;border-radius:10px;background:#F7F7F4;border:1px solid #EFEDE7}
+.stat b{display:block;font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:600}
+.stat span{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+table{width:100%;border-collapse:collapse;margin-top:6px;font-size:16px}
+th{text-align:left;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63;padding:8px 8px 8px 0;border-bottom:1px solid #E2E0DA}
+td{padding:9px 8px 9px 0;border-bottom:1px solid #EFEDE7}
+.chip{display:inline-block;padding:0 8px;border-radius:6px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.c-ok{background:#E6F0E3;color:#2F5E28}
+.c-go{background:#F8E4D9;color:#9A370A}
+.c-no{background:#EDEBE5;color:#5A5C63}
+details summary{cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+.about{max-width:1080px;margin:0 auto;padding:0 24px 64px}
+.about div{max-width:760px;padding-top:28px;border-top:1px solid #E2E0DA;display:grid;gap:12px}
+.about h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px}
+.about h3{margin:8px 0 0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+.about p{margin:0;color:#33353B;font-size:16px;line-height:1.65}
+footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#5A5C63}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.fl{display:grid;gap:4px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+.fl .in,.fl select{text-transform:none;letter-spacing:0;font-family:Inter,system-ui,sans-serif;color:#16181D}
+select.in{appearance:auto}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tw table{min-width:520px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:38px;padding:0 12px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-size:14px;font-weight:500;cursor:pointer}
+.seg button[aria-pressed=true]{background:#16181D;border-color:#16181D;color:#fff}
+.warn{color:#9A370A}
+.note{margin-top:12px;font-size:14px;color:#5A5C63}
+mono,.mono{font-family:'IBM Plex Mono',monospace}
+[hidden]{display:none!important}
+.g{text-transform:none;font-style:normal}
+
+.mg{display:grid;gap:6px;margin-top:12px;overflow-x:auto}
+.mg input{width:100%;min-width:56px;min-height:42px;padding:0 6px;border-radius:8px;border:1px solid #CFCDC6;background:#fff;font-family:'IBM Plex Mono',monospace;font-size:15px;text-align:center}
+.mg input.b{border-color:#B4410C}
+.mg .sep{font-family:'IBM Plex Mono',monospace;color:#5A5C63;text-align:center;align-self:center}
+.mt{font-family:'IBM Plex Mono',monospace;font-size:14px;border-collapse:collapse;margin-top:6px}
+.mt td{padding:4px 10px;text-align:right;border:0}
+.mt{border-left:2px solid #16181D;border-right:2px solid #16181D}
+.res h3{margin:16px 0 4px;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+</style>
+</head>
+<body>
+<header class="hd"><div>
+<a href="/" class="nm">Jared Mellinger</a>
+<nav aria-label="Site"><a href="/">Projects</a><a href="/tools" class="on" aria-current="page">Tools</a><a href="/about">About</a></nav>
+</div></header>
+<main>
+<p class="eye"><a href="/tools" style="color:inherit;text-decoration:none">School</a></p>
+<h1>Matrix solver</h1>
+<p class="lede">Type a matrix A (and a right-hand side b if you're solving A·x = b). It gives the solution, determinant, inverse and rank, and the eigenvalues and eigenvectors when A is symmetric, like a stress tensor or a stiffness matrix.</p>
+<section class="panel" aria-label="Matrix">
+<div class="btns" style="align-items:center;gap:12px"><label class="fl" style="min-width:120px">Size<select class="in" id="n"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></label><label class="fl" style="flex-direction:row;display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-family:Inter,sans-serif;font-size:15px;color:#33353B;margin-top:18px"><input type="checkbox" id="hb" checked> Solve A·x = b</label></div>
+<div class="mg" id="g"></div>
+<div class="btns" style="margin-top:12px"><button class="btn" id="ex1" type="button">Example: 3 equations</button><button class="btn" id="ex2" type="button">Example: stress tensor</button><button class="btn" id="id" type="button">Identity</button><button class="btn" id="clr" type="button">Clear</button></div>
+<p class="note">Blank boxes count as 0. Fractions like 1/3 work.</p>
+</section>
+<section class="panel res" aria-label="Results" aria-live="polite" id="out"></section>
+</main>
+
+<section class="about" aria-label="About this tool"><div>
+<h2>About the matrix solver</h2>
+<h3>Features</h3>
+<p>Matrices from 2 × 2 to 6 × 6 with an optional right-hand side: the solution of A·x = b, determinant, rank, trace, inverse and transpose, plus eigenvalues and unit eigenvectors whenever the matrix is symmetric. Fractions like 1/3 can be typed directly, and examples load a three-equation system and a 3D stress tensor.</p>
+<h3>Design decisions</h3>
+<p>Gauss–Jordan elimination with partial pivoting for the solve, determinant and inverse, and the Jacobi rotation method for symmetric eigenproblems, which is stable and always gives real answers. General nonsymmetric eigenvalues are left out on purpose because they can be complex. Entries are saved in this browser.</p>
+</div></section>
+<footer>© 2026 Jared Mellinger</footer>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=v=>{const t=String(v??'').trim().replace(/,/g,'');if(t===''||isNaN(+t))return null;return +t};
+const sig=(x,n=4)=>{if(x==null||!isFinite(x))return '—';if(x===0)return '0';const a=Math.abs(x);if(a>=1e6||a<1e-3)return x.toExponential(n-1).replace('e+','e');return (+x.toPrecision(n)).toLocaleString('en-US',{maximumFractionDigits:8})};
+const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const st=load('matrix.v1')||{n:3,hb:true,A:[['2','1','-1'],['-3','-1','2'],['-2','1','2']],b:['8','-11','-3']};
+let N=st.n;$('n').value=N;$('hb').checked=st.hb;
+const pv=s=>{s=String(s??'').trim();if(!s)return 0;const m=/^(-?[\d.]+)\s*\/\s*(-?[\d.]+)$/.exec(s);if(m)return +m[1]/+m[2];const v=+s;return isNaN(v)?NaN:v};
+function grid(){
+  const hb=$('hb').checked;$('g').style.gridTemplateColumns=`repeat(${N},minmax(56px,1fr))${hb?' 24px minmax(56px,1fr)':''}`;
+  let h='';for(let i=0;i<N;i++){for(let j=0;j<N;j++)h+=`<input data-i="${i}" data-j="${j}" inputmode="decimal" value="${esc((st.A[i]||[])[j]??'')}" aria-label="A ${i+1},${j+1}">`;if(hb)h+=`<span class="sep">|</span><input class="b" data-b="${i}" inputmode="decimal" value="${esc(st.b[i]??'')}" aria-label="b ${i+1}">`}
+  $('g').innerHTML=h;run();
+}
+$('g').addEventListener('input',e=>{const t=e.target;if(t.dataset.b!=null){st.b[+t.dataset.b]=t.value}else{const i=+t.dataset.i,j=+t.dataset.j;(st.A[i]=st.A[i]||[])[j]=t.value}run()});
+$('n').oninput=()=>{N=+$('n').value;grid()};$('hb').onchange=()=>{st.hb=$('hb').checked;grid()};
+$('ex1').onclick=()=>{N=3;$('n').value=3;st.A=[['2','1','-1'],['-3','-1','2'],['-2','1','2']];st.b=['8','-11','-3'];$('hb').checked=true;st.hb=true;grid()};
+$('ex2').onclick=()=>{N=3;$('n').value=3;st.A=[['80','30','0'],['30','-20','10'],['0','10','40']];st.b=[];$('hb').checked=false;st.hb=false;grid()};
+$('id').onclick=()=>{st.A=[...Array(N)].map((_,i)=>[...Array(N)].map((_,j)=>i===j?'1':'0'));grid()};
+$('clr').onclick=()=>{st.A=[];st.b=[];grid()};
+const fmt=v=>{if(!isFinite(v))return '—';const r=Math.abs(v)<1e-10?0:v;return sig(r,6)};
+const mtab=M=>`<table class="mt">${M.map(r=>`<tr>${(Array.isArray(r)?r:[r]).map(v=>`<td>${fmt(v)}</td>`).join('')}</tr>`).join('')}</table>`;
+function lu(A){ // Gaussian elimination with partial pivoting: returns {det, inv, rank}
+  const n=A.length,M=A.map((r,i)=>[...r,...A.map((_,j)=>i===j?1:0)]);let det=1,rank=0;
+  for(let c=0,r=0;c<n;c++){let p=r,mx=0;for(let i=r;i<n;i++)if(Math.abs(M[i][c])>mx){mx=Math.abs(M[i][c]);p=i}
+    if(mx<1e-12){det=0;continue}
+    if(p!==r){[M[p],M[r]]=[M[r],M[p]];det=-det}
+    const v=M[r][c];det*=v;for(let j=0;j<2*n;j++)M[r][j]/=v;
+    for(let i=0;i<n;i++)if(i!==r){const f=M[i][c];if(f)for(let j=0;j<2*n;j++)M[i][j]-=f*M[r][j]}
+    r++;rank=r}
+  return {det:rank<n?0:det,rank,inv:rank<n?null:M.map(r=>r.slice(n))};
+}
+function jacobi(S){const n=S.length,A=S.map(r=>r.slice()),V=A.map((_,i)=>A.map((_,j)=>i===j?1:0));
+  for(let sw=0;sw<100;sw++){let off=0;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)off+=A[i][j]**2;if(off<1e-22)break;
+    for(let p=0;p<n;p++)for(let q=p+1;q<n;q++){if(Math.abs(A[p][q])<1e-300)continue;const th=(A[q][q]-A[p][p])/(2*A[p][q]),t=Math.sign(th||1)/(Math.abs(th)+Math.sqrt(th*th+1)),c=1/Math.sqrt(t*t+1),s=t*c;
+      for(let k=0;k<n;k++){const akp=A[k][p],akq=A[k][q];A[k][p]=c*akp-s*akq;A[k][q]=s*akp+c*akq}
+      for(let k=0;k<n;k++){const apk=A[p][k],aqk=A[q][k];A[p][k]=c*apk-s*aqk;A[q][k]=s*apk+c*aqk}
+      for(let k=0;k<n;k++){const vkp=V[k][p],vkq=V[k][q];V[k][p]=c*vkp-s*vkq;V[k][q]=s*vkp+c*vkq}}}
+  const ev=A.map((r,i)=>[r[i],V.map(row=>row[i])]).sort((a,b)=>b[0]-a[0]);return ev}
+function run(){
+  st.n=N;save('matrix.v1',st);
+  const A=[...Array(N)].map((_,i)=>[...Array(N)].map((_,j)=>pv((st.A[i]||[])[j])));
+  if(A.flat().some(isNaN)){$('out').innerHTML='<p class="warn">One of the entries isn\'t a number.</p>';return}
+  const {det,inv,rank}=lu(A);let h=`<h2>Results</h2><div class="stats"><div class="stat"><b>${fmt(det)}</b><span>Determinant</span></div><div class="stat"><b>${rank} of ${N}</b><span>Rank</span></div><div class="stat"><b>${fmt(A.reduce((t,r,i)=>t+r[i],0))}</b><span>Trace</span></div></div>`;
+  if($('hb').checked){const b=[...Array(N)].map((_,i)=>pv(st.b[i]));
+    if(inv){const x=inv.map(r=>r.reduce((t,v,j)=>t+v*b[j],0));h+=`<h3>Solution x = A⁻¹·b</h3><div class="stats">${x.map((v,i)=>`<div class="stat"><b>${fmt(v)}</b><span>x${String(i+1).replace(/\d/g,d=>'₀₁₂₃₄₅₆₇₈₉'[d])}</span></div>`).join('')}</div>`}
+    else h+='<h3>Solution</h3><p class="warn">A is singular (determinant 0): the equations have either no solution or infinitely many.</p>'}
+  if(inv)h+=`<h3>Inverse A⁻¹</h3>${mtab(inv)}`;else h+='<h3>Inverse</h3><p class="mut">No inverse: the matrix is singular.</p>';
+  h+=`<h3>Transpose Aᵀ</h3>${mtab(A[0].map((_,j)=>A.map(r=>r[j])))}`;
+  const sym=A.every((r,i)=>r.every((v,j)=>Math.abs(v-A[j][i])<1e-9*(1+Math.abs(v))));
+  if(sym){const ev=jacobi(A);h+=`<h3>Eigenvalues (symmetric matrix)</h3><div class="stats">${ev.map((e,i)=>`<div class="stat"><b>${fmt(e[0])}</b><span><i class="g">λ</i>${'₁₂₃₄₅₆'[i]}</span></div>`).join('')}</div><h3>Eigenvectors (columns, unit length)</h3>${mtab(ev[0][1].map((_,k)=>ev.map(e=>e[1][k])))}<p class="note">For a stress tensor these are the principal stresses and their directions.</p>`}
+  else h+='<p class="note">Eigenvalues are shown for symmetric matrices only (where they\'re always real).</p>';
+  $('out').innerHTML=h;
+}
+grid();
+</script>
+</body></html>

@@ -1,0 +1,174 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Centroid and moment of inertia · Jared Mellinger</title>
+<meta name="description" content="Composite area calculator: build a cross section from rectangles, circles and triangles (or holes) and get the centroid, moments of inertia, product of inertia, principal axes and section moduli, with a drawing.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<!--
+  Centroid and moment of inertia: static, browser-only page. Nothing is sent anywhere. See CLAUDE.md, "Engineering and campus tools (Dec 20 batch)".
+-->
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#F7F7F4;color:#16181D;font-family:Inter,system-ui,-apple-system,sans-serif;font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%;overflow-x:clip}
+a{color:#B4410C}a:hover{color:#7C2D12}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #B4410C;outline-offset:2px}
+.hd{border-bottom:1px solid #E2E0DA;background:#F7F7F4;position:sticky;top:0;z-index:10}
+.hd div{max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.hd .nm{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px;color:#16181D;text-decoration:none}
+.hd nav{display:flex;gap:24px;font-size:15px;flex-shrink:0}
+@media (max-width:440px){.hd nav{gap:18px}}
+.hd nav a{color:#44464D;text-decoration:none;padding:10px 0}.hd nav a:hover{color:#16181D}
+.hd nav a.on{color:#16181D;font-weight:600}
+main{max-width:1080px;margin:0 auto;padding:24px 24px 96px}
+.eye{margin:0;font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+h1{margin:8px 0 0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;overflow-wrap:anywhere}
+h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+p{margin:0}
+.lede{margin-top:14px;max-width:640px;color:#33353B;font-size:18px}
+.mut{color:#5A5C63}.sm{font-size:14px}
+.panel{margin-top:22px;padding:20px;border-radius:12px;border:1px solid #E2E0DA;background:#fff}
+.panel>h2{margin-bottom:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-weight:500;font-size:15px;cursor:pointer}
+.btn:hover{border-color:#B4410C}
+.btn.pri{background:#B4410C;border-color:#B4410C;color:#fff}
+.btn.pri:hover{background:#7C2D12;border-color:#7C2D12}
+.in{width:100%;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid #CFCDC6;background:#fff;font-size:16px}
+.in:hover{border-color:#B4410C}
+.big{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(26px,4.5vw,36px);line-height:1.15;letter-spacing:-.01em;overflow-wrap:anywhere}
+.big em{font-style:normal;color:#B4410C}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-top:16px}
+.stat{padding:12px 14px;border-radius:10px;background:#F7F7F4;border:1px solid #EFEDE7}
+.stat b{display:block;font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:600}
+.stat span{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+table{width:100%;border-collapse:collapse;margin-top:6px;font-size:16px}
+th{text-align:left;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63;padding:8px 8px 8px 0;border-bottom:1px solid #E2E0DA}
+td{padding:9px 8px 9px 0;border-bottom:1px solid #EFEDE7}
+.chip{display:inline-block;padding:0 8px;border-radius:6px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.c-ok{background:#E6F0E3;color:#2F5E28}
+.c-go{background:#F8E4D9;color:#9A370A}
+.c-no{background:#EDEBE5;color:#5A5C63}
+details summary{cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+.about{max-width:1080px;margin:0 auto;padding:0 24px 64px}
+.about div{max-width:760px;padding-top:28px;border-top:1px solid #E2E0DA;display:grid;gap:12px}
+.about h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px}
+.about h3{margin:8px 0 0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+.about p{margin:0;color:#33353B;font-size:16px;line-height:1.65}
+footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#5A5C63}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.fl{display:grid;gap:4px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+.fl .in,.fl select{text-transform:none;letter-spacing:0;font-family:Inter,system-ui,sans-serif;color:#16181D}
+select.in{appearance:auto}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tw table{min-width:520px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:38px;padding:0 12px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-size:14px;font-weight:500;cursor:pointer}
+.seg button[aria-pressed=true]{background:#16181D;border-color:#16181D;color:#fff}
+.warn{color:#9A370A}
+.note{margin-top:12px;font-size:14px;color:#5A5C63}
+mono,.mono{font-family:'IBM Plex Mono',monospace}
+[hidden]{display:none!important}
+.g{text-transform:none;font-style:normal}
+
+.sh{display:grid;grid-template-columns:110px 96px repeat(4,minmax(0,1fr)) 40px;gap:6px;align-items:end;margin-top:8px}
+@media (max-width:700px){.sh{grid-template-columns:repeat(2,minmax(0,1fr));padding-bottom:10px;border-bottom:1px solid #EFEDE7}.sh>span{display:none}.sh .x{grid-column:1/-1;justify-self:end;margin-top:-4px}}
+.x{width:40px;height:44px;border:0;border-radius:8px;background:none;color:#5A5C63;font-size:22px;cursor:pointer}
+#pic{width:100%;max-width:440px;height:auto;display:block;margin:14px auto 0;background:#FBFAF7;border:1px solid #EFEDE7;border-radius:10px}
+#pt td{font-family:'IBM Plex Mono',monospace;font-size:14px}
+.t{font-family:'IBM Plex Mono',monospace;font-size:11px;fill:#5A5C63}
+</style>
+</head>
+<body>
+<header class="hd"><div>
+<a href="/" class="nm">Jared Mellinger</a>
+<nav aria-label="Site"><a href="/">Projects</a><a href="/tools" class="on" aria-current="page">Tools</a><a href="/about">About</a></nav>
+</div></header>
+<main>
+<p class="eye"><a href="/tools" style="color:inherit;text-decoration:none">Engineering</a></p>
+<h1>Centroid and moment of inertia</h1>
+<p class="lede">Build any cross section out of rectangles, circles and right triangles, and subtract holes. It finds the centroid and the moments of inertia about it with the parallel axis theorem, the way statics and strength homework wants, and shows the table of parts.</p>
+<section class="panel" aria-label="Shapes">
+<h2>Parts</h2>
+<div id="rows"></div>
+<div class="btns" style="margin-top:12px">
+<button class="btn pri" data-add="rect" type="button">+ Rectangle</button><button class="btn" data-add="circ" type="button">+ Circle</button><button class="btn" data-add="tri" type="button">+ Triangle</button>
+</div>
+<div class="btns" style="margin-top:8px"><span class="sm mut" style="align-self:center">Examples:</span><button class="btn" data-ex="T" type="button">T-beam</button><button class="btn" data-ex="I" type="button">I-beam</button><button class="btn" data-ex="C" type="button">Channel</button><button class="btn" data-ex="L" type="button">Angle</button><button class="btn" data-ex="tube" type="button">Tube</button></div>
+<p class="note">Rectangles and triangles are placed by their lower-left corner (x, y); triangles have the right angle there, base b along x and height h along y. Circles are placed by their center. Use any consistent units. Mark a part as a hole to subtract it.</p>
+</section>
+<section class="panel" aria-label="Result" aria-live="polite">
+<svg id="pic" viewBox="0 0 440 320" aria-label="Cross section drawing"></svg>
+<div class="stats" id="out"></div>
+<details style="margin-top:14px"><summary style="font-size:16px">Table of parts (show your work)</summary>
+<div class="tw"><table id="pt" style="min-width:620px"><thead><tr><th>Part</th><th>A</th><th>x̄ᵢ</th><th>ȳᵢ</th><th>A·x̄ᵢ</th><th>A·ȳᵢ</th><th>Īx</th><th>A·dy²</th><th>Īy</th><th>A·dx²</th></tr></thead><tbody></tbody></table></div>
+</details>
+</section>
+</main>
+
+<section class="about" aria-label="About this tool"><div>
+<h2>About the centroid and moment of inertia calculator</h2>
+<h3>Features</h3>
+<p>Build a cross section from any number of rectangles, circles and right triangles, each solid or a hole, or start from a T-beam, I-beam, channel, angle or tube. It gives the area, the centroid, Ix, Iy and Ixy about the centroid, minimum section moduli, radii of gyration, polar moment, principal moments and axis angle for unsymmetric shapes, and the moments about the x and y axes. A drawing marks the centroid, and a table of parts shows A, x̄, ȳ, A·x̄, A·ȳ and each parallel-axis term so you can check homework line by line.</p>
+<h3>Design decisions</h3>
+<p>The method is the standard composite-area table from statics: sum A·x̄ for the centroid, then Ī + A·d² for each part. Holes are negative area. Triangles have their right angle at the placement point so the Ixy sign is unambiguous. Parts are saved in this browser.</p>
+</div></section>
+<footer>© 2026 Jared Mellinger</footer>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=v=>{const t=String(v??'').trim().replace(/,/g,'');if(t===''||isNaN(+t))return null;return +t};
+const sig=(x,n=4)=>{if(x==null||!isFinite(x))return '—';if(x===0)return '0';const a=Math.abs(x);if(a>=1e6||a<1e-3)return x.toExponential(n-1).replace('e+','e');return (+x.toPrecision(n)).toLocaleString('en-US',{maximumFractionDigits:8})};
+const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+// part: [type, hole?, a, b, x, y]  rect: a=w b=h; circ: a=d (x,y center); tri: a=b(base) b=h
+const EX={T:[['rect',0,'4','1','0','5'],['rect',0,'1','5','1.5','0']],I:[['rect',0,'4','0.5','0','5.5'],['rect',0,'0.375','5','1.8125','0.5'],['rect',0,'4','0.5','0','0']],C:[['rect',0,'3','0.4','0','0'],['rect',0,'0.4','5.2','0','0.4'],['rect',0,'3','0.4','0','5.6']],L:[['rect',0,'3','0.375','0','0'],['rect',0,'0.375','2.625','0','0.375']],tube:[['circ',0,'2','','0','0'],['circ',1,'1.75','','0','0']]};
+const st=load('section.v1')||{p:EX.T};
+let P=st.p;
+const NAMES={rect:'Rectangle',circ:'Circle',tri:'Triangle'};
+function rows(){
+  $('rows').innerHTML=P.map((p,i)=>{const t=p[0];const lab=t==='rect'?['Width w','Height h','x (left)','y (bottom)']:t==='circ'?['Diameter d','','x center','y center']:['Base b','Height h','x (corner)','y (corner)'];
+    return `<div class="sh"><label class="fl">Part ${i+1}<select class="in" data-i="${i}" data-k="0">${Object.keys(NAMES).map(k=>`<option value="${k}" ${k===t?'selected':''}>${NAMES[k]}</option>`).join('')}</select></label><label class="fl">Solid / hole<select class="in" data-i="${i}" data-k="1"><option value="0" ${!+p[1]?'selected':''}>Solid</option><option value="1" ${+p[1]?'selected':''}>Hole</option></select></label>${[2,3,4,5].map((k,j)=>lab[j]?`<label class="fl p">${lab[j]}<input class="in" data-i="${i}" data-k="${k}" inputmode="decimal" value="${esc(p[k]??'')}"></label>`:'<span></span>').join('')}<button class="x" data-x="${i}" type="button" aria-label="Remove">×</button></div>`}).join('');
+  run();
+}
+$('rows').addEventListener('input',e=>{const t=e.target;if(t.dataset.i==null)return;P[+t.dataset.i][+t.dataset.k]=t.value;if(t.dataset.k==='0'){rows();return}run()});
+$('rows').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;P.splice(+b.dataset.x,1);rows()});
+document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{P.push([b.dataset.add,0,'1','1','0','0']);rows()});
+document.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{P=EX[b.dataset.ex].map(r=>r.slice());rows()});
+function props(p){ // returns {A, cx, cy, Ix, Iy, Ixy} about own centroid, signed by hole
+  const s=+p[1]?-1:1,a=num(p[2]),b=num(p[3]),x=num(p[4])||0,y=num(p[5])||0;
+  if(p[0]==='rect'){if(!(a>0&&b>0))return null;return {s,A:a*b,cx:x+a/2,cy:y+b/2,Ix:a*b**3/12,Iy:b*a**3/12,Ixy:0}}
+  if(p[0]==='circ'){if(!(a>0))return null;return {s,A:Math.PI*a*a/4,cx:x,cy:y,Ix:Math.PI*a**4/64,Iy:Math.PI*a**4/64,Ixy:0}}
+  if(p[0]==='tri'){if(!(a>0&&b>0))return null;return {s,A:a*b/2,cx:x+a/3,cy:y+b/3,Ix:a*b**3/36,Iy:b*a**3/36,Ixy:-a*a*b*b/72}}
+}
+function run(){
+  st.p=P;save('section.v1',st);
+  const R=P.map(props);const ok=R.filter(Boolean);
+  if(!ok.length){$('out').innerHTML='<p class="note">Add a part with sizes.</p>';$('pic').innerHTML='';$('pt').tBodies[0].innerHTML='';return}
+  const A=ok.reduce((t,r)=>t+r.s*r.A,0);
+  if(!(A>0)){$('out').innerHTML='<p class="note warn">Holes are bigger than the solid parts.</p>';return}
+  const X=ok.reduce((t,r)=>t+r.s*r.A*r.cx,0)/A,Y=ok.reduce((t,r)=>t+r.s*r.A*r.cy,0)/A;
+  let Ix=0,Iy=0,Ixy=0;ok.forEach(r=>{const dx=r.cx-X,dy=r.cy-Y;Ix+=r.s*(r.Ix+r.A*dy*dy);Iy+=r.s*(r.Iy+r.A*dx*dx);Ixy+=r.s*(r.Ixy+r.A*dx*dy)});
+  // extents
+  let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;
+  P.forEach(p=>{const r=props(p);if(!r||+p[1])return;const a=num(p[2]),b=num(p[3]),x=num(p[4])||0,y=num(p[5])||0;if(p[0]==='circ'){x0=Math.min(x0,x-a/2);x1=Math.max(x1,x+a/2);y0=Math.min(y0,y-a/2);y1=Math.max(y1,y+a/2)}else{x0=Math.min(x0,x);x1=Math.max(x1,x+a);y0=Math.min(y0,y);y1=Math.max(y1,y+b)}});
+  const Iavg=(Ix+Iy)/2,Rr=Math.hypot((Ix-Iy)/2,Ixy),I1=Iavg+Rr,I2=Iavg-Rr,th=0.5*Math.atan2(-2*Ixy,Ix-Iy)*180/Math.PI;
+  const f=v=>sig(v,5);
+  $('out').innerHTML=`<div class="stat"><b>${f(A)}</b><span>Area</span></div><div class="stat"><b>${f(X)}, ${f(Y)}</b><span>Centroid (x̄, ȳ)</span></div><div class="stat"><b>${f(Ix)}</b><span>Ix (about centroid)</span></div><div class="stat"><b>${f(Iy)}</b><span>Iy (about centroid)</span></div><div class="stat"><b>${f(Ixy)}</b><span>Ixy (about centroid)</span></div><div class="stat"><b>${f(Ix/Math.max(y1-Y,Y-y0))}</b><span>Sx min (Ix / c max)</span></div><div class="stat"><b>${f(Iy/Math.max(x1-X,X-x0))}</b><span>Sy min</span></div><div class="stat"><b>${f(Math.sqrt(Ix/A))}, ${f(Math.sqrt(Iy/A))}</b><span>Radius of gyration rx, ry</span></div><div class="stat"><b>${f(Ix+Iy)}</b><span>Polar J = Ix + Iy</span></div>${Math.abs(Ixy)>1e-9*Math.max(Ix,Iy)?`<div class="stat"><b>${f(I1)} / ${f(I2)}</b><span>Principal I max / min</span></div><div class="stat"><b>${sig(th,4)}°</b><span>Principal axis angle</span></div>`:''}<div class="stat"><b>${f(Ix+A*Y*Y)}</b><span>Ix about y = 0</span></div><div class="stat"><b>${f(Iy+A*X*X)}</b><span>Iy about x = 0</span></div>`;
+  $('pt').tBodies[0].innerHTML=R.map((r,i)=>{if(!r)return '';const dx=r.cx-X,dy=r.cy-Y,s=r.s;return `<tr><td>${i+1}${s<0?' (hole)':''}</td><td>${f(s*r.A)}</td><td>${f(r.cx)}</td><td>${f(r.cy)}</td><td>${f(s*r.A*r.cx)}</td><td>${f(s*r.A*r.cy)}</td><td>${f(s*r.Ix)}</td><td>${f(s*r.A*dy*dy)}</td><td>${f(s*r.Iy)}</td><td>${f(s*r.A*dx*dx)}</td></tr>`}).join('')+`<tr style="font-weight:600"><td>Σ</td><td>${f(A)}</td><td></td><td></td><td>${f(A*X)}</td><td>${f(A*Y)}</td><td colspan="2">Ix = ${f(Ix)}</td><td colspan="2">Iy = ${f(Iy)}</td></tr>`;
+  // drawing
+  const W=440,H=320,pad=30,sc=Math.min((W-2*pad)/(x1-x0||1),(H-2*pad)/(y1-y0||1)),ox=(W-(x1-x0)*sc)/2,oy=(H-(y1-y0)*sc)/2;
+  const tx=x=>ox+(x-x0)*sc,ty=y=>H-oy-(y-y0)*sc;
+  let g='';P.forEach(p=>{const r=props(p);if(!r)return;const hole=+p[1],a=num(p[2]),b=num(p[3]),x=num(p[4])||0,y=num(p[5])||0;const fill=hole?'#FBFAF7':'#F2D4C2',stroke=hole?'#5A5C63':'#B4410C',da=hole?' stroke-dasharray="4 3"':'';
+    if(p[0]==='rect')g+=`<rect x="${tx(x)}" y="${ty(y+b)}" width="${a*sc}" height="${b*sc}" fill="${fill}" stroke="${stroke}" stroke-width="1.5"${da}/>`;
+    else if(p[0]==='circ')g+=`<circle cx="${tx(x)}" cy="${ty(y)}" r="${a/2*sc}" fill="${fill}" stroke="${stroke}" stroke-width="1.5"${da}/>`;
+    else g+=`<path d="M${tx(x)} ${ty(y)}H${tx(x+a)}L${tx(x)} ${ty(y+b)}Z" fill="${fill}" stroke="${stroke}" stroke-width="1.5"${da}/>`});
+  g+=`<path d="M${tx(X)} 8V${H-8}M8 ${ty(Y)}H${W-8}" stroke="#16181D" stroke-width="1" stroke-dasharray="6 4"/><circle cx="${tx(X)}" cy="${ty(Y)}" r="5" fill="#16181D"/><text class="t" x="${tx(X)+8}" y="${ty(Y)-8}">C (${f(X)}, ${f(Y)})</text>`;
+  $('pic').innerHTML=g;
+}
+rows();
+</script>
+</body></html>

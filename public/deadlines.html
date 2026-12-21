@@ -1,0 +1,199 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UCLA deadlines · Jared Mellinger</title>
+<meta name="description" content="UCLA enrollment and registration deadlines for the quarter: enrollment passes, fees, add/drop, P/NP grading basis, withdrawal and finals, with countdowns and a calendar download.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<!--
+  UCLA deadlines: static, browser-only page. Nothing is sent anywhere. See CLAUDE.md, "Engineering and campus tools (Dec 20 batch)".
+-->
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#F7F7F4;color:#16181D;font-family:Inter,system-ui,-apple-system,sans-serif;font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%;overflow-x:clip}
+a{color:#B4410C}a:hover{color:#7C2D12}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #B4410C;outline-offset:2px}
+.hd{border-bottom:1px solid #E2E0DA;background:#F7F7F4;position:sticky;top:0;z-index:10}
+.hd div{max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.hd .nm{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px;color:#16181D;text-decoration:none}
+.hd nav{display:flex;gap:24px;font-size:15px;flex-shrink:0}
+@media (max-width:440px){.hd nav{gap:18px}}
+.hd nav a{color:#44464D;text-decoration:none;padding:10px 0}.hd nav a:hover{color:#16181D}
+.hd nav a.on{color:#16181D;font-weight:600}
+main{max-width:1080px;margin:0 auto;padding:24px 24px 96px}
+.eye{margin:0;font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+h1{margin:8px 0 0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;overflow-wrap:anywhere}
+h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+p{margin:0}
+.lede{margin-top:14px;max-width:640px;color:#33353B;font-size:18px}
+.mut{color:#5A5C63}.sm{font-size:14px}
+.panel{margin-top:22px;padding:20px;border-radius:12px;border:1px solid #E2E0DA;background:#fff}
+.panel>h2{margin-bottom:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-weight:500;font-size:15px;cursor:pointer}
+.btn:hover{border-color:#B4410C}
+.btn.pri{background:#B4410C;border-color:#B4410C;color:#fff}
+.btn.pri:hover{background:#7C2D12;border-color:#7C2D12}
+.in{width:100%;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid #CFCDC6;background:#fff;font-size:16px}
+.in:hover{border-color:#B4410C}
+.big{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(26px,4.5vw,36px);line-height:1.15;letter-spacing:-.01em;overflow-wrap:anywhere}
+.big em{font-style:normal;color:#B4410C}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-top:16px}
+.stat{padding:12px 14px;border-radius:10px;background:#F7F7F4;border:1px solid #EFEDE7}
+.stat b{display:block;font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:600}
+.stat span{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+table{width:100%;border-collapse:collapse;margin-top:6px;font-size:16px}
+th{text-align:left;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63;padding:8px 8px 8px 0;border-bottom:1px solid #E2E0DA}
+td{padding:9px 8px 9px 0;border-bottom:1px solid #EFEDE7}
+.chip{display:inline-block;padding:0 8px;border-radius:6px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.c-ok{background:#E6F0E3;color:#2F5E28}
+.c-go{background:#F8E4D9;color:#9A370A}
+.c-no{background:#EDEBE5;color:#5A5C63}
+details summary{cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+.about{max-width:1080px;margin:0 auto;padding:0 24px 64px}
+.about div{max-width:760px;padding-top:28px;border-top:1px solid #E2E0DA;display:grid;gap:12px}
+.about h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px}
+.about h3{margin:8px 0 0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+.about p{margin:0;color:#33353B;font-size:16px;line-height:1.65}
+footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#5A5C63}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.fl{display:grid;gap:4px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+.fl .in,.fl select{text-transform:none;letter-spacing:0;font-family:Inter,system-ui,sans-serif;color:#16181D}
+select.in{appearance:auto}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tw table{min-width:520px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:38px;padding:0 12px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-size:14px;font-weight:500;cursor:pointer}
+.seg button[aria-pressed=true]{background:#16181D;border-color:#16181D;color:#fff}
+.warn{color:#9A370A}
+.note{margin-top:12px;font-size:14px;color:#5A5C63}
+mono,.mono{font-family:'IBM Plex Mono',monospace}
+[hidden]{display:none!important}
+.g{text-transform:none;font-style:normal}
+
+.nx{padding:18px;border-radius:12px;background:#FBF1EA;border:1px solid #F1D9C8}
+.nx b{display:block;font-family:'Space Grotesk',sans-serif;font-size:clamp(26px,5vw,36px);line-height:1.1}
+.nx span{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#9A370A}
+.nx p{margin-top:6px;color:#33353B}
+.dl{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:12px;padding:12px 0;border-bottom:1px solid #EFEDE7;align-items:start}
+.dl:last-child{border-bottom:0}
+.dl .d{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:17px;line-height:1.2}
+.dl .d small{display:block;font-family:'IBM Plex Mono',monospace;font-weight:400;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:#5A5C63;margin-top:2px}
+.dl p{margin-top:2px;font-size:14px;color:#5A5C63}
+.dl .w{font-family:'IBM Plex Mono',monospace;font-size:12px;color:#5A5C63;white-space:nowrap}
+.dl.past{opacity:.45}
+.dl.key .t{font-weight:600}
+.tg{display:inline-block;margin-left:6px;padding:0 7px;border-radius:6px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.05em;text-transform:uppercase;vertical-align:2px;background:#EDEBE5;color:#5A5C63}
+.tg.k{background:#F8E4D9;color:#9A370A}
+</style>
+</head>
+<body>
+<header class="hd"><div>
+<a href="/" class="nm">Jared Mellinger</a>
+<nav aria-label="Site"><a href="/">Projects</a><a href="/tools" class="on" aria-current="page">Tools</a><a href="/about">About</a></nav>
+</div></header>
+<main>
+<p class="eye"><a href="/tools" style="color:inherit;text-decoration:none">Campus</a></p>
+<h1>UCLA deadlines</h1>
+<p class="lede">The registrar deadlines that actually bite: enrollment passes, fees, the last days to add, drop and switch to P/NP, and finals. The next one is up top, and you can add them all to your phone's calendar.</p>
+<section class="panel" aria-label="Next deadline">
+<div class="nx" id="nx"></div>
+</section>
+<section class="panel" aria-label="Deadlines">
+<div class="btns" style="justify-content:space-between;align-items:center;gap:12px">
+<div class="seg" id="ts"></div>
+<div class="seg" id="fl"><button type="button" data-f="key" aria-pressed="true">Key only</button><button type="button" data-f="all" aria-pressed="false">Everything</button></div>
+</div>
+<label class="fl" style="flex-direction:row;display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-family:Inter,sans-serif;font-size:15px;color:#33353B;margin-top:12px"><input type="checkbox" id="past"> Show past deadlines</label>
+<div id="list" style="margin-top:6px"></div>
+<div class="btns" style="margin-top:14px"><button class="btn pri" id="ics" type="button">Add to calendar (.ics)</button></div>
+<p class="note">Dates are from the UCLA Registrar's 2026–27 Term Calendar, as printed (a few fall on a weekend there; MyUCLA is the final word). Most enrollment deadlines are at 11:59 p.m. through MyUCLA. "L&S" items apply to College of Letters and Science classes; Samueli engineering students should check their own college's drop rules.</p>
+</section>
+</main>
+
+<section class="about" aria-label="About this tool"><div>
+<h2>About UCLA deadlines</h2>
+<h3>Features</h3>
+<p>The next registrar deadline in big type with a countdown, then every deadline for Winter and Spring 2027: enrollment passes, fees, study list and free add/drop (week 2), last day to add (week 3), last day to drop without a W (week 4), the P/NP grading basis cutoff (week 6), withdrawal (week 10), holidays and finals. Filter to the key ones or show everything, show or hide past dates, and download the quarter as a calendar file for your phone.</p>
+<h3>Design decisions</h3>
+<p>Dates are copied from the Registrar's printed 2026–27 Term Calendar rather than worked out from week numbers, and the two that land on odd days are flagged "as printed" so you double-check MyUCLA. L&S-only rules are labeled because engineering students follow Samueli's. The list is updated by hand each year.</p>
+</div></section>
+<footer>© 2026 Jared Mellinger</footer>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=v=>{const t=String(v??'').trim().replace(/,/g,'');if(t===''||isNaN(+t))return null;return +t};
+const sig=(x,n=4)=>{if(x==null||!isFinite(x))return '—';if(x===0)return '0';const a=Math.abs(x);if(a>=1e6||a<1e-3)return x.toExponential(n-1).replace('e+','e');return (+x.toPrecision(n)).toLocaleString('en-US',{maximumFractionDigits:8})};
+const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+// [date, title, note, key?]  Registrar Term Calendar 2026-27. Add next year's from registrar.ucla.edu each summer.
+const T={
+'Winter 2027':[
+['2026-11-02','Priority pass appointments begin','',0],
+['2026-11-05','First pass begins','Enrollment appointments are in MyUCLA.',1],
+['2026-11-12','Second pass begins','',1],
+['2026-12-20','Fees deadline','Registration fees, UCSHIP waiver, BruinPay enrollment and housing fees.',1],
+['2027-01-04','Instruction begins','Week 1.',1],
+['2027-01-15','Study list official; last free add/drop','Week 2, 11:59 p.m. Wait lists are dropped, last day to drop impacted classes, and the last day to pay fees without a service fee.',1],
+['2027-01-18','MLK Day (no class)','',0],
+['2027-01-22','Last day to add classes','Week 3 (undergraduates). Also the financial aid census date.',1],
+['2027-01-29','Last day to drop without a W','Week 4: nonimpacted classes, no transcript notation.',1],
+['2027-02-12','Last day to change P/NP grading basis','Week 6: optional P/NP courses, without fee or petition.',1],
+['2027-02-12','Last day to drop L&S classes (with notation)','Nonimpacted L&S classes, with a transcript notation (date as printed on the calendar).',0],
+['2027-02-15','Presidents\' Day (no class)','',0],
+['2027-03-02','FAFSA / Dream Act deadline (2027–28)','',1],
+['2027-03-12','Last day to withdraw; instruction ends','Week 10. Also the last day for L&S drop by petition.',1],
+['2027-03-13','Common final exams','Saturday and Sunday, Mar 13–14.',0],
+['2027-03-15','Finals week','Mar 15–19.',1],
+['2027-03-19','Quarter ends','',0]],
+'Spring 2027':[
+['2027-01-25','Spring Schedule of Classes online','Enrollment appointments visible in MyUCLA.',0],
+['2027-02-08','Priority pass appointments begin','',0],
+['2027-02-11','First pass begins','',1],
+['2027-02-23','Second pass begins','',1],
+['2027-03-20','Fees deadline','Registration fees, UCSHIP waiver, BruinPay and housing fees.',1],
+['2027-03-25','Classes dropped for unpaid fees','5 p.m.',1],
+['2027-03-29','Instruction begins','Week 1.',1],
+['2027-04-11','Study list official; last free add/drop','Week 2 (date as printed on the calendar). Wait lists dropped, last day to drop impacted classes and pay fees without a service fee.',1],
+['2027-04-16','Last day to add classes','Week 3 (undergraduates). Financial aid census date.',1],
+['2027-04-23','Last day to drop without a W','Week 4: nonimpacted classes, no transcript notation.',1],
+['2027-05-07','Last day to change P/NP grading basis','Week 6.',1],
+['2027-05-14','Last day to drop L&S classes (with notation)','Week 7, nonimpacted L&S classes.',0],
+['2027-05-31','Memorial Day (no class)','',0],
+['2027-06-04','Last day to withdraw; instruction ends','Week 10.',1],
+['2027-06-05','Common final exams','Jun 5–6.',0],
+['2027-06-07','Finals week','Jun 7–11.',1],
+['2027-06-11','Quarter ends; commencement begins','Commencement Jun 11–13 by college.',0]]};
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const dn=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s);return Math.round(Date.UTC(+m[1],+m[2]-1,+m[3])/864e5)};
+const TODAY=dn(new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles'}).format(new Date()));
+const D=n=>new Date(n*864e5);
+const away=k=>k===0?'Today':k===1?'Tomorrow':k<0?Math.abs(k)+'d ago':k+' days';
+const st=load('deadlines.v1')||{f:'key',past:false};
+const names=Object.keys(T);
+// default quarter: the first whose last date is today or later
+let Q=names.find(n=>dn(T[n][T[n].length-1][0])>=TODAY)||names[names.length-1];
+$('ts').innerHTML=names.map(n=>`<button type="button" data-q="${n}" aria-pressed="${n===Q}">${n}</button>`).join('');
+$('ts').onclick=e=>{const b=e.target.closest('button');if(!b)return;Q=b.dataset.q;[...$('ts').children].forEach(x=>x.setAttribute('aria-pressed',x===b));run()};
+$('fl').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.f=b.dataset.f;save('deadlines.v1',st);run()};
+$('past').checked=st.past;$('past').onchange=()=>{st.past=$('past').checked;save('deadlines.v1',st);run()};
+function run(){
+  [...$('fl').children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.f===st.f));
+  const all=names.flatMap(n=>T[n].map(r=>[dn(r[0]),r[1],r[2],r[3],n]));
+  const nx=all.filter(r=>r[3]&&r[0]>=TODAY).sort((a,b)=>a[0]-b[0])[0];
+  $('nx').innerHTML=nx?`<span>Next deadline · ${nx[4]}</span><b>${esc(nx[1])}</b><p><strong>${away(nx[0]-TODAY)}</strong> · ${DOW[D(nx[0]).getUTCDay()]} ${MON[D(nx[0]).getUTCMonth()]} ${D(nx[0]).getUTCDate()}${nx[2]?' · '+esc(nx[2]):''}</p>`:'<b>No upcoming deadlines listed</b><p>Next year\'s dates get added each summer.</p>';
+  const L=T[Q].map(r=>[dn(r[0]),...r.slice(1)]).filter(r=>(st.f==='all'||r[3])&&(st.past||r[0]>=TODAY));
+  $('list').innerHTML=L.map(r=>`<div class="dl ${r[0]<TODAY?'past':''} ${r[3]?'key':''}"><div class="d">${MON[D(r[0]).getUTCMonth()]} ${D(r[0]).getUTCDate()}<small>${DOW[D(r[0]).getUTCDay()]}</small></div><div><span class="t">${esc(r[1])}</span>${r[3]?'':'<span class="tg">info</span>'}${r[2]?`<p>${esc(r[2])}</p>`:''}</div><span class="w">${away(r[0]-TODAY)}</span></div>`).join('')||'<p class="mut" style="padding:12px 0">Nothing left this quarter. Tick "Show past deadlines" to see them all.</p>';
+}
+$('ics').onclick=()=>{
+  const p=n=>String(n).padStart(2,'0'),ymd=n=>{const d=D(n);return d.getUTCFullYear()+p(d.getUTCMonth()+1)+p(d.getUTCDate())};
+  const ev=T[Q].filter(r=>st.f==='all'||r[3]).map((r,i)=>{const n=dn(r[0]);return ['BEGIN:VEVENT','UID:ucla-'+Q.replace(/\s/g,'')+'-'+i+'@jaredmellinger.com','DTSTAMP:'+ymd(TODAY)+'T000000Z','DTSTART;VALUE=DATE:'+ymd(n),'DTEND;VALUE=DATE:'+ymd(n+1),'SUMMARY:UCLA: '+r[1].replace(/[,;]/g,'\\$&'),r[2]?'DESCRIPTION:'+r[2].replace(/[,;]/g,'\\$&'):'','END:VEVENT'].filter(Boolean).join('\r\n')});
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//jaredmellinger.com//UCLA deadlines//EN',...ev,'END:VCALENDAR'].join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download='UCLA '+Q+' deadlines.ics';a.click();
+};
+run();
+</script>
+</body></html>

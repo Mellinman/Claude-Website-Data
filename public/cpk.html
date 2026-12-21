@@ -1,0 +1,173 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Process capability · Jared Mellinger</title>
+<meta name="description" content="Cp, Cpk, Pp and Ppk from measured data or a mean and standard deviation, with expected parts per million out of spec, a histogram and a control chart.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<!--
+  Process capability: static, browser-only page. Nothing is sent anywhere. See CLAUDE.md, "Engineering and campus tools (Dec 20 batch)".
+-->
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#F7F7F4;color:#16181D;font-family:Inter,system-ui,-apple-system,sans-serif;font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%;overflow-x:clip}
+a{color:#B4410C}a:hover{color:#7C2D12}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #B4410C;outline-offset:2px}
+.hd{border-bottom:1px solid #E2E0DA;background:#F7F7F4;position:sticky;top:0;z-index:10}
+.hd div{max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.hd .nm{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px;color:#16181D;text-decoration:none}
+.hd nav{display:flex;gap:24px;font-size:15px;flex-shrink:0}
+@media (max-width:440px){.hd nav{gap:18px}}
+.hd nav a{color:#44464D;text-decoration:none;padding:10px 0}.hd nav a:hover{color:#16181D}
+.hd nav a.on{color:#16181D;font-weight:600}
+main{max-width:1080px;margin:0 auto;padding:24px 24px 96px}
+.eye{margin:0;font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+h1{margin:8px 0 0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;overflow-wrap:anywhere}
+h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+p{margin:0}
+.lede{margin-top:14px;max-width:640px;color:#33353B;font-size:18px}
+.mut{color:#5A5C63}.sm{font-size:14px}
+.panel{margin-top:22px;padding:20px;border-radius:12px;border:1px solid #E2E0DA;background:#fff}
+.panel>h2{margin-bottom:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-weight:500;font-size:15px;cursor:pointer}
+.btn:hover{border-color:#B4410C}
+.btn.pri{background:#B4410C;border-color:#B4410C;color:#fff}
+.btn.pri:hover{background:#7C2D12;border-color:#7C2D12}
+.in{width:100%;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid #CFCDC6;background:#fff;font-size:16px}
+.in:hover{border-color:#B4410C}
+.big{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(26px,4.5vw,36px);line-height:1.15;letter-spacing:-.01em;overflow-wrap:anywhere}
+.big em{font-style:normal;color:#B4410C}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-top:16px}
+.stat{padding:12px 14px;border-radius:10px;background:#F7F7F4;border:1px solid #EFEDE7}
+.stat b{display:block;font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:600}
+.stat span{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+table{width:100%;border-collapse:collapse;margin-top:6px;font-size:16px}
+th{text-align:left;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63;padding:8px 8px 8px 0;border-bottom:1px solid #E2E0DA}
+td{padding:9px 8px 9px 0;border-bottom:1px solid #EFEDE7}
+.chip{display:inline-block;padding:0 8px;border-radius:6px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.c-ok{background:#E6F0E3;color:#2F5E28}
+.c-go{background:#F8E4D9;color:#9A370A}
+.c-no{background:#EDEBE5;color:#5A5C63}
+details summary{cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+.about{max-width:1080px;margin:0 auto;padding:0 24px 64px}
+.about div{max-width:760px;padding-top:28px;border-top:1px solid #E2E0DA;display:grid;gap:12px}
+.about h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px}
+.about h3{margin:8px 0 0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+.about p{margin:0;color:#33353B;font-size:16px;line-height:1.65}
+footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#5A5C63}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.fl{display:grid;gap:4px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+.fl .in,.fl select{text-transform:none;letter-spacing:0;font-family:Inter,system-ui,sans-serif;color:#16181D}
+select.in{appearance:auto}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tw table{min-width:520px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:38px;padding:0 12px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-size:14px;font-weight:500;cursor:pointer}
+.seg button[aria-pressed=true]{background:#16181D;border-color:#16181D;color:#fff}
+.warn{color:#9A370A}
+.note{margin-top:12px;font-size:14px;color:#5A5C63}
+mono,.mono{font-family:'IBM Plex Mono',monospace}
+[hidden]{display:none!important}
+.g{text-transform:none;font-style:normal}
+
+textarea.in{min-height:130px;padding:10px 12px;font-family:'IBM Plex Mono',monospace;font-size:14px;line-height:1.5;resize:vertical}
+.pl{width:100%;height:auto;display:block;background:#FBFAF7;border:1px solid #EFEDE7;border-radius:10px;margin-top:10px}
+.t{font-family:'IBM Plex Mono',monospace;font-size:11px;fill:#5A5C63}
+.ok{color:#2F5E28}.bad{color:#9A370A}.meh{color:#8A6D1E}
+</style>
+</head>
+<body>
+<header class="hd"><div>
+<a href="/" class="nm">Jared Mellinger</a>
+<nav aria-label="Site"><a href="/">Projects</a><a href="/tools" class="on" aria-current="page">Tools</a><a href="/about">About</a></nav>
+</div></header>
+<main>
+<p class="eye"><a href="/tools" style="color:inherit;text-decoration:none">Engineering</a></p>
+<h1>Process capability</h1>
+<p class="lede">Paste your measurements (or type a mean and standard deviation) and the spec limits. You get Cp, Cpk, Pp and Ppk, the expected defects per million, a histogram against the limits, and an individuals control chart that flags points out of control.</p>
+<section class="panel" aria-label="Data">
+<div class="btns" style="margin-bottom:12px"><div class="seg" id="md"><button type="button" data-m="data" aria-pressed="true">Measurements</button><button type="button" data-m="stats" aria-pressed="false">Mean and std. dev.</button></div></div>
+<label class="fl" id="ldata">Measurements, in the order they were made (any separator)<textarea class="in" id="data" spellcheck="false"></textarea></label>
+<div class="grid2" id="lstats" hidden><label class="fl">Mean<input class="in" id="mu" inputmode="decimal"></label><label class="fl">Standard deviation<input class="in" id="sd" inputmode="decimal"></label></div>
+<div class="grid2" style="margin-top:12px">
+<label class="fl">Lower spec LSL<input class="in" id="lsl" inputmode="decimal"></label>
+<label class="fl">Upper spec USL<input class="in" id="usl" inputmode="decimal"></label>
+<label class="fl">Target (optional)<input class="in" id="tg" inputmode="decimal"></label>
+</div>
+<div class="btns" style="margin-top:10px"><button class="btn" id="ex" type="button">Example: 30 shaft diameters</button></div>
+</section>
+<section class="panel" aria-label="Results" aria-live="polite">
+<div class="stats" id="out"></div>
+<p class="note" id="nt"></p>
+<p class="eye" style="margin-top:16px">Histogram vs. spec</p>
+<svg class="pl" id="hist" viewBox="0 0 520 240" aria-label="Histogram"></svg>
+<div id="icw"><p class="eye" style="margin-top:16px">Individuals control chart</p>
+<svg class="pl" id="ic" viewBox="0 0 520 220" aria-label="Control chart"></svg></div>
+</section>
+</main>
+
+<section class="about" aria-label="About this tool"><div>
+<h2>About the process capability tool</h2>
+<h3>Features</h3>
+<p>Paste measurements or enter a mean and standard deviation, with one or two spec limits and an optional target. It gives Cp, Cpk, Pp, Ppk and Cpm, expected parts per million out of spec, the mean, overall and within standard deviations, and how many measured points are already out of spec. A histogram shows the data and fitted normal curve against the limits, and an individuals control chart (limits at ±3 within-sigma) flags out-of-control points.</p>
+<h3>Design decisions</h3>
+<p>Within (short-term) sigma comes from the average moving range divided by d₂ = 1.128, the standard method for individual measurements, and overall sigma from the sample standard deviation, so Cpk and Ppk mean what they mean in a quality department. PPM assumes normal data. Everything stays in this browser.</p>
+</div></section>
+<footer>© 2026 Jared Mellinger</footer>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=v=>{const t=String(v??'').trim().replace(/,/g,'');if(t===''||isNaN(+t))return null;return +t};
+const sig=(x,n=4)=>{if(x==null||!isFinite(x))return '—';if(x===0)return '0';const a=Math.abs(x);if(a>=1e6||a<1e-3)return x.toExponential(n-1).replace('e+','e');return (+x.toPrecision(n)).toLocaleString('en-US',{maximumFractionDigits:8})};
+const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const EX='0.4998 0.5003 0.5001 0.4996 0.5004 0.5000 0.4999 0.5002 0.5005 0.4997\n0.5001 0.5003 0.4998 0.5000 0.5006 0.5002 0.4999 0.5001 0.4995 0.5003\n0.5000 0.5004 0.5002 0.4998 0.5001 0.5003 0.5000 0.4997 0.5002 0.5001';
+const st=load('cpk.v1')||{m:'data',data:EX,mu:'0.5',sd:'0.0003',lsl:'0.4990',usl:'0.5010',tg:'0.5000'};
+let MD=st.m;['data','mu','sd','lsl','usl','tg'].forEach(k=>$(k).value=st[k]);
+const Phi=z=>{const t=1/(1+0.2316419*Math.abs(z)),d=0.3989422804*Math.exp(-z*z/2),p=d*t*(0.31938153+t*(-0.356563782+t*(1.781477937+t*(-1.821255978+t*1.330274429))));return z>0?1-p:p};
+function run(){
+  [...$('md').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===MD));$('ldata').hidden=MD!=='data';$('lstats').hidden=MD==='data';$('icw').hidden=MD!=='data';
+  st.m=MD;['data','mu','sd','lsl','usl','tg'].forEach(k=>st[k]=$(k).value);save('cpk.v1',st);
+  const L=num($('lsl').value),Uu=num($('usl').value),T=num($('tg').value);
+  let x=[],mean,s,sw;
+  if(MD==='data'){x=$('data').value.split(/[\s,;]+/).filter(t=>t!=='').map(Number).filter(isFinite);
+    if(x.length<2){$('out').innerHTML='<p class="note">Paste at least 2 numbers (25+ is better).</p>';return}
+    mean=x.reduce((a,b)=>a+b,0)/x.length;s=Math.sqrt(x.reduce((a,b)=>a+(b-mean)**2,0)/(x.length-1));
+    const mr=x.slice(1).map((v,i)=>Math.abs(v-x[i]));sw=mr.reduce((a,b)=>a+b,0)/mr.length/1.128||s}
+  else{mean=num($('mu').value);s=num($('sd').value);sw=s;if(mean==null||!(s>0)){$('out').innerHTML='<p class="note">Enter mean and standard deviation.</p>';return}}
+  if(L==null&&Uu==null){$('out').innerHTML='<p class="note">Enter at least one spec limit.</p>';return}
+  const cap=(sd)=>{const cpu=Uu!=null?(Uu-mean)/(3*sd):null,cpl=L!=null?(mean-L)/(3*sd):null,cp=L!=null&&Uu!=null?(Uu-L)/(6*sd):null;return {cp,cpk:Math.min(...[cpu,cpl].filter(v=>v!=null)),cpu,cpl}};
+  const W=cap(sw),O=cap(s);
+  const pLo=L!=null?Phi((L-mean)/s):0,pHi=Uu!=null?1-Phi((Uu-mean)/s):0,ppm=(pLo+pHi)*1e6;
+  const cls=v=>v>=1.67?'ok':v>=1.33?'ok':v>=1?'meh':'bad';
+  const cpm=T!=null&&L!=null&&Uu!=null?(Uu-L)/(6*Math.sqrt(s*s+(mean-T)**2)):null;
+  const oos=x.filter(v=>(L!=null&&v<L)||(Uu!=null&&v>Uu)).length;
+  $('out').innerHTML=`${W.cp!=null?`<div class="stat"><b class="${cls(W.cp)}">${sig(W.cp,3)}</b><span>Cp (potential)</span></div>`:''}<div class="stat"><b class="${cls(W.cpk)}">${sig(W.cpk,3)}</b><span>Cpk</span></div>${MD==='data'?`${O.cp!=null?`<div class="stat"><b class="${cls(O.cp)}">${sig(O.cp,3)}</b><span>Pp</span></div>`:''}<div class="stat"><b class="${cls(O.cpk)}">${sig(O.cpk,3)}</b><span>Ppk</span></div>`:''}${cpm!=null?`<div class="stat"><b>${sig(cpm,3)}</b><span>Cpm (on target)</span></div>`:''}<div class="stat"><b>${ppm<0.01?'< 0.01':sig(ppm,3)}</b><span>Expected ppm out of spec</span></div><div class="stat"><b>${sig(mean,6)}</b><span>Mean</span></div><div class="stat"><b>${sig(s,4)}</b><span>Std. dev. (overall)</span></div>${MD==='data'?`<div class="stat"><b>${sig(sw,4)}</b><span>Std. dev. (within, MR̄/1.128)</span></div><div class="stat"><b>${x.length}${oos?` · ${oos} out`:''}</b><span>Points${oos?' · out of spec':''}</span></div>`:''}`;
+  let nt=`Cp = (USL − LSL)/6σ, Cpk = min(USL − μ, μ − LSL)/3σ. ${MD==='data'?'Cp/Cpk use the short-term (within) sigma from the moving range; Pp/Ppk use the overall sample standard deviation. ':''}Rough targets: Cpk ≥ 1.33 for an existing process, ≥ 1.67 for a new or safety-critical one; under 1.0 means you are making scrap. ${W.cp!=null&&W.cp-W.cpk>0.25?'Cp is much bigger than Cpk, so the process is off center: shifting the mean helps more than reducing spread. ':''}PPM assumes a normal distribution.${MD==='data'&&x.length<25?' With fewer than 25 points the indices are very uncertain.':''}`;
+  $('nt').textContent=nt;
+  // histogram
+  const Wd=520,H=240,p=30;let lo=Math.min(mean-4*s,L??Infinity,...(x.length?x:[mean])),hi=Math.max(mean+4*s,Uu??-Infinity,...(x.length?x:[mean]));const span=hi-lo;lo-=span*0.05;hi+=span*0.05;
+  const X=v=>p+(Wd-2*p)*(v-lo)/(hi-lo);let g='';
+  let maxD=1/(s*Math.sqrt(2*Math.PI));
+  if(x.length){const nb=Math.max(6,Math.min(25,Math.round(Math.sqrt(x.length)*1.5))),bw=(hi-lo)/nb,c=Array(nb).fill(0);x.forEach(v=>c[Math.min(nb-1,Math.floor((v-lo)/bw))]++);const dens=c.map(n=>n/(x.length*bw));maxD=Math.max(maxD,...dens);
+    dens.forEach((d,i)=>{const h=(H-2*p)*d/maxD;g+=`<rect x="${X(lo+i*bw)+1}" y="${H-p-h}" width="${Math.max(1,X(lo+bw)-X(lo)-2)}" height="${h}" fill="#F2D4C2"/>`})}
+  let cv='';for(let i=0;i<=120;i++){const v=lo+(hi-lo)*i/120,d=Math.exp(-(((v-mean)/s)**2)/2)/(s*Math.sqrt(2*Math.PI));cv+=(i?'L':'M')+X(v)+' '+(H-p-(H-2*p)*d/maxD)}
+  g+=`<path d="${cv}" fill="none" stroke="#16181D" stroke-width="2"/><path d="M${p} ${H-p}H${Wd-p}" stroke="#16181D"/>`;
+  [[L,'LSL'],[Uu,'USL'],[T,'target']].forEach(([v,n])=>{if(v!=null)g+=`<path d="M${X(v)} ${p-10}V${H-p}" stroke="${n==='target'?'#2F5E28':'#B4410C'}" stroke-width="2" ${n==='target'?'stroke-dasharray="4 3"':''}/><text class="t" x="${X(v)}" y="${p-14}" text-anchor="middle">${n}</text>`});
+  $('hist').innerHTML=g;
+  if(MD==='data'){const Hc=220,pc=30,cl=mean,ucl=mean+3*sw,lcl=mean-3*sw,ymn=Math.min(lcl,...x),ymx=Math.max(ucl,...x),Y=v=>Hc-pc-(Hc-2*pc)*(v-ymn)/((ymx-ymn)||1),Xi=i=>pc+(Wd-2*pc)*i/Math.max(1,x.length-1);
+    let c=`<path d="M${pc} ${Y(cl)}H${Wd-pc}" stroke="#16181D"/><path d="M${pc} ${Y(ucl)}H${Wd-pc}M${pc} ${Y(lcl)}H${Wd-pc}" stroke="#B4410C" stroke-dasharray="5 4"/><text class="t" x="${Wd-pc}" y="${Y(ucl)-4}" text-anchor="end">UCL</text><text class="t" x="${Wd-pc}" y="${Y(lcl)+12}" text-anchor="end">LCL</text>`;
+    c+=`<path d="${x.map((v,i)=>(i?'L':'M')+Xi(i)+' '+Y(v)).join('')}" fill="none" stroke="#5A5C63" stroke-width="1.2"/>`;
+    x.forEach((v,i)=>{const out=v>ucl||v<lcl;c+=`<circle cx="${Xi(i)}" cy="${Y(v)}" r="${out?5:3}" fill="${out?'#B4410C':'#16181D'}"/>`});
+    $('ic').innerHTML=c}
+}
+$('md').onclick=e=>{const b=e.target.closest('button');if(!b)return;MD=b.dataset.m;run()};
+$('ex').onclick=()=>{MD='data';$('data').value=EX;$('lsl').value='0.4990';$('usl').value='0.5010';$('tg').value='0.5000';run()};
+['data','mu','sd','lsl','usl','tg'].forEach(k=>$(k).addEventListener('input',run));
+run();
+</script>
+</body></html>

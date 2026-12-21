@@ -1,0 +1,184 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fatigue life · Jared Mellinger</title>
+<meta name="description" content="Fatigue safety factor and life for steel parts: Marin-corrected endurance limit, Goodman, Gerber, Soderberg and ASME-elliptic criteria, cycles to failure, and a drawn fatigue diagram.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<!--
+  Fatigue life: static, browser-only page. Nothing is sent anywhere. See CLAUDE.md, "Engineering and campus tools (Dec 20 batch)".
+-->
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#F7F7F4;color:#16181D;font-family:Inter,system-ui,-apple-system,sans-serif;font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%;overflow-x:clip}
+a{color:#B4410C}a:hover{color:#7C2D12}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #B4410C;outline-offset:2px}
+.hd{border-bottom:1px solid #E2E0DA;background:#F7F7F4;position:sticky;top:0;z-index:10}
+.hd div{max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.hd .nm{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px;color:#16181D;text-decoration:none}
+.hd nav{display:flex;gap:24px;font-size:15px;flex-shrink:0}
+@media (max-width:440px){.hd nav{gap:18px}}
+.hd nav a{color:#44464D;text-decoration:none;padding:10px 0}.hd nav a:hover{color:#16181D}
+.hd nav a.on{color:#16181D;font-weight:600}
+main{max-width:1080px;margin:0 auto;padding:24px 24px 96px}
+.eye{margin:0;font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+h1{margin:8px 0 0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;overflow-wrap:anywhere}
+h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+p{margin:0}
+.lede{margin-top:14px;max-width:640px;color:#33353B;font-size:18px}
+.mut{color:#5A5C63}.sm{font-size:14px}
+.panel{margin-top:22px;padding:20px;border-radius:12px;border:1px solid #E2E0DA;background:#fff}
+.panel>h2{margin-bottom:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-weight:500;font-size:15px;cursor:pointer}
+.btn:hover{border-color:#B4410C}
+.btn.pri{background:#B4410C;border-color:#B4410C;color:#fff}
+.btn.pri:hover{background:#7C2D12;border-color:#7C2D12}
+.in{width:100%;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid #CFCDC6;background:#fff;font-size:16px}
+.in:hover{border-color:#B4410C}
+.big{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(26px,4.5vw,36px);line-height:1.15;letter-spacing:-.01em;overflow-wrap:anywhere}
+.big em{font-style:normal;color:#B4410C}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-top:16px}
+.stat{padding:12px 14px;border-radius:10px;background:#F7F7F4;border:1px solid #EFEDE7}
+.stat b{display:block;font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:600}
+.stat span{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+table{width:100%;border-collapse:collapse;margin-top:6px;font-size:16px}
+th{text-align:left;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63;padding:8px 8px 8px 0;border-bottom:1px solid #E2E0DA}
+td{padding:9px 8px 9px 0;border-bottom:1px solid #EFEDE7}
+.chip{display:inline-block;padding:0 8px;border-radius:6px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.c-ok{background:#E6F0E3;color:#2F5E28}
+.c-go{background:#F8E4D9;color:#9A370A}
+.c-no{background:#EDEBE5;color:#5A5C63}
+details summary{cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+.about{max-width:1080px;margin:0 auto;padding:0 24px 64px}
+.about div{max-width:760px;padding-top:28px;border-top:1px solid #E2E0DA;display:grid;gap:12px}
+.about h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px}
+.about h3{margin:8px 0 0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+.about p{margin:0;color:#33353B;font-size:16px;line-height:1.65}
+footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#5A5C63}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.fl{display:grid;gap:4px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+.fl .in,.fl select{text-transform:none;letter-spacing:0;font-family:Inter,system-ui,sans-serif;color:#16181D}
+select.in{appearance:auto}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tw table{min-width:520px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:38px;padding:0 12px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-size:14px;font-weight:500;cursor:pointer}
+.seg button[aria-pressed=true]{background:#16181D;border-color:#16181D;color:#fff}
+.warn{color:#9A370A}
+.note{margin-top:12px;font-size:14px;color:#5A5C63}
+mono,.mono{font-family:'IBM Plex Mono',monospace}
+[hidden]{display:none!important}
+.g{text-transform:none;font-style:normal}
+
+#gd{width:100%;max-width:520px;height:auto;display:block;margin:14px auto 0;background:#FBFAF7;border:1px solid #EFEDE7;border-radius:10px}
+.t{font-family:'IBM Plex Mono',monospace;font-size:11px;fill:#5A5C63}
+.ok{color:#2F5E28}.bad{color:#9A370A}
+</style>
+</head>
+<body>
+<header class="hd"><div>
+<a href="/" class="nm">Jared Mellinger</a>
+<nav aria-label="Site"><a href="/">Projects</a><a href="/tools" class="on" aria-current="page">Tools</a><a href="/about">About</a></nav>
+</div></header>
+<main>
+<p class="eye"><a href="/tools" style="color:inherit;text-decoration:none">Engineering</a></p>
+<h1>Fatigue life</h1>
+<p class="lede">Enter the material, surface finish, size and the alternating and mean stress. It corrects the endurance limit with the Marin factors, gives fatigue safety factors by Goodman, Gerber, Soderberg and ASME-elliptic, estimates life in cycles if it's finite, and draws the diagram.</p>
+<section class="panel" aria-label="Material">
+<div class="btns" style="margin-bottom:12px"><div class="seg" id="us"><button type="button" data-u="ksi" aria-pressed="true">ksi, in</button><button type="button" data-u="MPa" aria-pressed="false">MPa, mm</button></div></div>
+<div class="grid2">
+<label class="fl">Preset<select class="in" id="pre"><option value="">Custom</option><option value="1018">1018 CD</option><option value="1045">1045 CD</option><option value="4140">4140 Q&amp;T ~30 HRC</option><option value="4130">4130 normalized</option><option value="304">304 annealed</option></select></label>
+<label class="fl" id="lsu">Ultimate Sut<input class="in" id="sut" inputmode="decimal"></label>
+<label class="fl" id="lsy">Yield Sy<input class="in" id="sy" inputmode="decimal"></label>
+<label class="fl">Surface<select class="in" id="sf"><option value="g">Ground</option><option value="m" selected>Machined or cold drawn</option><option value="h">Hot rolled</option><option value="f">As forged</option></select></label>
+<label class="fl">Loading<select class="in" id="ld"><option value="b">Bending</option><option value="a">Axial</option><option value="t">Torsion</option></select></label>
+<label class="fl" id="ld2">Diameter (round part)<input class="in" id="d" inputmode="decimal"></label>
+<label class="fl">Reliability<select class="in" id="rel"><option value="1">50%</option><option value="0.897">90%</option><option value="0.868">95%</option><option value="0.814" selected>99%</option><option value="0.753">99.9%</option></select></label>
+<label class="fl">Temperature factor kd<input class="in" id="kd" inputmode="decimal"></label>
+<label class="fl">Fatigue stress conc. Kf<input class="in" id="kf" inputmode="decimal"></label>
+</div>
+</section>
+<section class="panel" aria-label="Stress">
+<h2>Stress</h2>
+<div class="grid2" style="margin-top:10px">
+<label class="fl" id="lsa"><span>Alternating <i class="g">σ</i>a (nominal)</span><input class="in" id="sa" inputmode="decimal"></label>
+<label class="fl" id="lsm"><span>Mean <i class="g">σ</i>m (nominal)</span><input class="in" id="sm" inputmode="decimal"></label>
+</div>
+<p class="note">Or from max and min: σa = (σmax − σmin)/2, σm = (σmax + σmin)/2. For torsion, enter shear stresses; Sut and Sy are converted to shear for you.</p>
+</section>
+<section class="panel" aria-label="Results" aria-live="polite">
+<div class="stats" id="out"></div>
+<svg id="gd" viewBox="0 0 520 360" aria-label="Fatigue diagram"></svg>
+<p class="note" id="nt"></p>
+</section>
+</main>
+
+<section class="about" aria-label="About this tool"><div>
+<h2>About the fatigue calculator</h2>
+<h3>Features</h3>
+<p>Endurance limit corrected by all five Marin factors (surface finish, size, load type, temperature and reliability), fatigue stress concentration, and safety factors by Goodman, Gerber, Soderberg and ASME-elliptic plus first-cycle yield. When life is finite it estimates cycles to failure from the S-N line. A fatigue diagram draws all the failure lines with your part's operating point and load line. Presets for common steels, ksi or MPa.</p>
+<h3>Design decisions</h3>
+<p>Follows Shigley's method step for step (Se′ = 0.5 Sut capped at 100 ksi, Table 6-2 surface factors, the size-factor equations, the reliability table) so answers line up with a machine design class. Compressive mean stress is set to zero, which is the conservative textbook choice. Inputs are saved in this browser.</p>
+</div></section>
+<footer>© 2026 Jared Mellinger</footer>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=v=>{const t=String(v??'').trim().replace(/,/g,'');if(t===''||isNaN(+t))return null;return +t};
+const sig=(x,n=4)=>{if(x==null||!isFinite(x))return '—';if(x===0)return '0';const a=Math.abs(x);if(a>=1e6||a<1e-3)return x.toExponential(n-1).replace('e+','e');return (+x.toPrecision(n)).toLocaleString('en-US',{maximumFractionDigits:8})};
+const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const PRE={'1018':[64,54],'1045':[91,77],'4140':[140,120],'4130':[97,63],'304':[73,31]}; // ksi Sut, Sy (typical)
+const SURF={g:[1.34,1.58,-0.085],m:[2.70,4.51,-0.265],h:[14.4,57.7,-0.718],f:[39.9,272,-0.995]}; // a ksi, a MPa, b  (Shigley Table 6-2)
+const st=load('fatigue.v1')||{u:'ksi',pre:'1045',sut:'91',sy:'77',sf:'m',ld:'b',d:'1',rel:'0.814',kd:'1',kf:'1.6',sa:'8',sm:'12'};
+let U=st.u;const K=['pre','sut','sy','sf','ld','d','rel','kd','kf','sa','sm'];K.forEach(k=>$(k).value=st[k]);
+function run(){
+  [...$('us').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.u===U));
+  st.u=U;K.forEach(k=>st[k]=$(k).value);save('fatigue.v1',st);
+  const u=U,mm=U==='MPa';
+  $('lsu').firstChild.textContent=`Ultimate Sut (${u})`;$('lsy').firstChild.textContent=`Yield Sy (${u})`;$('ld2').firstChild.textContent=`Diameter (${mm?'mm':'in'}, round part)`;$('lsa').firstChild.textContent=`Alternating σa (${u}, nominal)`;$('lsm').firstChild.textContent=`Mean σm (${u}, nominal)`;
+  let Sut=num($('sut').value),Sy=num($('sy').value);const d=num($('d').value),kd=num($('kd').value)||1,Kf=num($('kf').value)||1,ke=+$('rel').value,ld=$('ld').value;
+  let sa=num($('sa').value),sm=num($('sm').value);
+  if(!(Sut>0)||!(Sy>0)||sa==null||sm==null){$('out').innerHTML='';$('nt').textContent='Enter strengths and stresses.';$('gd').innerHTML='';return}
+  const lim=mm?1400:200,Sep=Sut<=lim?0.5*Sut:(mm?700:100);
+  const s=SURF[$('sf').value],ka=(mm?s[1]:s[0])*Math.pow(Sut,s[2]);
+  let kb=1;if(ld!=='a'&&d>0){if(mm)kb=d<=51?1.24*Math.pow(d,-0.107):1.51*Math.pow(d,-0.157);else kb=d<=2?0.879*Math.pow(d,-0.107):0.91*Math.pow(d,-0.157)}
+  const kc=ld==='b'?1:ld==='a'?0.85:0.59;
+  // torsion: kc already converts Se to shear; convert Sut, Sy to shear for Goodman (Sus ≈ 0.67 Sut, Ssy ≈ 0.577 Sy)
+  const Se=ka*kb*kc*kd*ke*Sep,SU=ld==='t'?0.67*Sut:Sut,SY=ld==='t'?0.577*Sy:Sy;
+  const a=Kf*sa,m=Kf*Math.max(0,sm),mr=Kf*sm; // compressive mean: treated as zero for fatigue (conservative)
+  const good=1/(a/Se+m/SU),sod=1/(a/Se+m/SY),ell=1/Math.sqrt((a/Se)**2+(m/SY)**2);
+  const ger=m>0?0.5*(SU/m)**2*(a/Se)*(-1+Math.sqrt(1+(2*m*Se/(SU*a))**2)):Se/a;
+  const ny=SY/(Math.abs(a)+Math.abs(Kf*sm));
+  // finite life (Goodman equivalent fully reversed)
+  const sar=m>0?a/(1-m/SU):a,f=0.9,A=(f*SU)**2/Se,B=-Math.log10(f*SU/Se)/3;
+  let N=null;if(sar>Se&&sar<f*SU)N=Math.pow(sar/A,1/B);
+  const c=v=>`<b class="${v>=1.5?'ok':v>=1?'':'bad'}">${sig(v,3)}</b>`;
+  $('out').innerHTML=`<div class="stat"><b>${sig(Sep,4)}</b><span>Se′ test specimen (${u})</span></div><div class="stat"><b>${sig(Se,4)}</b><span>Se corrected (${u})</span></div><div class="stat"><b style="font-size:16px">${sig(ka,3)} · ${sig(kb,3)} · ${kc} · ${kd} · ${ke}</b><span>ka · kb · kc · kd · ke</span></div><div class="stat">${c(good)}<span>n Goodman</span></div><div class="stat">${c(ger)}<span>n Gerber</span></div><div class="stat">${c(sod)}<span>n Soderberg</span></div><div class="stat">${c(ell)}<span>n ASME elliptic</span></div><div class="stat">${c(ny)}<span>n yield (first cycle)</span></div><div class="stat"><b>${N==null?(sar<=Se?'Infinite':'< 1000'):sig(N,3)}</b><span>Cycles to failure</span></div>`;
+  let nt=`Se = ka·kb·kc·kd·ke·Se′ with Se′ = 0.5 Sut (capped at ${mm?'700 MPa':'100 ksi'}), Marin factors from Shigley. Stresses are multiplied by Kf = ${Kf}. `;
+  if(sm<0)nt+='Compressive mean stress is treated as zero, which is conservative. ';
+  if(ld==='t')nt+='Torsion uses kc = 0.59 and Sus ≈ 0.67 Sut, Ssy ≈ 0.577 Sy. ';
+  if(N!=null)nt+=`Life from the S-N line through 0.9 Sut at 10³ and Se at 10⁶ cycles, using the Goodman-equivalent reversed stress ${sig(sar,4)} ${u}. `;
+  nt+='Goodman is the usual design check; Gerber fits test data best for ductile steel; Soderberg is the most conservative. Steel only (aluminum has no true endurance limit).';
+  $('nt').textContent=nt;
+  // diagram: x = mean, y = alternating
+  const W=520,H=360,p=44,X=v=>p+(W-2*p)*v/(SU*1.05),Y=v=>H-p-(H-2*p)*v/(Math.max(Se,SY)*1.15);
+  let g=`<path d="M${p} ${H-p}H${W-p/2}M${p} ${H-p}V${p/2}" stroke="#16181D" stroke-width="1.5"/><text class="t" x="${W-p}" y="${H-p+16}" text-anchor="end">σm</text><text class="t" x="${p-6}" y="${p/2+10}" text-anchor="end">σa</text>`;
+  g+=`<path d="M${X(0)} ${Y(Se)}L${X(SU)} ${Y(0)}" stroke="#B4410C" stroke-width="2.5"/><text class="t" x="${X(SU*0.55)}" y="${Y(Se*0.45)-6}" fill="#B4410C">Goodman</text>`;
+  let gp='';for(let i=0;i<=40;i++){const x=SU*i/40;gp+=(i?'L':'M')+X(x)+' '+Y(Se*(1-(x/SU)**2))}g+=`<path d="${gp}" fill="none" stroke="#2F5FB5" stroke-width="1.5" stroke-dasharray="6 4"/>`;
+  g+=`<path d="M${X(0)} ${Y(Se)}L${X(SY)} ${Y(0)}" stroke="#5A5C63" stroke-width="1.5" stroke-dasharray="3 3"/><path d="M${X(0)} ${Y(SY)}L${X(SY)} ${Y(0)}" stroke="#16181D" stroke-width="1" opacity=".5"/>`;
+  g+=`<text class="t" x="${X(0)+4}" y="${Y(Se)-6}">Se</text><text class="t" x="${X(SU)}" y="${H-p+16}" text-anchor="middle">Sut</text><text class="t" x="${X(SY)}" y="${H-p+30}" text-anchor="middle">Sy</text>`;
+  g+=`<path d="M${X(0)} ${Y(0)}L${X(m*good)} ${Y(a*good)}" stroke="#16181D" stroke-width="1" stroke-dasharray="2 3"/><circle cx="${X(m)}" cy="${Y(a)}" r="6" fill="#16181D"/><text class="t" x="${X(m)+8}" y="${Y(a)-8}">your part</text>`;
+  g+=`<text class="t" x="${W-p}" y="${p}" text-anchor="end"><tspan fill="#B4410C">— Goodman</tspan>  <tspan fill="#2F5FB5">- - Gerber</tspan>  <tspan>··· Soderberg</tspan>  ─ yield</text>`;
+  $('gd').innerHTML=g;
+}
+$('pre').addEventListener('input',()=>{const p=PRE[$('pre').value];if(p){const f=U==='MPa'?6.894757:1;$('sut').value=+(p[0]*f).toPrecision(3);$('sy').value=+(p[1]*f).toPrecision(3)}run()});
+$('us').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.u===U)return;const f=b.dataset.u==='MPa'?6.894757:1/6.894757,fd=b.dataset.u==='MPa'?25.4:1/25.4;['sut','sy','sa','sm'].forEach(k=>{const v=num($(k).value);if(v!=null)$(k).value=+(v*f).toPrecision(4)});const dv=num($('d').value);if(dv!=null)$('d').value=+(dv*fd).toPrecision(4);U=b.dataset.u;run()};
+K.filter(k=>k!=='pre').forEach(k=>$(k).addEventListener('input',run));
+run();
+</script>
+</body></html>
