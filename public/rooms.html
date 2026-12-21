@@ -106,7 +106,7 @@ footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#
 <section class="about" aria-label="About this tool"><div>
 <h2>About open classrooms</h2>
 <h3>Features</h3>
-<p>It lists every UCLA room that has classes scheduled this quarter and shows which ones have nothing in them right now, grouped by building, with how long each stays free (“free until 2 pm” or “free rest of day”). Pick another day and time to plan ahead, set how long you need the room for, and filter by building (every campus building is in the list, with one-tap buttons for Boelter and Math Sciences, which can be combined) and by size. Sort by how long rooms stay free, by building, or by size, biggest or smallest first. “Classrooms only” limits the list to UCLA’s 190 general-assignment classrooms and hides department labs and offices. Each classroom shows a photo; tap it to see its whole schedule for that day, a bigger photo, the seating (fixed, movable tables), the screens and laptop hookups, a link to UCLA’s page for the room and walking directions. It knows UCLA’s quarter dates and holidays, so on breaks and holidays it says every room is class-free instead of pretending the weekly schedule applies.</p>
+<p>It lists every UCLA room that has classes scheduled this quarter and shows which ones have nothing in them right now, grouped by building, with how long each stays free (“free until 2 pm” or “free rest of day”). Pick another day and time to plan ahead, set how long you need the room for, and filter by building (every campus building is in the list, with one-tap buttons for Boelter and Math Sciences, which can be combined) and by size. Sort by how long rooms stay free, by building, or by size, biggest or smallest first. “Classrooms only” limits the list to UCLA’s 190 general-assignment classrooms plus every Boelter and Math Sciences room that has classes (department rooms like Boelter 8500, which have no UCLA photo or seat count), and hides other departments’ labs and offices. Each classroom shows a photo; tap it to see its whole schedule for that day, a bigger photo, the seating (fixed, movable tables), the screens and laptop hookups, a link to UCLA’s page for the room and walking directions. It knows UCLA’s quarter dates and holidays, so on breaks and holidays it says every room is class-free instead of pretending the weekly schedule applies.</p>
 <h3>Design decisions</h3>
 <p>UCLA doesn’t publish a room calendar, but the public Schedule of Classes lists the days, time and room of every lecture and discussion, so the room schedule can be rebuilt from it. Once a quarter, about a week before classes start, a Cloudflare Worker crawls the whole schedule (every subject, course and section) at a couple dozen requests a minute so it stays on the free tier and never hammers the Registrar, and publishes one compact file of room → weekly meetings at /api/rooms. The things that don’t change each quarter (building, seats, seating, equipment, photo) live in a permanent file on the site instead, so the quarterly crawl only has to fetch the schedule. All the “is it free” math happens on the phone, so changing the time or filter is instant and the server only has to serve one cached file. The last complete crawl is kept, so a failed crawl never blanks the page. It only knows about scheduled classes: review sessions, exams and events booked separately won’t show, and some rooms may be locked.</p>
 </div></section>
@@ -152,12 +152,18 @@ function build(){
  // Permanent room info (public/rooms-data/rooms.json): building, seats, kind, seating, AV, photo, UCLA page.
  const caps={},det={};
  for(const [k,v] of Object.entries(ROOMS.rooms)){caps[norm(k)]={name:k,seats:v.seats,type:v.kind};det[norm(k)]=v}
- const list=[],used=new Set();
- for(const [loc,meets] of Object.entries(D.rooms)){
-  const i=loc.lastIndexOf(' ');if(i<0)continue;
-  const r=loc.slice(i+1);if(!/\d/.test(r))continue;
-  const c=caps[norm(loc)];if(c)used.add(norm(loc));
-  list.push({loc,b:c?c.name.slice(0,c.name.lastIndexOf(' ')):loc.slice(0,i),r,meets,seats:c?c.seats:null,type:c?c.type:null,d:det[norm(loc)]||null});
+ const list=[],used=new Set(),byKey={};
+ // Sections in two rooms come through as one string ("Royce Hall 160 Boelter Hall 2444",
+ // "Boelter Hall 4283 Boelter Hall 4283"): split them into rooms and merge every room's classes into one entry.
+ for(const [raw,meets] of Object.entries(D.rooms)){
+  const parts=[...raw.matchAll(/\s*(.+?)\s+([A-Z]{0,2}\d[\w-]*)(?=\s|$)/g)].map(m=>m[1]+' '+m[2]);
+  for(const loc of new Set(parts)){
+   const k=norm(loc);
+   if(byKey[k]){for(const m of meets)if(!byKey[k].meets.some(x=>x[0]===m[0]&&x[1]===m[1]&&x[3]===m[3]))byKey[k].meets.push(m);continue}
+   const i=loc.lastIndexOf(' '),r=loc.slice(i+1);
+   const c=caps[k];if(c)used.add(k);
+   list.push(byKey[k]={loc:c?c.name:loc,b:c?c.name.slice(0,c.name.lastIndexOf(' ')):loc.slice(0,i),r,meets:meets.slice(),seats:c?c.seats:null,type:c?c.type:null,d:det[k]||null});
+  }
  }
  for(const [k,c] of Object.entries(caps))if(!used.has(k)){const i=c.name.lastIndexOf(' ');list.push({loc:c.name,b:c.name.slice(0,i),r:c.name.slice(i+1),meets:[],seats:c.seats,type:c.type,d:det[k]||null})}
  return list;
@@ -183,7 +189,7 @@ function row(x,w,showB){
  const thumb=d&&d.img?`<img class="th" src="${esc(d.img)}" alt="" loading="lazy" decoding="async">`:'<span class="th none" aria-hidden="true"></span>';
  const chips=d?[d.type,d.av,d.inputs&&('Plugs: '+d.inputs),...(d.feat||[])].filter(Boolean).map(t=>`<span class="chip">${esc(t)}</span>`).join(''):'';
  const maps='https://maps.apple.com/?q='+encodeURIComponent(x.b+', UCLA, Los Angeles');
- const more=`<div class="det">${d&&d.img?`<img class="ph" src="${esc(d.img)}" alt="Photo of ${esc(x.loc)}" loading="lazy">`:''}${chips?`<div class="chips">${chips}</div>`:''}<div class="lk">${d?`<a href="${esc(d.url)}" target="_blank" rel="noopener">UCLA room page ↗</a>`:''}<a href="${maps}" target="_blank" rel="noopener">Directions ↗</a></div>${d&&d.img?'<p class="mut sm">Photo: UCLA Digital &amp; Technology Solutions</p>':''}</div>`;
+ const more=`<div class="det">${d&&d.img?`<img class="ph" src="${esc(d.img)}" alt="Photo of ${esc(x.loc)}" loading="lazy">`:''}${chips?`<div class="chips">${chips}</div>`:''}<div class="lk">${d&&d.url?`<a href="${esc(d.url)}" target="_blank" rel="noopener">UCLA room page ↗</a>`:''}<a href="${maps}" target="_blank" rel="noopener">Directions ↗</a></div>${d&&d.img?'<p class="mut sm">Photo: UCLA Digital &amp; Technology Solutions</p>':''}</div>`;
  return `<div class="rm" data-k="${esc(x.loc)}" role="button" tabindex="0" aria-expanded="${isOpen}"><div class="ln">${thumb}<span class="no">${esc(x.r)}${showB?`<span class="bn">${esc(x.b)}</span>`:''}${cap?`<span class="bn">${cap}</span>`:''}</span><span class="un${x.cur?' busy':''}">${st}</span></div><div class="sch">${x.seats?`<div class="mut">${esc(x.type||'Room')}, ${x.seats} seats</div>`:''}${sch}${more}</div></div>`;
 }
 
@@ -199,7 +205,7 @@ function render(){
  }
  const shown=[];let total=0,free=0;
  for(const x of LIST){
-  if(ga&&!x.seats)continue;
+  if(ga&&!x.d)continue;
   if(quick.size){if(!QUICK.some(q=>quick.has(q.id)&&q.re.test(x.b)))continue}
   else if(bld&&x.b!==bld)continue;
   if(!anySize&&!(x.seats&&x.seats>=lo&&x.seats<=hi))continue;
@@ -215,7 +221,7 @@ function render(){
  }
  const filt=[quick.size?QUICK.filter(q=>quick.has(q.id)).map(q=>q.label).join(' + '):bld,anySize?'':sizeEl.selectedOptions[0].text.toLowerCase()].filter(Boolean).join(', ');
  html+=`<p class="sum">${free} of ${total} rooms free ${live?'now':`${DN[w.day]} at ${fmt(w.min)}`}${need?` for ${dur(need)}+`:''}${filt?` (${esc(filt)})`:''}. <a href="#" id="tog">${showAll?'Hide busy rooms':'Show busy rooms too'}</a></p>`;
- if(!shown.length)html+=`<p class="mut" style="margin-top:14px">${!total&&ga&&(bld||quick.size)?'No general-assignment classrooms there. Uncheck “Classrooms only” to see its other rooms.':'Nothing matches. Try a shorter time, another size or another building.'}</p>`;
+ if(!shown.length)html+=`<p class="mut" style="margin-top:14px">${!total&&ga&&(bld||quick.size)?'No classrooms on the list there. Uncheck “Classrooms only” to see its other rooms.':'Nothing matches. Try a shorter time, another size or another building.'}</p>`;
  const num=(a,b)=>a.r.localeCompare(b.r,undefined,{numeric:true});
  const byFree=(a,b)=>(b.ok-a.ok)||((b.until??0)-(a.until??0))||num(a,b);
  if(sort==='big'||sort==='small'){

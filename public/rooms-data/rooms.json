@@ -1,6 +1,6 @@
 {
 "about": "Permanent room info for /rooms: building, room, seats, kind (Registrar inventory), seating type, AV, laptop inputs, features, photo and UCLA page (dts.ucla.edu classroom pages). The class schedule is NOT here: it comes from /api/rooms and is rebuilt each quarter. Edit by hand or refresh with the ucla-rooms Worker debug=dts (see CLAUDE.md).",
-"updated": "2026-12-20",
+"updated": "2026-12-21",
 "rooms": {
 "Boelter Hall 2444": {
 "building": "Boelter Hall",
@@ -2686,6 +2686,150 @@
 ],
 "img": "https://dts.ucla.edu/sites/default/files/styles/media_library/public/WG%20Young-CS%2076.jpeg?itok=mIwP9E-s",
 "url": "https://dts.ucla.edu/classroom/wg-young-cs-76"
+},
+"Boelter Hall 1567": {
+"building": "Boelter Hall",
+"room": "1567",
+"seats": null,
+"kind": "Department room"
+},
+"Boelter Hall 3760": {
+"building": "Boelter Hall",
+"room": "3760",
+"seats": null,
+"kind": "Department room"
+},
+"Boelter Hall 4275": {
+"building": "Boelter Hall",
+"room": "4275",
+"seats": null,
+"kind": "Department room"
+},
+"Boelter Hall 4404": {
+"building": "Boelter Hall",
+"room": "4404",
+"seats": null,
+"kind": "Department room"
+},
+"Boelter Hall 4760": {
+"building": "Boelter Hall",
+"room": "4760",
+"seats": null,
+"kind": "Department room"
+},
+"Boelter Hall 6541": {
+"building": "Boelter Hall",
+"room": "6541",
+"seats": null,
+"kind": "Department room"
+},
+"Boelter Hall 7702": {
+"building": "Boelter Hall",
+"room": "7702",
+"seats": null,
+"kind": "Department room"
+},
+"Boelter Hall 7732": {
+"building": "Boelter Hall",
+"room": "7732",
+"seats": null,
+"kind": "Department room"
+},
+"Boelter Hall 7736": {
+"building": "Boelter Hall",
+"room": "7736",
+"seats": null,
+"kind": "Department room"
+},
+"Boelter Hall 7737": {
+"building": "Boelter Hall",
+"room": "7737",
+"seats": null,
+"kind": "Department room"
+},
+"Boelter Hall 7738": {
+"building": "Boelter Hall",
+"room": "7738",
+"seats": null,
+"kind": "Department room"
+},
+"Boelter Hall 8251": {
+"building": "Boelter Hall",
+"room": "8251",
+"seats": null,
+"kind": "Department room"
+},
+"Boelter Hall 8436": {
+"building": "Boelter Hall",
+"room": "8436",
+"seats": null,
+"kind": "Department room"
+},
+"Boelter Hall 8500": {
+"building": "Boelter Hall",
+"room": "8500",
+"seats": null,
+"kind": "Department room"
+},
+"Mathematical Sciences 2000": {
+"building": "Mathematical Sciences",
+"room": "2000",
+"seats": null,
+"kind": "Department room"
+},
+"Mathematical Sciences 2915": {
+"building": "Mathematical Sciences",
+"room": "2915",
+"seats": null,
+"kind": "Department room"
+},
+"Mathematical Sciences 6221": {
+"building": "Mathematical Sciences",
+"room": "6221",
+"seats": null,
+"kind": "Department room"
+},
+"Mathematical Sciences 6627": {
+"building": "Mathematical Sciences",
+"room": "6627",
+"seats": null,
+"kind": "Department room"
+},
+"Mathematical Sciences 7101": {
+"building": "Mathematical Sciences",
+"room": "7101",
+"seats": null,
+"kind": "Department room"
+},
+"Mathematical Sciences 7121": {
+"building": "Mathematical Sciences",
+"room": "7121",
+"seats": null,
+"kind": "Department room"
+},
+"Mathematical Sciences 7124": {
+"building": "Mathematical Sciences",
+"room": "7124",
+"seats": null,
+"kind": "Department room"
+},
+"Mathematical Sciences 7124A": {
+"building": "Mathematical Sciences",
+"room": "7124A",
+"seats": null,
+"kind": "Department room"
+},
+"Mathematical Sciences 7124B": {
+"building": "Mathematical Sciences",
+"room": "7124B",
+"seats": null,
+"kind": "Department room"
+},
+"Mathematical Sciences 8302": {
+"building": "Mathematical Sciences",
+"room": "8302",
+"seats": null,
+"kind": "Department room"
 }
 }
 }
