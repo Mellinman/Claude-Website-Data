@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Weld reference · Jared Mellinger</title>
-<meta name="description" content="Weld symbol lookup (AWS A2.4), the five joint types, a filler rod finder by base metal and the shop rod inventory.">
+<meta name="description" content="Weld symbol lookup (AWS A2.4) and the five joint types.">
 <meta name="robots" content="noindex">
 <!--
   Weld reference: one static page, everything runs in the browser.
-  Shop inventory is the INV array in the script; filler catalog is R. See CLAUDE.md, "Weld reference".
+  Symbols are the S array in the script. See CLAUDE.md, "Weld reference".
 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -52,8 +52,8 @@ header.wrap p:not(.eye){margin:14px 0 0;color:#33353B;font-size:18px;max-width:6
 <header class="wrap">
   <p class="eye"><a href="/tools" style="color:inherit;text-decoration:none">Shop</a></p>
   <h1>Weld reference</h1>
-  <p>Every basic and supplementary symbol from AWS A2.4, drawn on the reference line, plus joint types, a rod finder and the shop's rod inventory. Pick a symbol, then move it to the arrow side, other side or both, and stack on the extras.</p>
-  <p style="font-size:15px"><a href="#joints" style="color:var(--acc)">Joint types</a> · <a href="#rods" style="color:var(--acc)">Rod finder</a> · <a href="#inventory" style="color:var(--acc)">Inventory</a> · <a href="/workmanship" style="color:var(--acc)">Workmanship &amp; defects →</a></p>
+  <p>Every basic and supplementary symbol from AWS A2.4, drawn on the reference line, plus the joint types. Pick a symbol, then move it to the arrow side, other side or both, and stack on the extras.</p>
+  <p style="font-size:15px"><a href="#joints" style="color:var(--acc)">Joint types</a> · <a href="/rods" style="color:var(--acc)">Rod finder →</a> · <a href="/workmanship" style="color:var(--acc)">Workmanship &amp; defects →</a></p>
 </header>
 
 <style>
@@ -104,7 +104,7 @@ label.ck input{width:20px;height:20px;accent-color:var(--acc)}
 </section>
 
 <style>
-.lib{padding:30px 0 10px}
+.lib{padding:30px 24px 10px}
 .lib h2{font-size:clamp(26px,3vw,34px);font-weight:700}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
 .bar input{flex:1 1 220px;font-size:16px;min-height:44px;padding:0 12px;border:1px solid var(--ink);background:var(--panel)}
@@ -163,7 +163,7 @@ footer{color:var(--mute);font-size:13px;padding:0 0 30px}
   </section>
 </div>
 <style>
-.blk{padding:10px 0 34px}
+.blk{padding:10px 24px 34px}
 .blk h2{font-size:clamp(26px,3vw,34px);font-weight:700}
 .blk>p{color:var(--mute);margin:6px 0 14px;max-width:66ch}
 .joints{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
@@ -172,16 +172,6 @@ footer{color:var(--mute);font-size:13px;padding:0 0 30px}
 .joint h3{font-size:19px;font-weight:700;margin:6px 0 4px}
 .joint p{margin:0 0 6px;font-size:15px}
 .joint small{color:var(--mute);font-size:13px;display:block}
-.finder{background:var(--panel);border:1px solid var(--line);padding:16px 18px}
-.finder .ctrl{margin-bottom:12px}
-.finder table{width:100%;border-collapse:collapse;font-size:15px}
-.finder th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;padding:6px 10px 6px 0;border-bottom:2px solid var(--ink)}
-.finder td{border-top:1px solid var(--line);padding:8px 10px 8px 0;vertical-align:top}
-.finder td:first-child{font-weight:700;white-space:nowrap}
-.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
-.tag.in{background:var(--acc);border-color:var(--acc);color:#fff}
-.inv-empty{color:var(--mute);padding:10px 0}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:600}.stack td:empty{display:none}.stack tr{border-top:1px solid var(--line)}}
 </style>
 <section class="wrap blk" id="joints">
   <h2>Joint types</h2>
@@ -189,33 +179,12 @@ footer{color:var(--mute);font-size:13px;padding:0 0 30px}
   <div class="joints" id="jgrid"></div>
 </section>
 
-<section class="wrap blk" id="rods">
-  <h2>Rod finder</h2>
-  <p>Pick the base metal and it lists the filler metals that match. Rods in the shop inventory are marked in stock.</p>
-  <div class="finder">
-    <div class="ctrl">
-      <label class="sel">Material <select id="mat"></select></label>
-      <label class="sel">Process <select id="proc"><option value="">Any</option><option>Stick</option><option>MIG</option><option>TIG</option><option>Flux core</option></select></label>
-      <label class="ck"><input type="checkbox" id="stockonly"> In stock only</label>
-    </div>
-    <table class="stack"><thead><tr><th>Filler</th><th>Process</th><th>Use it for</th><th>Shop</th></tr></thead><tbody id="rodrows"></tbody></table>
-    <p style="font-size:13px;color:var(--mute);margin:12px 0 0">General guidance. The WPS for the job governs which filler you actually use.</p>
-  </div>
-</section>
-
-<section class="wrap blk" id="inventory">
-  <h2>Shop inventory</h2>
-  <div class="finder">
-    <table class="stack"><thead><tr><th>Filler</th><th>Size</th><th>Process</th><th>Brand</th><th>Qty</th></tr></thead><tbody id="invrows"></tbody></table>
-  </div>
-</section>
-
 <section class="about" aria-label="About this tool"><div>
 <h2>About the weld reference</h2>
 <h3>Features</h3>
-<p>Every basic weld symbol from AWS A2.4 (groove, fillet, plug and slot, spot, seam, stud, surfacing, back weld) and the supplementary marks (all-around, field weld, melt-through, backing, spacer, consumable insert, contours and finish letters), drawn on a reference line. Pick one and move it to the arrow side, the other side or both, and add the extras to see how a full callout reads. Below that are the five joint types, a rod finder that lists filler metals for a base metal and process, and the shop's rod inventory, which marks which of those rods are on hand.</p>
+<p>Every basic weld symbol from AWS A2.4 (groove, fillet, plug and slot, spot, seam, stud, surfacing, back weld) and the supplementary marks (all-around, field weld, melt-through, backing, spacer, consumable insert, contours and finish letters), drawn on a reference line. Pick one and move it to the arrow side, the other side or both, and add the extras to see how a full callout reads. Below that are the five joint types. The rod finder and shop inventory have their own page.</p>
 <h3>Design decisions</h3>
-<p>I learned to read weld callouts doing weld workmanship inspection, and the thing that trips people up is arrow side versus other side, so the builder flips a symbol across the line instead of showing a static chart. The symbols are drawn in code rather than images so they stay sharp and the dimensions can be shown or hidden. The rod finder covers the base metals I actually work with, Monel and K-Monel included, and it's guidance only: the WPS for the job decides the filler. The edge weld symbol is left out until I confirm its current form in A2.4.</p>
+<p>I learned to read weld callouts doing weld workmanship inspection, and the thing that trips people up is arrow side versus other side, so the builder flips a symbol across the line instead of showing a static chart. The symbols are drawn in code rather than images so they stay sharp and the dimensions can be shown or hidden. The edge weld symbol is left out until I confirm its current form in A2.4.</p>
 </div></section>
 
 <footer class="wrap" style="font-size:14px;color:var(--mute);padding-bottom:48px">© 2026 Jared Mellinger · Based on AWS A2.4 conventions. Check your drawing's own standard and edition before relying on a detail.</footer>
@@ -351,54 +320,7 @@ const J=[
 ];
 $('jgrid').innerHTML=J.map(j=>`<div class="joint"><svg viewBox="0 0 220 100" role="img" aria-label="${j.n} joint cross-section">${j.s}</svg><h3>${j.n}</h3><p>${j.d}</p><small>Welds used: ${j.w}</small></div>`).join('');
 
-// Filler catalog. m = materials it suits.
-const R=[
- {f:'E6010',p:'Stick',m:['cs'],u:'Deep, digging arc for root passes, pipe and dirty or rusty steel. DC+.'},
- {f:'E6011',p:'Stick',m:['cs'],u:'Like 6010 but runs on AC too. Good for dirty steel and repair.'},
- {f:'E6013',p:'Stick',m:['cs'],u:'Soft arc, easy slag, light sheet and general fab. Low penetration.'},
- {f:'E7018',p:'Stick',m:['cs'],u:'Low hydrogen, the structural workhorse. Keep it in a rod oven.'},
- {f:'E7024',p:'Stick',m:['cs'],u:'Fast fill on flat and horizontal fillets.'},
- {f:'ER70S-6',p:'MIG',m:['cs'],u:'Most common mild steel wire. Extra deoxidizers handle mill scale.'},
- {f:'ER70S-2',p:'TIG',m:['cs'],u:'Mild steel TIG rod, good on clean root passes.'},
- {f:'E71T-1',p:'Flux core',m:['cs'],u:'Gas-shielded flux core for all position structural work.'},
- {f:'E8018-C3',p:'Stick',m:['hsla'],u:'1% nickel low hydrogen for higher strength and low temperature steels.'},
- {f:'E11018-M',p:'Stick',m:['hsla'],u:'High strength steels like HY-80 and T-1 type plate.'},
- {f:'E8018-B2',p:'Stick',m:['crmo'],u:'1¼ Cr ½ Mo (P11) pipe and plate.'},
- {f:'ER80S-B2',p:'TIG',m:['crmo'],u:'TIG match for 1¼ Cr ½ Mo.'},
- {f:'E9018-B3',p:'Stick',m:['crmo'],u:'2¼ Cr 1 Mo (P22).'},
- {f:'E308L-16',p:'Stick',m:['ss304'],u:'304 and 304L stainless.'},
- {f:'ER308L',p:'TIG',m:['ss304'],u:'304 and 304L stainless, TIG or MIG.'},
- {f:'E316L-16',p:'Stick',m:['ss316'],u:'316 and 316L stainless, better pitting resistance.'},
- {f:'ER316L',p:'TIG',m:['ss316'],u:'316 and 316L stainless, TIG or MIG.'},
- {f:'E309L-16',p:'Stick',m:['dis','ss304'],u:'Stainless to carbon steel, and buffer layers.'},
- {f:'ER309L',p:'TIG',m:['dis'],u:'Stainless to carbon steel, TIG or MIG.'},
- {f:'ER4043',p:'TIG',m:['al6'],u:'6061 and cast aluminum. Flows well, less crack prone. Not for anodizing match.'},
- {f:'ER5356',p:'MIG',m:['al6','al5'],u:'5xxx and 6061 aluminum. Stronger, better color match after anodizing.'},
- {f:'ENiCu-7',p:'Stick',m:['monel','cuni'],u:'Monel 400 and nickel-copper to itself or to steel.'},
- {f:'ERNiCu-7',p:'TIG',m:['monel','kmonel'],u:'Monel 400 and K-500. On K-Monel the weld will not age harden to match.'},
- {f:'ERCuNi',p:'TIG',m:['cuni'],u:'70/30 and 90/10 copper-nickel.'},
- {f:'ENiCrFe-3',p:'Stick',m:['niss','monel'],u:'Nickel alloys to steel and other dissimilar joints (Inconel 182 type).'},
- {f:'ERNiCr-3',p:'TIG',m:['niss','monel'],u:'Nickel alloys to steel and other dissimilar joints (Inconel 82 type).'},
- {f:'ENi-CI',p:'Stick',m:['ci'],u:'Cast iron repair, machinable, 99% nickel.'},
- {f:'ENiFe-CI',p:'Stick',m:['ci'],u:'Cast iron and ductile iron, stronger and cheaper than ENi-CI.'}
-];
-const M=[['cs','Mild / carbon steel (A36, 1018)'],['hsla','High strength low alloy steel'],['crmo','Chrome-moly steel (P11, P22)'],['ss304','Stainless 304 / 304L'],['ss316','Stainless 316 / 316L'],['dis','Stainless to carbon steel'],['al6','Aluminum 6061'],['al5','Aluminum 5052 / 5083'],['monel','Monel 400 (nickel-copper)'],['kmonel','K-Monel (K-500)'],['cuni','Copper-nickel 70/30, 90/10'],['niss','Nickel alloy to steel'],['ci','Cast iron']];
 
-// Shop inventory: filled in from photos of the rods on hand.
-const INV=[];
-// {f:'E7018',size:'1/8"',p:'Stick',brand:'Lincoln',qty:'10 lb'}
-
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const inStock=f=>INV.some(i=>i.f.toUpperCase()===f.toUpperCase());
-$('mat').innerHTML=M.map(m=>`<option value="${m[0]}">${m[1]}</option>`).join('');
-function rods(){
-  const m=$('mat').value,p=$('proc').value,so=$('stockonly').checked;
-  const rows=R.filter(r=>r.m.includes(m)&&(!p||r.p===p||(p==='MIG'&&r.p==='TIG'&&/^ER/.test(r.f))||(p==='TIG'&&r.p==='MIG'&&/^ER/.test(r.f)))&&(!so||inStock(r.f)));
-  $('rodrows').innerHTML=rows.length?rows.map(r=>`<tr><td>${r.f}</td><td>${/^ER/.test(r.f)?'TIG / MIG':r.p}</td><td>${r.u}</td><td>${inStock(r.f)?'<span class="tag in">In stock</span>':'<span class="tag">Not logged</span>'}</td></tr>`).join(''):`<tr><td colspan="4" style="font-weight:400;color:var(--mute)">${so?'None of the matching rods are in the inventory yet.':'No filler listed for that combination.'}</td></tr>`;
-}
-['mat','proc','stockonly'].forEach(k=>$(k).addEventListener('change',rods));
-rods();
-$('invrows').innerHTML=INV.length?INV.map(i=>`<tr><td>${esc(i.f)}</td><td>${esc(i.size)}</td><td>${esc(i.p)}</td><td>${esc(i.brand)}</td><td>${esc(i.qty)}</td></tr>`).join(''):'<tr><td colspan="5" class="inv-empty" style="font-weight:400">No rods logged yet.</td></tr>';
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>

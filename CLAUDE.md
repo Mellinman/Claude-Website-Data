@@ -55,7 +55,8 @@ public/
   courses-data/mine.json        Jared's courses and grades for /courses (edit only from his transcript)
   crunch.html       /crunch     Crunch weeks: exam/deadline load planner (linked from /tools, noindex, browser-only)
   grade.html        /grade      Grade calculator: what do I need on the final (linked from /tools, noindex, browser-only)
-  weld.html         /weld       Weld symbols, joint types, rod finder and shop rod inventory (linked from /tools, noindex, browser-only)
+  weld.html         /weld       Weld symbols and joint types (linked from /tools, noindex, browser-only)
+  rods.html         /rods       Rod finder (base metal + process -> filler) and shop rod inventory (linked from /tools and /weld, noindex, browser-only)
   workmanship.html  /workmanship  Visual weld defects: drawings, causes, fixes, acceptance limits, checkers (linked from /tools and /weld, noindex, browser-only)
   swipes.html       /swipes     Meal swipes and dining-dollar pace calculator (linked from /tools, noindex, browser-only)
   rooms-data/rooms.json         Permanent room info for /rooms: 190 classrooms' building, seats, kind, seating, AV, photo, UCLA page
@@ -181,12 +182,18 @@ Three small tools with **no server and no data files**: each page is a single HT
 
 ## Weld reference (/weld)
 
-`/weld` (`public/weld.html`) is a single static page, browser-only, no data files. It has a weld symbol builder and library (AWS A2.4 basic and supplementary symbols drawn as SVG on a reference line, arrow side / other side / both), the five joint types, a rod finder (base metal + process -> filler metals) and the shop rod inventory.
+`/weld` (`public/weld.html`) is a single static page, browser-only, no data files: a weld symbol builder and library (AWS A2.4 basic and supplementary symbols drawn as SVG on a reference line, arrow side / other side / both) and the five joint types. Its header links to `/rods` and `/workmanship`.
 
 - **Symbols:** the `S` array in the script. Each has a glyph path `g` drawn in arrow-side coordinates (y down from the reference line; other side is the same path flipped), example dimensions `dm`, and optional `mods`, `pre`, `arrowOnly`. The edge weld symbol is left out on purpose until its current A2.4 form is confirmed.
+- The page has an About section; keep it accurate. Linked from `/tools` (label Shop), `noindex`.
+
+## Rod finder (/rods)
+
+`/rods` (`public/rods.html`) is its own static, browser-only page (split out of `/weld` on 2026-12-20 at Jared's request). Linked from `/tools` (label Shop) and the `/weld` header, `noindex`.
+
 - **Rod finder:** the `R` array (filler `f`, process `p`, materials `m`, note `u`) and the material list `M`. ER wires show as TIG / MIG.
 - **Shop inventory:** the `INV` array (`{f, size, p, brand, qty}`), empty at launch. Jared sends photos of the rods; read the AWS classification, diameter, brand and amount off each label, add rows, push. A rod is "In stock" in the finder when its `f` matches an `INV` row (case-insensitive), so use the exact classification (e.g. `E7018`, `ER70S-6`).
-- The page has an About section; keep it accurate. Linked from `/tools` (label Shop), `noindex`.
+- Table cells carry `data-l` labels for the stacked phone layout.
 
 ## Weld workmanship (/workmanship)
 
@@ -218,6 +225,7 @@ Details that help:
 
 ## Change log
 
+- 2026-12-20: Moved the rod finder and shop inventory from `/weld` to their own page `/rods`, with its own card on `/tools`.
 - 2026-12-20: `/workmanship`: added Sharp irregularities as its own defect.
 - 2026-12-20: Added `/workmanship` (visual weld defects with drawings, causes, fixes, acceptance limits, knob chart and D1.1 checkers), its card on `/tools` and a link from `/weld`.
 
