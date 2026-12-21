@@ -56,6 +56,7 @@ public/
   crunch.html       /crunch     Crunch weeks: exam/deadline load planner (linked from /tools, noindex, browser-only)
   grade.html        /grade      Grade calculator: what do I need on the final (linked from /tools, noindex, browser-only)
   weld.html         /weld       Weld symbols, joint types, rod finder and shop rod inventory (linked from /tools, noindex, browser-only)
+  workmanship.html  /workmanship  Visual weld defects: drawings, causes, fixes, acceptance limits, checkers (linked from /tools and /weld, noindex, browser-only)
   swipes.html       /swipes     Meal swipes and dining-dollar pace calculator (linked from /tools, noindex, browser-only)
   rooms-data/rooms.json         Permanent room info for /rooms: 190 classrooms' building, seats, kind, seating, AV, photo, UCLA page
   404.html                      Shown for any URL that doesn't exist
@@ -187,6 +188,14 @@ Three small tools with **no server and no data files**: each page is a single HT
 - **Shop inventory:** the `INV` array (`{f, size, p, brand, qty}`), empty at launch. Jared sends photos of the rods; read the AWS classification, diameter, brand and amount off each label, add rows, push. A rod is "In stock" in the finder when its `f` matches an `INV` row (case-insensitive), so use the exact classification (e.g. `E7018`, `ER70S-6`).
 - The page has an About section; keep it accurate. Linked from `/tools` (label Shop), `noindex`.
 
+## Weld workmanship (/workmanship)
+
+`/workmanship` (`public/workmanship.html`) is a static, browser-only visual weld inspection reference, linked from `/tools` (label Shop) and from the `/weld` header. `noindex`.
+
+- **Defects:** the `D` array in the script, 25 entries (the 24 conditions in the shipyard Welder's Visual Inspection Handbook, May 2013, plus edge-melt). Each has `g` (SVG drawing, viewBox 240x130, built with the `TEE`, `buttPlates`, `PLAN`, `lead`, `lbl`, `note` helpers), `d`, `why`, `cause`, `prev`, `fix`, `gauge`, `acc:{navy,aws,shop}` and `k` (knob directions for the chart: `up`, `dn`, `adj` or empty). Labels (`class="t"`) are hidden in the grid thumbnails and shown in the detail view. `#<id>` opens a defect.
+- **Acceptance sources:** MIL-STD-271 / T9074-AS-GIB-010/271 has no acceptance criteria; Navy limits come from MIL-STD-2035 Section 4 via MIL-STD-1689 or S9074-AR-GIB-010/278. Only 2035 paragraphs that could be confirmed are quoted (cracks/burn-through/melt-through globules, 4.2.11 edge-melt, 4.2.13 roughness, 4.2.16 undercut as quoted in VT training material); everything else says to check the class. Don't fill those in from memory. AWS numbers are D1.1 Table 8.1 (static, nontubular) and the D1.1 profile and fit-up rules. If Jared gives the actual 2035 tables, update `acc.navy` and the checkers.
+- **Checkers:** undercut, fillet convexity, undersized fillet, fillet porosity, all D1.1. Functions `uc`, `cx`, `us`, `po`.
+
 ## Adding a new project
 
 To add a project, make a new branch in the Claude-Website-Data repo. Copy an existing page like `public/amradio.html` to `public/yourproject.html` and rewrite the text. Put its photos in a new `public/yourproject-media/` folder and point the `<img>` tags at `/yourproject-media/photo.jpg`. Then add a card for it to the projects grid in `public/index.html`, copying one of the existing `<a class="card-link">` blocks.
@@ -207,6 +216,8 @@ Details that help:
 - Local preview, if a machine has Node: `npx wrangler dev` serves the site at http://localhost:8787.
 
 ## Change log
+
+- 2026-12-20: Added `/workmanship` (visual weld defects with drawings, causes, fixes, acceptance limits, knob chart and D1.1 checkers), its card on `/tools` and a link from `/weld`.
 
 - 2026-12-20: Added `/weld` (weld symbol reference, joint types, rod finder, shop rod inventory) and its card on `/tools`.
 

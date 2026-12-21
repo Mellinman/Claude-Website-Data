@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Weld workmanship · Jared Mellinger</title>
+<meta name="description" content="Visual weld inspection reference: every workmanship defect drawn in cross-section, what causes it, how to fix it, how to gauge it and the acceptance limits.">
+<meta name="robots" content="noindex">
+<!--
+  Weld workmanship: one static page, everything runs in the browser.
+  Defects are the D array in the script (drawing in D[].g). See CLAUDE.md, "Weld workmanship".
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#F7F7F4;--ink:#16181D;--mute:#5A5C63;--panel:#fff;--line:#E2E0DA;--acc:#B4410C;--bad:#C0262D;--ok:#1F7A3A}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,-apple-system,sans-serif;-webkit-text-size-adjust:100%;overflow-x:clip}
+h1,h2,h3{line-height:1.05;margin:0;font-family:"Space Grotesk",sans-serif;letter-spacing:-.01em}
+a{color:var(--acc)}a:hover{color:#7C2D12}
+.hd{border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:10}
+.hd div{max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.hd .nm{font-family:"Space Grotesk",sans-serif;font-weight:600;font-size:18px;color:var(--ink);text-decoration:none}
+.hd nav{display:flex;gap:24px;font-size:15px;flex-shrink:0}
+@media (max-width:440px){.hd nav{gap:18px}}
+.hd nav a{color:#44464D;text-decoration:none;padding:10px 0}.hd nav a:hover{color:var(--ink)}
+.hd nav a.on{color:var(--ink);font-weight:600}
+.eye{margin:0;font-family:"IBM Plex Mono",monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--acc)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+header.wrap{padding:24px 24px 14px}
+header h1{font-size:clamp(32px,5vw,48px);font-weight:700;margin-top:8px;letter-spacing:-.02em}
+header.wrap p:not(.eye){margin:14px 0 0;color:#33353B;font-size:18px;max-width:660px}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.blk{padding:10px 0 34px}
+.blk h2{font-size:clamp(26px,3vw,34px);font-weight:700}
+.blk>p{color:var(--mute);margin:6px 0 14px;max-width:68ch}
+.tools{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin:0 0 12px}
+.tools input{font-size:16px;min-height:44px;padding:0 12px;border:1px solid var(--ink);background:var(--panel);flex:1 1 220px;max-width:340px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:36px;padding:0 12px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-size:14px;font-weight:600;color:#44464D}
+.chips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.card{background:var(--panel);border:0;padding:10px 10px 12px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.card:hover{background:#FBFAF7}
+.card[aria-current=true]{box-shadow:inset 0 0 0 3px var(--acc)}
+.card svg{width:100%;height:auto;display:block}
+.card svg .t{display:none}
+.card b{font-family:"Space Grotesk",sans-serif;font-size:17px;line-height:1.15;margin-top:4px}
+.card small{color:var(--mute);font-size:12.5px}
+.empty{background:var(--panel);padding:18px;color:var(--mute)}
+/* detail */
+.det{background:var(--panel);border:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);margin-bottom:14px;scroll-margin-top:72px}
+@media(max-width:820px){.det{grid-template-columns:minmax(0,1fr)}}
+.det .pic{padding:14px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:10px;position:sticky;top:64px;align-self:start}
+@media(max-width:820px){.det .pic{border-right:0;border-bottom:1px solid var(--line);position:static}}
+.det .pic svg{width:100%;height:auto;display:block;border:1px solid var(--line);background:#FDFCFA}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute)}
+.legend i{display:inline-block;width:12px;height:12px;vertical-align:-1px;margin-right:5px;border:1px solid var(--ink)}
+.det .txt{padding:16px 20px 20px}
+.det .cat{color:var(--acc);font-weight:700;font-size:14px}
+.det h2{font-size:clamp(28px,3.4vw,40px);font-weight:700;margin:4px 0 8px}
+.det p{margin:0 0 10px;max-width:64ch}
+.det h3{font-family:"IBM Plex Mono",monospace;font-weight:500;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--acc);margin:14px 0 6px}
+.det ol,.det ul{margin:0;padding-left:20px;font-size:15.5px}
+.det li{margin:2px 0}
+.acc{border:1px solid var(--line);margin-top:4px}
+.acc div{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:10px;padding:8px 10px;border-top:1px solid var(--line);font-size:15px}
+.acc div:first-child{border-top:0}
+.acc dt{font-weight:700;font-size:13px;line-height:1.35}
+.acc dd{margin:0}
+.acc .ref{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}
+.sev{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;margin-left:6px;vertical-align:4px;font-family:Inter,sans-serif;letter-spacing:0}
+.sev.hi{background:var(--bad);color:#fff}.sev.md{background:#F2D9C9;color:#7C2D12}.sev.lo{background:#E9E7E1;color:#44464D}
+.nav2{display:flex;gap:8px;margin-top:14px}
+.nav2 button{min-height:44px;padding:0 14px;border:1px solid var(--ink);background:none;cursor:pointer;font-weight:600}
+/* knob chart */
+.box{background:var(--panel);border:1px solid var(--line);padding:14px 16px;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;padding:6px 10px 6px 0;border-bottom:2px solid var(--ink);white-space:nowrap}
+td{border-top:1px solid var(--line);padding:7px 10px 7px 0;vertical-align:top}
+td.k{text-align:center;font-weight:700;font-size:16px;white-space:nowrap}
+td.k .up{color:var(--bad)}td.k .dn{color:#1D4ED8}
+td a{font-weight:600;text-decoration:none}
+/* checkers */
+.checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px}
+.chk{background:var(--panel);border:1px solid var(--line);padding:14px 16px}
+.chk h3{font-size:20px;font-weight:700;margin-bottom:4px}
+.chk p{margin:0 0 10px;font-size:14.5px;color:var(--mute)}
+.chk label{display:grid;grid-template-columns:minmax(0,1fr) 7.5em;gap:8px;align-items:center;font-size:15px;margin:6px 0}
+.chk input,.chk select{font-size:16px;min-height:40px;padding:0 8px;border:1px solid var(--ink);background:#fff;width:100%}
+.verdict{margin-top:10px;padding:10px 12px;font-size:15px;border-left:4px solid var(--line);background:#FBFAF7}
+.verdict.pass{border-color:var(--ok)}.verdict.fail{border-color:var(--bad)}
+.verdict b{display:block;font-family:"Space Grotesk",sans-serif;font-size:18px}
+.verdict.pass b{color:var(--ok)}.verdict.fail b{color:var(--bad)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.steps div{background:var(--panel);padding:12px 14px}
+.steps h3{font-size:18px;font-weight:700;margin-bottom:6px}
+.steps ul{margin:0;padding-left:18px;font-size:15px}
+.about{max-width:1080px;margin:0 auto;padding:0 24px 64px}
+.about div{max-width:760px;padding-top:28px;border-top:1px solid var(--line);display:grid;gap:12px}
+.about h2{font-weight:600;font-size:22px}
+.about h3{margin:8px 0 0;font-family:"IBM Plex Mono",monospace;font-weight:500;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--acc)}
+.about p{margin:0;color:#33353B;font-size:16px;line-height:1.65}
+@media(max-width:600px){.acc div{grid-template-columns:minmax(0,1fr);gap:2px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="hd"><div>
+<a href="/" class="nm">Jared Mellinger</a>
+<nav aria-label="Site"><a href="/">Projects</a><a href="/tools" class="on" aria-current="page">Tools</a><a href="/about">About</a></nav>
+</div></header>
+
+<header class="wrap">
+  <p class="eye"><a href="/tools" style="color:inherit;text-decoration:none">Shop</a> · <a href="/weld" style="color:inherit">Weld reference</a></p>
+  <h1>Weld workmanship</h1>
+  <p>Every condition a visual weld inspector looks for, drawn in cross-section, with what causes it, how to stop it, how to fix it, how to gauge it and where the acceptance line usually sits.</p>
+  <p style="font-size:15px"><a href="#defects">Defects</a> · <a href="#knobs">Which knob to turn</a> · <a href="#checkers">Pass/fail checkers</a> · <a href="#inspect">How to inspect</a> · <a href="#limits">Where the limits come from</a></p>
+</header>
+
+<section class="wrap blk" id="defects">
+  <h2>Defects</h2>
+  <p>Tap one to open it. The drawings are cross-sections unless they say plan view. Weld metal is orange, base metal is grey, the defect is marked in red and the dashed line is what the weld should look like.</p>
+  <div id="det" class="det" hidden aria-live="polite"></div>
+  <div class="tools">
+    <input id="q" type="search" placeholder="Search, e.g. melt, toe, gas" aria-label="Search defects">
+    <div class="chips" id="chips"></div>
+  </div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<section class="wrap blk" id="knobs">
+  <h2>Which knob to turn</h2>
+  <p>What the corrective direction usually is, pulled from each defect's preventive actions. <span style="color:var(--bad);font-weight:700">▲</span> means raise it, <span style="color:#1D4ED8;font-weight:700">▼</span> means lower it, “adj” means it matters but the direction depends.</p>
+  <div class="box"><table><thead><tr><th>Defect</th><th>Amps / volts</th><th>Travel speed</th><th>Arc length / stickout</th><th>Torch / rod angle</th><th>Also</th></tr></thead><tbody id="krows"></tbody></table></div>
+</section>
+
+<section class="wrap blk" id="checkers">
+  <h2>Pass/fail checkers</h2>
+  <p>Punch in what the gauge reads. These use AWS D1.1 Table 8.1 numbers for statically loaded, nontubular steel, which are published and widely quoted. For Navy work the class in your fabrication document governs, so treat these as a sanity check, not a buy-off.</p>
+  <div class="checks">
+    <div class="chk" id="c-uc">
+      <h3>Undercut</h3>
+      <p>D1.1: under 1 in material, 1/32 in max, except 1/16 in is allowed for up to 2 in accumulated in any 12 in of weld. At 1 in and up, 1/16 in max for any length.</p>
+      <label>Base metal thickness (in)<input id="uc-t" inputmode="decimal" value="0.375"></label>
+      <label>Deepest undercut (in)<select id="uc-d"></select></label>
+      <label>Length deeper than 1/32 in, in worst 12 in (in)<input id="uc-l" inputmode="decimal" value="0"></label>
+      <div class="verdict" id="uc-v"></div>
+    </div>
+    <div class="chk" id="c-cx">
+      <h3>Fillet convexity</h3>
+      <p>D1.1 max convexity by width of the weld face W: 1/16 in up to 5/16 in, 1/8 in from 5/16 to under 1 in, 3/16 in at 1 in and up.</p>
+      <label>Face width W (in)<input id="cx-w" inputmode="decimal" value="0.5"></label>
+      <label>Convexity C (in)<select id="cx-c"></select></label>
+      <div class="verdict" id="cx-v"></div>
+    </div>
+    <div class="chk" id="c-us">
+      <h3>Undersized fillet</h3>
+      <p>D1.1 lets a continuous fillet run under the nominal size by 1/16 in (3/16 in and smaller), 3/32 in (1/4 in) or 1/8 in (5/16 in and up), for no more than 10% of the weld length. Not allowed at the ends of web-to-flange welds.</p>
+      <label>Specified fillet size (in)<select id="us-n"></select></label>
+      <label>Smallest gauged size (in)<select id="us-m"></select></label>
+      <label>Undersize length (% of weld)<input id="us-p" inputmode="decimal" value="5"></label>
+      <div class="verdict" id="us-v"></div>
+    </div>
+    <div class="chk" id="c-po">
+      <h3>Porosity in a fillet</h3>
+      <p>D1.1 for fillets and non-critical grooves: piping porosity 1/32 in and bigger can't add up to more than 3/8 in in any inch or 3/4 in in any 12 in. In fillets, no more than one pore per 4 in, 3/32 in max diameter.</p>
+      <label>Sum of pore diameters in worst 1 in (in)<input id="po-1" inputmode="decimal" value="0"></label>
+      <label>Sum in worst 12 in (in)<input id="po-12" inputmode="decimal" value="0"></label>
+      <label>Biggest pore (in)<select id="po-d"></select></label>
+      <label>Pores in worst 4 in<input id="po-n" inputmode="numeric" value="0"></label>
+      <div class="verdict" id="po-v"></div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap blk" id="inspect">
+  <h2>How to inspect</h2>
+  <p>The routine from the shipyard welder's handbook. Most of it applies to any code.</p>
+  <div class="steps">
+    <div><h3>When</h3><ul><li>Weld complete, in its final surface and heat-treated condition</li><li>Before any other NDT that's required</li><li>Before it gets covered up or made inaccessible</li><li>In-process checks on intermediate passes count too: clean slag, spatter and porosity out between passes</li></ul></div>
+    <div><h3>Where</h3><ul><li>The whole weld face plus ½ in of base metal each side, full length</li><li>Both sides of the joint if both are reachable</li><li>Gauge size where it looks smallest</li><li>Welds 5 ft or shorter: gauge at least once. Longer: at least once every 5 ft</li></ul></div>
+    <div><h3>How</h3><ul><li>Eyes within 24 in of the surface</li><li>Look at 30° or more to the surface</li><li>Good light, a flashlight for shadows</li><li>No magnifiers for acceptance on Navy work; corrective glasses only</li></ul></div>
+    <div><h3>Gauges</h3><ul><li><b>Bridge cam:</b> fillet leg, throat, reinforcement, undercut depth, offset</li><li><b>Finger gauge:</b> concavity, convexity, overlap angle, skewed fillets, 1/8 × 1/8 in notch for sizing spatter and slag</li><li><b>Undercut gauge:</b> undercut, corner-melt, end-melt, scars</li></ul></div>
+  </div>
+</section>
+
+<section class="wrap blk" id="limits">
+  <h2>Where the limits come from</h2>
+  <div class="box" style="font-size:15.5px">
+    <p style="margin:0 0 10px"><b>Navy work.</b> MIL-STD-271 (now NAVSEA T9074-AS-GIB-010/271) tells you how to inspect, not what passes: it says outright it holds no acceptance criteria. The pass/fail limits come from the fabrication document on the drawing, usually MIL-STD-1689 for ship structure or S9074-AR-GIB-010/278 for machinery and piping, which point to an inspection class in MIL-STD-2035 Section 4. Class 1 is the tightest. Where this page quotes a 2035 paragraph, it's one I could confirm. Everything else in that column says to check the class, because I'd rather leave a blank than make up a number.</p>
+    <p style="margin:0 0 10px"><b>AWS D1.1.</b> Table 8.1 (statically loaded, nontubular), plus the D1.1 profile and fit-up rules. Cyclically loaded and tubular work is tighter.</p>
+    <p style="margin:0"><b>Workmanship rule.</b> The gauge practice and definitions from a Navy shipyard welder's visual inspection handbook (May 2013). These are how you find and size the condition. The governing spec still decides if it passes.</p>
+  </div>
+</section>
+
+<section class="about" aria-label="About this tool"><div>
+<h2>About weld workmanship</h2>
+<h3>Features</h3>
+<p>Twenty-five visual weld conditions, from cracks and burn-through to corner-melt, end-melt, edge-melt and paint in the weld zone, each with its own cross-section drawing, a definition, why it matters, the knobs that cause it, how to fix it, which gauge to use and the acceptance limits side by side for Navy (MIL-STD-2035 through 1689 or 278), AWS D1.1 and shop workmanship practice. A chart shows which way to turn amps, travel speed, arc length and angle for each defect, and four checkers give a quick pass or fail for undercut, convexity, undersized fillets and porosity.</p>
+<h3>Design decisions</h3>
+<p>I did weld workmanship inspection to MIL-STD-271 at Mellinger Engineering, and the hard part for new welders is picturing what a defect looks like in section and knowing which knob caused it, so every defect is drawn the same way and the knob chart is built from the same data. The drawings are code, not photos, so they're clean, sharp at any size and show the dashed ideal profile you're comparing against. MIL-STD-271 itself has no acceptance criteria and the full MIL-STD-2035 tables aren't something I could verify online, so the Navy column only quotes paragraphs I could confirm and otherwise sends you to the class in your fab document instead of guessing.</p>
+</div></section>
+
+<footer class="wrap" style="font-size:14px;color:var(--mute);padding-bottom:48px">© 2026 Jared Mellinger · For training and reference. The drawing, the WPS and the fabrication document for your job govern.</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+// ---------- drawing helpers (viewBox 0 0 240 130) ----------
+const PL='fill="#E2E0DA" stroke="#16181D" stroke-width="1.5" stroke-linejoin="round"';
+const W='fill="#E07A3F" stroke="#B4410C" stroke-width="1.2" stroke-linejoin="round"';
+const BAD='fill="none" stroke="#C0262D" stroke-width="2"';
+const IDEAL='fill="none" stroke="#16181D" stroke-width="1.2" stroke-dasharray="4 3"';
+const lbl=(x,y,t,a)=>{a=a||(x>150?'end':'start');if(a==='start'&&x+t.length*5.6>236){a='end';x=236}return `<text class="t" x="${x}" y="${y}" font-family="Inter,sans-serif" font-size="10" font-weight="700" fill="#C0262D" text-anchor="${a}">${t}</text>`};
+const note=(x,y,t,a='start')=>`<text class="t" x="${x}" y="${y}" font-family="Inter,sans-serif" font-size="10" fill="#5A5C63" text-anchor="${a}">${t}</text>`;
+const ring=(x,y,r=9)=>`<circle cx="${x}" cy="${y}" r="${r}" ${BAD}/>`;
+const arrow=(x1,y1,x2,y2)=>`<path d="M${x1} ${y1}L${x2} ${y2}" ${BAD}/><path d="M${x2} ${y2}l${(x1-x2)>0?4:-4} ${(y1-y2)>0?-2:2}" ${BAD} stroke-width="0"/>`;
+const lead=(x1,y1,x2,y2,t)=>{const a=(x2+t.length*5.6>236||x2>150)?'end':'start';const tx=a==='end'?Math.min(x2,236):x2+3;const ty=a==='end'?(y2<70?y2-5:y2+12):y2+4;return `<path class="t" d="M${x1} ${y1}L${x2} ${y2}" stroke="#C0262D" stroke-width="1.2"/><circle cx="${x1}" cy="${y1}" r="2.2" fill="#C0262D"/>${lbl(tx,ty,t,a)}`};
+// T-joint fillet base: horizontal plate y80-100, vertical plate x110-126 y12-80. Weld drawn on left side.
+const TEE=`<rect x="14" y="80" width="212" height="22" ${PL}/><rect x="110" y="12" width="16" height="68" ${PL}/>`;
+const FILLET_IDEAL=`<path d="M110 50L80 80" ${IDEAL}/>`;
+// Butt joint base: plates y48-78
+const buttPlates=(gap=8,dy=0)=>`<path d="M14 48H${110-gap/2+2}L${120-gap/2} 78H14Z" ${PL}/><path d="M226 ${48+dy}H${130+gap/2-2}L${120+gap/2} ${78+dy}H226Z" ${PL}/>`;
+// plan view plate + bead
+const PLAN=(extra='')=>`<rect x="14" y="18" width="212" height="94" ${PL}/><rect x="14" y="52" width="212" height="26" ${W}/>${[...Array(17)].map((_,i)=>`<path d="M${22+i*12} 53Q${30+i*12} 65 ${22+i*12} 77" fill="none" stroke="#B4410C" stroke-width="1"/>`).join('')}${note(18,108,'PLAN VIEW')}${extra}`;
+const svg=(s,lab)=>`<svg viewBox="0 0 240 130" role="img" aria-label="${lab}">${s}</svg>`;
+
+// ---------- the defects ----------
+// c: category, sv: severity hi/md/lo, d: definition, why, cause[], prev[], fix[], gauge, acc:{navy,aws,shop}, k: knob {a,t,l,g,x}
+const CATS=['All','Cracks & fusion','Profile','Size','Heat & melt','Contamination','Fit-up','Surface damage'];
+const D=[
+{id:'cracks',n:'Cracks',c:'Cracks & fusion',sv:'hi',
+ g:TEE+`<path d="M110 50L80 80L110 80Z" ${W}/><path d="M108 56l-5 6 3 3-6 5 2 3-7 6" fill="none" stroke="#C0262D" stroke-width="2.2"/><path d="M110 50l3 -5-2-4 3-5" fill="none" stroke="#C0262D" stroke-width="2.2"/>`+lead(100,66,40,40,'Throat crack','start')+lead(112,42,150,30,'Toe crack','start'),
+ d:'A tear, fracture or fissure in the weld or base metal that shows as a broken, jagged or straight line. Can run along the weld (longitudinal), across it (transverse), in the crater, at the toe, under the bead or in the heat-affected zone.',
+ why:'The most serious defect. A crack is a sharp notch that keeps growing under load or fatigue, and no code accepts one.',
+ cause:['Contaminants in the joint: rust, grease, moisture (hydrogen)','Preheat missing or not maintained','Cooling too fast','Filler metal not controlled (wet low-hydrogen rods)','Wrong filler for the base metal','Bead size or sequence that locks in distortion and stress','Concave root or crater beads with too little throat'],
+ prev:['Clean the joint to bright metal before welding','Apply and hold the required preheat and interpass temperature','Slow the cool-down when the WPS calls for it','Keep low-hydrogen filler in the rod oven','Use the right filler for the joint','Plan bead size and sequence to keep stress and distortion down','Fill craters and make root beads slightly convex'],
+ fix:['Repair per local procedure: excavate to sound metal and confirm the crack is gone (MT or PT), then reweld','Never weld over a crack'],
+ gauge:'Visual at 30° or more with good light. MT or PT to confirm the ends and that excavation got it all.',
+ acc:{navy:'None allowed. MIL-STD-2035 Section 4 requires weld and base metal free of cracks, and melt-through free of cracks.',aws:'None allowed (D1.1 Table 8.1, item 1).',shop:'Stop and report. Cracks are always repaired.'},
+ k:{a:'',t:'',l:'',g:'',x:'Preheat, clean, dry filler'}},
+{id:'underfill',n:'Underfill',c:'Size',sv:'md',
+ g:buttPlates()+`<path d="M110 48L120 78L130 48Q120 62 110 48Z" ${W}/><path d="M104 48H136" ${IDEAL}/>`+ring(120,54,11)+lead(132,53,170,30,'Face below plate','start'),
+ d:'Weld metal that sits below a straight line drawn between the edges of the joint prep on a groove weld. Allowable undercut doesn\'t count as underfill.',
+ why:'Missing cross-section. The joint is thinner than designed, and the low spot is a stress riser.',
+ cause:['Amps/volts off for the joint','Traveling too fast for the puddle to fill','Bead sequence that leaves valleys between toes','Not gauging bead heights during reinforcement passes'],
+ prev:['Gauge bead heights while welding the cap anywhere that looks low','Adjust amps/volts','Slow travel speed to build puddle volume','Sequence passes so the toes cover one another and leave no valleys'],
+ fix:['Add weld beads until the joint is filled flush or above'],
+ gauge:'Bridge cam reinforcement scale or a straightedge across the prep edges.',
+ acc:{navy:'Check the class in your fab document (MIL-STD-2035 Section 4). Shop practice is no underfill: flush or above.',aws:'Groove welds are to be filled to the full cross-section, face not below the adjacent base metal (D1.1 weld profile requirements).',shop:'Fill flush or above.'},
+ k:{a:'adj',t:'dn',l:'',g:'',x:'Overlap bead toes'}},
+{id:'burnthrough',n:'Burn through',c:'Heat & melt',sv:'hi',
+ g:`<rect x="14" y="78" width="212" height="12" ${PL}/>${note(20,104,'backing strip')}<path d="M14 48H112L114 78H14Z" ${PL}/><path d="M226 48H128L126 78H226Z" ${PL}/><path d="M112 48Q120 40 128 48L126 78H114Z" ${W}/><path d="M116 60Q120 56 124 60L125 90H115Z" fill="#FDFCFA" stroke="#C0262D" stroke-width="2"/>`+lead(124,82,170,112,'Hole through root & backing','start'),
+ d:'Too much heat or penetration that leaves a hole completely through the backing ring or strip, the fused root or the base metal next to the weld.',
+ why:'An open hole is lost section and a leak path on pressure work. Navy acceptance requires base metal free of burn-through.',
+ cause:['Amps/volts too high','Travel too slow','Arc length or wire stickout off','Root gap too wide with nothing behind it'],
+ prev:['Reduce amps/volts','Increase travel speed','Hold the right arc length or stickout','Put ceramic tape or an approved metal backing strap behind areas with a root gap'],
+ fix:['Put ceramic tape or an approved backing strap on the back of the hole','Weld up the first side from whichever side is easier','Once there\'s enough metal on that side, grind or carbon-arc the other side to sound metal','Weld the other side to size or height'],
+ gauge:'Visual, both sides when reachable. Check the ID of pipe and backing rings.',
+ acc:{navy:'Not acceptable: MIL-STD-2035 Section 4 requires base metal free of burn-through.',aws:'Not acceptable as an open hole; it\'s incomplete fusion and missing section (D1.1 Table 8.1).',shop:'Always repaired.'},
+ k:{a:'dn',t:'up',l:'adj',g:'',x:'Backing on root gaps'}},
+{id:'fusion',n:'Incomplete fusion',c:'Cracks & fusion',sv:'hi',
+ g:buttPlates(10)+`<path d="M107 48L118 78H122L133 48Q120 40 107 48Z" ${W}/><path d="M108 49L118.5 77" stroke="#FDFCFA" stroke-width="3"/><path d="M108 49L118.5 77" stroke="#C0262D" stroke-width="1.4" stroke-dasharray="3 2"/>`+lead(112,60,50,30,'No bond at sidewall','start'),
+ d:'Weld metal that doesn\'t fuse or fully bond to the base metal or to the weld metal underneath. Also called lack of fusion or cold lap when it\'s at the toe.',
+ why:'Acts like a crack: an unbonded plane with sharp edges, often hidden under the surface.',
+ cause:['Amps/volts too low','Travel too fast, puddle rolling ahead of the arc','Arc length or stickout too long','Wrong torch or rod angle','Welding over overlap (bead roll-over) or slag left on the previous pass'],
+ prev:['Increase amps/volts','Slow travel speed','Hold the right arc length or stickout','Point the arc into the sidewall','Clean slag and grind roll-over off before the next pass'],
+ fix:['Grind or carbon-arc to sound metal','Weld repair the area'],
+ gauge:'Visual at the toes and between beads. Below the surface it takes UT or RT.',
+ acc:{navy:'Not acceptable at the surface: check the class in your fab document (MIL-STD-2035 Section 4).',aws:'None: thorough fusion is required between weld and base metal and between passes (D1.1 Table 8.1, item 2).',shop:'Always repaired.'},
+ k:{a:'up',t:'dn',l:'dn',g:'adj',x:'Clean between passes'}},
+{id:'roughness',n:'Roughness',c:'Profile',sv:'md',
+ g:buttPlates()+`<path d="M104 48L120 78L136 48Z" ${W}/><path d="M100 48Q104 34 110 46Q114 32 120 46Q124 32 130 46Q134 34 140 48Z" ${W}/><path d="M107 41L110 46L113 41" ${BAD}/>`+lead(110,46,60,24,'Valley under 90°')+note(20,120,'adjacent beads must meet at 90° or more'),
+ d:'Sharp ridges or deep valleys between weld beads. The angle formed between adjacent beads has to be 90° or greater.',
+ why:'Sharp valleys are notches. They trap slag between passes, hide defects and make MT, PT and UT hard to read.',
+ cause:['Amps/volts off','Inconsistent travel speed','Arc length or stickout off','Wrong torch or rod angle','Beads not overlapping enough','Arc blow from magnetized base metal'],
+ prev:['Adjust amps/volts','Hold a steady travel speed','Hold the right arc length or stickout','Adjust torch or rod angle','Sequence passes so the toes cover one another','Get welding engineering involved if the base metal is magnetized'],
+ fix:['Grind or carbon-arc to sound metal','Weld repair if needed'],
+ gauge:'Finger gauge: check the angle between beads. Measure valley depth.',
+ acc:{navy:'The weld surface must be free of sharp irregularities deeper than 1/16 in between beads and must fair into the base metal without undercut or overlap (as quoted from MIL-STD-2035 4.2.13 and MIL-STD-1689 8.2.2 in VT training material; check the class).',aws:'Faces must be free of sharp notches and blend smoothly (D1.1 weld profile requirements).',shop:'Angle between adjacent beads 90° or more.'},
+ k:{a:'adj',t:'adj',l:'adj',g:'adj',x:'Steady travel, overlap toes'}},
+{id:'overlap',n:'Overlap',c:'Profile',sv:'md',
+ g:TEE+`<path d="M110 50Q96 58 84 74Q70 76 72 80L110 80Z" ${W}/>`+FILLET_IDEAL+`<path d="M72 80Q70 74 80 73" ${BAD}/>`+lead(74,77,24,56,'Rolled over toe','start')+note(20,120,'weld face meets plate at under 90°'),
+ d:'Weld metal that rolls over past the toe and lies on the base metal without fusing to it, forming an angle under 90°. Also called bead roll-over or cold lap.',
+ why:'There\'s an unfused crack-like notch under the lip, right at the toe where stress is highest.',
+ cause:['Amps/volts off, often too low with too much filler','Traveling too slow','Arc length or stickout too long','Torch or rod angle pointing too much at one member'],
+ prev:['Adjust amps/volts','Increase travel speed','Hold the right arc length or stickout','Adjust torch or rod angle'],
+ fix:['Grind or carbon-arc to sound metal','Weld repair if needed'],
+ gauge:'Finger gauge: the overlap/roll-over check reads the toe angle. Under 90° is overlap.',
+ acc:{navy:'Weld must fair into the base metal without overlap (MIL-STD-1689 8.2.2 as quoted in VT training material; check the class).',aws:'Not allowed (D1.1 weld profile requirements).',shop:'Toe angle under 90° is rejectable overlap.'},
+ k:{a:'adj',t:'up',l:'dn',g:'adj',x:''}},
+{id:'undersize',n:'Undersized fillet weld',c:'Size',sv:'md',
+ g:TEE+`<path d="M110 62L92 80L110 80Z" ${W}/><path d="M110 46L76 80" ${IDEAL}/>`+lead(100,70,140,40,'Leg short of spec')+note(20,120,'dashed = specified leg'),
+ d:'A fillet or fillet-reinforced weld that doesn\'t meet the minimum size on the fabrication drawing. Skewed fillets (joint under 85° or over 95°) are especially prone to running small on the side that opens past 90°.',
+ why:'Strength of a fillet goes with its throat. A 1/4 in fillet gauged at 3/16 in has lost about a quarter of its strength.',
+ cause:['Not enough layers','Amps/volts off','Traveling too fast','Wire stickout off','Torch or rod angle favoring one leg','Over-grinding','Passes that don\'t overlap enough'],
+ prev:['Add layers until size is met on every side','Adjust amps/volts','Slow travel speed','Hold proper stickout','Adjust torch or rod angle','Don\'t over-grind','Sequence passes so the toes overlap'],
+ fix:['Add weld passes until the area is the proper size'],
+ gauge:'Bridge cam (leg and theoretical throat scale) or fillet gauge. Finger gauge for skewed fillets. Gauge where it looks smallest; at least once per weld, or every 5 ft on longer welds.',
+ acc:{navy:'Must meet the size on the drawing; any allowed underrun comes from the fab document class (MIL-STD-1689 / 278).',aws:'May underrun nominal by 1/16 in (≤3/16 in fillet), 3/32 in (1/4 in), 1/8 in (≥5/16 in) for no more than 10% of the length. None at the ends of web-to-flange welds (D1.1 Table 8.1, item 6).',shop:'Theoretical throat = specified leg × 0.7.'},
+ k:{a:'adj',t:'dn',l:'adj',g:'adj',x:'More passes, don\'t over-grind'}},
+{id:'penetration',n:'Incomplete penetration',c:'Cracks & fusion',sv:'hi',
+ g:buttPlates(4)+`<path d="M110 48L119 64H121L130 48Q120 42 110 48Z" ${W}/><path d="M119 64L118 78M121 64L122 78" stroke="#C0262D" stroke-width="2"/><path d="M118 78H122" ${IDEAL}/>`+lead(120,72,170,104,'Root not fused','start'),
+ d:'Weld metal that doesn\'t penetrate as deep into the joint as required. On a full-penetration joint, the root faces are left unfused.',
+ why:'A built-in notch at the root, often on the side you can\'t see. On pipe it\'s a crevice for corrosion and a crack starter.',
+ cause:['Bevel angle or root opening too tight','Bevel edges not lined up','Amps/volts too low','Traveling too fast','Arc length or stickout off','Torch or rod angle off'],
+ prev:['Open the bevel or root gap, within the joint design','Line up both bevel edges','Increase amps/volts','Slow travel speed','Hold the right arc length or stickout','Adjust torch or rod angle'],
+ fix:['Grind or carbon-arc to sound metal. On a two-sided joint, back-gouge the second side to full penetration until no fusion lines show (there\'s often more than one)','Weld repair'],
+ gauge:'Visual from the root side when reachable; otherwise RT or UT.',
+ acc:{navy:'Not acceptable where full penetration is required: check the class in your fab document.',aws:'Not allowed in CJP groove welds (D1.1 Table 8.1, item 2).',shop:'Back-gouge to clean metal on two-sided joints.'},
+ k:{a:'up',t:'dn',l:'adj',g:'adj',x:'Open root gap / bevel'}},
+{id:'undercut',n:'Undercut',c:'Profile',sv:'md',
+ g:TEE+`<path d="M110 50L80 80L110 80Z" ${W}/><path d="M110 52Q103 46 110 38Z" fill="#FDFCFA" stroke="#C0262D" stroke-width="2"/><path d="M82 80Q76 87 70 80Z" fill="#FDFCFA" stroke="#C0262D" stroke-width="2"/>`+lead(106,45,132,26,'Upper toe groove')+lead(76,84,30,116,'Groove at lower toe'),
+ d:'A groove melted into the base metal at the toe of the weld and left unfilled by weld metal.',
+ why:'Undercut is a notch right at the toe, the highest-stress spot on the joint, and it thins the base metal.',
+ cause:['Amps/volts too high','Traveling too fast','Arc length or stickout too long','Torch or rod angle off','Not enough filler (manual TIG)','Too little dwell at the edges on weaved beads'],
+ prev:['Decrease amps/volts','Decrease travel speed','Hold the right arc length or stickout','Adjust torch or rod angle','Feed more wire into the puddle on manual TIG','Pause longer at the edges of weaved beads','Check with the undercut gauge'],
+ fix:['Grind the toe until the undercut blends smoothly into the base metal','Weld repair if needed'],
+ gauge:'Undercut gauge or the bridge cam undercut pointer. Estimate depth to the nearest 1/32 in and total the length.',
+ acc:{navy:'For base metal ½ in or thicker, undercut up to 1/16 in is allowed if the total length deeper than 1/32 in is no more than 15% of the joint length or 12 in in any 36 in, whichever is less (MIL-STD-2035 4.2.16, as quoted in VT training material). Thinner material: check your class.',aws:'Under 1 in material: 1/32 in max, except 1/16 in for up to 2 in total in any 12 in. 1 in and up: 1/16 in max. Tighter on primary members across tension (D1.1 Table 8.1, item 7).',shop:'Use the undercut checker below.'},
+ k:{a:'dn',t:'dn',l:'dn',g:'adj',x:'Dwell at edges, more wire (TIG)'}},
+{id:'cornermelt',n:'Corner-melt',c:'Heat & melt',sv:'md',
+ g:`<rect x="14" y="88" width="212" height="18" ${PL}/><path d="M50 26H170V74Q170 88 156 88H50Z" ${PL}/><path d="M170 74V88H156" ${IDEAL}/><path d="M50 80H154Q156 84 156 88H50Z" ${W}/><path d="M170 74Q170 88 156 88" fill="none" stroke="#C0262D" stroke-width="2.4"/>`+lead(168,80,200,18,'Corner melted away')+note(20,120,'side view; dashed = original corner'),
+ d:'A groove melted into a corner of a welded member and left unfilled. Typical where a fillet or groove runs up to the outside corner of a plate or bar.',
+ why:'It cuts into the member\'s edge, reducing section and leaving a notch, much like undercut on a corner.',
+ cause:['Starting the weld at the corner instead of working in from the end','Amps/volts too high','Traveling too slow at the corner','Arc length or stickout off','Torch or rod angle off','Not enough filler (manual TIG)','Too little dwell on weaved beads'],
+ prev:['Start welds at the end of the joint and work inward','Decrease amps/volts','Decrease travel speed','Hold the right arc length or stickout','Adjust torch or rod angle','Feed more wire into the puddle on manual TIG','Pause longer on weaved beads','Check with the undercut or bridge cam gauge'],
+ fix:['Grind until the corner-melt blends smoothly into the base metal','Weld repair if needed'],
+ gauge:'Undercut gauge or bridge cam.',
+ acc:{navy:'Check the class in your fab document (MIL-STD-2035 Section 4).',aws:'D1.1 Table 8.1 has no separate corner-melt line; it\'s judged as undercut and the weld still has to meet size. Example of a spec that does: Caltrans equipment fabrication criteria don\'t count corner melting as undercut but cap it at 25% of material thickness.',shop:'Gauge it like undercut.'},
+ k:{a:'dn',t:'dn',l:'adj',g:'adj',x:'Start at the end, work inward'}},
+{id:'endmelt',n:'End-melt',c:'Heat & melt',sv:'md',
+ g:`<rect x="14" y="88" width="212" height="18" ${PL}/>${note(18,120,'SIDE VIEW of a member ¼ in or thinner')}<path d="M40 30H170V88H40Z" ${PL}/><path d="M170 30V88" ${IDEAL}/><path d="M40 78H178Q184 82 186 88H40Z" ${W}/><path d="M170 48Q160 58 170 72" fill="#FDFCFA" stroke="#C0262D" stroke-width="2.2"/>`+lead(166,60,200,30,'Groove melted into end','start'),
+ d:'A groove melted into the end of a welded member ¼ in or thinner and left unfilled by weld metal. Happens where a fillet wraps around or stops at the end of thin stiffeners, clips and brackets.',
+ why:'On thin members the groove eats a big share of the section right where the weld ends, a classic fatigue start.',
+ cause:['Starting or stopping on the end','Amps/volts too high','Traveling too slow','Arc length or stickout off','Torch or rod angle off','Not enough filler (manual TIG)','Too little dwell on weaved beads'],
+ prev:['Start passes at the ends where possible','Decrease amps/volts','Decrease travel speed','Hold the right arc length or stickout','Adjust torch or rod angle','Feed more wire into the puddle on manual TIG','Pause longer on weaved beads','Check with the undercut or bridge cam gauge'],
+ fix:['Grind until the end-melt blends smoothly into the base metal','Weld repair if needed'],
+ gauge:'Undercut gauge or bridge cam.',
+ acc:{navy:'Check the class in your fab document (MIL-STD-2035 Section 4).',aws:'No separate line; judged as undercut and the weld must meet size (D1.1 Table 8.1).',shop:'The handbook defines end-melt only for members ¼ in and thinner; gauge it like undercut.'},
+ k:{a:'dn',t:'dn',l:'adj',g:'adj',x:'Start passes at the ends'}},
+{id:'edgemelt',n:'Edge-melt',c:'Heat & melt',sv:'lo',
+ g:`<rect x="14" y="80" width="212" height="22" ${PL}/><path d="M226 58H100Q92 60 92 70V80H226Z" ${PL}/><path d="M100 58H92V80" ${IDEAL}/><path d="M92 66Q92 80 96 80H70Z" ${W}/><path d="M100 58Q93 60 92 66" fill="none" stroke="#C0262D" stroke-width="2.2"/>`+lead(95,60,40,36,'Top edge melted back','start')+note(20,120,'lap joint, upper plate edge'),
+ d:'Melting of the exposed edge of a member, most often the top edge of the upper plate on a lap joint or the edge of a pipe fitting, so the edge is rounded off or melted back.',
+ why:'Usually cosmetic, but it can hide whether the fillet reached size, since the edge you measure from is gone.',
+ cause:['Too much heat aimed at the thin edge','Torch or rod angle favoring the upper member','Traveling too slow','Arc too long'],
+ prev:['Point the arc more at the bottom plate','Lower heat or speed up','Hold a tight arc','On fittings, lay out a scribe line before welding so size can still be checked'],
+ fix:['Usually acceptable if size can be verified','Add a pass if the fillet is undersized'],
+ gauge:'Fillet gauge from the scribe line (pipe fittings) or from the remaining edge.',
+ acc:{navy:'Pipe fitting edge-melt is acceptable provided the scribe line laid out to verify fillet size is still evident (MIL-STD-2035 4.2.11).',aws:'Not treated as undercut on lap joints as long as the weld meets size (D1.1 profile practice). Example: Caltrans equipment criteria accept edge melting up to 10% of thickness for 10% of the weld length.',shop:'Scribe a size line before welding fittings.'},
+ k:{a:'dn',t:'up',l:'dn',g:'adj',x:'Aim at the bottom plate'}},
+{id:'concave',n:'Concave fillet weld',c:'Profile',sv:'md',
+ g:TEE+`<path d="M110 46Q102 72 76 80L110 80Z" ${W}/><path d="M110 46L76 80" ${IDEAL}/>`+lead(98,66,140,40,'Dished face'),
+ d:'A fillet weld whose face sinks in at the center.',
+ why:'The legs can look right while the throat, which carries the load, is short. Concave root passes are also prone to cracking.',
+ cause:['Amps/volts off','Traveling too fast','Arc length or stickout off','Torch or rod angle off','Not enough filler (manual TIG)','Too little dwell on weaved beads','Beads not overlapping'],
+ prev:['Adjust amps/volts','Decrease travel speed','Hold the right arc length or stickout','Adjust torch or rod angle','Feed more wire into the puddle on manual TIG','Pause longer on weaved beads','Sequence passes so the toes cover one another'],
+ fix:['Add weld passes until the concavity requirement is met'],
+ gauge:'Finger gauge: concavity check with the proper size wire. Bridge cam throat scale.',
+ acc:{navy:'Check the class in your fab document; the throat must still meet size.',aws:'Allowed only if the fillet still meets size measured at the throat (D1.1 Table 8.1, item 6, and profile figure).',shop:'Gauge the throat, not just the legs.'},
+ k:{a:'adj',t:'dn',l:'adj',g:'adj',x:'More wire (TIG), overlap toes'}},
+{id:'convex',n:'Convex fillet weld',c:'Profile',sv:'lo',
+ g:TEE+`<path d="M110 50Q106 80 80 80L110 80Z" ${W}/><path d="M110 50Q86 58 80 80" ${W}/><path d="M110 50L80 80" ${IDEAL}/>`+lead(92,62,140,40,'Crowned face')+note(20,120,'convexity C = height above the dashed line'),
+ d:'A fillet weld whose face bulges out in the center.',
+ why:'Extra metal doesn\'t add strength and makes a sharper angle at the toes, raising stress there. It also wastes filler and time.',
+ cause:['Amps/volts off, usually too cold','Traveling too slow','Wire stickout off','Torch or rod angle off','Too much filler (manual TIG)','Beads laid too close together on multipass welds'],
+ prev:['Adjust amps/volts','Increase travel speed','Hold proper wire stickout','Adjust torch or rod angle','Feed less wire on manual TIG','Space beads out on multipass welds'],
+ fix:['Grind, carbon-arc or weld the area until it meets the convexity requirement'],
+ gauge:'Finger gauge: convexity check with the proper size wire.',
+ acc:{navy:'Check the class in your fab document.',aws:'Max convexity 1/16 in for faces up to 5/16 in wide, 1/8 in up to 1 in, 3/16 in at 1 in and wider (D1.1 profile requirements).',shop:'Use the convexity checker below.'},
+ k:{a:'adj',t:'up',l:'adj',g:'adj',x:'Less wire (TIG), space beads'}},
+{id:'arcstrikes',n:'Arc strikes',c:'Surface damage',sv:'md',
+ g:PLAN(`<circle cx="60" cy="34" r="4" fill="#5A5C63"/><circle cx="60" cy="34" r="7" fill="none" stroke="#9A8F80" stroke-width="2"/><circle cx="170" cy="96" r="3.5" fill="#5A5C63"/><circle cx="170" cy="96" r="6.5" fill="none" stroke="#9A8F80" stroke-width="2"/>`+ring(60,34,12)+ring(170,96,11)+lbl(78,38,'Arc strike outside weld')),
+ d:'Any spot of remelted metal, heat-affected metal or change in surface profile on the weld or base metal caused by an electric arc outside where the weld goes.',
+ why:'The tiny melted spot quenches hard and brittle and can hold microcracks, so it\'s a stress riser that can start a crack, especially on high-strength steel.',
+ cause:['Damaged welding leads or ground cables','Poor ground connections','Leads dragged on the work','Spatter-bridged gas cups (flux core)','Sub-arc tips touching the work','Careless arc starts'],
+ prev:['Replace damaged leads and grounds before energizing','Install grounds properly','Hang leads on trees or J-hooks','Keep gas cups free of spatter','Keep sub-arc tips off the base metal','Strike the arc in the joint or on a strike plate'],
+ fix:['Grind until the arc strike blends smoothly into the base metal or weld face','Weld repair if needed; MT or PT after grinding on crack-sensitive steels'],
+ gauge:'Visual, then check the ground area for cracks.',
+ acc:{navy:'Removal and inspection are set by the fab document; check your class (MIL-STD-2035 Section 4).',aws:'To be avoided outside permanent welds; any cracks or blemishes are ground to a smooth contour and checked to be sound (D1.1 arc strike provisions).',shop:'Grind smooth and blend.'},
+ k:{a:'',t:'',l:'',g:'',x:'Leads, grounds, strike plates'}},
+{id:'scars',n:'Other fabrication scars',c:'Surface damage',sv:'lo',
+ g:PLAN(`<path d="M40 30L80 42" stroke="#5A5C63" stroke-width="3"/><path d="M150 92Q165 88 178 98" stroke="#5A5C63" stroke-width="3"/><path d="M196 30l6 10" stroke="#5A5C63" stroke-width="3"/>`+ring(60,36,14)+ring(164,93,13)+lbl(82,32,'Nick / gouge')),
+ d:'Any accidental groove or cut that breaks the surface of the metal: nicks, gouges, grinder marks and handling marks.',
+ why:'Same as undercut: a notch that thins the member and concentrates stress.',
+ cause:['Dropping heavy or sharp objects on welds','Careless grinding, carbon arcing or chipping'],
+ prev:['Don\'t drop tools or parts on welds and nearby base metal','Take care grinding, carbon arcing or using a scaling hammer','Check scars with the undercut gauge'],
+ fix:['Grind until the scar blends smoothly into the base metal or weld face','Weld repair if needed'],
+ gauge:'Undercut gauge for depth.',
+ acc:{navy:'Gouges, grind marks and surface roughness are covered by MIL-STD-2035 4.2.13; check the limits for your class.',aws:'Not a separate Table 8.1 line; gouges in base metal are repaired so the member keeps its thickness.',shop:'Gauge it like undercut.'},
+ k:{a:'',t:'',l:'',g:'',x:'Care with tools'}},
+{id:'porosity',n:'Porosity',c:'Contamination',sv:'md',
+ g:PLAN([[44,60,3],[58,68,2],[90,64,3.5],[100,58,2],[150,66,3],[163,60,2.5],[176,70,2]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#16181D"/>`).join('')+ring(52,64,13)+ring(95,61,11)+lbl(112,44,'Pinholes in the face')),
+ d:'Holes formed by gas trapped as the weld froze. Called pinholes at the surface; can be scattered, clustered, in a line or elongated (piping or wormholes).',
+ why:'Lost cross-section and, if open to the surface, a leak path. Round pores are the least harmful defect, but they signal a shielding or cleanliness problem that can cause worse.',
+ cause:['Rust, grease, paint or moisture in the joint','Damp or uncontrolled filler','Arc too long or stickout too long','Wrong torch angle pulling in air','Gas cup too small or full of spatter','Drafts blowing the shielding gas away'],
+ prev:['Clean the joint first','Keep filler metal controlled and dry','Hold the right arc length or stickout','Adjust torch or rod angle','Use the biggest gas cup you can and keep it clean','Set up wind screens'],
+ fix:['Remove all porosity from intermediate passes before welding over it','Grind or carbon-arc until the unacceptable porosity is gone','Weld repair if needed'],
+ gauge:'Visual. Measure the biggest pore and add up diameters per inch and per 12 in.',
+ acc:{navy:'Rounded indications are counted and sized against the class tables in MIL-STD-2035 Section 4; check your class.',aws:'CJP groove welds across tension: no visible piping porosity. Other grooves and fillets: piping porosity 1/32 in and up totals no more than 3/8 in in any inch and 3/4 in in any 12 in. Fillets: no more than one pore per 4 in, 3/32 in max (D1.1 Table 8.1, item 8).',shop:'Use the porosity checker below.'},
+ k:{a:'',t:'',l:'dn',g:'adj',x:'Clean, dry filler, gas & wind'}},
+{id:'spatter',n:'Spatter',c:'Contamination',sv:'lo',
+ g:PLAN([[40,40],[52,34],[70,44],[96,38],[130,42],[150,30],[60,92],[88,98],[120,90],[162,96],[196,88],[200,40]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.5" fill="#B4410C" stroke="#16181D" stroke-width=".8"/>`).join('')+ring(96,38,11)+lbl(112,34,'Stuck-on droplets')),
+ d:'Metal droplets thrown out during welding that don\'t become part of the weld and stick to the weld or base metal.',
+ why:'Mostly cosmetic, but it ruins coatings, hides defects from inspection and can carry small arc strikes under it.',
+ cause:['Contaminated joint','Uncontrolled filler','Amps/volts off','Torch or rod angle off','Arc length or stickout off','Open root gaps','Magnetized base metal (arc blow)'],
+ prev:['Clean the joint','Keep filler metal controlled','Protect nearby surfaces with Refrasil or a spatter blanket','Adjust amps/volts','Adjust torch or rod angle','Hold the right arc length or stickout','Use ceramic tape or a backing strap on root gaps','Get welding engineering involved if the base metal is magnetized'],
+ fix:['Remove all spatter from intermediate passes','Knock loose spatter off with a needle gun','Grind tightly stuck spatter until it blends smoothly'],
+ gauge:'Finger gauge 1/8 in wide × 1/8 in deep notch to size spatter.',
+ acc:{navy:'Removal is set by the fab document and coating requirements; check your class.',aws:'Not a Table 8.1 reject item; removed where it would interfere with coating or inspection.',shop:'Size with the 1/8 × 1/8 in notch; local procedure sets what has to come off.'},
+ k:{a:'adj',t:'',l:'adj',g:'adj',x:'Clean, anti-spatter, backing'}},
+{id:'slag',n:'Slag',c:'Contamination',sv:'md',
+ g:PLAN(`<path d="M60 54Q72 50 80 56Q74 64 62 62Z" fill="#3D3A36"/><path d="M140 72Q156 68 166 74Q152 80 142 78Z" fill="#3D3A36"/><path d="M190 52Q198 52 202 58Q196 60 190 58Z" fill="#3D3A36"/>`+ring(70,58,14)+ring(153,74,15)+lbl(88,44,'Slag left at toes')),
+ d:'The nonmetallic layer that forms on top of the molten metal from flux (stick, flux core, sub-arc). Left on the surface or trapped between passes, it becomes a slag inclusion.',
+ why:'Slag trapped between passes is an inclusion that hides fusion problems. On the surface it blocks inspection and coating.',
+ cause:['It\'s a byproduct of flux processes and can\'t be prevented, only made easier to remove','Hard to remove when amps/volts, travel speed, arc length or angle are off','Valleys between beads that trap it'],
+ prev:['Adjust amps/volts','Hold a steady travel speed','Hold the right arc length or stickout','Adjust torch or rod angle','Sequence passes so the toes overlap and leave no valleys'],
+ fix:['Remove all slag from intermediate passes','Knock loose slag off with a needle gun','Grind tightly stuck slag off the weld or base metal'],
+ gauge:'Finger gauge 1/8 × 1/8 in notch to size slag.',
+ acc:{navy:'Check the class in your fab document; slag between passes must be removed.',aws:'Welds are cleaned of slag before inspection and between passes (D1.1 workmanship).',shop:'Clean between every pass.'},
+ k:{a:'adj',t:'adj',l:'adj',g:'adj',x:'Clean between passes'}},
+{id:'reinforcement',n:'Excess weld reinforcement',c:'Size',sv:'lo',
+ g:buttPlates()+`<path d="M110 48L120 78L130 48Z" ${W}/><path d="M100 48Q120 14 140 48Z" ${W}/><path d="M96 48H144" ${IDEAL}/><path d="M152 26V48" stroke="#C0262D" stroke-width="1.5"/><path d="M147 26H157M147 48H157" stroke="#C0262D" stroke-width="1.5"/>`+lbl(160,40,'R too tall','start'),
+ d:'Weld metal above a straight line drawn between the edges of the joint prep on a groove weld. Some is expected; too much is a defect.',
+ why:'A tall crown makes a sharp angle at the toes, which concentrates stress and shortens fatigue life. Some areas also have height limits for fit or flow.',
+ cause:['Amps/volts off','Traveling too slow','Stickout off','Torch or rod angle off','Bead toes overlapping too much, making high spots'],
+ prev:['Adjust amps/volts','Increase travel speed','Hold the right stickout','Adjust torch or rod angle','Space bead toes so they don\'t pile up'],
+ fix:['Grind or carbon-arc reinforcement down where it exceeds the maximum height'],
+ gauge:'Bridge cam reinforcement scale.',
+ acc:{navy:'Maximum reinforcement depends on thickness and class in your fab document (MIL-STD-2035 Section 4 / 1689). Some areas have height restrictions.',aws:'Groove weld reinforcement up to 1/8 in (D1.1 profile requirements; more allowed on very wide faces in recent editions).',shop:'Check local procedures for height-restricted areas.'},
+ k:{a:'adj',t:'up',l:'adj',g:'adj',x:'Space bead toes'}},
+{id:'meltthrough',n:'Melt through',c:'Heat & melt',sv:'md',
+ g:buttPlates(4)+`<path d="M110 48L118 78H122L130 48Q120 42 110 48Z" ${W}/><path d="M114 78Q120 96 126 78Z" ${W}/><circle cx="117" cy="98" r="3" ${W}/><circle cx="124" cy="104" r="2.5" ${W}/>`+ring(120,94,14)+lead(132,96,170,110,'Root sagging, globules','start')+note(20,30,'one-sided weld, root side down'),
+ d:'Too much heat or penetration that leaves irregular weld metal hanging on the back of the root, backing ring or strip, or base metal next to it: icicles, globules or a sagging root.',
+ why:'Inside pipe it restricts flow and catches debris; the globules can break off. Some melt-through is required on one-sided joints, but it has to be smooth.',
+ cause:['Amps/volts too high','Traveling too slow','Arc length or stickout off','Root gap too wide with no backing'],
+ prev:['Reduce amps/volts','Increase travel speed','Hold the right arc length or stickout','Use ceramic tape or a backing strap on root gaps'],
+ fix:['Grind or carbon-arc to sound metal','Weld repair if needed'],
+ gauge:'Visual on the root side; mirror or borescope inside pipe.',
+ acc:{navy:'Melt-through must be free of cracks and globules (MIL-STD-2035 Section 4). Height limits come from your class.',aws:'Root reinforcement is limited like face reinforcement and must blend smoothly (D1.1 profile requirements).',shop:'Smooth, no icicles.'},
+ k:{a:'dn',t:'up',l:'adj',g:'',x:'Backing on root gaps'}},
+{id:'offset',n:'Offset',c:'Fit-up',sv:'hi',
+ g:buttPlates(6,10)+`<path d="M109 48Q120 40 133 58L123 88H118L111 78Z" ${W}/><path d="M226 48H130" ${IDEAL}/><path d="M200 48V58" stroke="#C0262D" stroke-width="1.6"/><path d="M195 48H205M195 58H205" stroke="#C0262D" stroke-width="1.6"/>`+lbl(206,46,'hi-lo','start'),
+ d:'Base members of a butt or corner joint that have moved out of alignment. Also called misalignment or hi-lo.',
+ why:'One of the major causes of in-service failures: the load path kinks at the joint, adding bending stress, and the root may not fuse on the low side.',
+ cause:['Poor fit-up by the installing trade','Distortion during welding','Not enough tacks','Not gauging before tacking'],
+ prev:['Make sure the fit-up is right before welding','Use approved strongbacks or flat bar to hold alignment','Gauge offset with the bridge cam or finger gauge before tacking','Put in enough block tacks before welding','Stop welding and tell the foreman the moment offset goes out of tolerance'],
+ fix:['Cut apart and refit within tolerance','Or build up with weld to the required taper, if allowed'],
+ gauge:'Bridge cam offset reading, or finger gauge. Check before tacking.',
+ acc:{navy:'Allowed misalignment is set by thickness in your fab document (MIL-STD-1689 / 278).',aws:'Parts in a CJP butt joint aligned within 10% of the thinner part\'s thickness, 1/8 in max (D1.1 fit-up). Different thicknesses get a taper no steeper than 1 in 2.5.',shop:'Gauge before you tack; stop and report if it moves.'},
+ k:{a:'',t:'',l:'',g:'',x:'Fit-up, strongbacks, tacks'}},
+{id:'oxidation',n:'Oxidation',c:'Contamination',sv:'md',
+ g:PLAN(`<rect x="14" y="44" width="212" height="8" fill="#6B5B9A" opacity=".55"/><rect x="14" y="78" width="212" height="8" fill="#6B5B9A" opacity=".55"/><rect x="14" y="38" width="212" height="6" fill="#C9A13B" opacity=".55"/><rect x="14" y="86" width="212" height="6" fill="#C9A13B" opacity=".55"/><path d="M140 56l6 4-5 3 6 4-5 4 6 3" stroke="#2A2622" stroke-width="2" fill="none"/><path d="M150 56l6 4-5 3 6 4-5 4 6 3" stroke="#2A2622" stroke-width="2" fill="none"/>`+ring(150,65,16)+lbl(232,104,'Sugaring, heat tint','end')),
+ d:'Oxide formed on a surface that got hot during welding without enough purge or shielding. Ranges from multicolored heat tint or a tight black film up to a rough, crystalline surface called sugaring.',
+ why:'On stainless, copper-nickel, Monel and titanium the oxide ruins corrosion resistance and can mean the metal itself was contaminated. Sugared roots are rejected.',
+ cause:['No backing purge, or purge lost before or during welding','Contaminated joint'],
+ prev:['Get the purge established before welding and hold it throughout','Clean the joint first','Keep post-flow on the puddle when you break the arc'],
+ fix:['Grind to sound metal','Weld repair if needed'],
+ gauge:'Visual against the color chart or reference standard in your procedure; mirror or borescope inside pipe.',
+ acc:{navy:'Color limits come from the fab document and the material (titanium and CRES have their own color criteria); check your procedure.',aws:'Not covered in D1.1 for carbon steel; AWS D18.1/D18.2 give color charts for stainless tube.',shop:'Purge until the O2 reading is down before you strike.'},
+ k:{a:'',t:'',l:'',g:'',x:'Purge before & during'}},
+{id:'craterpit',n:'Crater pit',c:'Cracks & fusion',sv:'md',
+ g:PLAN(`<path d="M226 52H200Q188 52 186 65Q188 78 200 78H226" fill="#E2E0DA" stroke="none"/><path d="M186 52Q174 65 186 78" fill="#E07A3F" stroke="#B4410C"/><circle cx="182" cy="65" r="6" fill="#3D3A36"/>`+ring(182,65,13)+lbl(120,104,'Pit where the bead stopped')),
+ d:'A hole or depression at the end of a bead from shrinkage as the puddle froze, usually where the arc was broken abruptly.',
+ why:'Craters are where crater cracks start, and the pit is missing throat right at the weld end.',
+ cause:['Breaking the arc suddenly','Not filling the crater','Contaminated joint','No post-purge on TIG'],
+ prev:['Clean the joint first','On TIG, pop the trigger or pedal several times to back-fill and keep post-flow on the puddle instead of pulling off','Back-step or fill the crater before breaking the arc'],
+ fix:['Grind to sound metal','Weld repair if needed'],
+ gauge:'Visual; check for crater cracks.',
+ acc:{navy:'Check the class in your fab document; crater cracks are cracks and not allowed.',aws:'Craters filled to the full cross-section, except at the ends of intermittent fillets outside their effective length (D1.1 Table 8.1, item 3).',shop:'Fill every crater.'},
+ k:{a:'',t:'',l:'',g:'',x:'Fill craters, post-flow'}},
+{id:'paint',n:'Paint',c:'Contamination',sv:'lo',
+ g:PLAN(`<path d="M30 28Q60 24 90 34" stroke="#2F6FB0" stroke-width="5" fill="none"/><text x="150" y="40" font-family="Inter,sans-serif" font-size="13" font-weight="700" fill="#2F6FB0">FR 42</text><path d="M70 96h40" stroke="#C0262D" stroke-width="4"/>`+ring(60,30,17)+ring(165,35,18)+lbl(236,104,'Marker in weld zone','end')),
+ d:'Pigmented coating, paint-stick markings or metal-marker writing on the weld face or in the weld inspection zone.',
+ why:'Burns into the weld as gas and contamination (porosity, cracking in some alloys) and hides surface defects from inspection.',
+ cause:['Markings and coating not removed before fit-up and welding'],
+ prev:['Make sure the installing trade removes paint, paint stick and marker writing from the weld zone before fitting and welding'],
+ fix:['Grind, wire-wheel or needle-gun the weld zone clean before welding'],
+ gauge:'Visual of the weld face and ½ in each side.',
+ acc:{navy:'Weld zone clean before welding; check your procedure for inspection-zone cleanliness.',aws:'Surfaces to be welded must be free of paint and other material that would hurt weld quality (D1.1 base metal preparation).',shop:'Clean before you weld, not after.'},
+ k:{a:'',t:'',l:'',g:'',x:'Clean the zone first'}}
+];
+
+// ---------- render grid + detail ----------
+let cat='All',cur=null;
+$('chips').innerHTML=CATS.map(c=>`<button data-c="${c}" aria-pressed="${c===cat}">${c}</button>`).join('');
+$('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;cat=b.dataset.c;[...$('chips').children].forEach(x=>x.setAttribute('aria-pressed',x===b));grid()};
+$('q').oninput=grid;
+const SEVT={hi:'Serious',md:'Rejectable over limits',lo:'Usually minor'};
+function grid(){
+  const q=$('q').value.trim().toLowerCase();
+  const list=D.filter(x=>(cat==='All'||x.c===cat)&&(!q||(x.n+' '+x.d+' '+x.c).toLowerCase().includes(q)));
+  $('grid').innerHTML=list.length?list.map(x=>`<button class="card" data-id="${x.id}" aria-current="${cur===x.id}">${svg(x.g,x.n)}<b>${x.n}</b><small>${x.c}</small></button>`).join(''):'<div class="empty">Nothing matches that search.</div>';
+}
+$('grid').onclick=e=>{const b=e.target.closest('.card');if(b)show(b.dataset.id,true)};
+const li=a=>'<ol>'+a.map(s=>`<li>${s}</li>`).join('')+'</ol>';
+function show(id,scroll){
+  const i=D.findIndex(x=>x.id===id);if(i<0)return;const x=D[i];cur=id;
+  const det=$('det');det.hidden=false;
+  det.innerHTML=`<div class="pic">${svg(x.g,x.n+' cross-section')}<div class="legend"><span><i style="background:#E07A3F;border-color:#B4410C"></i>Weld metal</span><span><i style="background:#E2E0DA"></i>Base metal</span><span><i style="border-color:#C0262D;border-width:2px"></i>Defect</span><span><i style="border-style:dashed"></i>Correct profile</span></div>
+  <div style="font-size:14px"><b>Gauge:</b> ${x.gauge}</div></div>
+  <div class="txt"><div class="cat">${x.c}</div><h2>${x.n}<span class="sev ${x.sv}">${SEVT[x.sv]}</span></h2><p>${x.d}</p><p style="color:#33353B"><b>Why it matters:</b> ${x.why}</p>
+  <h3>Acceptance</h3><dl class="acc"><div><dt>Navy<span class="ref">MIL-STD-2035 via 1689 / 278</span></dt><dd>${x.acc.navy}</dd></div><div><dt>AWS D1.1<span class="ref">static, nontubular</span></dt><dd>${x.acc.aws}</dd></div><div><dt>Workmanship</dt><dd>${x.acc.shop}</dd></div></dl>
+  <h3>Usual causes</h3>${li(x.cause)}<h3>Prevent it</h3>${li(x.prev)}<h3>Fix it</h3>${li(x.fix)}
+  <div class="nav2"><button data-go="${D[(i-1+D.length)%D.length].id}">← ${D[(i-1+D.length)%D.length].n}</button><button data-go="${D[(i+1)%D.length].id}">${D[(i+1)%D.length].n} →</button></div></div>`;
+  det.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go,true));
+  history.replaceState(null,'','#'+id);grid();
+  if(scroll)det.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});
+}
+grid();
+const h=location.hash.slice(1);if(D.some(x=>x.id===h))show(h,true);
+
+// ---------- knob chart ----------
+const K={up:'<span class="up">▲</span>',dn:'<span class="dn">▼</span>',adj:'adj','':'·'};
+$('krows').innerHTML=D.map(x=>`<tr><td><a href="#${x.id}" data-id="${x.id}">${x.n}</a></td><td class="k">${K[x.k.a]}</td><td class="k">${K[x.k.t]}</td><td class="k">${K[x.k.l]}</td><td class="k">${K[x.k.g]}</td><td style="font-size:14px;color:var(--mute)">${x.k.x}</td></tr>`).join('');
+$('krows').onclick=e=>{const a=e.target.closest('a');if(a){e.preventDefault();show(a.dataset.id,true)}};
+
+// ---------- checkers ----------
+const F=n=>{const d=64;let a=Math.round(n*d),b=d;if(!a)return '0';const g=(p,q)=>q?g(q,p%q):p;const k=g(a,b);a/=k;b/=k;const w=Math.floor(a/b);a-=w*b;return (w?w+(a?' ':''):'')+(a?a+'/'+b:'')+' in'};
+const opts=(el,vals,sel)=>{el.innerHTML=vals.map(v=>`<option value="${v}"${v===sel?' selected':''}>${F(v)}</option>`).join('')};
+const num=id=>{const v=parseFloat(String($(id).value).replace(',', '.'));return isFinite(v)?v:NaN};
+const V=(el,ok,head,body)=>{el.className='verdict '+(ok===null?'':ok?'pass':'fail');el.innerHTML=`<b>${head}</b>${body}`};
+opts($('uc-d'),[0,1/64,1/32,3/64,1/16,5/64,3/32,1/8],1/32);
+opts($('cx-c'),[0,1/32,1/16,3/32,1/8,5/32,3/16,1/4],1/16);
+opts($('us-n'),[1/8,3/16,1/4,5/16,3/8,1/2,5/8,3/4],1/4);
+opts($('us-m'),[1/16,1/8,5/32,3/16,7/32,1/4,9/32,5/16,3/8,7/16,1/2,5/8,3/4],3/16);
+opts($('po-d'),[0,1/32,1/16,3/32,1/8],0);
+const E=1e-9;
+function uc(){
+  const t=num('uc-t'),d=+$('uc-d').value,l=num('uc-l'),v=$('uc-v');
+  if(!(t>0)||!(l>=0))return V(v,null,'Enter the numbers','');
+  let ok,why;
+  if(t>=1-E){ok=d<=1/16+E;why=ok?`At ${t} in thick, up to 1/16 in is allowed for any length.`:'At 1 in and thicker, the limit is 1/16 in.'}
+  else if(d<=1/32+E){ok=true;why='1/32 in or less is allowed for any length under 1 in thick.'}
+  else if(d<=1/16+E){ok=l<=2+E;why=ok?`Over 1/32 in but within 1/16 in, and ${l} in total in 12 in is within the 2 in allowance.`:`Over 1/32 in is only allowed for 2 in total in any 12 in. You have ${l} in.`}
+  else{ok=false;why='Deeper than 1/16 in is never allowed under D1.1 Table 8.1 static.'}
+  let navy='';if(t>=0.5-E&&d<=1/16+E)navy=`<br><span style="color:var(--mute);font-size:14px">Navy (2035 4.2.16 as quoted): 1/16 in max with the length deeper than 1/32 in at most 15% of the joint or 12 in per 36 in, whichever is less.</span>`;
+  V(v,ok,ok?'Pass (D1.1)':'Reject (D1.1)',why+navy);
+}
+function cx(){
+  const w=num('cx-w'),c=+$('cx-c').value,v=$('cx-v');if(!(w>0))return V(v,null,'Enter the face width','');
+  const lim=w<=5/16+E?1/16:w<1-E?1/8:3/16;const ok=c<=lim+E;
+  V(v,ok,ok?'Pass (D1.1)':'Reject (D1.1)',`Max convexity for a ${w} in face is ${F(lim)}. ${ok?'':'Grind it down or blend it in.'}`);
+}
+function us(){
+  const n=+$('us-n').value,m=+$('us-m').value,p=num('us-p'),v=$('us-v');if(!(p>=0))return V(v,null,'Enter the length %','');
+  if(m>=n-E)return V(v,true,'Pass','Meets the specified size.');
+  const allow=n<=3/16+E?1/16:n<=1/4+E?3/32:1/8,under=n-m;
+  const ok=under<=allow+E&&p<=10+E;
+  V(v,ok,ok?'Pass (D1.1)':'Reject (D1.1)',`${F(under)} under a ${F(n)} fillet. Allowed underrun is ${F(allow)} for no more than 10% of the length.${under>allow+E?' Too far under.':''}${p>10+E?' Too much of the length.':''}${ok?' Not allowed at the ends of web-to-flange welds.':' Add a pass.'}`);
+}
+function po(){
+  const s1=num('po-1'),s12=num('po-12'),d=+$('po-d').value,n=num('po-n'),v=$('po-v');
+  if(![s1,s12,n].every(x=>x>=0))return V(v,null,'Enter the numbers','');
+  const bad=[];if(s1>3/8+E)bad.push('more than 3/8 in in one inch');if(s12>3/4+E)bad.push('more than 3/4 in in 12 in');if(d>3/32+E)bad.push('a pore bigger than 3/32 in');if(n>1)bad.push('more than one pore in 4 in');
+  V(v,!bad.length,bad.length?'Reject (D1.1)':'Pass (D1.1)',bad.length?'Over the limit: '+bad.join(', ')+'.':'Within the fillet weld porosity limits. (CJP grooves across tension allow none.)');
+}
+['uc-t','uc-d','uc-l'].forEach(i=>$(i).addEventListener('input',uc));
+['cx-w','cx-c'].forEach(i=>$(i).addEventListener('input',cx));
+['us-n','us-m','us-p'].forEach(i=>$(i).addEventListener('input',us));
+['po-1','po-12','po-d','po-n'].forEach(i=>$(i).addEventListener('input',po));
+uc();cx();us();po();
+}
+</script>
+</body>
+</html>
