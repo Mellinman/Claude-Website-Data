@@ -192,7 +192,7 @@ Three small tools with **no server and no data files**: each page is a single HT
 
 `/workmanship` (`public/workmanship.html`) is a static, browser-only visual weld inspection reference, linked from `/tools` (label Shop) and from the `/weld` header. `noindex`.
 
-- **Defects:** the `D` array in the script, 25 entries (the 24 conditions in the shipyard Welder's Visual Inspection Handbook, May 2013, plus edge-melt). Each has `g` (SVG drawing, viewBox 240x130, built with the `TEE`, `buttPlates`, `PLAN`, `lead`, `lbl`, `note` helpers), `d`, `why`, `cause`, `prev`, `fix`, `gauge`, `acc:{navy,aws,shop}` and `k` (knob directions for the chart: `up`, `dn`, `adj` or empty). Labels (`class="t"`) are hidden in the grid thumbnails and shown in the detail view. `#<id>` opens a defect.
+- **Defects:** the `D` array in the script, 26 entries (the 24 conditions in the shipyard Welder's Visual Inspection Handbook, May 2013, plus edge-melt and sharp irregularities). Each has `g` (SVG drawing, viewBox 240x130, built with the `TEE`, `buttPlates`, `PLAN`, `lead`, `lbl`, `note` helpers), `d`, `why`, `cause`, `prev`, `fix`, `gauge`, `acc:{navy,aws,shop}` and `k` (knob directions for the chart: `up`, `dn`, `adj` or empty). Labels (`class="t"`) are hidden in the grid thumbnails and shown in the detail view. `#<id>` opens a defect.
 - **Acceptance sources:** MIL-STD-271 / T9074-AS-GIB-010/271 has no acceptance criteria; Navy limits come from MIL-STD-2035 Section 4 via MIL-STD-1689 or S9074-AR-GIB-010/278. Only 2035 paragraphs that could be confirmed are quoted (cracks/burn-through/melt-through globules, 4.2.11 edge-melt, 4.2.13 roughness, 4.2.16 undercut as quoted in VT training material); everything else says to check the class. Don't fill those in from memory. AWS numbers are D1.1 Table 8.1 (static, nontubular) and the D1.1 profile and fit-up rules. If Jared gives the actual 2035 tables, update `acc.navy` and the checkers.
 - **Checkers:** undercut, fillet convexity, undersized fillet, fillet porosity, all D1.1. Functions `uc`, `cx`, `us`, `po`.
 
@@ -217,6 +217,7 @@ Details that help:
 
 ## Change log
 
+- 2026-12-20: `/workmanship`: added Sharp irregularities as its own defect.
 - 2026-12-20: Added `/workmanship` (visual weld defects with drawings, causes, fixes, acceptance limits, knob chart and D1.1 checkers), its card on `/tools` and a link from `/weld`.
 
 - 2026-12-20: Added `/weld` (weld symbol reference, joint types, rod finder, shop rod inventory) and its card on `/tools`.
