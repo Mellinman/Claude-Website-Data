@@ -75,12 +75,14 @@ footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#
 <h2>What’s left</h2>
 <div class="form">
 <label>Swipes left<input class="in" id="sw" inputmode="numeric" placeholder="e.g. 96"></label>
+<label>Swipes at start of quarter<input class="in" id="st" inputmode="numeric" placeholder="e.g. 154"></label>
 <label>Dining dollars left<input class="in" id="bb" inputmode="decimal" placeholder="e.g. 250"></label>
 <label>Swipes per day I use<select class="in" id="pd"><option value="0">0</option><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option></select></label>
 <label>Quarter<select class="in" id="term"></select></label>
 <label>Last day<input class="in" id="end" type="date"></label>
 </div>
-<p class="sm mut" style="margin-top:10px">The last day starts as the Friday of finals week. Change it if yours is different, for example if you move out earlier.</p>
+<p class="sm" style="margin-top:12px"><a href="https://myhousing.hhs.ucla.edu/shib/swipes" target="_blank" rel="noopener">Check your swipe balance at UCLA →</a> <span class="mut">(UCLA sign-in)</span></p>
+<p class="sm mut" style="margin-top:6px">The last day starts as the Friday of finals week. Change it if yours is different, for example if you move out earlier.</p>
 </section>
 
 <section class="panel" aria-label="Result" aria-live="polite">
@@ -97,7 +99,7 @@ footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#
 <section class="about" aria-label="About this tool"><div>
 <h2>About meal swipes</h2>
 <h3>Features</h3>
-<p>Type in your swipes and dining dollars and it works out how many you can use per day and per week until the last day of the quarter. It compares that with how many swipes you actually use a day, and says whether you’ll end with some left over or run out, and on which day. A “Used a swipe” button lets you keep the count current from your phone.</p>
+<p>Type in your swipes and dining dollars and it works out how many you can use per day and per week until the last day of the quarter. It compares that with how many swipes you actually use a day, and says whether you’ll end with some left over or run out, and on which day. If you enter what you started the quarter with, it also shows how many swipes you should have left today to be on an even pace. A “Used a swipe” button lets you keep the count current, and a link goes to UCLA’s page that shows your real balance.</p>
 <h3>Design decisions</h3>
 <p>The question is never “how many swipes do I have?” but “am I eating too fast?”, so the answer is a daily number to compare against what I really do. The tool treats your swipes as one pool for the rest of the quarter. Some plans refresh weekly, in which case use the number you have left this week and pick the last day to match. It runs in the page and saves in your own browser, so there’s no account and nothing is sent to a server.</p>
 </div></section>
@@ -124,19 +126,20 @@ function defTerm(){return (TERMS.find(t=>TODAY<=endOf(t))||TERMS[TERMS.length-1]
 let S=load();
 function load(){
  try{const o=JSON.parse(localStorage.getItem(KEY)||'null');
-  if(o&&typeof o==='object')return {sw:o.sw??'',bb:o.bb??'',pd:o.pd??'2',term:o.term,end:o.end||'',base:o.base||null,at:o.at||null};
+  if(o&&typeof o==='object')return {sw:o.sw??'',st:o.st??'',bb:o.bb??'',pd:o.pd??'2',term:o.term,end:o.end||'',base:o.base||null,at:o.at||null};
  }catch(e){}
- return {sw:'',bb:'',pd:'2',term:null,end:'',base:null,at:null};
+ return {sw:'',st:'',bb:'',pd:'2',term:null,end:'',base:null,at:null};
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 if(!TERMS.some(t=>t.id===S.term))S.term=defTerm();
 TERMS.forEach(t=>{const o=document.createElement('option');o.value=t.id;o.textContent=t.name;$('term').append(o)});
 const termObj=()=>TERMS.find(t=>t.id===S.term);
 if(!S.end)S.end=ds(endOf(termObj()));
-$('term').value=S.term;$('end').value=S.end;$('sw').value=S.sw;$('bb').value=S.bb;$('pd').value=String(S.pd);
+$('term').value=S.term;$('end').value=S.end;$('sw').value=S.sw;$('st').value=S.st;$('bb').value=S.bb;$('pd').value=String(S.pd);
 $('term').addEventListener('change',()=>{S.term=$('term').value;S.end=ds(endOf(termObj()));$('end').value=S.end;save();calc()});
 $('end').addEventListener('input',()=>{if(!isNaN(dn($('end').value))){S.end=$('end').value;save();calc()}});
 $('sw').addEventListener('input',()=>{S.sw=$('sw').value;S.base=num(S.sw);S.at=TODAY;save();calc()});
+$('st').addEventListener('input',()=>{S.st=$('st').value;save();calc()});
 $('bb').addEventListener('input',()=>{S.bb=$('bb').value;save();calc()});
 $('pd').addEventListener('change',()=>{S.pd=$('pd').value;save();calc()});
 const bump=d=>{const v=num(S.sw);if(v===null)return;S.sw=String(Math.max(0,v+d));S.base=Math.max(0,v+d);S.at=TODAY;$('sw').value=S.sw;save();calc()};
@@ -152,6 +155,20 @@ function calc(){
  const days=end-startDay+1,weeks=days/7;
  if(isNaN(end)||days<=0){const p=document.createElement('p');p.textContent='That last day has passed. Pick a later one, or the next quarter.';sum.append(p);return}
  if(sw===null&&bb===null){const p=document.createElement('p');p.className='mut';p.textContent='Enter your swipes or dining dollars above.';sum.append(p);return}
+ const st=num(S.st);
+ if(st!==null){
+  const tStart=dn(t.start),total=end-tStart+1,left=Math.max(0,end-Math.max(TODAY,tStart)+1);
+  const exp=st*left/total;
+  const pb=document.createElement('div');pb.style.cssText='padding-bottom:16px;margin-bottom:16px;border-bottom:1px solid #E2E0DA';
+  const pl=document.createElement('p');pl.className='eye';pl.textContent='On pace';
+  const pbig=document.createElement('div');pbig.className='big';pbig.innerHTML='You should have <em></em> left';pbig.querySelector('em').textContent=Math.round(exp)+(Math.round(exp)===1?' swipe':' swipes');
+  const pp=document.createElement('p');pp.className='sm mut';pp.style.marginTop='6px';
+  const where=TODAY<tStart?'at the start of the quarter':'as of today, before you eat';
+  if(sw===null)pp.textContent='That’s '+where+', spending '+f1(st/total*7)+' a week evenly across the quarter. Enter your swipes left to compare.';
+  else{const df=Math.round((sw-exp)*10)/10;
+   pp.textContent='That’s '+where+', spending '+f1(st/total*7)+' a week evenly across the quarter. You have '+sw+', which is '+(Math.abs(df)<0.5?'right on pace.':f1(Math.abs(df))+(df>0?' ahead of pace.':' behind pace.'))}
+  pb.append(pl,pbig,pp);sum.append(pb);
+ }
  const big=document.createElement('div');big.className='big';
  if(sw!==null){
   const per=sw/days,use=pd,total=use*days,diff=sw-total;
