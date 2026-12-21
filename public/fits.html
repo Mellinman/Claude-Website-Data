@@ -1,0 +1,302 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fits and tolerances · Jared Mellinger</title>
+<meta name="description" content="ISO 286 limits and fits calculator: type a size and a fit like H7/g6 and get the hole and shaft limits, clearance or interference, in mm and inches.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<!--
+  Fits and tolerances: browser-only, no data files. The ISO 286 tables are the
+  IT, DEV and SUB constants at the top of the script. Last size and fit are saved
+  in this browser's localStorage (key fits.v1). Links: /fits#25/H7-g6.
+  See CLAUDE.md, "Fits and tolerances".
+-->
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#F7F7F4;color:#16181D;font-family:Inter,system-ui,-apple-system,sans-serif;font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%;overflow-x:clip}
+a{color:#B4410C}a:hover{color:#7C2D12}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #B4410C;outline-offset:2px}
+.hd{border-bottom:1px solid #E2E0DA;background:#F7F7F4;position:sticky;top:0;z-index:10}
+.hd div{max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.hd .nm{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px;color:#16181D;text-decoration:none}
+.hd nav{display:flex;gap:24px;font-size:15px;flex-shrink:0}
+@media (max-width:440px){.hd nav{gap:18px}}
+.hd nav a{color:#44464D;text-decoration:none;padding:10px 0}.hd nav a:hover{color:#16181D}
+.hd nav a.on{color:#16181D;font-weight:600}
+main{max-width:1080px;margin:0 auto;padding:24px 24px 96px}
+.eye{margin:0;font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+h1{margin:8px 0 0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;overflow-wrap:anywhere}
+h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+p{margin:0}
+.lede{margin-top:14px;max-width:640px;color:#33353B;font-size:18px}
+.mut{color:#5A5C63}.sm{font-size:14px}
+.panel{margin-top:22px;padding:20px;border-radius:12px;border:1px solid #E2E0DA;background:#fff}
+.panel>h2{margin-bottom:12px}
+.inrow{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px}
+@media (max-width:560px){.inrow{grid-template-columns:1fr}}
+label.f{display:grid;gap:4px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+.in{width:100%;min-height:48px;padding:0 12px;border-radius:8px;border:1px solid #CFCDC6;background:#fff;font-size:20px;font-family:'IBM Plex Mono',monospace;text-transform:none;letter-spacing:0;color:#16181D}
+.in:hover{border-color:#B4410C}
+.sz{display:flex;gap:8px}
+.seg{display:flex;border:1px solid #CFCDC6;border-radius:8px;overflow:hidden;flex-shrink:0}
+.seg button{min-height:48px;padding:0 14px;border:0;background:#fff;font-size:15px;font-weight:500;cursor:pointer;font-family:Inter,sans-serif;letter-spacing:0;text-transform:none}
+.seg button[aria-pressed="true"]{background:#16181D;color:#fff}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btn{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-weight:500;font-size:15px;cursor:pointer;font-family:'IBM Plex Mono',monospace}
+.btn:hover{border-color:#B4410C}
+.btn.on{background:#B4410C;border-color:#B4410C;color:#fff}
+.big{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(24px,4.2vw,34px);line-height:1.15;letter-spacing:-.01em;overflow-wrap:anywhere}
+.big em{font-style:normal;color:#B4410C}
+.err{color:#9A370A;font-weight:500}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:16px}
+.stat{padding:12px 14px;border-radius:10px;background:#F7F7F4;border:1px solid #EFEDE7}
+.stat b{display:block;font-family:'Space Grotesk',sans-serif;font-size:21px;font-weight:600}
+.stat small{display:block;color:#5A5C63;font-size:13px}
+.stat span{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:16px}
+@media (max-width:640px){.grid2{grid-template-columns:1fr}}
+.part{padding:14px;border-radius:10px;border:1px solid #EFEDE7}
+.part h3{margin:0 0 6px;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px}
+.part h3 .tag{font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:500;letter-spacing:0;color:#B4410C;margin-left:6px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63;padding:6px 8px 6px 0;border-bottom:1px solid #E2E0DA}
+td{padding:7px 8px 7px 0;border-bottom:1px solid #EFEDE7;font-family:'IBM Plex Mono',monospace;font-size:14px;white-space:nowrap}
+td:first-child{font-family:Inter,sans-serif;white-space:normal}
+.dia{margin-top:16px;width:100%;height:auto;display:block}
+.pf{display:grid;gap:0}
+.pf button{all:unset;display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px;align-items:baseline;padding:10px 4px;border-bottom:1px solid #EFEDE7;cursor:pointer}
+.pf button:hover{background:#FBF1EA}
+.pf button.on{background:#FBF1EA;box-shadow:inset 3px 0 0 #B4410C}
+.pf b{font-family:'IBM Plex Mono',monospace;font-weight:500;padding-left:6px}
+.pf span{font-size:15px}.pf .pfc{grid-column:2;justify-self:start;font-size:11px}
+.chip{display:inline-block;padding:0 8px;border-radius:6px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.c-cl{background:#E6F0E3;color:#2F5E28}
+.c-tr{background:#F3EBD3;color:#7A5A12}
+.c-in{background:#F8E4D9;color:#9A370A}
+.about{max-width:1080px;margin:0 auto;padding:0 24px 64px}
+.about div{max-width:760px;padding-top:28px;border-top:1px solid #E2E0DA;display:grid;gap:12px}
+.about h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px}
+.about h3{margin:8px 0 0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+.about p{margin:0;color:#33353B;font-size:16px;line-height:1.65}
+footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#5A5C63}
+</style>
+</head>
+<body>
+<header class="hd"><div>
+<a href="/" class="nm">Jared Mellinger</a>
+<nav aria-label="Site"><a href="/">Projects</a><a href="/tools" class="on" aria-current="page">Tools</a><a href="/about">About</a></nav>
+</div></header>
+<main>
+<p class="eye"><a href="/tools" style="color:inherit;text-decoration:none">Shop</a></p>
+<h1>Fits and tolerances</h1>
+<p class="lede">Type a size and an ISO fit like H7/g6. You get the hole and shaft limits, the clearance or interference, and the size to aim for, in millimeters and inches.</p>
+
+<section class="panel" aria-label="Size and fit">
+<div class="inrow">
+<label class="f">Nominal size
+<div class="sz"><input class="in" id="size" inputmode="decimal" autocomplete="off" value="25"><div class="seg" role="group" aria-label="Units"><button type="button" data-u="mm" aria-pressed="true">mm</button><button type="button" data-u="in" aria-pressed="false">in</button></div></div>
+</label>
+<label class="f">Fit, hole or shaft
+<input class="in" id="fit" autocomplete="off" autocapitalize="off" spellcheck="false" value="H7/g6" placeholder="H7/g6, H7, g6">
+</label>
+</div>
+<div class="btns" id="quick"></div>
+<p class="sm mut" style="margin-top:12px">Capital letter = hole, small letter = shaft. Holes A–U and shafts a–u are covered except J, j, A, B, a, b; grades IT1–IT16; sizes up to 500 mm (19.68 in).</p>
+</section>
+
+<section class="panel" aria-label="Result" aria-live="polite">
+<div id="out"></div>
+</section>
+
+<section class="panel" aria-label="Preferred fits">
+<h2>Preferred fits (hole basis)</h2>
+<p class="sm mut" style="margin-bottom:8px">The ISO 286-2 / ANSI B4.2 preferred fits, loosest to tightest. Tap one to use it.</p>
+<div class="pf" id="pf"></div>
+</section>
+</main>
+
+<section class="about" aria-label="About this tool"><div>
+<h2>About fits and tolerances</h2>
+<h3>Features</h3>
+<p>Enter a nominal size in millimeters or inches and an ISO 286 tolerance class for a hole, a shaft or both. It works out the upper and lower deviations, the largest and smallest allowed sizes, the middle of the band to machine to, and, for a pair, the loosest and tightest the fit can be and whether it is a clearance, transition or interference fit. A to-scale diagram shows both tolerance zones against the nominal line. Inch output uses thousandths of an inch so it reads like a print. The preferred-fit list runs from loose running to force fits, and a link like /fits#25/H7-g6 opens a fit directly.</p>
+<h3>Design decisions</h3>
+<p>Machinists write a fit as one short code, so the page takes the code as typed instead of making you pick a letter and a grade from separate menus. Every number comes from the ISO 286-1 tables of standard tolerance grades and fundamental deviations, stored in the page, including the Δ correction for K, M, N and P to U holes and the odd-tolerance rounding for js, so results match the printed tables rather than an approximate formula. Inch sizes are converted to millimeters to find the size range, which is how ISO fits are applied to inch parts; the ANSI B4.1 inch classes (RC, LC, LT, LN, FN) are a different table and aren’t included. It runs entirely in the browser, and only your last size and fit are saved in this browser.</p>
+</div></section>
+
+<footer>© 2026 Jared Mellinger</footer>
+<script>
+const KEY='fits.v1';
+// Size ranges, ISO 286-1: "over previous, up to and including".
+const MAIN=[3,6,10,18,30,50,80,120,180,250,315,400,500];
+const SUBB=[3,6,10,14,18,24,30,40,50,65,80,100,120,140,160,180,200,225,250,280,315,355,400,450,500];
+// Standard tolerance grades IT1..IT16 in µm, one row per main range.
+const IT=[
+[0.8,1.2,2,3,4,6,10,14,25,40,60,100,140,250,400,600],
+[1,1.5,2.5,4,5,8,12,18,30,48,75,120,180,300,480,750],
+[1,1.5,2.5,4,6,9,15,22,36,58,90,150,220,360,580,900],
+[1.2,2,3,5,8,11,18,27,43,70,110,180,270,430,700,1100],
+[1.5,2.5,4,6,9,13,21,33,52,84,130,210,330,520,840,1300],
+[1.5,2.5,4,7,11,16,25,39,62,100,160,250,390,620,1000,1600],
+[2,3,5,8,13,19,30,46,74,120,190,300,460,740,1200,1900],
+[2.5,4,6,10,15,22,35,54,87,140,220,350,540,870,1400,2200],
+[3.5,5,8,12,18,25,40,63,100,160,250,400,630,1000,1600,2500],
+[4.5,7,10,14,20,29,46,72,115,185,290,460,720,1150,1850,2900],
+[6,8,12,16,23,32,52,81,130,210,320,520,810,1300,2100,3200],
+[7,9,13,18,25,36,57,89,140,230,360,570,890,1400,2300,3600],
+[8,10,15,20,27,40,63,97,155,250,400,630,970,1550,2500,4000]];
+// Shaft fundamental deviations in µm by main range. d..g are es (upper, negative); k (IT4-IT7), m, n, p are ei (lower).
+const DEV={
+d:[-20,-30,-40,-50,-65,-80,-100,-120,-145,-170,-190,-210,-230],
+e:[-14,-20,-25,-32,-40,-50,-60,-72,-85,-100,-110,-125,-135],
+f:[-6,-10,-13,-16,-20,-25,-30,-36,-43,-50,-56,-62,-68],
+g:[-2,-4,-5,-6,-7,-9,-10,-12,-14,-15,-17,-18,-20],
+k:[0,1,1,1,2,2,2,3,3,4,4,4,5],
+m:[2,4,6,7,8,9,11,13,15,17,20,21,23],
+n:[4,8,10,12,15,17,20,23,27,31,34,37,40],
+p:[6,12,15,18,22,26,32,37,43,50,56,62,68]};
+// Same, by the finer sub-ranges (SUBB). c is es (negative); r, s, t, u are ei. null = not defined.
+const SUB={
+c:[-60,-70,-80,-95,-95,-110,-110,-120,-130,-140,-150,-170,-180,-200,-210,-230,-240,-260,-280,-300,-330,-360,-400,-440,-480],
+r:[10,15,19,23,23,28,28,34,34,41,43,51,54,63,65,68,77,80,84,94,98,108,114,126,132],
+s:[14,19,23,28,28,35,35,43,43,53,59,71,79,92,100,108,122,130,140,158,170,190,208,232,252],
+t:[null,null,null,null,null,null,41,48,54,66,75,91,104,122,134,146,166,180,196,218,240,268,294,330,360],
+u:[18,23,28,33,33,41,48,60,70,87,102,124,144,170,190,210,236,258,284,315,350,390,435,490,540]};
+const PREF=[
+['H11/c11','Loose running','Wide commercial tolerances, or allowances on external parts.'],
+['H9/d9','Free running','Not for accuracy; big temperature swings, high speeds or heavy journal pressures.'],
+['H8/f7','Close running','Accurate location at moderate speeds and journal pressures.'],
+['H7/g6','Sliding','Not meant to run freely, but moves and turns freely and locates accurately.'],
+['H7/h6','Locational clearance','Snug fit for locating stationary parts that can still be assembled and taken apart freely.'],
+['H7/k6','Locational transition','Accurate location; a compromise between clearance and interference.'],
+['H7/n6','Locational transition','More accurate location where more interference is allowed.'],
+['H7/p6','Locational interference','Rigid, accurate location without special bore pressure requirements.'],
+['H7/s6','Medium drive','Ordinary steel parts or shrink fits on light sections; tightest usable with cast iron.'],
+['H7/u6','Force','Parts that can take high stress, or shrink fits where heavy press forces are impractical.']];
+const QUICK=['H7/g6','H7/h6','H7/k6','H7/p6','H7/s6','H8/f7'];
+const $=id=>document.getElementById(id);
+let S={size:'25',unit:'mm',fit:'H7/g6'};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+fromHash();
+
+function idxOf(arr,mm){for(let i=0;i<arr.length;i++)if(mm<=arr[i]+1e-9)return i;return -1}
+function itv(mi,g){return IT[mi][g-1]}
+// Returns {up,lo} deviations in µm for a shaft letter, or throws a message.
+function shaft(L,g,mm){
+  const mi=idxOf(MAIN,mm),si=idxOf(SUBB,mm),T=itv(mi,g);
+  if(L==='h')return{up:0,lo:-T};
+  if(L==='js'){let h=T/2;if(g>=7&&g<=11&&T%2===1)h=(T-1)/2;return{up:h,lo:-h}}
+  if('defg'.includes(L)&&L.length===1){const es=DEV[L][mi];return{up:es,lo:es-T}}
+  if(L==='c'){const es=SUB.c[si];return{up:es,lo:es-T}}
+  let ei;
+  if(L==='k')ei=(g>=4&&g<=7)?DEV.k[mi]:0;
+  else if('mnp'.includes(L))ei=DEV[L][mi];
+  else if('rstu'.includes(L)){ei=SUB[L][si];if(ei==null)throw `${L} isn’t defined at this size in ISO 286 (t starts above 24 mm). Try u.`}
+  else throw `Shaft “${L}” isn’t covered here.`;
+  return{up:ei+T,lo:ei};
+}
+function hole(L,g,mm){
+  const l=L.toLowerCase(),mi=idxOf(MAIN,mm),T=itv(mi,g);
+  if(l==='h')return{up:T,lo:0};
+  if(l==='js'){const s=shaft('js',g,mm);return{up:s.up,lo:s.lo}}
+  if(l==='c'||'defg'.includes(l)){const s=shaft(l,g,mm);const EI=-s.up;return{up:EI+T,lo:EI}}
+  const D=(mm<=3||g<2)?0:Math.round((itv(mi,g)-itv(mi,g-1))*10)/10;
+  let ES;
+  if(l==='k'){ES=g<=8?-DEV.k[mi]+D:0}
+  else if(l==='m'){ES=g<=8?-DEV.m[mi]+D:-DEV.m[mi];if(g===6&&mm>250&&mm<=315)ES=-9}
+  else if(l==='n'){ES=mm<=3?-4:(g<=8?-DEV.n[mi]+D:0)}
+  else if('prstu'.includes(l)){
+    const ei=l==='p'?DEV.p[mi]:SUB[l][idxOf(SUBB,mm)];
+    if(ei==null)throw `${L} isn’t defined at this size in ISO 286 (T starts above 24 mm). Try U.`;
+    ES=g<=7?-ei+D:-ei}
+  else throw `Hole “${L}” isn’t covered here.`;
+  return{up:ES,lo:ES-T};
+}
+function parse(t){
+  const out={};const re=/(JS|Js|js|[A-Za-z])\s*(\d{1,2})/g;let m,n=0;
+  while((m=re.exec(t))){n++;let L=m[1],g=+m[2];
+    if(g<1||g>16)throw `Grade ${g} is outside IT1–IT16.`;
+    const isHole=L==='JS'||L==='Js'||(L.length===1&&L===L.toUpperCase());
+    L=L.length===2?(isHole?'JS':'js'):L;
+    if(isHole){if(out.h)throw 'Two holes given. Write it like H7/g6.';out.h={L,g}}
+    else{if(out.s)throw 'Two shafts given. Write it like H7/g6.';out.s={L,g}}}
+  if(!n)throw 'Type a fit like H7/g6, or one class like H7 or g6.';
+  return out;
+}
+const um=v=>(v>0?'+':v<0?'−':'')+fmt(Math.abs(v),v%1?1:0);
+const fmt=(v,d)=>v.toFixed(d);
+const mmS=v=>fmt(v,3);
+const inS=v=>fmt(v/25.4,4);
+const thou=v=>{const t=v/25.4,A=Math.abs(t);return(t>0?'+':t<0?'−':'')+fmt(A,!t?0:A<0.95?2:1)}; // v in µm -> thousandths of an inch
+function partHTML(name,code,d,nom){
+  const mx=nom+d.up/1000,mn=nom+d.lo/1000,mid=(mx+mn)/2;
+  return `<div class="part"><h3>${name}<span class="tag">${code}</span></h3><table>
+<thead><tr><th></th><th style="text-transform:none">µm</th><th>mm</th><th>in</th></tr></thead><tbody>
+<tr><td>Upper deviation</td><td>${um(d.up)}</td><td>${mmS(mx)}</td><td>${inS(mx)}</td></tr>
+<tr><td>Lower deviation</td><td>${um(d.lo)}</td><td>${mmS(mn)}</td><td>${inS(mn)}</td></tr>
+<tr><td>Aim for (middle)</td><td>${um((d.up+d.lo)/2)}</td><td>${mmS(mid)}</td><td>${inS(mid)}</td></tr>
+<tr><td>Tolerance band</td><td>${fmt(d.up-d.lo,(d.up-d.lo)%1?1:0)}</td><td>${fmt((d.up-d.lo)/1000,3)}</td><td>${fmt((d.up-d.lo)/25400,4)}</td></tr>
+</tbody></table><p class="sm mut" style="margin-top:8px">${thou(d.up)} / ${thou(d.lo)} thou</p></div>`;
+}
+function diagram(H,Sh,hc,sc){
+  const zones=[];if(H)zones.push({d:H,c:'#B4410C',f:'#F8E4D9',n:'Hole '+hc});if(Sh)zones.push({d:Sh,c:'#44464D',f:'#E7E5DF',n:'Shaft '+sc});
+  let hi=0,lo=0;zones.forEach(z=>{hi=Math.max(hi,z.d.up);lo=Math.min(lo,z.d.lo)});
+  const span=Math.max(hi-lo,1),W=440,Hh=250,top=30,bot=Hh-30,y=v=>top+(hi-v)/span*(bot-top);
+  let s=`<svg class="dia" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Tolerance zones to scale against the nominal size line">`;
+  s+=`<line x1="4" x2="${W-4}" y1="${y(0)}" y2="${y(0)}" stroke="#16181D" stroke-width="1.5"/><text x="4" y="${y(0)-6}" font-family="IBM Plex Mono" font-size="15" fill="#16181D">0 · nominal</text>`;
+  zones.forEach((z,i)=>{const x=zones.length===1?190:120+i*170,w=120,y1=y(z.d.up),y2=y(z.d.lo),h=Math.max(y2-y1,2);
+    s+=`<rect x="${x}" y="${y1}" width="${w}" height="${h}" fill="${z.f}" stroke="${z.c}" stroke-width="1.5" rx="2"/>`;
+    s+=`<text x="${x+w/2}" y="${y1-8}" text-anchor="middle" font-family="IBM Plex Mono" font-size="15" fill="${z.c}">${um(z.d.up)}</text>`;
+    s+=`<text x="${x+w/2}" y="${y2+17}" text-anchor="middle" font-family="IBM Plex Mono" font-size="15" fill="${z.c}">${um(z.d.lo)}</text>`;
+    s+=`<text x="${x+w/2}" y="${(y1+y2)/2+5}" font-family="Inter" font-size="15" font-weight="600" fill="${z.c}" text-anchor="middle">${z.n}</text>`});
+  return s+'</svg>';
+}
+function calc(){
+  const out=$('out');let nom=parseFloat(String(S.size).replace(',','.'));
+  try{
+    if(!(nom>0))throw 'Enter a nominal size above zero.';
+    const mm=S.unit==='in'?nom*25.4:nom;
+    if(mm>500)throw 'ISO 286 tables here stop at 500 mm (19.68 in).';
+    const p=parse(S.fit);
+    const H=p.h?hole(p.h.L,p.h.g,mm):null,Sh=p.s?shaft(p.s.L,p.s.g,mm):null;
+    const hc=p.h?p.h.L+p.h.g:'',sc=p.s?p.s.L+p.s.g:'';
+    const sizeTxt=S.unit==='in'?`${nom} in (${mmS(mm)} mm)`:`${nom} mm (${inS(mm)} in)`;
+    let h='';
+    if(H&&Sh){
+      const cmax=H.up-Sh.lo,cmin=H.lo-Sh.up;let kind,chip,line;
+      if(cmin>=0){kind='Clearance fit';chip='c-cl';line=`Gap of <em>${fmt(cmin,cmin%1?1:0)}</em> to <em>${fmt(cmax,cmax%1?1:0)} µm</em>`}
+      else if(cmax<=0){kind='Interference fit';chip='c-in';line=`Interference of <em>${fmt(-cmax,cmax%1?1:0)}</em> to <em>${fmt(-cmin,cmin%1?1:0)} µm</em>`}
+      else{kind='Transition fit';chip='c-tr';line=`Up to <em>${fmt(cmax,cmax%1?1:0)} µm</em> gap or <em>${fmt(-cmin,cmin%1?1:0)} µm</em> interference`}
+      const pr=PREF.find(r=>r[0]===hc+'/'+sc);
+      h+=`<p><span class="chip ${chip}">${kind}</span> <span class="sm mut">${hc}/${sc} at ${sizeTxt}${pr?' · '+pr[1]:''}</span></p><p class="big" style="margin-top:8px">${line}</p>`;
+      h+=`<div class="stats"><div class="stat"><span>Loosest</span><b>${cmax>=0?'+':'−'}${fmt(Math.abs(cmax)/1000,3)} mm</b><small>${thou(cmax)} thou ${cmax>=0?'clearance':'interference'}</small></div><div class="stat"><span>Tightest</span><b>${cmin>=0?'+':'−'}${fmt(Math.abs(cmin)/1000,3)} mm</b><small>${thou(cmin)} thou ${cmin>=0?'clearance':'interference'}</small></div><div class="stat"><span>Average</span><b>${(cmax+cmin)>=0?'+':'−'}${fmt(Math.abs(cmax+cmin)/2000,(cmax+cmin)%2?4:3)} mm</b><small>Both parts machined to the middle</small></div></div>`;
+      h+=`<p class="sm mut" style="margin-top:10px">Plus is clearance, minus is interference.</p>`;
+    }else{
+      h+=`<p class="sm mut">${hc||sc} at ${sizeTxt}</p><p class="big" style="margin-top:8px">${H?'Hole':'Shaft'} <em>${hc||sc}</em>: ${um((H||Sh).lo)} to ${um((H||Sh).up)} µm</p>`;
+    }
+    h+='<div class="grid2">'+(H?partHTML('Hole',hc,H,mm):'')+(Sh?partHTML('Shaft',sc,Sh,mm):'')+'</div>';
+    h+=diagram(H,Sh,hc,sc);
+    out.innerHTML=h;
+    history.replaceState(null,'','#'+encodeURIComponent(S.size)+(S.unit==='in'?'in':'')+'/'+S.fit.replace(/\s*\/\s*|\s+/g,'-'));
+  }catch(e){out.innerHTML=`<p class="err">${typeof e==='string'?e:'Something went wrong with that input.'}</p>`;if(typeof e!=='string')console.error(e)}
+  document.querySelectorAll('#quick .btn').forEach(b=>b.classList.toggle('on',norm(b.textContent)===norm(S.fit)));
+  document.querySelectorAll('#pf button').forEach(b=>b.classList.toggle('on',norm(b.dataset.f)===norm(S.fit)));
+}
+const norm=t=>t.replace(/[\s\/-]+/g,'');
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function fromHash(){const m=decodeURIComponent(location.hash.slice(1)).match(/^([\d.]+)(in)?\/(.+)$/);if(m){S.size=m[1];S.unit=m[2]?'in':'mm';S.fit=m[3].replace('-','/')}}
+function setFit(f){S.fit=f;$('fit').value=f;save();calc()}
+function setUnit(u){S.unit=u;document.querySelectorAll('[data-u]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.u===u));save();calc()}
+$('quick').innerHTML=QUICK.map(f=>`<button class="btn" type="button">${f}</button>`).join('');
+$('quick').addEventListener('click',e=>{if(e.target.matches('.btn'))setFit(e.target.textContent)});
+$('pf').innerHTML=PREF.map(r=>`<button type="button" data-f="${r[0]}"><b>${r[0]}</b><span><strong style="font-weight:600">${r[1]}.</strong> <span class="mut">${r[2]}</span></span><span class="chip pfc ${/interference|drive|Force/i.test(r[1])?'c-in':/transition/i.test(r[1])?'c-tr':'c-cl'}">${/interference|drive|Force/i.test(r[1])?'Interf.':/transition/i.test(r[1])?'Trans.':'Clear.'}</span></button>`).join('');
+$('pf').addEventListener('click',e=>{const b=e.target.closest('button');if(b){setFit(b.dataset.f);$('out').scrollIntoView({behavior:'smooth',block:'nearest'})}});
+$('size').addEventListener('input',e=>{S.size=e.target.value;save();calc()});
+$('fit').addEventListener('input',e=>{S.fit=e.target.value;save();calc()});
+document.querySelectorAll('[data-u]').forEach(b=>b.addEventListener('click',()=>setUnit(b.dataset.u)));
+window.addEventListener('hashchange',()=>{fromHash();$('size').value=S.size;$('fit').value=S.fit;setUnit(S.unit)});
+$('size').value=S.size;$('fit').value=S.fit;setUnit(S.unit);
+</script>
+</body></html>

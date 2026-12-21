@@ -58,6 +58,7 @@ public/
   weld.html         /weld       Weld symbols and joint types (linked from /tools, noindex, browser-only)
   rods.html         /rods       Rod finder (base metal + process -> filler) and shop rod inventory (linked from /tools and /weld, noindex, browser-only)
   workmanship.html  /workmanship  Visual weld defects: drawings, causes, fixes, acceptance limits, checkers (linked from /tools and /weld, noindex, browser-only)
+  fits.html         /fits       ISO 286 limits and fits calculator (linked from /tools, noindex, browser-only)
   swipes.html       /swipes     Meal swipes and dining-dollar pace calculator (linked from /tools, noindex, browser-only)
   rooms-data/rooms.json         Permanent room info for /rooms: 190 classrooms' building, seats, kind, seating, AV, photo, UCLA page
   404.html                      Shown for any URL that doesn't exist
@@ -204,6 +205,15 @@ Three small tools with **no server and no data files**: each page is a single HT
 - Don't mention Mellinger Engineering anywhere on this page (Jared's request).
 - **Checkers:** undercut, fillet convexity, undersized fillet, fillet porosity, all D1.1. Functions `uc`, `cx`, `us`, `po`.
 
+## Fits and tolerances (/fits)
+
+`/fits` (`public/fits.html`) is a static, browser-only ISO 286 limits and fits calculator, linked from `/tools` (label Shop, after Rod finder). `noindex`. Last size, unit and fit are saved in localStorage `fits.v1`; links like `/fits#25/H7-g6` or `/fits#1in/H7-p6` open a fit.
+
+- **Input:** nominal size (mm or in; inches are converted to mm to pick the size range) and a code like `H7/g6`, `H7 g6`, `H7` or `g6`. Capital = hole, small = shaft.
+- **Tables in the script:** `IT` (IT1-IT16 in µm, 13 main ranges to 500 mm), `DEV` (d, e, f, g, k, m, n, p by main range) and `SUB` (c, r, s, t, u by the 25 sub-ranges). Covered: holes C-H, JS, K, M, N, P-U; shafts c-h, js, k, m, n, p-u. Not covered: A, B, a, b, J, j, V-ZC, sizes over 500 mm, ANSI B4.1 inch classes (RC, LC, LT, LN, FN).
+- **Hole rules:** A-H holes use EI = -es; K, M, N up to IT8 and P-U up to IT7 add Δ = IT(n) - IT(n-1) (Δ = 0 at 3 mm and under); M6 at 250-315 mm is -9 (ISO exception); N at 3 mm and under is ES -4. js/JS: ±IT/2, rounded down to even for odd IT7-IT11.
+- Checked on 2026-12-20 against 29 printed table values (H7, g6, p6, s6, u6, K7, K8, M7, N7, N9, P7, S7, U7, c11, d9, n6, f7, H8, k6, js7, js9, F8, C11, G7, M6 at 300 mm, small sizes). Rerun a check like that after any edit to the tables.
+
 ## Adding a new project
 
 To add a project, make a new branch in the Claude-Website-Data repo. Copy an existing page like `public/amradio.html` to `public/yourproject.html` and rewrite the text. Put its photos in a new `public/yourproject-media/` folder and point the `<img>` tags at `/yourproject-media/photo.jpg`. Then add a card for it to the projects grid in `public/index.html`, copying one of the existing `<a class="card-link">` blocks.
@@ -226,6 +236,7 @@ Details that help:
 ## Change log
 
 - 2026-12-20: Homepage: added a "Check out the tools" card linking to `/tools` as the last card in the projects grid (it always stays last).
+- 2026-12-20: Added `/fits` (ISO 286 fits and tolerances calculator) and its card on `/tools` after Rod finder.
 - 2026-12-20: `/tools` card order is now Weld workmanship, Rod finder, UCLA dining, Open classrooms, then the rest as before.
 - 2026-12-20: Moved the rod finder and shop inventory from `/weld` to their own page `/rods`, with its own card on `/tools`.
 - 2026-12-20: `/workmanship`: added Sharp irregularities as its own defect.
