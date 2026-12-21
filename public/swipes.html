@@ -53,6 +53,11 @@ p{margin:0}
 .meter u{position:absolute;top:-3px;bottom:-3px;width:2px;background:#16181D}
 .mlab{display:flex;justify-content:space-between;gap:12px;margin-top:6px;font-size:13px;color:#5A5C63}
 .tap{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th{text-align:left;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63;padding:8px 8px 8px 0;border-bottom:1px solid #E2E0DA}
+td{padding:9px 8px 9px 0;border-bottom:1px solid #EFEDE7}
+tr.me td{background:#FBF1EA;font-weight:600}
+tr.me td:first-child{box-shadow:inset 3px 0 0 #B4410C;padding-left:10px}
 .about{max-width:1080px;margin:0 auto;padding:0 24px 64px}
 .about div{max-width:760px;padding-top:28px;border-top:1px solid #E2E0DA;display:grid;gap:12px}
 .about h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px}
@@ -75,6 +80,7 @@ footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#
 <h2>What’s left</h2>
 <div class="form">
 <label>Swipes left<input class="in" id="sw" inputmode="numeric" placeholder="e.g. 96"></label>
+<label>My plan<select class="in" id="plan"><option value="">Other (type it)</option><option value="11">11 Premier</option><option value="14">14 Premier</option><option value="19">19 Premier</option></select></label>
 <label>Swipes at start of quarter<input class="in" id="st" inputmode="numeric" placeholder="e.g. 154"></label>
 <label>Dining dollars left<input class="in" id="bb" inputmode="decimal" placeholder="e.g. 250"></label>
 <label>Swipes per day I use<select class="in" id="pd"><option value="0">0</option><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option></select></label>
@@ -94,12 +100,18 @@ footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#
 <button class="btn" id="undo" type="button">Undo (+1)</button>
 </div>
 </section>
+
+<section class="panel" aria-label="All three plans">
+<h2>All three plans, today</h2>
+<table id="ptbl"><thead><tr><th>Plan</th><th>Per week</th><th>Quarter</th><th>Should have</th></tr></thead><tbody></tbody></table>
+<p class="sm mut" style="margin-top:12px" id="pnote"></p>
+</section>
 </main>
 
 <section class="about" aria-label="About this tool"><div>
 <h2>About meal swipes</h2>
 <h3>Features</h3>
-<p>Type in your swipes and dining dollars and it works out how many you can use per day and per week until the last day of the quarter. It compares that with how many swipes you actually use a day, and says whether you’ll end with some left over or run out, and on which day. If you enter what you started the quarter with, it also shows how many swipes you should have left today to be on an even pace. A “Used a swipe” button lets you keep the count current, and a link goes to UCLA’s page that shows your real balance.</p>
+<p>Type in your swipes and dining dollars and it works out how many you can use per day and per week until the last day of the quarter. It compares that with how many swipes you actually use a day, and says whether you’ll end with some left over or run out, and on which day. Pick a Premier plan (11, 14 or 19 meals a week) or type what you started with, and it also shows how many swipes you should have left today to be on an even pace. A “Used a swipe” button lets you keep the count current, and a link goes to UCLA’s page that shows your real balance.</p>
 <h3>Design decisions</h3>
 <p>The question is never “how many swipes do I have?” but “am I eating too fast?”, so the answer is a daily number to compare against what I really do. The tool treats your swipes as one pool for the rest of the quarter. Some plans refresh weekly, in which case use the number you have left this week and pick the last day to match. It runs in the page and saves in your own browser, so there’s no account and nothing is sent to a server.</p>
 </div></section>
@@ -126,20 +138,22 @@ function defTerm(){return (TERMS.find(t=>TODAY<=endOf(t))||TERMS[TERMS.length-1]
 let S=load();
 function load(){
  try{const o=JSON.parse(localStorage.getItem(KEY)||'null');
-  if(o&&typeof o==='object')return {sw:o.sw??'',st:o.st??'',bb:o.bb??'',pd:o.pd??'2',term:o.term,end:o.end||'',base:o.base||null,at:o.at||null};
+  if(o&&typeof o==='object')return {sw:o.sw??'',st:o.st??'',plan:['11','14','19'].includes(o.plan)?o.plan:'',bb:o.bb??'',pd:o.pd??'2',term:o.term,end:o.end||'',base:o.base||null,at:o.at||null};
  }catch(e){}
- return {sw:'',st:'',bb:'',pd:'2',term:null,end:'',base:null,at:null};
+ return {sw:'',st:'',plan:'',bb:'',pd:'2',term:null,end:'',base:null,at:null};
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 if(!TERMS.some(t=>t.id===S.term))S.term=defTerm();
 TERMS.forEach(t=>{const o=document.createElement('option');o.value=t.id;o.textContent=t.name;$('term').append(o)});
 const termObj=()=>TERMS.find(t=>t.id===S.term);
 if(!S.end)S.end=ds(endOf(termObj()));
-$('term').value=S.term;$('end').value=S.end;$('sw').value=S.sw;$('st').value=S.st;$('bb').value=S.bb;$('pd').value=String(S.pd);
+$('term').value=S.term;$('end').value=S.end;$('sw').value=S.sw;$('st').value=S.st;$('plan').value=S.plan;$('bb').value=S.bb;$('pd').value=String(S.pd);
 $('term').addEventListener('change',()=>{S.term=$('term').value;S.end=ds(endOf(termObj()));$('end').value=S.end;save();calc()});
 $('end').addEventListener('input',()=>{if(!isNaN(dn($('end').value))){S.end=$('end').value;save();calc()}});
 $('sw').addEventListener('input',()=>{S.sw=$('sw').value;S.base=num(S.sw);S.at=TODAY;save();calc()});
-$('st').addEventListener('input',()=>{S.st=$('st').value;save();calc()});
+const WEEKS=11; // 10 weeks of instruction plus finals week
+$('plan').addEventListener('change',()=>{S.plan=$('plan').value;if(S.plan){S.st=String(+S.plan*WEEKS);$('st').value=S.st}save();calc()});
+$('st').addEventListener('input',()=>{S.st=$('st').value;if(S.plan&&num(S.st)!==+S.plan*WEEKS){S.plan='';$('plan').value=''}save();calc()});
 $('bb').addEventListener('input',()=>{S.bb=$('bb').value;save();calc()});
 $('pd').addEventListener('change',()=>{S.pd=$('pd').value;save();calc()});
 const bump=d=>{const v=num(S.sw);if(v===null)return;S.sw=String(Math.max(0,v+d));S.base=Math.max(0,v+d);S.at=TODAY;$('sw').value=S.sw;save();calc()};
@@ -147,7 +161,19 @@ $('used').addEventListener('click',()=>bump(-1));
 $('undo').addEventListener('click',()=>bump(1));
 
 function mk(a,b){const d=document.createElement('div');d.className='stat';const x=document.createElement('b');x.textContent=a;const s=document.createElement('span');s.textContent=b;d.append(x,s);return d}
+function plans(){
+ const t=termObj(),end=dn(S.end),tStart=dn(t.start),total=end-tStart+1,left=Math.max(0,end-Math.max(TODAY,tStart)+1);
+ const tb=$('ptbl').tBodies[0];tb.textContent='';
+ if(isNaN(end)||total<=0){$('pnote').textContent='';return}
+ ['11','14','19'].forEach(n=>{
+  const q=+n*WEEKS,tr=document.createElement('tr');if(S.plan===n)tr.className='me';
+  [n+'P',n,String(q),String(Math.round(q*left/total))].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.append(td)});
+  tb.append(tr);
+ });
+ $('pnote').textContent='Each plan is its weekly swipes times '+WEEKS+' weeks (10 of instruction plus finals), spread evenly to '+fmt(end)+'. “Should have” is where an even pace puts you '+(TODAY<tStart?'at the start of the quarter':'today, before you eat')+'. If UCLA’s balance page shows a different starting total, type that in above.';
+}
 function calc(){
+ plans();
  const sum=$('sum'),stats=$('stats'),mb=$('meterBox');
  sum.textContent='';stats.textContent='';mb.textContent='';
  const sw=num(S.sw),bb=num(S.bb),pd=+S.pd,end=dn(S.end);
