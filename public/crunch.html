@@ -1,0 +1,282 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crunch weeks · Jared Mellinger</title>
+<meta name="description" content="Add your exams and deadlines and see which weeks of the quarter stack up.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<!--
+  Crunch weeks: a workload planner. Runs in the browser; items are saved in this browser's
+  localStorage (key crunch.v1). Quarter start dates are in TERMS below: add next year's
+  each summer, with the rooms page's TERMS (see CLAUDE.md, "Crunch weeks").
+-->
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#F7F7F4;color:#16181D;font-family:Inter,system-ui,-apple-system,sans-serif;font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%;overflow-x:clip}
+a{color:#B4410C}a:hover{color:#7C2D12}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #B4410C;outline-offset:2px}
+.hd{border-bottom:1px solid #E2E0DA;background:#F7F7F4;position:sticky;top:0;z-index:10}
+.hd div{max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.hd .nm{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px;color:#16181D;text-decoration:none}
+.hd nav{display:flex;gap:24px;font-size:15px;flex-shrink:0}
+@media (max-width:440px){.hd nav{gap:18px}}
+.hd nav a{color:#44464D;text-decoration:none;padding:10px 0}.hd nav a:hover{color:#16181D}
+.hd nav a.on{color:#16181D;font-weight:600}
+main{max-width:1080px;margin:0 auto;padding:24px 24px 96px}
+.eye{margin:0;font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+h1{margin:8px 0 0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;overflow-wrap:anywhere}
+h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+p{margin:0}
+.lede{margin-top:14px;max-width:640px;color:#33353B;font-size:18px}
+.mut{color:#5A5C63}.sm{font-size:14px}
+.panel{margin-top:22px;padding:20px;border-radius:12px;border:1px solid #E2E0DA;background:#fff}
+.panel>h2{margin-bottom:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-weight:500;font-size:15px;cursor:pointer}
+.btn:hover{border-color:#B4410C}
+.btn.pri{background:#B4410C;border-color:#B4410C;color:#fff}
+.btn.pri:hover{background:#7C2D12;border-color:#7C2D12}
+.in{width:100%;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid #CFCDC6;background:#fff;font-size:16px}
+.in:hover{border-color:#B4410C}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;align-items:end}
+.form label{display:grid;gap:4px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+.err{margin-top:10px;font-size:14px;color:#9A370A;min-height:1px}
+.top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-top:22px}
+.top select{min-height:44px;padding:0 12px;border-radius:8px;border:1px solid #CFCDC6;background:#fff;font-size:16px}
+.strip{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:6px;align-items:end;margin-top:6px}
+.col{display:grid;gap:4px;justify-items:center;text-align:center;border:0;background:none;padding:0;cursor:pointer}
+.bar{width:100%;height:110px;display:flex;align-items:flex-end;border-radius:6px;background:#F2F0EA;overflow:hidden}
+.bar i{display:block;width:100%;background:#CFCDC6;border-radius:6px 6px 0 0;min-height:0}
+.col.busy .bar i{background:#E5A987}
+.col.crunch .bar i{background:#B4410C}
+.col.now .wk{color:#B4410C;font-weight:600}
+.col .n{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:15px;line-height:1}
+.col .wk{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.04em;color:#5A5C63;text-transform:uppercase}
+.col:hover .bar{outline:2px solid #B4410C}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;font-size:13px;color:#5A5C63}
+.key span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.warns{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.warns li{padding:10px 12px;border-radius:8px;background:#FBF1EA;border:1px solid #F0D5C4;font-size:15px}
+.warns li.ok{background:#F1F6EF;border-color:#D8E6D3}
+.wkh{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;justify-content:space-between;margin-top:22px;padding-bottom:6px;border-bottom:2px solid #E2E0DA}
+.wkh h2{font-size:18px}
+.lvl{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+.lvl.crunch{color:#B4410C;font-weight:500}
+.it{display:grid;grid-template-columns:76px minmax(0,1fr) auto 40px;gap:4px 12px;align-items:center;padding:10px 0;border-bottom:1px solid #EFEDE7}
+.it.past{opacity:.5}
+.it .d{font-family:'IBM Plex Mono',monospace;font-size:13px;color:#44464D;line-height:1.3}
+.it .t b{font-weight:600}
+.it .t span{color:#44464D}
+.it .ty{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:#5A5C63;text-align:right;line-height:1.3}
+.dots{display:inline-flex;gap:3px;margin-left:6px;vertical-align:1px}
+.dots i{width:7px;height:7px;border-radius:50%;background:#E2E0DA}
+.dots i.on{background:#B4410C}
+.x{width:40px;height:40px;border:0;border-radius:8px;background:none;color:#5A5C63;font-size:22px;line-height:1;cursor:pointer}
+.x:hover{background:#F2F0EA;color:#B4410C}
+@media (max-width:560px){
+ .it{grid-template-columns:72px minmax(0,1fr) 36px;grid-template-areas:"d t x" "d y x"}
+ .it .d{grid-area:d}.it .t{grid-area:t}.it .ty{grid-area:y;text-align:left}.it .x{grid-area:x}
+ .strip{gap:3px}.col .n{font-size:13px}.col .wk{font-size:10px;letter-spacing:0}
+ .bar{height:90px}
+}
+.empty{margin-top:18px;color:#5A5C63}
+.about{max-width:1080px;margin:0 auto;padding:0 24px 64px}
+.about div{max-width:760px;padding-top:28px;border-top:1px solid #E2E0DA;display:grid;gap:12px}
+.about h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px}
+.about h3{margin:8px 0 0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+.about p{margin:0;color:#33353B;font-size:16px;line-height:1.65}
+footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#5A5C63}
+</style>
+</head>
+<body>
+<header class="hd"><div>
+<a href="/" class="nm">Jared Mellinger</a>
+<nav aria-label="Site"><a href="/">Projects</a><a href="/tools" class="on" aria-current="page">Tools</a><a href="/about">About</a></nav>
+</div></header>
+<main>
+<p class="eye"><a href="/tools" style="color:inherit;text-decoration:none">School</a></p>
+<h1>Crunch weeks</h1>
+<p class="lede">Put in your exams and deadlines. It adds up each week’s load and flags the weeks where everything lands at once, so you can start early.</p>
+
+<section class="panel" aria-label="Add something">
+<h2>Add an exam or deadline</h2>
+<form class="form" id="f" autocomplete="off">
+<label>Class<input class="in" id="fc" placeholder="MAE 101" maxlength="30"></label>
+<label>What<input class="in" id="ft" placeholder="Midterm 1 (optional)" maxlength="60"></label>
+<label>Type<select class="in" id="fy"></select></label>
+<label>Load<select class="in" id="fl"><option value="1">Light</option><option value="2">Medium</option><option value="3">Heavy</option></select></label>
+<label>Date<input class="in" id="fd" type="date" required></label>
+<button class="btn pri" style="min-height:44px" type="submit">Add</button>
+</form>
+<p class="err" id="err" role="alert"></p>
+</section>
+
+<div class="top">
+<label class="sm mut" style="display:flex;gap:10px;align-items:center">Quarter <select id="term" aria-label="Quarter"></select></label>
+<div class="btns"><button class="btn" id="ics" type="button">Download calendar (.ics)</button><button class="btn" id="clr" type="button">Clear all</button></div>
+</div>
+
+<section class="panel" aria-label="Weekly load">
+<h2>Load by week</h2>
+<div class="strip" id="strip"></div>
+<div class="key"><span style="--c:#CFCDC6">Manageable</span><span style="--c:#E5A987">Busy (4+)</span><span style="--c:#B4410C">Crunch (6+)</span></div>
+<p class="sm mut" style="margin-top:10px">Light counts 1, medium 2 and heavy 3. Tap a week to jump to it.</p>
+</section>
+
+<section class="panel" aria-label="Heads up">
+<h2>Heads up</h2>
+<ul class="warns" id="warns"></ul>
+</section>
+
+<section aria-label="Everything by week" id="list"></section>
+</main>
+
+<section class="about" aria-label="About this tool"><div>
+<h2>About crunch weeks</h2>
+<h3>Features</h3>
+<p>Add exams, papers, projects and problem sets with a date and a load of light, medium or heavy. The page adds up each week of the quarter, finals week included, and colors the weeks that are busy or a crunch. It also calls out days with two heavy things due and stretches where three heavy items land within four days. You can download everything as a calendar file for Apple or Google Calendar.</p>
+<h3>Design decisions</h3>
+<p>Syllabi show dates one class at a time, so the pile-up only becomes obvious in week five when it’s too late to move anything. Adding the loads across classes is the part a normal calendar doesn’t do. A simple 1, 2, 3 score is enough: it’s a rough warning, not a prediction. Dates are stored as plain calendar days so time zones can’t shift them, and the list lives only in your own browser, so there’s no account and nothing is sent to a server.</p>
+</div></section>
+
+<footer>© 2026 Jared Mellinger</footer>
+<script>
+// Quarter starts (a Monday, first day of instruction). Weeks 1-10 are instruction; week 11 is finals.
+const TERMS=[
+ {id:'27W',name:'Winter 2027',start:'2027-01-04',off:['2027-01-18','2027-02-15']},
+ {id:'27S',name:'Spring 2027',start:'2027-03-29',off:['2027-05-31']},
+];
+const TYPES=[['Midterm',3],['Final',3],['Paper',2],['Project',2],['Presentation',2],['Lab report',1],['Problem set',1],['Quiz',1],['Other',1]];
+const KEY='crunch.v1';
+const $=id=>document.getElementById(id);
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const dn=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s);return m?Math.round(Date.UTC(+m[1],+m[2]-1,+m[3])/864e5):NaN};
+const ds=n=>new Date(n*864e5).toISOString().slice(0,10);
+const fmt=n=>{const d=new Date(n*864e5);return DOW[d.getUTCDay()]+' '+MON[d.getUTCMonth()]+' '+d.getUTCDate()};
+const fmtS=n=>{const d=new Date(n*864e5);return MON[d.getUTCMonth()]+' '+d.getUTCDate()};
+const laToday=()=>dn(new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles'}).format(new Date()));
+const TODAY=laToday();
+let S=load();
+function load(){try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&Array.isArray(o.items))return {items:o.items.filter(i=>i&&i.id&&!isNaN(dn(i.date))),term:o.term}}catch(e){}return {items:[],term:null}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const termStart=t=>dn(t.start);
+function defaultTerm(){
+ const t=TERMS.find(t=>TODAY>=termStart(t)-7&&TODAY<termStart(t)+77)||TERMS.find(t=>termStart(t)>TODAY)||TERMS[TERMS.length-1];
+ return t.id;
+}
+if(!TERMS.some(t=>t.id===S.term))S.term=defaultTerm();
+const T=()=>TERMS.find(t=>t.id===S.term);
+
+// form controls
+TYPES.forEach(([n])=>{const o=document.createElement('option');o.textContent=n;$('fy').append(o)});
+TERMS.forEach(t=>{const o=document.createElement('option');o.value=t.id;o.textContent=t.name;$('term').append(o)});
+$('term').value=S.term;
+const defLoad=()=>TYPES.find(t=>t[0]===$('fy').value)[1];
+$('fy').addEventListener('change',()=>{$('fl').value=defLoad()});
+$('fl').value=defLoad();
+$('term').addEventListener('change',()=>{S.term=$('term').value;save();draw()});
+$('f').addEventListener('submit',e=>{
+ e.preventDefault();
+ const d=$('fd').value,c=$('fc').value.trim(),t=$('ft').value.trim();
+ const err=$('err');err.textContent='';
+ if(isNaN(dn(d))){err.textContent='Pick a date.';return}
+ if(!c&&!t){err.textContent='Add a class or a name for it.';return}
+ S.items.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),c,t,y:$('fy').value,l:+$('fl').value,date:d});
+ // jump the quarter selector to whichever quarter holds this date
+ const hit=TERMS.find(q=>dn(d)>=termStart(q)&&dn(d)<termStart(q)+77);if(hit){S.term=hit.id;$('term').value=hit.id}
+ save();$('ft').value='';$('fd').value='';$('fc').focus();draw();
+});
+$('clr').addEventListener('click',()=>{if(!S.items.length)return;if(confirm('Remove all '+S.items.length+' items from this browser?')){S.items=[];save();draw()}});
+$('ics').addEventListener('click',()=>{
+ if(!S.items.length){$('err').textContent='Add something first.';return}
+ const esc=s=>String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
+ const stamp=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+ const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//jaredmellinger.com//Crunch weeks//EN','CALSCALE:GREGORIAN'];
+ S.items.forEach(i=>{
+  const a=ds(dn(i.date)).replace(/-/g,''),b=ds(dn(i.date)+1).replace(/-/g,'');
+  L.push('BEGIN:VEVENT','UID:'+i.id+'@jaredmellinger.com','DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+a,'DTEND;VALUE=DATE:'+b,
+   'SUMMARY:'+esc((i.c?i.c+': ':'')+(i.t||i.y)+(i.t?' ('+i.y+')':'')),'END:VEVENT');
+ });
+ L.push('END:VCALENDAR');
+ const blob=new Blob([L.join('\r\n')+'\r\n'],{type:'text/calendar'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='deadlines.ics';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+});
+
+const lvl=n=>n>=6?'crunch':n>=4?'busy':'';
+function draw(){
+ const t=T(),s0=termStart(t);
+ const wkOf=d=>Math.floor((d-s0)/7);
+ const weeks=Array.from({length:11},(_,i)=>({i,items:[],load:0,from:s0+i*7}));
+ const outside=[];
+ S.items.slice().sort((a,b)=>dn(a.date)-dn(b.date)).forEach(it=>{
+  const w=wkOf(dn(it.date));
+  if(w>=0&&w<=10){weeks[w].items.push(it);weeks[w].load+=it.l}else outside.push(it);
+ });
+ // strip
+ const strip=$('strip');strip.textContent='';
+ const mx=Math.max(8,...weeks.map(w=>w.load));
+ const curW=wkOf(TODAY);
+ weeks.forEach(w=>{
+  const b=document.createElement('button');b.type='button';
+  b.className='col '+lvl(w.load)+(w.i===curW?' now':'');
+  b.setAttribute('aria-label',(w.i===10?'Finals week':'Week '+(w.i+1))+', load '+w.load);
+  const bar=document.createElement('div');bar.className='bar';const i=document.createElement('i');i.style.height=(w.load/mx*100)+'%';bar.append(i);
+  const n=document.createElement('span');n.className='n';n.textContent=w.load||'·';
+  const k=document.createElement('span');k.className='wk';k.textContent=w.i===10?'Fin':'W'+(w.i+1);
+  b.append(bar,n,k);
+  b.addEventListener('click',()=>{const el=document.getElementById('wk'+w.i);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})});
+  strip.append(b);
+ });
+ // warnings
+ const W=[];
+ weeks.filter(w=>w.load>=6).forEach(w=>W.push((w.i===10?'Finals week':'Week '+(w.i+1))+' ('+fmtS(w.from)+') is a crunch: load '+w.load+' from '+w.items.length+' items. Start the big ones the week before.'));
+ const byDay={};S.items.forEach(i=>{if(i.l>=3){(byDay[i.date]=byDay[i.date]||[]).push(i)}});
+ Object.keys(byDay).sort().forEach(d=>{if(byDay[d].length>=2&&wkOf(dn(d))>=0&&wkOf(dn(d))<=10)W.push(fmt(dn(d))+' has '+byDay[d].length+' heavy things on the same day: '+byDay[d].map(i=>i.c||i.t).join(' and ')+'.')});
+ const heavy=S.items.filter(i=>i.l>=3&&wkOf(dn(i.date))>=0&&wkOf(dn(i.date))<=10).sort((a,b)=>dn(a.date)-dn(b.date));
+ for(let a=0;a+2<heavy.length;a++){
+  if(dn(heavy[a+2].date)-dn(heavy[a].date)<=3&&heavy[a].date!==heavy[a+2].date){
+   W.push('Three heavy items in four days: '+fmt(dn(heavy[a].date))+' to '+fmt(dn(heavy[a+2].date))+'.');a+=2;
+  }
+ }
+ const wu=$('warns');wu.textContent='';
+ if(!S.items.length){const li=document.createElement('li');li.className='ok';li.textContent='Nothing added yet.';wu.append(li)}
+ else if(!W.length){const li=document.createElement('li');li.className='ok';li.textContent='No crunch weeks in '+t.name+'. Nothing stacks up too badly.';wu.append(li)}
+ else W.forEach(x=>{const li=document.createElement('li');li.textContent=x;wu.append(li)});
+ // list
+ const L=$('list');L.textContent='';
+ const row=it=>{
+  const d=document.createElement('div');d.className='it'+(dn(it.date)<TODAY?' past':'');
+  const a=document.createElement('div');a.className='d';a.textContent=fmt(dn(it.date));
+  const b=document.createElement('div');b.className='t';
+  const bb=document.createElement('b');bb.textContent=it.c||it.t;b.append(bb);
+  if(it.c&&it.t){const sp=document.createElement('span');sp.textContent=' · '+it.t;b.append(sp)}
+  const dots=document.createElement('span');dots.className='dots';dots.setAttribute('aria-label','Load '+it.l+' of 3');
+  for(let k=1;k<=3;k++){const i=document.createElement('i');if(k<=it.l)i.className='on';dots.append(i)}
+  b.append(dots);
+  const y=document.createElement('div');y.className='ty';y.textContent=it.y;
+  const x=document.createElement('button');x.className='x';x.type='button';x.textContent='×';x.setAttribute('aria-label','Remove '+(it.c||it.t));
+  x.addEventListener('click',()=>{S.items=S.items.filter(q=>q.id!==it.id);save();draw()});
+  d.append(a,b,y,x);return d;
+ };
+ let any=false;
+ weeks.forEach(w=>{
+  if(!w.items.length)return;any=true;
+  const sec=document.createElement('div');sec.id='wk'+w.i;sec.style.scrollMarginTop='80px';
+  const h=document.createElement('div');h.className='wkh';
+  const h2=document.createElement('h2');h2.textContent=(w.i===10?'Finals week':'Week '+(w.i+1))+' · '+fmtS(w.from)+' to '+fmtS(w.from+4);
+  const lv=document.createElement('span');lv.className='lvl '+lvl(w.load);lv.textContent='Load '+w.load+(w.load>=6?' · crunch':w.load>=4?' · busy':'');
+  h.append(h2,lv);sec.append(h);w.items.forEach(i=>sec.append(row(i)));L.append(sec);
+ });
+ if(outside.length){
+  any=true;const sec=document.createElement('div');
+  const h=document.createElement('div');h.className='wkh';const h2=document.createElement('h2');h2.textContent='Outside '+t.name;h.append(h2);sec.append(h);
+  outside.forEach(i=>sec.append(row(i)));L.append(sec);
+ }
+ if(!any){const p=document.createElement('p');p.className='empty';p.textContent='Your list will show up here, grouped by week.';L.append(p)}
+}
+draw();
+</script>
+</body></html>
