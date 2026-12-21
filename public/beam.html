@@ -1,0 +1,255 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beam calculator · Jared Mellinger</title>
+<meta name="description" content="Beam deflection, bending moment, stress and safety factor for simply supported, cantilever and fixed-fixed beams with common cross sections, with deflection and moment diagrams.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<!--
+  Beam calculator: static, browser-only page. Nothing is sent anywhere. See CLAUDE.md, "Engineering and campus tools (Dec 20 batch)".
+-->
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#F7F7F4;color:#16181D;font-family:Inter,system-ui,-apple-system,sans-serif;font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%;overflow-x:clip}
+a{color:#B4410C}a:hover{color:#7C2D12}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #B4410C;outline-offset:2px}
+.hd{border-bottom:1px solid #E2E0DA;background:#F7F7F4;position:sticky;top:0;z-index:10}
+.hd div{max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.hd .nm{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px;color:#16181D;text-decoration:none}
+.hd nav{display:flex;gap:24px;font-size:15px;flex-shrink:0}
+@media (max-width:440px){.hd nav{gap:18px}}
+.hd nav a{color:#44464D;text-decoration:none;padding:10px 0}.hd nav a:hover{color:#16181D}
+.hd nav a.on{color:#16181D;font-weight:600}
+main{max-width:1080px;margin:0 auto;padding:24px 24px 96px}
+.eye{margin:0;font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+h1{margin:8px 0 0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;overflow-wrap:anywhere}
+h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+p{margin:0}
+.lede{margin-top:14px;max-width:640px;color:#33353B;font-size:18px}
+.mut{color:#5A5C63}.sm{font-size:14px}
+.panel{margin-top:22px;padding:20px;border-radius:12px;border:1px solid #E2E0DA;background:#fff}
+.panel>h2{margin-bottom:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-weight:500;font-size:15px;cursor:pointer}
+.btn:hover{border-color:#B4410C}
+.btn.pri{background:#B4410C;border-color:#B4410C;color:#fff}
+.btn.pri:hover{background:#7C2D12;border-color:#7C2D12}
+.in{width:100%;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid #CFCDC6;background:#fff;font-size:16px}
+.in:hover{border-color:#B4410C}
+.big{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(26px,4.5vw,36px);line-height:1.15;letter-spacing:-.01em;overflow-wrap:anywhere}
+.big em{font-style:normal;color:#B4410C}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-top:16px}
+.stat{padding:12px 14px;border-radius:10px;background:#F7F7F4;border:1px solid #EFEDE7}
+.stat b{display:block;font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:600}
+.stat span{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+table{width:100%;border-collapse:collapse;margin-top:6px;font-size:16px}
+th{text-align:left;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63;padding:8px 8px 8px 0;border-bottom:1px solid #E2E0DA}
+td{padding:9px 8px 9px 0;border-bottom:1px solid #EFEDE7}
+.chip{display:inline-block;padding:0 8px;border-radius:6px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.c-ok{background:#E6F0E3;color:#2F5E28}
+.c-go{background:#F8E4D9;color:#9A370A}
+.c-no{background:#EDEBE5;color:#5A5C63}
+details summary{cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+.about{max-width:1080px;margin:0 auto;padding:0 24px 64px}
+.about div{max-width:760px;padding-top:28px;border-top:1px solid #E2E0DA;display:grid;gap:12px}
+.about h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px}
+.about h3{margin:8px 0 0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+.about p{margin:0;color:#33353B;font-size:16px;line-height:1.65}
+footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#5A5C63}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.fl{display:grid;gap:4px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+.fl .in,.fl select{text-transform:none;letter-spacing:0;font-family:Inter,system-ui,sans-serif;color:#16181D}
+select.in{appearance:auto}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tw table{min-width:520px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:38px;padding:0 12px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-size:14px;font-weight:500;cursor:pointer}
+.seg button[aria-pressed=true]{background:#16181D;border-color:#16181D;color:#fff}
+.warn{color:#9A370A}
+.note{margin-top:12px;font-size:14px;color:#5A5C63}
+mono,.mono{font-family:'IBM Plex Mono',monospace}
+[hidden]{display:none!important}
+
+.sec{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:12px}
+.dg{margin-top:16px;display:grid;gap:14px}
+.dg figure{margin:0}
+.dg figcaption{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63;margin-bottom:4px}
+.dg svg{width:100%;height:auto;display:block;background:#FBFAF7;border:1px solid #EFEDE7;border-radius:10px}
+.sf-ok{color:#2F5E28}.sf-lo{color:#9A370A}
+#pic{width:100%;max-width:420px;height:auto;display:block;margin-top:12px}
+</style>
+</head>
+<body>
+<header class="hd"><div>
+<a href="/" class="nm">Jared Mellinger</a>
+<nav aria-label="Site"><a href="/">Projects</a><a href="/tools" class="on" aria-current="page">Tools</a><a href="/about">About</a></nav>
+</div></header>
+<main>
+<p class="eye"><a href="/tools" style="color:inherit;text-decoration:none">Engineering</a></p>
+<h1>Beam calculator</h1>
+<p class="lede">Pick how the beam is held, the load, the cross section and the material. It gives the maximum deflection, moment, bending stress and safety factor, and draws the deflection and moment along the beam.</p>
+<section class="panel" aria-label="Setup">
+<h2>Beam and load</h2>
+<div class="btns" style="margin-bottom:12px"><div class="seg" id="us"><button type="button" data-u="us" aria-pressed="true">in, lbf, psi</button><button type="button" data-u="si" aria-pressed="false">mm, N, MPa</button></div></div>
+<div class="grid2">
+<label class="fl">Supports and load<select class="in" id="cs">
+<option value="ssP">Simply supported, point load</option>
+<option value="ssW">Simply supported, uniform load</option>
+<option value="cP">Cantilever, point load at free end</option>
+<option value="cW">Cantilever, uniform load</option>
+<option value="ffP">Fixed both ends, center point load</option>
+<option value="ffW">Fixed both ends, uniform load</option>
+</select></label>
+<label class="fl">Span L<input class="in" id="L" inputmode="decimal"></label>
+<label class="fl" id="lP">Load P<input class="in" id="P" inputmode="decimal"></label>
+<label class="fl" id="la">Load position a (from left)<input class="in" id="a" inputmode="decimal"></label>
+</div>
+<svg id="pic" viewBox="0 0 420 90" aria-hidden="true"></svg>
+</section>
+
+<section class="panel" aria-label="Section and material">
+<h2>Cross section and material</h2>
+<div class="grid2">
+<label class="fl">Section<select class="in" id="sh">
+<option value="rect">Solid rectangle</option><option value="rod">Solid round</option><option value="tube">Round tube</option><option value="rt">Rectangular tube</option><option value="ib">I-beam / wide flange</option>
+</select></label>
+<label class="fl">Material<select class="in" id="mat"></select></label>
+</div>
+<div class="sec" id="dims"></div>
+<div class="sec" id="custom" hidden>
+<label class="fl">E<input class="in" id="E" inputmode="decimal"></label>
+<label class="fl">Yield<input class="in" id="Sy" inputmode="decimal"></label>
+<label class="fl">Density (lb/in³ or kg/m³)<input class="in" id="rho" inputmode="decimal"></label>
+</div>
+<p class="note" id="secp"></p>
+</section>
+
+<section class="panel" aria-label="Results" aria-live="polite">
+<h2>Results</h2>
+<div class="stats" id="out"></div>
+<p class="note" id="msg"></p>
+<div class="dg">
+<figure><figcaption>Deflection (exaggerated)</figcaption><svg id="gy" viewBox="0 0 600 150"></svg></figure>
+<figure><figcaption>Bending moment</figcaption><svg id="gm" viewBox="0 0 600 150"></svg></figure>
+</div>
+</section>
+</main>
+
+<section class="about" aria-label="About this tool"><div>
+<h2>About beam calculator</h2>
+<h3>Features</h3>
+<p>Six classic cases (simply supported with a point load anywhere or a uniform load, cantilever with an end or uniform load, fixed at both ends with a center or uniform load), five cross sections (solid rectangle and round, round and rectangular tube, I-beam), and eight materials or your own. It gives maximum deflection and where it happens, L/δ, maximum moment, bending stress, safety factor on yield, moment of inertia, section modulus and beam weight, and draws the deflected shape and the moment diagram. Works in inch-pound or metric.</p>
+<h3>Design decisions</h3>
+<p>Deflection and moment are computed from the closed-form beam equations at 241 points along the span, so the diagrams and maxima come from the same numbers. It's plain Euler–Bernoulli bending: no shear deflection, buckling, stress concentrations or self-weight, and the page says so next to the result. Inputs are saved separately for each unit system in this browser.</p>
+</div></section>
+<footer>© 2026 Jared Mellinger</footer>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=v=>{const t=String(v??'').trim().replace(/,/g,'');if(t===''||isNaN(+t))return null;return +t};
+const sig=(x,n=4)=>{if(x==null||!isFinite(x))return '—';if(x===0)return '0';const a=Math.abs(x);if(a>=1e6||a<1e-3)return x.toExponential(n-1).replace('e+','e');return (+x.toPrecision(n)).toLocaleString('en-US',{maximumFractionDigits:8})};
+const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+// E (GPa), yield (MPa), density (kg/m³)
+const MAT=[['Steel (A36)',200,250,7850],['Steel (1018 CD)',205,370,7870],['Steel (4130 normalized)',205,460,7850],['Stainless 304',193,215,8000],['Aluminum 6061-T6',68.9,276,2700],['Aluminum 7075-T6',71.7,503,2810],['Titanium Ti-6Al-4V',113.8,880,4430],['Wood, Douglas fir (along grain, approx.)',12.4,50,530],['Custom…',0,0,0]];
+const SH={rect:[['b','Width b',1],['h','Height h (load direction)',2]],rod:[['d','Diameter',1]],tube:[['d','Outside Ø',1.5],['t','Wall',0.12]],rt:[['b','Width b',1],['h','Height h',2],['t','Wall',0.12]],ib:[['h','Depth',4],['b','Flange width',2.5],['tf','Flange thickness',0.25],['tw','Web thickness',0.19]]};
+const DEF={us:{L:36,P:500,a:18},si:{L:1000,P:2000,a:500}};
+const SHDEF_SI=v=>Math.round(v*25.4);
+const st=load('beam.v1')||{u:'us',cs:'ssP',v:{},sh:'rect',m:0,d:{},c:{}};
+let U=st.u;
+$('mat').innerHTML=MAT.map((m,i)=>`<option value="${i}">${m[0]}</option>`).join('');
+function setUnits(){
+  [...$('us').children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.u===U));
+  const v=st.v[U]||DEF[U];['L','P','a'].forEach(k=>$(k).value=v[k]??DEF[U][k]);
+  dims();
+}
+function dims(){
+  const s=$('sh').value,d=(st.d[U]||{})[s]||{};
+  $('dims').innerHTML=SH[s].map(x=>`<label class="fl">${x[1]}<input class="in" data-k="${x[0]}" inputmode="decimal" value="${esc(d[x[0]]??(U==='us'?x[2]:SHDEF_SI(x[2])))}"></label>`).join('');
+  $('dims').querySelectorAll('input').forEach(i=>i.addEventListener('input',run));
+  run();
+}
+function section(s,v){ // returns {A, I, c}
+  if(s==='rect')return {A:v.b*v.h,I:v.b*v.h**3/12,c:v.h/2};
+  if(s==='rod')return {A:Math.PI*v.d**2/4,I:Math.PI*v.d**4/64,c:v.d/2};
+  if(s==='tube'){const di=Math.max(0,v.d-2*v.t);return {A:Math.PI*(v.d**2-di**2)/4,I:Math.PI*(v.d**4-di**4)/64,c:v.d/2}}
+  if(s==='rt'){const bi=Math.max(0,v.b-2*v.t),hi=Math.max(0,v.h-2*v.t);return {A:v.b*v.h-bi*hi,I:(v.b*v.h**3-bi*hi**3)/12,c:v.h/2}}
+  if(s==='ib'){const hw=Math.max(0,v.h-2*v.tf);return {A:2*v.b*v.tf+hw*v.tw,I:(v.b*v.h**3-(v.b-v.tw)*hw**3)/12,c:v.h/2}}
+}
+// deflection y(x) (positive down) and moment M(x) for unit EI
+function shape(cs,L,P,a,x){
+  const b=L-a;
+  switch(cs){
+  case 'ssP':return x<=a?[P*b*x*(L*L-b*b-x*x)/(6*L),P*b*x/L]:[P*a*(L-x)*(2*L*x-x*x-a*a)/(6*L),P*a*(L-x)/L];
+  case 'ssW':return [P*x*(L**3-2*L*x*x+x**3)/24,P*x*(L-x)/2];
+  case 'cP':return [P*x*x*(3*L-x)/6,-P*(L-x)];
+  case 'cW':return [P*x*x*(6*L*L-4*L*x+x*x)/24,-P*(L-x)**2/2];
+  case 'ffP':{const s=x<=L/2?x:L-x;return [P*s*s*(3*L-4*s)/48,P*(4*s-L)/8]}
+  case 'ffW':return [P*x*x*(L-x)**2/24,P*(6*L*x-6*x*x-L*L)/12];
+  }
+}
+function pic(cs,a,L){
+  const fx=x=>30+360*x/L, W=cs.endsWith('W'), ss=cs.startsWith('ss'), c=cs.startsWith('c');
+  let s='<rect x="30" y="44" width="360" height="10" fill="#16181D" rx="2"/>';
+  const pin=x=>`<path d="M${x} 54 l-10 16 h20 z" fill="none" stroke="#5A5C63" stroke-width="2"/>`;
+  const wall=x=>`<rect x="${x-8}" y="28" width="8" height="42" fill="#CFCDC6"/>`;
+  if(ss)s+=pin(30)+pin(390).replace('l-10 16 h20 z','l-10 16 h20 z')+'<circle cx="390" cy="74" r="0"/>';
+  if(c)s=wall(30)+s;
+  if(cs.startsWith('ff'))s=wall(30)+`<rect x="390" y="28" width="8" height="42" fill="#CFCDC6"/>`+s;
+  if(W){for(let i=0;i<=12;i++){const x=30+30*i;s+=`<path d="M${x} 14 v24 m-4 -6 l4 6 l4 -6" stroke="#B4410C" stroke-width="2" fill="none"/>`}s+='<path d="M30 14 H390" stroke="#B4410C" stroke-width="2"/>'}
+  else{const x=cs==='cP'?390:cs==='ffP'?210:fx(a);s+=`<path d="M${x} 4 v36 m-6 -9 l6 9 l6 -9" stroke="#B4410C" stroke-width="3" fill="none"/>`}
+  $('pic').innerHTML=s;
+}
+function plot(svg,xs,ys,color,fill,flip){
+  const W=600,H=150,p=14,mx=Math.max(...ys.map(Math.abs))||1,mid=H/2;
+  const X=i=>p+(W-2*p)*i/(xs.length-1),Y=v=>mid+(flip?1:-1)*(v/mx)*(H/2-p);
+  const d=ys.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('');
+  svg.innerHTML=`<path d="M${p} ${mid}H${W-p}" stroke="#CFCDC6" stroke-width="1.5"/>${fill?`<path d="${d}L${W-p} ${mid}L${p} ${mid}Z" fill="${color}" opacity=".12"/>`:''}<path d="${d}" fill="none" stroke="${color}" stroke-width="3"/>`;
+}
+function run(){
+  const cs=$('cs').value,L=num($('L').value),P=num($('P').value);let a=num($('a').value);
+  $('la').hidden=cs!=='ssP';$('lP').firstChild.textContent=cs.endsWith('W')?(U==='us'?'Load w (lbf/in)':'Load w (N/mm)'):'Load P';
+  const mi=+$('mat').value,custom=mi===MAT.length-1;$('custom').hidden=!custom;
+  const v={};let bad=false;$('dims').querySelectorAll('input').forEach(i=>{v[i.dataset.k]=num(i.value);if(!(v[i.dataset.k]>0))bad=true});
+  st.u=U;st.cs=cs;st.v[U]={L:$('L').value,P:$('P').value,a:$('a').value};st.sh=$('sh').value;st.m=mi;
+  st.d[U]=st.d[U]||{};st.d[U][$('sh').value]=Object.fromEntries([...$('dims').querySelectorAll('input')].map(i=>[i.dataset.k,i.value]));
+  if(custom){st.c[U]={E:$('E').value,Sy:$('Sy').value,rho:$('rho').value}}
+  save('beam.v1',st);
+  if(cs!=='ssP')a=L/2;
+  if(!(L>0)||P==null||bad||(cs==='ssP'&&!(a>=0&&a<=L))){$('out').innerHTML='';$('msg').textContent='Fill in the span, load and every section size (load position must be within the span).';return}
+  let E,Sy,rho; // in working units: psi or MPa; density lb/in³ or kg/m³
+  if(custom){E=num($('E').value);Sy=num($('Sy').value);rho=num($('rho').value)||0}
+  else{const m=MAT[mi];E=U==='us'?m[1]*145037.7:m[1]*1000;Sy=U==='us'?m[2]*145.0377:m[2];rho=U==='us'?m[3]*3.6127e-5:m[3]}
+  if(!(E>0)){$('out').innerHTML='';$('msg').textContent='Enter E for the custom material ('+(U==='us'?'psi':'MPa')+').';return}
+  const S=section($('sh').value,v);
+  const N=241,xs=[],ys=[],ms=[];
+  for(let i=0;i<N;i++){const x=L*i/(N-1),r=shape(cs,L,P,a,x);xs.push(x);ys.push(r[0]/(E*S.I));ms.push(r[1])}
+  let ymax=0,xi=0;ys.forEach((y,i)=>{if(Math.abs(y)>Math.abs(ymax)){ymax=y;xi=i}});
+  let mmax=0;ms.forEach(m=>{if(Math.abs(m)>Math.abs(mmax))mmax=m});
+  // exact extremes for point loads at the load
+  const sig_=Math.abs(mmax)*S.c/S.I,sf=Sy>0?Sy/sig_:null;
+  const tot=cs.endsWith('W')?P*L:P;
+  const wt=U==='us'?S.A*L*rho:S.A*L*1e-9*rho;
+  const dU=U==='us'?'in':'mm',mU=U==='us'?'in·lbf':'N·mm',sU=U==='us'?'psi':'MPa';
+  $('out').innerHTML=`<div class="stat"><b>${sig(Math.abs(ymax),3)}</b><span>Max deflection ${dU}</span></div>
+<div class="stat"><b>${sig(L/Math.abs(ymax),3)}</b><span>Span / deflection (L/δ)</span></div>
+<div class="stat"><b>${sig(Math.abs(mmax),3)}</b><span>Max moment ${mU}</span></div>
+<div class="stat"><b>${sig(sig_,3)}</b><span>Max bending stress ${sU}</span></div>
+<div class="stat"><b class="${sf==null?'':sf>=2?'sf-ok':'sf-lo'}">${sf==null?'—':sig(sf,3)}</b><span>Safety factor on yield</span></div>
+<div class="stat"><b>${sig(S.I,4)}</b><span>I ${dU}⁴</span></div>
+<div class="stat"><b>${sig(S.I/S.c,4)}</b><span>Section modulus ${dU}³</span></div>
+<div class="stat"><b>${sig(wt,3)}</b><span>Beam weight ${U==='us'?'lb':'kg'}</span></div>`;
+  $('msg').innerHTML=`Max deflection at x = ${sig(xs[xi],3)} ${dU}. Total load ${sig(tot,4)} ${U==='us'?'lbf':'N'}${wt>0.05*tot*(U==='us'?1:1/9.81)?'. The beam\'s own weight is not included and is significant here':''}. Small-deflection Euler–Bernoulli theory, elastic, no buckling check (thin flanges and tall thin sections can buckle before yield). L/360 is a common floor-beam limit; machine frames are usually much stiffer.`;
+  plot($('gy'),xs,ys,'#B4410C',false,true);plot($('gm'),xs,ms,'#16181D',true,false);pic(cs,a,L);
+}
+$('us').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.u===U)return;U=b.dataset.u;setUnits()};
+['cs','L','P','a','mat','E','Sy','rho'].forEach(id=>$(id).addEventListener('input',run));
+$('sh').addEventListener('input',dims);
+$('cs').value=st.cs;$('sh').value=st.sh;$('mat').value=st.m;
+const c=(st.c||{})[U]||{};$('E').value=c.E||'';$('Sy').value=c.Sy||'';$('rho').value=c.rho||'';
+setUnits();
+</script>
+</body></html>

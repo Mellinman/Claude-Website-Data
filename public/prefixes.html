@@ -1,0 +1,166 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Metric prefixes · Jared Mellinger</title>
+<meta name="description" content="Every SI prefix from quetta to quecto in one table, with symbols, powers of ten and a quick prefix converter.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<!--
+  Metric prefixes: static, browser-only page. Nothing is sent anywhere. See CLAUDE.md, "Engineering and campus tools (Dec 20 batch)".
+-->
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#F7F7F4;color:#16181D;font-family:Inter,system-ui,-apple-system,sans-serif;font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%;overflow-x:clip}
+a{color:#B4410C}a:hover{color:#7C2D12}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #B4410C;outline-offset:2px}
+.hd{border-bottom:1px solid #E2E0DA;background:#F7F7F4;position:sticky;top:0;z-index:10}
+.hd div{max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.hd .nm{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px;color:#16181D;text-decoration:none}
+.hd nav{display:flex;gap:24px;font-size:15px;flex-shrink:0}
+@media (max-width:440px){.hd nav{gap:18px}}
+.hd nav a{color:#44464D;text-decoration:none;padding:10px 0}.hd nav a:hover{color:#16181D}
+.hd nav a.on{color:#16181D;font-weight:600}
+main{max-width:1080px;margin:0 auto;padding:24px 24px 96px}
+.eye{margin:0;font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+h1{margin:8px 0 0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;overflow-wrap:anywhere}
+h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+p{margin:0}
+.lede{margin-top:14px;max-width:640px;color:#33353B;font-size:18px}
+.mut{color:#5A5C63}.sm{font-size:14px}
+.panel{margin-top:22px;padding:20px;border-radius:12px;border:1px solid #E2E0DA;background:#fff}
+.panel>h2{margin-bottom:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-weight:500;font-size:15px;cursor:pointer}
+.btn:hover{border-color:#B4410C}
+.btn.pri{background:#B4410C;border-color:#B4410C;color:#fff}
+.btn.pri:hover{background:#7C2D12;border-color:#7C2D12}
+.in{width:100%;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid #CFCDC6;background:#fff;font-size:16px}
+.in:hover{border-color:#B4410C}
+.big{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(26px,4.5vw,36px);line-height:1.15;letter-spacing:-.01em;overflow-wrap:anywhere}
+.big em{font-style:normal;color:#B4410C}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-top:16px}
+.stat{padding:12px 14px;border-radius:10px;background:#F7F7F4;border:1px solid #EFEDE7}
+.stat b{display:block;font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:600}
+.stat span{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+table{width:100%;border-collapse:collapse;margin-top:6px;font-size:16px}
+th{text-align:left;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63;padding:8px 8px 8px 0;border-bottom:1px solid #E2E0DA}
+td{padding:9px 8px 9px 0;border-bottom:1px solid #EFEDE7}
+.chip{display:inline-block;padding:0 8px;border-radius:6px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.c-ok{background:#E6F0E3;color:#2F5E28}
+.c-go{background:#F8E4D9;color:#9A370A}
+.c-no{background:#EDEBE5;color:#5A5C63}
+details summary{cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+.about{max-width:1080px;margin:0 auto;padding:0 24px 64px}
+.about div{max-width:760px;padding-top:28px;border-top:1px solid #E2E0DA;display:grid;gap:12px}
+.about h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px}
+.about h3{margin:8px 0 0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+.about p{margin:0;color:#33353B;font-size:16px;line-height:1.65}
+footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#5A5C63}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.fl{display:grid;gap:4px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+.fl .in,.fl select{text-transform:none;letter-spacing:0;font-family:Inter,system-ui,sans-serif;color:#16181D}
+select.in{appearance:auto}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tw table{min-width:520px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:38px;padding:0 12px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-size:14px;font-weight:500;cursor:pointer}
+.seg button[aria-pressed=true]{background:#16181D;border-color:#16181D;color:#fff}
+.warn{color:#9A370A}
+.note{margin-top:12px;font-size:14px;color:#5A5C63}
+mono,.mono{font-family:'IBM Plex Mono',monospace}
+[hidden]{display:none!important}
+
+td.sym,td.pw{font-family:'IBM Plex Mono',monospace}
+td.sym{font-size:18px;font-weight:500;color:#B4410C}
+tr.base td{background:#F7F7F4;font-weight:600}
+tr.com td:first-child{box-shadow:inset 3px 0 0 #B4410C;padding-left:10px}
+.conv{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:end}
+.conv .eq{padding-bottom:10px;font-size:20px;color:#5A5C63}
+@media (max-width:560px){.conv{grid-template-columns:1fr 1fr}.conv .eq{display:none}}
+#res{margin-top:16px}
+</style>
+</head>
+<body>
+<header class="hd"><div>
+<a href="/" class="nm">Jared Mellinger</a>
+<nav aria-label="Site"><a href="/">Projects</a><a href="/tools" class="on" aria-current="page">Tools</a><a href="/about">About</a></nav>
+</div></header>
+<main>
+<p class="eye"><a href="/tools" style="color:inherit;text-decoration:none">Engineering</a></p>
+<h1>Metric prefixes</h1>
+<p class="lede">Every SI prefix in one table, from quetta (10³⁰) down to quecto (10⁻³⁰), plus the binary prefixes for bytes. Type a value below to move it between prefixes.</p>
+<section class="panel" aria-label="Convert">
+<h2>Convert</h2>
+<div class="conv">
+<label class="fl">Value<input class="in" id="v" inputmode="decimal" value="4.7"></label>
+<label class="fl">From<select class="in" id="from"></select></label>
+<span class="eq" aria-hidden="true">→</span>
+<label class="fl">To<select class="in" id="to"></select></label>
+</div>
+<div id="res" aria-live="polite"></div>
+</section>
+
+<section class="panel" aria-label="SI prefixes">
+<h2>SI prefixes</h2>
+<div class="btns" style="margin-bottom:8px"><div class="seg" id="flt"><button type="button" data-f="all" aria-pressed="true">All 24</button><button type="button" data-f="com" aria-pressed="false">Common in engineering</button></div></div>
+<div class="tw"><table id="tbl"><thead><tr><th>Prefix</th><th>Symbol</th><th>Power</th><th>Decimal</th><th>Example</th></tr></thead><tbody></tbody></table></div>
+<p class="note">Highlighted rows are the ones you see most in engineering (the steps of 1000 from tera to pico). Ronna, quetta, ronto and quecto were added to SI in November 2022. Symbols are case-sensitive: M is mega, m is milli.</p>
+</section>
+
+<section class="panel" aria-label="Binary prefixes">
+<h2>Binary prefixes (bytes)</h2>
+<div class="tw"><table><thead><tr><th>Prefix</th><th>Symbol</th><th>Power</th><th>Bytes</th><th>vs. SI</th></tr></thead><tbody id="bin"></tbody></table></div>
+<p class="note">A "1 TB" drive is 10¹² bytes, which your computer may show as 0.909 TiB. Memory (RAM) is usually sold in binary sizes.</p>
+</section>
+</main>
+
+<section class="about" aria-label="About this tool"><div>
+<h2>About metric prefixes</h2>
+<h3>Features</h3>
+<p>A table of all 24 SI prefixes with name, symbol, power of ten, the full decimal and an everyday engineering example, a filter for just the common ones (tera to pico), the binary prefixes (KiB, MiB, GiB...) with how far each drifts from its SI cousin, and a converter that moves a value from any prefix to any other and says how many places the decimal moves.</p>
+<h3>Design decisions</h3>
+<p>Symbols are shown big and in the accent color because the case matters (M vs m, P vs p). The 2022 additions (ronna, quetta, ronto, quecto) are included. The last value and prefixes are saved in this browser.</p>
+</div></section>
+<footer>© 2026 Jared Mellinger</footer>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=v=>{const t=String(v??'').trim().replace(/,/g,'');if(t===''||isNaN(+t))return null;return +t};
+const sig=(x,n=4)=>{if(x==null||!isFinite(x))return '—';if(x===0)return '0';const a=Math.abs(x);if(a>=1e6||a<1e-3)return x.toExponential(n-1).replace('e+','e');return (+x.toPrecision(n)).toLocaleString('en-US',{maximumFractionDigits:8})};
+const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const P=[
+['quetta','Q',30,''],['ronna','R',27,''],['yotta','Y',24,''],['zetta','Z',21,''],['exa','E',18,''],['peta','P',15,''],
+['tera','T',12,'TPa: none; 1 TB drive',1],['giga','G',9,'GPa (modulus of steel ≈ 200 GPa)',1],['mega','M',6,'MPa (stress), MW',1],['kilo','k',3,'kN, kPa, kg',1],
+['hecto','h',2,'hPa (weather)'],['deca','da',1,'rarely used'],['','',0,'base unit'],['deci','d',-1,'dB, dm'],['centi','c',-2,'cm'],
+['milli','m',-3,'mm, mA, ms',1],['micro','µ',-6,'µm (surface finish), µs',1],['nano','n',-9,'nm, nF',1],['pico','p',-12,'pF',1],
+['femto','f',-15,''],['atto','a',-18,''],['zepto','z',-21,''],['yocto','y',-24,''],['ronto','r',-27,''],['quecto','q',-30,'']];
+const sup=n=>String(n).replace(/-/g,'⁻').replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
+function decStr(e){ // grouped decimal
+  if(e>=0){let s='1'+'0'.repeat(e);return s.replace(/\B(?=(\d{3})+(?!\d))/g,' ')}
+  let s='0.'+'0'.repeat(-e-1)+'1';return s.replace(/(\.\d{3}|\d{3})(?=\d)/g,'$1 ')}
+let F='all';
+function table(){
+  $('tbl').tBodies[0].innerHTML=P.filter(p=>F==='all'||p[4]||p[2]===0).map(p=>`<tr class="${p[2]===0?'base':''} ${p[4]?'com':''}"><td>${p[0]||'<span class="mut">(none)</span>'}</td><td class="sym">${p[1]||'—'}</td><td class="pw">10${sup(p[2])}</td><td class="pw sm">${decStr(p[2])}</td><td class="sm mut">${esc(p[3])}</td></tr>`).join('');
+}
+$('flt').onclick=e=>{const b=e.target.closest('button');if(!b)return;F=b.dataset.f;[...$('flt').children].forEach(x=>x.setAttribute('aria-pressed',x===b));table()};
+const B=[['kibi','Ki',10,'kilo'],['mebi','Mi',20,'mega'],['gibi','Gi',30,'giga'],['tebi','Ti',40,'tera'],['pebi','Pi',50,'peta'],['exbi','Ei',60,'exa'],['zebi','Zi',70,'zetta'],['yobi','Yi',80,'yotta']];
+$('bin').innerHTML=B.map((b,i)=>{const r=Math.pow(2,b[2])/Math.pow(10,3*(i+1));return `<tr><td>${b[0]}</td><td class="sym" style="font-family:'IBM Plex Mono',monospace;color:#B4410C;font-weight:500">${b[1]}B</td><td class="mono">2${sup(b[2])}</td><td class="mono sm">${b[2]<=40?Math.pow(2,b[2]).toLocaleString('en-US'):'≈ '+Math.pow(2,b[2]).toExponential(4)}</td><td class="sm mut">${((r-1)*100).toFixed(1)}% more than 1 ${b[3]}byte</td></tr>`}).join('');
+const opts=P.map((p,i)=>`<option value="${i}">${p[0]?p[0]+' ('+p[1]+')':'base unit'}</option>`).join('');
+$('from').innerHTML=opts;$('to').innerHTML=opts;
+const st=load('prefixes.v1')||{v:'4.7',f:9,t:15};
+$('v').value=st.v;$('from').value=st.f;$('to').value=st.t;
+function conv(){
+  const v=num($('v').value),a=P[+$('from').value],b=P[+$('to').value];
+  save('prefixes.v1',{v:$('v').value,f:$('from').value,t:$('to').value});
+  if(v==null){$('res').innerHTML='<p class="mut">Enter a number.</p>';return}
+  const e=a[2]-b[2],r=v*Math.pow(10,e);
+  $('res').innerHTML=`<p class="big">${esc($('v').value)} ${a[0]||'units'} = <em>${sig(r,6)}</em> ${b[0]||'units'}</p><p class="mut">${esc($('v').value)} ${a[1]}m = ${sig(r,6)} ${b[1]}m, for example</p><p class="note">Multiply by 10${sup(e)}${e?' (move the decimal '+Math.abs(e)+' place'+(Math.abs(e)>1?'s':'')+' to the '+(e>0?'right':'left')+')':''}.</p>`;
+}
+['v','from','to'].forEach(id=>$(id).addEventListener('input',conv));
+table();conv();
+</script>
+</body></html>

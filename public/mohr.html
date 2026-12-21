@@ -1,0 +1,177 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mohr's circle · Jared Mellinger</title>
+<meta name="description" content="2D stress transformation: principal stresses, maximum shear, principal angle, von Mises and Tresca safety factors, and a drawn Mohr&#x27;s circle with a rotatable element.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<!--
+  Mohr's circle: static, browser-only page. Nothing is sent anywhere. See CLAUDE.md, "Engineering and campus tools (Dec 20 batch)".
+-->
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#F7F7F4;color:#16181D;font-family:Inter,system-ui,-apple-system,sans-serif;font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%;overflow-x:clip}
+a{color:#B4410C}a:hover{color:#7C2D12}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #B4410C;outline-offset:2px}
+.hd{border-bottom:1px solid #E2E0DA;background:#F7F7F4;position:sticky;top:0;z-index:10}
+.hd div{max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.hd .nm{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px;color:#16181D;text-decoration:none}
+.hd nav{display:flex;gap:24px;font-size:15px;flex-shrink:0}
+@media (max-width:440px){.hd nav{gap:18px}}
+.hd nav a{color:#44464D;text-decoration:none;padding:10px 0}.hd nav a:hover{color:#16181D}
+.hd nav a.on{color:#16181D;font-weight:600}
+main{max-width:1080px;margin:0 auto;padding:24px 24px 96px}
+.eye{margin:0;font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+h1{margin:8px 0 0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;overflow-wrap:anywhere}
+h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+p{margin:0}
+.lede{margin-top:14px;max-width:640px;color:#33353B;font-size:18px}
+.mut{color:#5A5C63}.sm{font-size:14px}
+.panel{margin-top:22px;padding:20px;border-radius:12px;border:1px solid #E2E0DA;background:#fff}
+.panel>h2{margin-bottom:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-weight:500;font-size:15px;cursor:pointer}
+.btn:hover{border-color:#B4410C}
+.btn.pri{background:#B4410C;border-color:#B4410C;color:#fff}
+.btn.pri:hover{background:#7C2D12;border-color:#7C2D12}
+.in{width:100%;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid #CFCDC6;background:#fff;font-size:16px}
+.in:hover{border-color:#B4410C}
+.big{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(26px,4.5vw,36px);line-height:1.15;letter-spacing:-.01em;overflow-wrap:anywhere}
+.big em{font-style:normal;color:#B4410C}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-top:16px}
+.stat{padding:12px 14px;border-radius:10px;background:#F7F7F4;border:1px solid #EFEDE7}
+.stat b{display:block;font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:600}
+.stat span{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+table{width:100%;border-collapse:collapse;margin-top:6px;font-size:16px}
+th{text-align:left;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63;padding:8px 8px 8px 0;border-bottom:1px solid #E2E0DA}
+td{padding:9px 8px 9px 0;border-bottom:1px solid #EFEDE7}
+.chip{display:inline-block;padding:0 8px;border-radius:6px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.c-ok{background:#E6F0E3;color:#2F5E28}
+.c-go{background:#F8E4D9;color:#9A370A}
+.c-no{background:#EDEBE5;color:#5A5C63}
+details summary{cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+.about{max-width:1080px;margin:0 auto;padding:0 24px 64px}
+.about div{max-width:760px;padding-top:28px;border-top:1px solid #E2E0DA;display:grid;gap:12px}
+.about h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px}
+.about h3{margin:8px 0 0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+.about p{margin:0;color:#33353B;font-size:16px;line-height:1.65}
+footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#5A5C63}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.fl{display:grid;gap:4px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+.fl .in,.fl select{text-transform:none;letter-spacing:0;font-family:Inter,system-ui,sans-serif;color:#16181D}
+select.in{appearance:auto}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tw table{min-width:520px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:38px;padding:0 12px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-size:14px;font-weight:500;cursor:pointer}
+.seg button[aria-pressed=true]{background:#16181D;border-color:#16181D;color:#fff}
+.warn{color:#9A370A}
+.note{margin-top:12px;font-size:14px;color:#5A5C63}
+mono,.mono{font-family:'IBM Plex Mono',monospace}
+[hidden]{display:none!important}
+
+.mc{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:760px){.mc{grid-template-columns:1fr}}
+#circ,#el{width:100%;height:auto;display:block;background:#FBFAF7;border:1px solid #EFEDE7;border-radius:10px}
+#th{width:100%;accent-color:#B4410C}
+.t{font-family:'IBM Plex Mono',monospace;font-size:12px;fill:#5A5C63}
+</style>
+</head>
+<body>
+<header class="hd"><div>
+<a href="/" class="nm">Jared Mellinger</a>
+<nav aria-label="Site"><a href="/">Projects</a><a href="/tools" class="on" aria-current="page">Tools</a><a href="/about">About</a></nav>
+</div></header>
+<main>
+<p class="eye"><a href="/tools" style="color:inherit;text-decoration:none">Engineering</a></p>
+<h1>Mohr's circle</h1>
+<p class="lede">Enter σx, σy and τxy. You get the principal stresses and their angle, the maximum in-plane shear, von Mises stress and safety factors, plus the circle itself and the stress on any rotated plane.</p>
+<section class="panel" aria-label="Stresses">
+<div class="grid2">
+<label class="fl">σx<input class="in" id="sx" inputmode="decimal"></label>
+<label class="fl">σy<input class="in" id="sy" inputmode="decimal"></label>
+<label class="fl">τxy<input class="in" id="txy" inputmode="decimal"></label>
+<label class="fl">Units<input class="in" id="un"></label>
+<label class="fl">Yield strength (optional)<input class="in" id="yld" inputmode="decimal"></label>
+</div>
+<p class="note">Tension positive. τxy positive acts in +y on the +x face. Plane stress (σz = 0), which is right for thin parts and free surfaces.</p>
+</section>
+<section class="panel" aria-label="Results" aria-live="polite">
+<div class="stats" id="out"></div>
+<p class="note" id="nt"></p>
+</section>
+<section class="panel" aria-label="Circle">
+<div class="mc">
+<svg id="circ" viewBox="0 0 400 400" aria-label="Mohr's circle"></svg>
+<div>
+<h2>Rotate the element</h2>
+<label class="fl" style="margin-top:12px">Angle θ (counterclockwise) <span id="tv"></span><input type="range" id="th" min="-90" max="90" step="0.5" value="0"></label>
+<svg id="el" viewBox="0 0 260 260" style="margin-top:12px" aria-label="Rotated stress element"></svg>
+<div class="stats" id="rot"></div>
+</div>
+</div>
+</section>
+</main>
+
+<section class="about" aria-label="About this tool"><div>
+<h2>About the Mohr's circle tool</h2>
+<h3>Features</h3>
+<p>Plane-stress transformation from σx, σy and τxy: principal stresses σ1 and σ2, the angle to σ1, the maximum in-plane and absolute maximum shear, the average stress, von Mises stress, and safety factors by von Mises and Tresca when you give a yield strength. It draws Mohr's circle with the x and y points, and a slider rotates the stress element to show σx′, σy′ and τx′y′ on any plane, both on the circle and on a drawn element.</p>
+<h3>Design decisions</h3>
+<p>Uses the standard transformation equations (σ1,2 = (σx+σy)/2 ± √(((σx−σy)/2)² + τxy²), tan 2θp = 2τxy/(σx−σy)). On the circle, positive τ is plotted downward (the Hibbeler convention used in most mechanics of materials courses), so the x′ point moves 2θ around the circle as you rotate. Absolute max shear takes σ3 = 0 into account. Inputs are saved in this browser.</p>
+</div></section>
+<footer>© 2026 Jared Mellinger</footer>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=v=>{const t=String(v??'').trim().replace(/,/g,'');if(t===''||isNaN(+t))return null;return +t};
+const sig=(x,n=4)=>{if(x==null||!isFinite(x))return '—';if(x===0)return '0';const a=Math.abs(x);if(a>=1e6||a<1e-3)return x.toExponential(n-1).replace('e+','e');return (+x.toPrecision(n)).toLocaleString('en-US',{maximumFractionDigits:8})};
+const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const st=load('mohr.v1')||{sx:'80',sy:'-20',txy:'30',un:'MPa',yld:'250',th:'0'};
+['sx','sy','txy','un','yld','th'].forEach(k=>$(k).value=st[k]);
+function run(){
+  ['sx','sy','txy','un','yld','th'].forEach(k=>st[k]=$(k).value);save('mohr.v1',st);
+  const sx=num($('sx').value),sy=num($('sy').value),t=num($('txy').value),u=esc($('un').value||''),Y=num($('yld').value);
+  if(sx==null||sy==null||t==null){$('out').innerHTML='<p class="note">Enter σx, σy and τxy.</p>';return}
+  const c=(sx+sy)/2,R=Math.hypot((sx-sy)/2,t),s1=c+R,s2=c-R;
+  const tp=0.5*Math.atan2(2*t,sx-sy)*180/Math.PI; // angle to σ1
+  const vm=Math.sqrt(s1*s1-s1*s2+s2*s2);
+  const p=[s1,s2,0].sort((a,b)=>b-a),tabs=(p[0]-p[2])/2;
+  let h=`<div class="stat"><b>${sig(s1,4)}</b><span>σ1 ${u}</span></div><div class="stat"><b>${sig(s2,4)}</b><span>σ2 ${u}</span></div><div class="stat"><b>${sig(tp,4)}°</b><span>θp (x to σ1, ccw)</span></div><div class="stat"><b>${sig(R,4)}</b><span>Max in-plane shear ${u}</span></div><div class="stat"><b>${sig(tabs,4)}</b><span>Absolute max shear ${u}</span></div><div class="stat"><b>${sig(c,4)}</b><span>Average (center) ${u}</span></div><div class="stat"><b>${sig(vm,4)}</b><span>Von Mises ${u}</span></div>`;
+  if(Y>0)h+=`<div class="stat"><b>${vm?sig(Y/vm,3):'∞'}</b><span>SF von Mises</span></div><div class="stat"><b>${tabs?sig(Y/(2*tabs),3):'∞'}</b><span>SF Tresca</span></div>`;
+  $('out').innerHTML=h;
+  $('nt').textContent=`Max shear planes are at θp ${tp>=0?'−':'+'} 45° = ${sig(tp>0?tp-45:tp+45,4)}°, where the normal stress is ${sig(c,4)} ${$('un').value}. ${Math.sign(s1)!==Math.sign(s2)&&s2!==0?'':'Both principal stresses have the same sign, so the absolute max shear is out of plane (using σ3 = 0) and is bigger than the in-plane one. '}`;
+  // circle
+  const all=[s1,s2,0,sx,sy],lo=Math.min(...all,c-R),hi=Math.max(...all,c+R),span=Math.max(hi-lo,2*R,1e-9)*1.25,mid=(lo+hi)/2;
+  const S=360/span,X=v=>200+(v-mid)*S,Yp=v=>200+v*S; // τ plotted positive DOWN (common engineering convention: cw shear up)
+  const th=(num($('th').value)||0);$('tv').textContent=th+'°';
+  const a=2*th*Math.PI/180,sxr=c+(sx-sy)/2*Math.cos(a)+t*Math.sin(a),syr=c-(sx-sy)/2*Math.cos(a)-t*Math.sin(a),txr=-(sx-sy)/2*Math.sin(a)+t*Math.cos(a);
+  let g=`<path d="M10 200H390M${X(0)} 10V390" stroke="#CFCDC6" stroke-width="1.5"/><text class="t" x="384" y="194" text-anchor="end">σ</text><text class="t" x="${X(0)+6}" y="386">τ (+ down)</text>`;
+  g+=`<circle cx="${X(c)}" cy="200" r="${R*S}" fill="#B4410C" fill-opacity=".06" stroke="#B4410C" stroke-width="2.5"/>`;
+  g+=`<path d="M${X(sx)} ${Yp(t)}L${X(sy)} ${Yp(-t)}" stroke="#16181D" stroke-width="1.5" stroke-dasharray="4 4"/>`;
+  g+=`<path d="M${X(sxr)} ${Yp(txr)}L${X(syr)} ${Yp(-txr)}" stroke="#B4410C" stroke-width="2"/>`;
+  const dot=(x,y,l,col,dy=-8)=>`<circle cx="${x}" cy="${y}" r="5" fill="${col}"/><text class="t" x="${x+7}" y="${y+dy}">${l}</text>`;
+  g+=dot(X(s1),200,'σ1','#16181D',16)+dot(X(s2),200,'σ2','#16181D',16)+dot(X(sx),Yp(t),'x','#5A5C63')+dot(X(sy),Yp(-t),'y','#5A5C63')+dot(X(sxr),Yp(txr),"x′",'#B4410C')+dot(X(c),200,'C','#5A5C63',16);
+  $('circ').innerHTML=g;
+  // element
+  const arr=(x1,y1,x2,y2,col)=>{const ang=Math.atan2(y2-y1,x2-x1),hx=x2-8*Math.cos(ang-0.4),hy=y2-8*Math.sin(ang-0.4),kx=x2-8*Math.cos(ang+0.4),ky=y2-8*Math.sin(ang+0.4);return `<path d="M${x1} ${y1}L${x2} ${y2}M${hx} ${hy}L${x2} ${y2}L${kx} ${ky}" stroke="${col}" stroke-width="2.5" fill="none"/>`};
+  const mx=Math.max(Math.abs(sxr),Math.abs(syr),Math.abs(txr),1e-9),L=v=>14+30*Math.abs(v)/mx;
+  let e=`<g transform="rotate(${-th} 130 130)"><rect x="90" y="90" width="80" height="80" fill="#fff" stroke="#16181D" stroke-width="2"/>`;
+  // normal x' on right and left
+  const nx=(side)=>{const s=sxr>=0?1:-1;const x0=side>0?170:90;return sxr>=0?arr(x0,130,x0+side*L(sxr),130,'#B4410C'):arr(x0+side*L(sxr),130,x0,130,'#B4410C')};
+  const ny=(side)=>{const y0=side>0?90:170;return syr>=0?arr(130,y0,130,y0-side*L(syr),'#16181D'):arr(130,y0-side*L(syr),130,y0,'#16181D')};
+  e+=nx(1)+nx(-1)+ny(1)+ny(-1);
+  const sh=txr>=0?1:-1,l=Math.min(32,10+26*Math.abs(txr)/mx);
+  if(Math.abs(txr)>mx*1e-3)e+=arr(176,130+sh*l/2,176,130-sh*l/2,'#5A5C63')+arr(84,130-sh*l/2,84,130+sh*l/2,'#5A5C63')+arr(130-sh*l/2,84,130+sh*l/2,84,'#5A5C63')+arr(130+sh*l/2,176,130-sh*l/2,176,'#5A5C63');
+  e+=`</g><text class="t" x="8" y="252">θ = ${th}°</text>`;
+  $('el').innerHTML=e;
+  $('rot').innerHTML=`<div class="stat"><b>${sig(sxr,4)}</b><span>σx′</span></div><div class="stat"><b>${sig(syr,4)}</b><span>σy′</span></div><div class="stat"><b>${sig(txr,4)}</b><span>τx′y′</span></div>`;
+}
+['sx','sy','txy','un','yld','th'].forEach(id=>$(id).addEventListener('input',run));
+run();
+</script>
+</body></html>

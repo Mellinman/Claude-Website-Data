@@ -1,0 +1,197 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gear and sprocket calculator · Jared Mellinger</title>
+<meta name="description" content="Spur gear dimensions (module or diametral pitch), center distance and ratio, plus chain sprocket sizes, chain length and speed and torque through a gear train.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<!--
+  Gear and sprocket calculator: static, browser-only page. Nothing is sent anywhere. See CLAUDE.md, "Engineering and campus tools (Dec 20 batch)".
+-->
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#F7F7F4;color:#16181D;font-family:Inter,system-ui,-apple-system,sans-serif;font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%;overflow-x:clip}
+a{color:#B4410C}a:hover{color:#7C2D12}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #B4410C;outline-offset:2px}
+.hd{border-bottom:1px solid #E2E0DA;background:#F7F7F4;position:sticky;top:0;z-index:10}
+.hd div{max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.hd .nm{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px;color:#16181D;text-decoration:none}
+.hd nav{display:flex;gap:24px;font-size:15px;flex-shrink:0}
+@media (max-width:440px){.hd nav{gap:18px}}
+.hd nav a{color:#44464D;text-decoration:none;padding:10px 0}.hd nav a:hover{color:#16181D}
+.hd nav a.on{color:#16181D;font-weight:600}
+main{max-width:1080px;margin:0 auto;padding:24px 24px 96px}
+.eye{margin:0;font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+h1{margin:8px 0 0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;overflow-wrap:anywhere}
+h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+p{margin:0}
+.lede{margin-top:14px;max-width:640px;color:#33353B;font-size:18px}
+.mut{color:#5A5C63}.sm{font-size:14px}
+.panel{margin-top:22px;padding:20px;border-radius:12px;border:1px solid #E2E0DA;background:#fff}
+.panel>h2{margin-bottom:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-weight:500;font-size:15px;cursor:pointer}
+.btn:hover{border-color:#B4410C}
+.btn.pri{background:#B4410C;border-color:#B4410C;color:#fff}
+.btn.pri:hover{background:#7C2D12;border-color:#7C2D12}
+.in{width:100%;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid #CFCDC6;background:#fff;font-size:16px}
+.in:hover{border-color:#B4410C}
+.big{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(26px,4.5vw,36px);line-height:1.15;letter-spacing:-.01em;overflow-wrap:anywhere}
+.big em{font-style:normal;color:#B4410C}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-top:16px}
+.stat{padding:12px 14px;border-radius:10px;background:#F7F7F4;border:1px solid #EFEDE7}
+.stat b{display:block;font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:600}
+.stat span{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+table{width:100%;border-collapse:collapse;margin-top:6px;font-size:16px}
+th{text-align:left;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63;padding:8px 8px 8px 0;border-bottom:1px solid #E2E0DA}
+td{padding:9px 8px 9px 0;border-bottom:1px solid #EFEDE7}
+.chip{display:inline-block;padding:0 8px;border-radius:6px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.c-ok{background:#E6F0E3;color:#2F5E28}
+.c-go{background:#F8E4D9;color:#9A370A}
+.c-no{background:#EDEBE5;color:#5A5C63}
+details summary{cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+.about{max-width:1080px;margin:0 auto;padding:0 24px 64px}
+.about div{max-width:760px;padding-top:28px;border-top:1px solid #E2E0DA;display:grid;gap:12px}
+.about h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px}
+.about h3{margin:8px 0 0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+.about p{margin:0;color:#33353B;font-size:16px;line-height:1.65}
+footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#5A5C63}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.fl{display:grid;gap:4px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+.fl .in,.fl select{text-transform:none;letter-spacing:0;font-family:Inter,system-ui,sans-serif;color:#16181D}
+select.in{appearance:auto}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tw table{min-width:520px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:38px;padding:0 12px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-size:14px;font-weight:500;cursor:pointer}
+.seg button[aria-pressed=true]{background:#16181D;border-color:#16181D;color:#fff}
+.warn{color:#9A370A}
+.note{margin-top:12px;font-size:14px;color:#5A5C63}
+mono,.mono{font-family:'IBM Plex Mono',monospace}
+[hidden]{display:none!important}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:700px){.two{grid-template-columns:1fr}}
+.gt td{font-family:'IBM Plex Mono',monospace;font-size:15px}
+.gt td:first-child{font-family:Inter,sans-serif}
+</style>
+</head>
+<body>
+<header class="hd"><div>
+<a href="/" class="nm">Jared Mellinger</a>
+<nav aria-label="Site"><a href="/">Projects</a><a href="/tools" class="on" aria-current="page">Tools</a><a href="/about">About</a></nav>
+</div></header>
+<main>
+<p class="eye"><a href="/tools" style="color:inherit;text-decoration:none">Engineering</a></p>
+<h1>Gear and sprocket calculator</h1>
+<p class="lede">Spur gears by module or diametral pitch, roller chain sprockets, and what a reduction does to speed and torque. Made with go-karts and Baja gearboxes in mind.</p>
+<section class="panel" aria-label="Spur gears">
+<h2>Spur gear pair</h2>
+<div class="btns" style="margin:10px 0"><div class="seg" id="gs"><button type="button" data-s="mod" aria-pressed="true">Module (mm)</button><button type="button" data-s="dp" aria-pressed="false">Diametral pitch (in)</button></div></div>
+<div class="grid2">
+<label class="fl" id="lm">Module<input class="in" id="m" inputmode="decimal"></label>
+<label class="fl">Pinion teeth<input class="in" id="z1" inputmode="numeric"></label>
+<label class="fl">Gear teeth<input class="in" id="z2" inputmode="numeric"></label>
+<label class="fl">Pressure angle<select class="in" id="pa"><option value="20">20°</option><option value="14.5">14.5°</option><option value="25">25°</option></select></label>
+</div>
+<div class="tw" style="margin-top:14px"><table class="gt" style="min-width:0"><thead><tr><th></th><th>Pinion</th><th>Gear</th></tr></thead><tbody id="gt"></tbody></table></div>
+<div class="stats" id="gsum"></div>
+<p class="note" id="gn"></p>
+</section>
+
+<section class="panel" aria-label="Chain">
+<h2>Roller chain and sprockets</h2>
+<div class="grid2">
+<label class="fl">Chain<select class="in" id="ch"></select></label>
+<label class="fl">Small sprocket teeth<input class="in" id="s1" inputmode="numeric"></label>
+<label class="fl">Large sprocket teeth<input class="in" id="s2" inputmode="numeric"></label>
+<label class="fl">Center distance (in)<input class="in" id="cc" inputmode="decimal"></label>
+</div>
+<div class="stats" id="cout"></div>
+<p class="note" id="cn"></p>
+</section>
+
+<section class="panel" aria-label="Speed and torque">
+<h2>Speed and torque through the drive</h2>
+<div class="grid2">
+<label class="fl">Input speed (rpm)<input class="in" id="rin" inputmode="decimal"></label>
+<label class="fl">Input torque<input class="in" id="tin" inputmode="decimal"></label>
+<label class="fl">Torque units<select class="in" id="tu"><option>N·m</option><option>ft·lbf</option><option>in·lbf</option></select></label>
+<label class="fl">Efficiency per stage %<input class="in" id="eff" inputmode="decimal"></label>
+<label class="fl">Wheel / output diameter (in)<input class="in" id="wd" inputmode="decimal"></label>
+</div>
+<div class="btns" style="margin-top:12px"><div class="seg" id="stg"><button type="button" data-g="g" aria-pressed="true">Gear pair above</button><button type="button" data-g="c" aria-pressed="false">Chain above</button><button type="button" data-g="b" aria-pressed="false">Gears then chain</button></div></div>
+<div class="stats" id="tout"></div>
+</section>
+</main>
+
+<section class="about" aria-label="About this tool"><div>
+<h2>About the gear and sprocket calculator</h2>
+<h3>Features</h3>
+<p>Spur gear pairs by module or diametral pitch with 14.5°, 20° or 25° pressure angle: pitch, outside, root and base circle diameters, center distance, ratio, circular pitch and tooth depth, with an undercut warning for small pinions. Roller chain (ANSI #25 to #100 plus 420, 428, 520, 530 and #219 kart chain): sprocket pitch diameters, chain length rounded to an even number of links, the true center distance for that length and the wrap angle. Then speed, torque, ground speed and tractive force through the gears, the chain or both.</p>
+<h3>Design decisions</h3>
+<p>Standard full-depth involute proportions and the usual chain length formula, so results match what a gear or sprocket catalog lists. The drive section reuses the ratios from the two calculators above instead of asking again, and applies an efficiency per stage. Inputs are saved in this browser.</p>
+</div></section>
+<footer>© 2026 Jared Mellinger</footer>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=v=>{const t=String(v??'').trim().replace(/,/g,'');if(t===''||isNaN(+t))return null;return +t};
+const sig=(x,n=4)=>{if(x==null||!isFinite(x))return '—';if(x===0)return '0';const a=Math.abs(x);if(a>=1e6||a<1e-3)return x.toExponential(n-1).replace('e+','e');return (+x.toPrecision(n)).toLocaleString('en-US',{maximumFractionDigits:8})};
+const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+// Roller chain: [name, pitch in]
+const CH=[['25',.25],['35',.375],['40',.5],['41',.5],['50',.625],['60',.75],['80',1],['100',1.25],['420 (moto/kart)',.5],['428',.5],['520',.625],['530',.625],['219 (kart)',0.3445]]; // #219 pitch is 8.75 mm
+const st=load('gears.v1')||{gs:'mod',m:'1.5',z1:'15',z2:'45',pa:'20',ch:2,s1:'12',s2:'60',cc:'12',rin:'3600',tin:'20',tu:'N·m',eff:'97',wd:'11',stg:'g'};
+let GS=st.gs,STG=st.stg;
+$('ch').innerHTML=CH.map((c,i)=>`<option value="${i}">#${c[0]} (${c[1]===0.3445?'8.75 mm':c[1]+'″'} pitch)</option>`).join('');
+['m','z1','z2','pa','ch','s1','s2','cc','rin','tin','tu','eff','wd'].forEach(k=>$(k).value=st[k]);
+let ratioG=1,ratioC=1;
+function gears(){
+  [...$('gs').children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.s===GS));
+  $('lm').firstChild.textContent=GS==='mod'?'Module (mm)':'Diametral pitch (teeth/in)';
+  const m0=num($('m').value),z1=Math.round(num($('z1').value)||0),z2=Math.round(num($('z2').value)||0),pa=+$('pa').value*Math.PI/180;
+  if(!(m0>0)||z1<4||z2<4){$('gt').innerHTML='';$('gsum').innerHTML='';$('gn').textContent='Enter the module or DP and at least 4 teeth on each.';return}
+  const m=GS==='mod'?m0:25.4/m0; // work in mm
+  const r=(z)=>{const d=m*z;return {d,o:d+2*m,b:d*Math.cos(pa),r:d-2.5*m}};
+  const a=r(z1),b=r(z2),C=(a.d+b.d)/2;ratioG=z2/z1;
+  const f=x=>GS==='mod'?sig(x,4)+' mm':sig(x/25.4,4)+'″';
+  $('gt').innerHTML=[['Pitch diameter',a.d,b.d],['Outside diameter',a.o,b.o],['Root diameter',a.r,b.r],['Base circle',a.b,b.b]].map(r=>`<tr><td>${r[0]}</td><td>${f(r[1])}</td><td>${f(r[2])}</td></tr>`).join('')+`<tr><td>Teeth</td><td>${z1}</td><td>${z2}</td></tr>`;
+  const pc=Math.PI*m,minZ=Math.ceil(2/Math.pow(Math.sin(pa),2));
+  $('gsum').innerHTML=`<div class="stat"><b>${f(C)}</b><span>Center distance</span></div><div class="stat"><b>${sig(ratioG,4)} : 1</b><span>Ratio</span></div><div class="stat"><b>${f(pc)}</b><span>Circular pitch</span></div><div class="stat"><b>${f(m)}</b><span>Addendum</span></div><div class="stat"><b>${f(2.25*m)}</b><span>Whole depth</span></div>`;
+  $('gn').textContent=`Standard full-depth teeth (addendum 1m, dedendum 1.25m). ${z1<minZ?`The pinion has fewer than ${minZ} teeth, so at ${$('pa').value}° it will undercut unless the teeth are profile shifted. `:''}${GS==='mod'?`Module ${m0} ≈ ${sig(25.4/m0,4)} DP.`:`${m0} DP ≈ module ${sig(25.4/m0,4)}.`} Face width is usually 8–12 × module.`;
+}
+function chain(){
+  const c=CH[+$('ch').value],p=c[1],n1=Math.round(num($('s1').value)||0),n2=Math.round(num($('s2').value)||0),C=num($('cc').value);
+  if(n1<5||n2<5||!(C>0)){$('cout').innerHTML='';$('cn').textContent='Enter both sprockets and the center distance.';return}
+  ratioC=Math.max(n1,n2)/Math.min(n1,n2);
+  const pd=n=>p/Math.sin(Math.PI/n),Cp=C/p;
+  const Lp=2*Cp+(n1+n2)/2+Math.pow(n2-n1,2)/(4*Math.PI*Math.PI*Cp);
+  const links=Math.ceil(Lp/2)*2; // even number of links avoids an offset link
+  // actual center distance for that many links
+  const A=links-(n1+n2)/2,Ca=p/4*(A+Math.sqrt(A*A-8*Math.pow((n2-n1)/(2*Math.PI),2)));
+  const wrap=180-2*Math.asin((pd(n2)-pd(n1))/(2*C))*180/Math.PI;
+  $('cout').innerHTML=`<div class="stat"><b>${links}</b><span>Links (even)</span></div><div class="stat"><b>${sig(links*p,4)}″</b><span>Chain length</span></div><div class="stat"><b>${sig(Ca,4)}″</b><span>Center for ${links} links</span></div><div class="stat"><b>${sig(pd(n1),4)}″</b><span>Small pitch Ø</span></div><div class="stat"><b>${sig(pd(n2),4)}″</b><span>Large pitch Ø</span></div><div class="stat"><b>${sig(ratioC,4)} : 1</b><span>Ratio</span></div>`;
+  $('cn').textContent=`Exact length for your center distance is ${sig(Lp,4)} pitches; rounding up to an even count avoids a half link. Wrap on the small sprocket is ${Math.round(wrap)}°${wrap<120?' (under 120°: add an idler or more center distance)':''}. ${n1<12||n2<12?'Sprockets under 12 teeth wear chain fast and run rough. ':''}Leave some adjustment for tension (about 2% of center distance slack).`;
+}
+function torque(){
+  [...$('stg').children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.g===STG));
+  const rin=num($('rin').value),tin=num($('tin').value),e=(num($('eff').value)??100)/100,wd=num($('wd').value);
+  const stages=STG==='g'?[ratioG]:STG==='c'?[ratioC]:[ratioG,ratioC];
+  const R=stages.reduce((a,b)=>a*b,1),E=Math.pow(e,stages.length);
+  if(rin==null||tin==null){$('tout').innerHTML='';return}
+  const rout=rin/R,tout=tin*R*E,tu=$('tu').value;
+  let h=`<div class="stat"><b>${sig(R,4)} : 1</b><span>Overall ratio</span></div><div class="stat"><b>${sig(rout,4)}</b><span>Output rpm</span></div><div class="stat"><b>${sig(tout,4)}</b><span>Output torque ${tu}</span></div><div class="stat"><b>${sig(E*100,3)}%</b><span>Overall efficiency</span></div>`;
+  if(wd>0){const mph=rout*Math.PI*wd*60/63360;const tNm=tu==='N·m'?tout:tu==='ft·lbf'?tout*1.35582:tout*0.112985;const F=tNm/(wd*0.0254/2);h+=`<div class="stat"><b>${sig(mph,3)}</b><span>Ground speed mph</span></div><div class="stat"><b>${sig(mph*1.609344,3)}</b><span>km/h</span></div><div class="stat"><b>${sig(F/4.44822,3)}</b><span>Tractive force lbf</span></div>`}
+  $('tout').innerHTML=h;
+}
+function all(){gears();chain();torque();Object.assign(st,{gs:GS,stg:STG});['m','z1','z2','pa','ch','s1','s2','cc','rin','tin','tu','eff','wd'].forEach(k=>st[k]=$(k).value);save('gears.v1',st)}
+$('gs').onclick=e=>{const b=e.target.closest('button');if(!b)return;GS=b.dataset.s;$('m').value=GS==='mod'?'1.5':'16';all()};
+$('stg').onclick=e=>{const b=e.target.closest('button');if(!b)return;STG=b.dataset.g;all()};
+['m','z1','z2','pa','ch','s1','s2','cc','rin','tin','tu','eff','wd'].forEach(id=>$(id).addEventListener('input',all));
+all();
+</script>
+</body></html>

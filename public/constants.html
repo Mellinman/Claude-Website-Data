@@ -1,0 +1,186 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Constants and formulas · Jared Mellinger</title>
+<meta name="description" content="Physical constants, standard values and the formulas that come up most in engineering classes, searchable, with tap-to-copy.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<!--
+  Constants and formulas: static, browser-only page. Nothing is sent anywhere. See CLAUDE.md, "Engineering and campus tools (Dec 20 batch)".
+-->
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#F7F7F4;color:#16181D;font-family:Inter,system-ui,-apple-system,sans-serif;font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%;overflow-x:clip}
+a{color:#B4410C}a:hover{color:#7C2D12}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #B4410C;outline-offset:2px}
+.hd{border-bottom:1px solid #E2E0DA;background:#F7F7F4;position:sticky;top:0;z-index:10}
+.hd div{max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.hd .nm{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px;color:#16181D;text-decoration:none}
+.hd nav{display:flex;gap:24px;font-size:15px;flex-shrink:0}
+@media (max-width:440px){.hd nav{gap:18px}}
+.hd nav a{color:#44464D;text-decoration:none;padding:10px 0}.hd nav a:hover{color:#16181D}
+.hd nav a.on{color:#16181D;font-weight:600}
+main{max-width:1080px;margin:0 auto;padding:24px 24px 96px}
+.eye{margin:0;font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+h1{margin:8px 0 0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;overflow-wrap:anywhere}
+h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+p{margin:0}
+.lede{margin-top:14px;max-width:640px;color:#33353B;font-size:18px}
+.mut{color:#5A5C63}.sm{font-size:14px}
+.panel{margin-top:22px;padding:20px;border-radius:12px;border:1px solid #E2E0DA;background:#fff}
+.panel>h2{margin-bottom:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-weight:500;font-size:15px;cursor:pointer}
+.btn:hover{border-color:#B4410C}
+.btn.pri{background:#B4410C;border-color:#B4410C;color:#fff}
+.btn.pri:hover{background:#7C2D12;border-color:#7C2D12}
+.in{width:100%;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid #CFCDC6;background:#fff;font-size:16px}
+.in:hover{border-color:#B4410C}
+.big{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(26px,4.5vw,36px);line-height:1.15;letter-spacing:-.01em;overflow-wrap:anywhere}
+.big em{font-style:normal;color:#B4410C}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-top:16px}
+.stat{padding:12px 14px;border-radius:10px;background:#F7F7F4;border:1px solid #EFEDE7}
+.stat b{display:block;font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:600}
+.stat span{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+table{width:100%;border-collapse:collapse;margin-top:6px;font-size:16px}
+th{text-align:left;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63;padding:8px 8px 8px 0;border-bottom:1px solid #E2E0DA}
+td{padding:9px 8px 9px 0;border-bottom:1px solid #EFEDE7}
+.chip{display:inline-block;padding:0 8px;border-radius:6px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.c-ok{background:#E6F0E3;color:#2F5E28}
+.c-go{background:#F8E4D9;color:#9A370A}
+.c-no{background:#EDEBE5;color:#5A5C63}
+details summary{cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+.about{max-width:1080px;margin:0 auto;padding:0 24px 64px}
+.about div{max-width:760px;padding-top:28px;border-top:1px solid #E2E0DA;display:grid;gap:12px}
+.about h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px}
+.about h3{margin:8px 0 0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+.about p{margin:0;color:#33353B;font-size:16px;line-height:1.65}
+footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#5A5C63}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.fl{display:grid;gap:4px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+.fl .in,.fl select{text-transform:none;letter-spacing:0;font-family:Inter,system-ui,sans-serif;color:#16181D}
+select.in{appearance:auto}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tw table{min-width:520px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:38px;padding:0 12px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-size:14px;font-weight:500;cursor:pointer}
+.seg button[aria-pressed=true]{background:#16181D;border-color:#16181D;color:#fff}
+.warn{color:#9A370A}
+.note{margin-top:12px;font-size:14px;color:#5A5C63}
+mono,.mono{font-family:'IBM Plex Mono',monospace}
+[hidden]{display:none!important}
+
+.ct td{font-size:15px;vertical-align:top}
+.ct td.v{font-family:'IBM Plex Mono',monospace;white-space:nowrap;cursor:pointer;color:#16181D}
+.ct td.v:hover{color:#B4410C}
+.ct td.f{font-family:'IBM Plex Mono',monospace;font-size:15px}
+.grpH{margin-top:22px}
+.flash{color:#2F5E28!important}
+</style>
+</head>
+<body>
+<header class="hd"><div>
+<a href="/" class="nm">Jared Mellinger</a>
+<nav aria-label="Site"><a href="/">Projects</a><a href="/tools" class="on" aria-current="page">Tools</a><a href="/about">About</a></nav>
+</div></header>
+<main>
+<p class="eye"><a href="/tools" style="color:inherit;text-decoration:none">Engineering</a></p>
+<h1>Constants and formulas</h1>
+<p class="lede">The numbers you keep looking up: physical constants, standard air and water properties, gravity, and the formulas from statics, strength of materials, dynamics, fluids and thermo. Search, then tap a value to copy it.</p>
+<section class="panel" aria-label="Search">
+<label class="fl">Search<input class="in" id="q" placeholder="gravity, Reynolds, Boltzmann…"></label>
+<div class="seg" id="cat" style="margin-top:12px"></div>
+</section>
+<div id="out"></div>
+</main>
+
+<section class="about" aria-label="About this tool"><div>
+<h2>About constants and formulas</h2>
+<h3>Features</h3>
+<p>Eleven physical constants (exact 2019 SI values where they exist), standard properties of air and water, and about forty go-to formulas grouped into statics and strength of materials, dynamics, fluids, thermo and heat transfer, and electrical. Search across everything, filter by group and tap any number to copy it.</p>
+<h3>Design decisions</h3>
+<p>A reference sheet rather than a calculator: the point is finding a value or formula in two seconds on a phone during homework. Constants are from CODATA 2018 and the SI definitions; air values are the standard atmosphere at sea level. Only the chosen group is saved in this browser.</p>
+</div></section>
+<footer>© 2026 Jared Mellinger</footer>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=v=>{const t=String(v??'').trim().replace(/,/g,'');if(t===''||isNaN(+t))return null;return +t};
+const sig=(x,n=4)=>{if(x==null||!isFinite(x))return '—';if(x===0)return '0';const a=Math.abs(x);if(a>=1e6||a<1e-3)return x.toExponential(n-1).replace('e+','e');return (+x.toPrecision(n)).toLocaleString('en-US',{maximumFractionDigits:8})};
+const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+// [group, name, value (copy text), units, note]
+const K=[
+['Physical constants','Standard gravity, g','9.80665','m/s²','= 32.174 ft/s²'],
+['Physical constants','Universal gas constant, R̄','8.314462618','J/(mol·K)','= 1545.35 ft·lbf/(lbmol·°R)'],
+['Physical constants','Boltzmann constant, k','1.380649e-23','J/K','exact (SI 2019)'],
+['Physical constants','Avogadro constant, Nₐ','6.02214076e23','1/mol','exact'],
+['Physical constants','Stefan–Boltzmann, σ','5.670374419e-8','W/(m²·K⁴)','radiation: q = εσT⁴'],
+['Physical constants','Speed of light, c','299792458','m/s','exact'],
+['Physical constants','Planck constant, h','6.62607015e-34','J·s','exact'],
+['Physical constants','Elementary charge, e','1.602176634e-19','C','exact'],
+['Physical constants','Gravitational constant, G','6.67430e-11','N·m²/kg²',''],
+['Physical constants','Vacuum permittivity, ε₀','8.8541878128e-12','F/m',''],
+['Physical constants','Vacuum permeability, μ₀','1.25663706212e-6','N/A²','≈ 4π × 10⁻⁷'],
+['Air and water','Standard atmosphere','101325','Pa','= 14.696 psi = 1.01325 bar = 760 mmHg'],
+['Air and water','Gas constant for air, R','287.05','J/(kg·K)','= 53.35 ft·lbf/(lbm·°R)'],
+['Air and water','Air density (15 °C, sea level)','1.225','kg/m³','= 0.002377 slug/ft³ = 0.0765 lbm/ft³'],
+['Air and water','Air dynamic viscosity (15 °C)','1.789e-5','Pa·s',''],
+['Air and water','Air specific heats cp / cv','1005 / 718','J/(kg·K)','k = 1.4'],
+['Air and water','Speed of sound in air (15 °C)','340.3','m/s','= 1116 ft/s; a = √(kRT)'],
+['Air and water','Water density (4 °C / 20 °C)','1000 / 998.2','kg/m³','= 62.4 lbm/ft³ = 1.94 slug/ft³'],
+['Air and water','Water dynamic viscosity (20 °C)','1.002e-3','Pa·s',''],
+['Air and water','Water specific heat','4186','J/(kg·K)','= 1 BTU/(lbm·°F)'],
+['Air and water','Water latent heat of vaporization (100 °C)','2257','kJ/kg',''],
+['Air and water','Specific weight of water, γ','9810','N/m³','= 62.4 lbf/ft³'],
+['Air and water','Absolute zero','-273.15','°C','= 0 K = −459.67 °F'],
+['Statics and strength','Normal stress','σ = P / A','',''],
+['Statics and strength','Bending stress','σ = M c / I','','I = bh³/12 (rectangle), πd⁴/64 (round)'],
+['Statics and strength','Torsion shear stress','τ = T r / J','','J = πd⁴/32 (solid round)'],
+['Statics and strength','Angle of twist','φ = T L / (G J)','','radians'],
+['Statics and strength','Axial deformation','δ = P L / (A E)','',''],
+['Statics and strength','Hooke\'s law','σ = E ε','','G = E / (2(1 + ν))'],
+['Statics and strength','Transverse shear','τ = V Q / (I t)','','max = 1.5 V/A for a rectangle'],
+['Statics and strength','Thin-walled pressure vessel','σ_hoop = p r / t, σ_axial = p r / 2t','',''],
+['Statics and strength','Euler buckling','P_cr = π² E I / (K L)²','','K = 1 pinned-pinned, 0.5 fixed-fixed, 2 cantilever, 0.7 fixed-pinned'],
+['Statics and strength','Thermal strain','ε = α ΔT','','stress if constrained: σ = E α ΔT'],
+['Statics and strength','Parallel axis theorem','I = I_c + A d²','',''],
+['Dynamics','Kinematics (constant a)','v = v₀ + a t;  x = x₀ + v₀t + ½at²;  v² = v₀² + 2aΔx','',''],
+['Dynamics','Newton\'s second law','ΣF = m a;  ΣM_G = I_G α','',''],
+['Dynamics','Work–energy','T₁ + ΣU₁₋₂ = T₂','','T = ½mv² + ½I_Gω²'],
+['Dynamics','Impulse–momentum','m v₁ + ΣF Δt = m v₂','',''],
+['Dynamics','Power','P = F v = T ω','','hp = T(ft·lbf) × rpm / 5252'],
+['Dynamics','Mass moment of inertia','rod about center mL²/12, about end mL²/3, disk ½mr², sphere ⅖mr²','',''],
+['Dynamics','Natural frequency (spring–mass)','ωₙ = √(k / m)','','fₙ = ωₙ / 2π'],
+['Fluids','Hydrostatic pressure','p = p₀ + ρ g h','',''],
+['Fluids','Bernoulli','p/ρ + v²/2 + g z = constant','','steady, incompressible, frictionless, along a streamline'],
+['Fluids','Continuity','ρ₁A₁V₁ = ρ₂A₂V₂','',''],
+['Fluids','Reynolds number','Re = ρ V D / μ','','pipe: laminar under ~2300, turbulent over ~4000'],
+['Fluids','Darcy–Weisbach head loss','h_f = f (L/D) V²/(2g)','','laminar f = 64/Re'],
+['Fluids','Drag force','F_D = ½ ρ V² C_D A','',''],
+['Thermo and heat transfer','Ideal gas','P v = R T;  P V = m R T','',''],
+['Thermo and heat transfer','First law (closed system)','Q − W = ΔU','',''],
+['Thermo and heat transfer','Carnot efficiency','η = 1 − T_L / T_H','','temperatures in kelvin'],
+['Thermo and heat transfer','Conduction','q = k A ΔT / L','',''],
+['Thermo and heat transfer','Convection','q = h A (T_s − T_∞)','',''],
+['Thermo and heat transfer','Radiation','q = ε σ A (T_s⁴ − T_surr⁴)','',''],
+['Electrical','Ohm\'s law and power','V = I R;  P = V I = I² R = V²/R','',''],
+['Electrical','Capacitor / inductor energy','E = ½ C V²;  E = ½ L I²','',''],
+['Electrical','RC time constant','τ = R C','','63% charged after one τ'],
+];
+const G=[...new Set(K.map(k=>k[0]))];let CAT=load('constants.v1')?.c||'all';
+$('cat').innerHTML=['all',...G].map(g=>`<button type="button" data-g="${esc(g)}" aria-pressed="${g===CAT}">${g==='all'?'All':esc(g)}</button>`).join('');
+$('cat').onclick=e=>{const b=e.target.closest('button');if(!b)return;CAT=b.dataset.g;save('constants.v1',{c:CAT});[...$('cat').children].forEach(x=>x.setAttribute('aria-pressed',x===b));run()};
+function run(){
+  const q=$('q').value.trim().toLowerCase();
+  $('out').innerHTML=G.filter(g=>CAT==='all'||g===CAT).map(g=>{const L=K.filter(k=>k[0]===g&&(!q||k.join(' ').toLowerCase().includes(q)));if(!L.length)return '';
+    const isF=!L[0][3]&&/[=]/.test(L[0][2]);
+    return `<section class="panel"><h2>${esc(g)}</h2><div class="tw"><table class="ct" style="min-width:0"><tbody>${L.map(k=>k[3]||!/=/.test(k[2])?`<tr><td>${esc(k[1])}<div class="sm mut">${esc(k[4])}</div></td><td class="v" data-c="${esc(k[2])}" title="Tap to copy">${esc(k[2].replace(/e(-?\d+)$/,(m,p)=>' × 10^'+p))}</td><td class="mut">${esc(k[3])}</td></tr>`:`<tr><td>${esc(k[1])}<div class="sm mut">${esc(k[4])}</div></td><td class="f" colspan="2">${esc(k[2])}</td></tr>`).join('')}</tbody></table></div></section>`}).join('')||'<section class="panel"><p class="mut">Nothing matches.</p></section>';
+}
+$('out').addEventListener('click',e=>{const c=e.target.closest('td.v');if(!c)return;navigator.clipboard&&navigator.clipboard.writeText(c.dataset.c);c.classList.add('flash');const o=c.textContent;c.textContent='Copied';setTimeout(()=>{c.textContent=o;c.classList.remove('flash')},900)});
+$('q').addEventListener('input',run);run();
+</script>
+</body></html>

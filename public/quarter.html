@@ -1,0 +1,199 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quarter countdown · Jared Mellinger</title>
+<meta name="description" content="What week of the UCLA quarter it is, days until finals and break, holidays, a week-by-week calendar and your own countdowns.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<!--
+  Quarter countdown: static, browser-only page. Nothing is sent anywhere. See CLAUDE.md, "Engineering and campus tools (Dec 20 batch)".
+-->
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#F7F7F4;color:#16181D;font-family:Inter,system-ui,-apple-system,sans-serif;font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%;overflow-x:clip}
+a{color:#B4410C}a:hover{color:#7C2D12}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #B4410C;outline-offset:2px}
+.hd{border-bottom:1px solid #E2E0DA;background:#F7F7F4;position:sticky;top:0;z-index:10}
+.hd div{max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.hd .nm{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px;color:#16181D;text-decoration:none}
+.hd nav{display:flex;gap:24px;font-size:15px;flex-shrink:0}
+@media (max-width:440px){.hd nav{gap:18px}}
+.hd nav a{color:#44464D;text-decoration:none;padding:10px 0}.hd nav a:hover{color:#16181D}
+.hd nav a.on{color:#16181D;font-weight:600}
+main{max-width:1080px;margin:0 auto;padding:24px 24px 96px}
+.eye{margin:0;font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+h1{margin:8px 0 0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;overflow-wrap:anywhere}
+h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+p{margin:0}
+.lede{margin-top:14px;max-width:640px;color:#33353B;font-size:18px}
+.mut{color:#5A5C63}.sm{font-size:14px}
+.panel{margin-top:22px;padding:20px;border-radius:12px;border:1px solid #E2E0DA;background:#fff}
+.panel>h2{margin-bottom:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-weight:500;font-size:15px;cursor:pointer}
+.btn:hover{border-color:#B4410C}
+.btn.pri{background:#B4410C;border-color:#B4410C;color:#fff}
+.btn.pri:hover{background:#7C2D12;border-color:#7C2D12}
+.in{width:100%;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid #CFCDC6;background:#fff;font-size:16px}
+.in:hover{border-color:#B4410C}
+.big{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(26px,4.5vw,36px);line-height:1.15;letter-spacing:-.01em;overflow-wrap:anywhere}
+.big em{font-style:normal;color:#B4410C}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-top:16px}
+.stat{padding:12px 14px;border-radius:10px;background:#F7F7F4;border:1px solid #EFEDE7}
+.stat b{display:block;font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:600}
+.stat span{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+table{width:100%;border-collapse:collapse;margin-top:6px;font-size:16px}
+th{text-align:left;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63;padding:8px 8px 8px 0;border-bottom:1px solid #E2E0DA}
+td{padding:9px 8px 9px 0;border-bottom:1px solid #EFEDE7}
+.chip{display:inline-block;padding:0 8px;border-radius:6px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.c-ok{background:#E6F0E3;color:#2F5E28}
+.c-go{background:#F8E4D9;color:#9A370A}
+.c-no{background:#EDEBE5;color:#5A5C63}
+details summary{cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+.about{max-width:1080px;margin:0 auto;padding:0 24px 64px}
+.about div{max-width:760px;padding-top:28px;border-top:1px solid #E2E0DA;display:grid;gap:12px}
+.about h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px}
+.about h3{margin:8px 0 0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+.about p{margin:0;color:#33353B;font-size:16px;line-height:1.65}
+footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#5A5C63}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.fl{display:grid;gap:4px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+.fl .in,.fl select{text-transform:none;letter-spacing:0;font-family:Inter,system-ui,sans-serif;color:#16181D}
+select.in{appearance:auto}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tw table{min-width:520px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:38px;padding:0 12px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-size:14px;font-weight:500;cursor:pointer}
+.seg button[aria-pressed=true]{background:#16181D;border-color:#16181D;color:#fff}
+.warn{color:#9A370A}
+.note{margin-top:12px;font-size:14px;color:#5A5C63}
+mono,.mono{font-family:'IBM Plex Mono',monospace}
+[hidden]{display:none!important}
+
+.prog{height:14px;border-radius:7px;background:#F2F0EA;overflow:hidden;margin-top:14px}
+.prog div{height:100%;background:#B4410C;border-radius:7px}
+.wk{display:grid;grid-template-columns:76px repeat(7,minmax(0,1fr));gap:4px;font-size:14px}
+.wk .h{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63;text-align:center}
+.wk .w{font-family:'IBM Plex Mono',monospace;font-size:12px;color:#5A5C63;align-self:center}
+.wk .d{text-align:center;padding:6px 0;border-radius:6px;background:#F7F7F4;color:#33353B}
+.wk .d.we{background:none;color:#A3A19A}
+.wk .d.off{background:#E6F0E3;color:#2F5E28;font-weight:600}
+.wk .d.fin{background:#F8E4D9;color:#9A370A}
+.wk .d.past{opacity:.45}
+.wk .d.now{background:#16181D;color:#fff;font-weight:600;opacity:1}
+.wk .d.mine{box-shadow:inset 0 0 0 2px #B4410C}
+.lg{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;font-size:13px;color:#5A5C63}
+.lg i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+.cd{display:grid;grid-template-columns:minmax(0,1fr) 150px 44px;gap:8px;margin-top:8px;align-items:end}
+.x{width:44px;height:44px;border:0;border-radius:8px;background:none;color:#5A5C63;font-size:22px;cursor:pointer}
+.x:hover{background:#F2F0EA;color:#B4410C}
+.cdl li{margin:6px 0}
+</style>
+</head>
+<body>
+<header class="hd"><div>
+<a href="/" class="nm">Jared Mellinger</a>
+<nav aria-label="Site"><a href="/">Projects</a><a href="/tools" class="on" aria-current="page">Tools</a><a href="/about">About</a></nav>
+</div></header>
+<main>
+<p class="eye"><a href="/tools" style="color:inherit;text-decoration:none">Campus</a></p>
+<h1>Quarter countdown</h1>
+<p class="lede">Which week of the quarter it is, how many days of class are left, when finals start and when break begins, plus countdowns for your own exams and deadlines.</p>
+<section class="panel" aria-label="Now">
+<p class="eye" id="qn"></p>
+<p class="big" id="wk" style="margin-top:6px"></p>
+<p class="mut" id="sub" style="margin-top:4px"></p>
+<div class="prog" aria-hidden="true"><div id="bar"></div></div>
+<div class="stats" id="stats"></div>
+</section>
+<section class="panel" aria-label="Coming up">
+<h2>Coming up</h2>
+<ul class="cdl" id="up" style="padding-left:20px;margin:10px 0 0"></ul>
+</section>
+<section class="panel" aria-label="My countdowns">
+<h2>My countdowns</h2>
+<div id="mine"></div>
+<div class="btns" style="margin-top:12px"><button class="btn pri" id="add" type="button">+ Add a date</button></div>
+<p class="note">Saved only in this browser. Your dates also show on the calendar below.</p>
+</section>
+<section class="panel" aria-label="Calendar">
+<div class="btns" style="justify-content:space-between;align-items:center"><h2 id="ct">Calendar</h2><div class="seg" id="tsel"></div></div>
+<div class="wk" id="cal" style="margin-top:12px"></div>
+<div class="lg"><span><i style="background:#16181D"></i>Today</span><span><i style="background:#E6F0E3"></i>Holiday (no class)</span><span><i style="background:#F8E4D9"></i>Finals</span><span><i style="box-shadow:inset 0 0 0 2px #B4410C"></i>My date</span></div>
+</section>
+</main>
+
+<section class="about" aria-label="About this tool"><div>
+<h2>About quarter countdown</h2>
+<h3>Features</h3>
+<p>Shows the current UCLA quarter, the week and day ("Week 3, Wednesday" or "Finals week"), a progress bar, class days left (skipping weekends and campus holidays), days until finals, break and the next quarter, and the next eight dates coming up. You can add your own exams and deadlines as countdowns, and an 11-week calendar marks today, holidays, finals week and your dates.</p>
+<h3>Design decisions</h3>
+<p>Dates are handled as plain calendar days in Los Angeles time, so the week number never flips early in another time zone. Quarter dates come from the same list as the open classrooms, crunch weeks and meal swipes tools (instruction starts the Monday of week 1, finals are week 11) and need next year's quarters added each summer. Your countdowns are stored only in this browser.</p>
+</div></section>
+<footer>© 2026 Jared Mellinger</footer>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=v=>{const t=String(v??'').trim().replace(/,/g,'');if(t===''||isNaN(+t))return null;return +t};
+const sig=(x,n=4)=>{if(x==null||!isFinite(x))return '—';if(x===0)return '0';const a=Math.abs(x);if(a>=1e6||a<1e-3)return x.toExponential(n-1).replace('e+','e');return (+x.toPrecision(n)).toLocaleString('en-US',{maximumFractionDigits:8})};
+const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+// Instruction starts on the Monday of week 1; instruction ends Friday of week 10; finals are week 11 (Mon–Fri).
+// Same dates as rooms.html, crunch.html and swipes.html. Add next year's quarters each summer.
+const TERMS=[
+ {id:'27W',name:'Winter 2027',start:'2027-01-04',off:[['2027-01-18','Martin Luther King Jr. Day'],['2027-02-15','Presidents\' Day']]},
+ {id:'27S',name:'Spring 2027',start:'2027-03-29',off:[['2027-05-31','Memorial Day']]},
+];
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const dn=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');return m?Math.round(Date.UTC(+m[1],+m[2]-1,+m[3])/864e5):NaN};
+const fmt=n=>{const d=new Date(n*864e5);return DOW[d.getUTCDay()]+' '+MON[d.getUTCMonth()]+' '+d.getUTCDate()};
+const TODAY=dn(new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles'}).format(new Date()));
+const dow=n=>new Date(n*864e5).getUTCDay();
+const T=TERMS.map(t=>{const s=dn(t.start);return {...t,s,endI:s+67,finS:s+70,finE:s+74,off:t.off.map(o=>[dn(o[0]),o[1]])}});
+const st=load('quarter.v1')||{mine:[]};
+let MINE=st.mine;
+// which term to show: current, else the next upcoming, else the last
+const cur=T.find(t=>TODAY>=t.s-0&&TODAY<=t.finE)||T.find(t=>TODAY<t.s)||T[T.length-1];
+let SHOW=cur;
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+function classDays(a,b,t){let n=0;for(let d=a;d<=b;d++){const w=dow(d);if(w>0&&w<6&&!t.off.some(o=>o[0]===d))n++}return n}
+function drawTop(){
+  const t=cur;$('qn').textContent=t.name;
+  let wk,sub,pct;
+  if(TODAY<t.s){const n=t.s-TODAY;wk=`${plural(n,'day')} until classes start`;sub=`Week 1 begins ${fmt(t.s)}.`;pct=0}
+  else if(TODAY>t.finE){wk='Quarter over';sub='No quarter dates past this one yet.';pct=100}
+  else{const w=Math.floor((TODAY-t.s)/7)+1;const d=DOW[dow(TODAY)];
+    wk=w<=10?`Week ${w}, ${d}`:`Finals week, ${d}`;
+    const off=t.off.find(o=>o[0]===TODAY);sub=off?`No class today: ${off[1]}.`:w<=10?(dow(TODAY)%6===0?'Weekend.':''):'Good luck.';
+    pct=Math.min(100,(TODAY-t.s+1)/(t.finE-t.s+1)*100)}
+  $('wk').textContent=wk;$('sub').textContent=sub;$('bar').style.width=pct+'%';
+  const left=classDays(Math.max(TODAY,t.s),t.endI,t);
+  const nxt=T[T.indexOf(t)+1];
+  $('stats').innerHTML=`<div class="stat"><b>${TODAY<=t.endI?left:0}</b><span>Class days left</span></div><div class="stat"><b>${Math.max(0,t.finS-TODAY)}</b><span>Days to finals</span></div><div class="stat"><b>${Math.max(0,t.finE+1-TODAY)}</b><span>Days to break</span></div><div class="stat"><b>${Math.round(pct)}%</b><span>Of the quarter done</span></div>${nxt?`<div class="stat"><b>${Math.max(0,nxt.s-TODAY)}</b><span>Days to ${nxt.name.split(' ')[0]}</span></div>`:''}`;
+  // coming up
+  const ev=[];T.forEach(q=>{ev.push([q.s,q.name+' classes start']);q.off.forEach(o=>ev.push([o[0],o[1]+' (no class)']));ev.push([q.endI,q.name+': last day of instruction']);ev.push([q.finS,q.name+' finals start']);ev.push([q.finE,q.name+' quarter ends'])});
+  MINE.forEach(m=>{const d=dn(m.d);if(d)ev.push([d,'★ '+m.n])});
+  const up=ev.filter(e=>e[0]>=TODAY).sort((a,b)=>a[0]-b[0]).slice(0,8);
+  $('up').innerHTML=up.map(e=>{const n=e[0]-TODAY;return `<li><b>${n===0?'Today':n===1?'Tomorrow':'In '+plural(n,'day')}</b> · ${esc(e[1])} <span class="mut sm">${fmt(e[0])}</span></li>`}).join('')||'<li class="mut">Nothing on the calendar.</li>';
+}
+function mine(){
+  $('mine').innerHTML=MINE.map((m,i)=>`<div class="cd"><label class="fl">What<input class="in" data-i="${i}" data-k="n" value="${esc(m.n)}" placeholder="MAE 103 midterm"></label><label class="fl">Date<input class="in" type="date" data-i="${i}" data-k="d" value="${esc(m.d)}"></label><button class="x" data-x="${i}" type="button" aria-label="Remove">×</button></div>`).join('');
+}
+$('mine').addEventListener('input',e=>{const t=e.target;if(t.dataset.i==null)return;MINE[+t.dataset.i][t.dataset.k]=t.value;st.mine=MINE;save('quarter.v1',st);drawTop();cal()});
+$('mine').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;MINE.splice(+b.dataset.x,1);st.mine=MINE;save('quarter.v1',st);mine();drawTop();cal()});
+$('add').onclick=()=>{MINE.push({n:'',d:''});mine();$('mine').querySelector('.cd:last-child input').focus()};
+$('tsel').innerHTML=T.map((t,i)=>`<button type="button" data-i="${i}" aria-pressed="${t===SHOW}">${t.name}</button>`).join('');
+$('tsel').onclick=e=>{const b=e.target.closest('button');if(!b)return;SHOW=T[+b.dataset.i];[...$('tsel').children].forEach(x=>x.setAttribute('aria-pressed',x===b));cal()};
+function cal(){
+  const t=SHOW,my=new Set(MINE.map(m=>dn(m.d)));let h='<span></span>'+['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>`<span class="h">${d}</span>`).join('');
+  for(let w=0;w<11;w++){h+=`<span class="w">${w<10?'Week '+(w+1):'Finals'}</span>`;for(let k=-1;k<6;k++){const d=t.s+w*7+k,dd=new Date(d*864e5);const off=t.off.find(o=>o[0]===d);
+    const cls=['d',k===-1||k===5?'we':'',off?'off':'',w===10&&k>=0&&k<5?'fin':'',d<TODAY?'past':'',d===TODAY?'now':'',my.has(d)?'mine':''].join(' ');
+    h+=`<span class="${cls}" title="${fmt(d)}${off?' · '+esc(off[1]):''}">${dd.getUTCDate()===1||(w===0&&k===-1)?MON[dd.getUTCMonth()]+' ':''}${dd.getUTCDate()}</span>`}}
+  $('cal').innerHTML=h;
+}
+mine();drawTop();cal();
+</script>
+</body></html>

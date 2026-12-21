@@ -1,0 +1,181 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Move-in and dining dates · Jared Mellinger</title>
+<meta name="description" content="When you can move back into UCLA housing after break and when the dining halls open again, with countdowns and the break-time dining schedule.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<!--
+  Move-in and dining dates: static, browser-only page. Nothing is sent anywhere. See CLAUDE.md, "Engineering and campus tools (Dec 20 batch)".
+-->
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#F7F7F4;color:#16181D;font-family:Inter,system-ui,-apple-system,sans-serif;font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%;overflow-x:clip}
+a{color:#B4410C}a:hover{color:#7C2D12}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #B4410C;outline-offset:2px}
+.hd{border-bottom:1px solid #E2E0DA;background:#F7F7F4;position:sticky;top:0;z-index:10}
+.hd div{max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.hd .nm{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px;color:#16181D;text-decoration:none}
+.hd nav{display:flex;gap:24px;font-size:15px;flex-shrink:0}
+@media (max-width:440px){.hd nav{gap:18px}}
+.hd nav a{color:#44464D;text-decoration:none;padding:10px 0}.hd nav a:hover{color:#16181D}
+.hd nav a.on{color:#16181D;font-weight:600}
+main{max-width:1080px;margin:0 auto;padding:24px 24px 96px}
+.eye{margin:0;font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+h1{margin:8px 0 0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;overflow-wrap:anywhere}
+h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+p{margin:0}
+.lede{margin-top:14px;max-width:640px;color:#33353B;font-size:18px}
+.mut{color:#5A5C63}.sm{font-size:14px}
+.panel{margin-top:22px;padding:20px;border-radius:12px;border:1px solid #E2E0DA;background:#fff}
+.panel>h2{margin-bottom:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-weight:500;font-size:15px;cursor:pointer}
+.btn:hover{border-color:#B4410C}
+.btn.pri{background:#B4410C;border-color:#B4410C;color:#fff}
+.btn.pri:hover{background:#7C2D12;border-color:#7C2D12}
+.in{width:100%;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid #CFCDC6;background:#fff;font-size:16px}
+.in:hover{border-color:#B4410C}
+.big{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(26px,4.5vw,36px);line-height:1.15;letter-spacing:-.01em;overflow-wrap:anywhere}
+.big em{font-style:normal;color:#B4410C}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-top:16px}
+.stat{padding:12px 14px;border-radius:10px;background:#F7F7F4;border:1px solid #EFEDE7}
+.stat b{display:block;font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:600}
+.stat span{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+table{width:100%;border-collapse:collapse;margin-top:6px;font-size:16px}
+th{text-align:left;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63;padding:8px 8px 8px 0;border-bottom:1px solid #E2E0DA}
+td{padding:9px 8px 9px 0;border-bottom:1px solid #EFEDE7}
+.chip{display:inline-block;padding:0 8px;border-radius:6px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.c-ok{background:#E6F0E3;color:#2F5E28}
+.c-go{background:#F8E4D9;color:#9A370A}
+.c-no{background:#EDEBE5;color:#5A5C63}
+details summary{cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+.about{max-width:1080px;margin:0 auto;padding:0 24px 64px}
+.about div{max-width:760px;padding-top:28px;border-top:1px solid #E2E0DA;display:grid;gap:12px}
+.about h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px}
+.about h3{margin:8px 0 0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+.about p{margin:0;color:#33353B;font-size:16px;line-height:1.65}
+footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#5A5C63}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.fl{display:grid;gap:4px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+.fl .in,.fl select{text-transform:none;letter-spacing:0;font-family:Inter,system-ui,sans-serif;color:#16181D}
+select.in{appearance:auto}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tw table{min-width:520px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:38px;padding:0 12px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-size:14px;font-weight:500;cursor:pointer}
+.seg button[aria-pressed=true]{background:#16181D;border-color:#16181D;color:#fff}
+.warn{color:#9A370A}
+.note{margin-top:12px;font-size:14px;color:#5A5C63}
+mono,.mono{font-family:'IBM Plex Mono',monospace}
+[hidden]{display:none!important}
+
+.ev{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;padding:14px 0;border-bottom:1px solid #EFEDE7;align-items:start}
+.ev:last-child{border-bottom:0}
+.ev .dt{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px;line-height:1.2}
+.ev .dt span{display:block;font-family:'IBM Plex Mono',monospace;font-weight:400;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:#5A5C63;margin-top:2px}
+.ev.past{opacity:.5}
+.ev.next .dt{color:#B4410C}
+.ev b{font-weight:600}
+.ev p{margin-top:2px;font-size:15px;color:#44464D}
+.tag{display:inline-block;margin-left:6px;padding:0 8px;border-radius:6px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;text-transform:uppercase;vertical-align:2px}
+.t-h{background:#E8ECF4;color:#2B3F66}.t-d{background:#F8E4D9;color:#9A370A}.t-q{background:#E6F0E3;color:#2F5E28}
+.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.hero div{padding:16px;border-radius:12px;background:#F7F7F4;border:1px solid #EFEDE7}
+.hero b{display:block;font-family:'Space Grotesk',sans-serif;font-size:34px;font-weight:700;line-height:1.1}
+.hero span{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+.hero i{display:block;font-style:normal;font-size:15px;color:#33353B;margin-top:4px}
+.dtbl td{font-size:15px}
+</style>
+</head>
+<body>
+<header class="hd"><div>
+<a href="/" class="nm">Jared Mellinger</a>
+<nav aria-label="Site"><a href="/">Projects</a><a href="/tools" class="on" aria-current="page">Tools</a><a href="/about">About</a></nav>
+</div></header>
+<main>
+<p class="eye"><a href="/tools" style="color:inherit;text-decoration:none">Campus</a></p>
+<h1>Move-in and dining dates</h1>
+<p class="lede">When you can get back into the dorms after break, when your meal plan starts again, and what's open for food in between. Dates come from UCLA Housing and Residential Life; check your Housing portal for your own move-in time.</p>
+<section class="panel" aria-label="Countdown">
+<p class="eye" id="bn"></p>
+<div class="hero" id="hero" style="margin-top:12px"></div>
+</section>
+<section class="panel" aria-label="Timeline">
+<h2>Break timeline</h2>
+<div id="tl" style="margin-top:6px"></div>
+</section>
+<section class="panel" aria-label="Break dining" id="bdp">
+<h2>Food over break</h2>
+<div class="tw"><table class="dtbl" style="min-width:0"><thead><tr><th>Dates</th><th>What's open</th></tr></thead><tbody id="bd"></tbody></table></div>
+<p class="note" id="bdn"></p>
+</section>
+<section class="panel" aria-label="Sources">
+<h2>Sources</h2>
+<ul id="src" style="padding-left:20px;margin:8px 0 0;font-size:15px"></ul>
+<p class="note">UCLA's pages sometimes change or disagree with themselves; anything marked "not posted" means UCLA hadn't published it when this page was last updated. Your assigned move-in time (for new residents) is in the Housing portal.</p>
+</section>
+</main>
+
+<section class="about" aria-label="About this tool"><div>
+<h2>About move-in and dining dates</h2>
+<h3>Features</h3>
+<p>Two countdowns, to getting back into the residence halls and to the first meal on your plan, then a timeline of the whole break (meal plan ends, BruinCards off, front desk hours, the campus closure, card access back, meal plan restarts, classes start) with past items faded and the next one highlighted. A table shows what food is open on each day of break, and the sources are linked.</p>
+<h3>Design decisions</h3>
+<p>UCLA doesn't publish a single "returning residents move back in" time, so the page says exactly what it does publish (card deactivation, front desk hours, first meal) instead of guessing, and marks anything not yet announced as "not posted". The dates are a hand-updated list at the top of the page's script, filled in from Res Life and Housing each quarter, since those pages aren't something the site can read automatically.</p>
+</div></section>
+<footer>© 2026 Jared Mellinger</footer>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=v=>{const t=String(v??'').trim().replace(/,/g,'');if(t===''||isNaN(+t))return null;return +t};
+const sig=(x,n=4)=>{if(x==null||!isFinite(x))return '—';if(x===0)return '0';const a=Math.abs(x);if(a>=1e6||a<1e-3)return x.toExponential(n-1).replace('e+','e');return (+x.toPrecision(n)).toLocaleString('en-US',{maximumFractionDigits:8})};
+const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+// Update this list each quarter from reslife.ucla.edu (winter/spring break pages) and housing.ucla.edu. See CLAUDE.md.
+// Each event: [date YYYY-MM-DD, kind h=housing d=dining q=quarter, title, detail]
+const BREAKS=[
+ {name:'Winter break 2026–27',next:'Winter 2027',
+  ret:'2027-01-02',retTitle:'Front desks back to 24 hours (8 am)',retNote:'UCLA doesn\'t post a single "move back in" time for continuing residents; front desks and card access are fully back on Saturday morning. New winter residents get an assigned time in the Housing portal.',
+  meal:'2027-01-03',mealTitle:'First meal-plan meal',mealNote:'Res Life lists dinner on Sunday Jan 3 as the first Winter Quarter meal (its schedule also shows lunch that day at Café 1919).',
+  ev:[
+   ['2026-12-11','d','Last meal on your plan: lunch','After Friday lunch the regular meal plan stops until January.'],
+   ['2026-12-11','h','BruinCards turned off at 10 pm','Building access ends unless you\'re approved for Winter Stay-Through (the front desk reactivates those cards).'],
+   ['2026-12-12','h','Front desks go to 8 am – 5 pm','Through Saturday Dec 19.'],
+   ['2026-12-20','h','Front desks close','Covel Dispatch (first floor of Covel Commons, 310-206-9633) stays open 24/7 through Jan 1.'],
+   ['2026-12-23','h','University-wide closure starts','Through Friday Jan 1. Most campus services closed.'],
+   ['2027-01-02','h','Front desks back to 24 hours','From 8 am Saturday.'],
+   ['2027-01-03','d','Meal plan starts again','Dinner (Café 1919 also serves lunch that day).'],
+   ['2027-01-04','q','Winter quarter instruction begins','Week 1, Monday.'],
+  ],
+  dining:[['Sat Dec 12 – Tue Dec 22','Café 1919: lunch 11 am – 2 pm, dinner 5 – 7 pm (Stay-Through)'],['Wed Dec 23 – Fri Dec 25','No meals'],['Sat Dec 26 – Wed Dec 30','Café 1919: lunch and dinner'],['Thu Dec 31 – Fri Jan 1','No meals'],['Sat Jan 2','Café 1919: lunch and dinner'],['Sun Jan 3','Café 1919 lunch; regular dining starts with dinner']],
+  diningNote:'Café 1919 over break is for Winter Stay-Through residents. ASUCLA restaurants (Ackerman, etc.) open on select days; check asucla.ucla.edu.',
+  src:[['Res Life: Winter Break Stay-Through','https://reslife.ucla.edu/winterstaythrough'],['UCLA Dining','https://dining.ucla.edu/'],['UCLA Housing: moving in','https://housing.ucla.edu/my-housing/moving-in']]},
+ {name:'Spring break 2027',next:'Spring 2027',
+  ret:null,retTitle:'Not posted yet',retNote:'UCLA usually posts spring break housing and dining details on Res Life a few weeks before finals. Winter finals end Friday Mar 19 and spring classes start Monday Mar 29.',
+  meal:null,mealTitle:'Not posted yet',mealNote:'Check back in March.',
+  ev:[['2027-03-19','q','Winter finals end','Friday of finals week.'],['2027-03-29','q','Spring quarter instruction begins','Week 1, Monday.']],
+  dining:[],diningNote:'',src:[['Res Life','https://reslife.ucla.edu/']]}
+];
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const dn=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');return m?Math.round(Date.UTC(+m[1],+m[2]-1,+m[3])/864e5):NaN};
+const TODAY=dn(new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles'}).format(new Date()));
+const d=n=>new Date(n*864e5);
+const fmt=n=>DOW[d(n).getUTCDay()]+' '+MON[d(n).getUTCMonth()]+' '+d(n).getUTCDate();
+const away=n=>{const k=n-TODAY;return k===0?'Today':k===1?'Tomorrow':k<0?Math.abs(k)+' days ago':k+' days'};
+// show the first break whose last event is today or later
+const B=BREAKS.find(b=>Math.max(...b.ev.map(e=>dn(e[0])))>=TODAY)||BREAKS[BREAKS.length-1];
+$('bn').textContent=B.name;
+const hero=(label,date,title,note)=>`<div><span>${label}</span><b>${date?away(dn(date)):'—'}</b><i><strong>${date?fmt(dn(date)):''}</strong>${date?' · ':''}${esc(title)}</i><p class="note" style="margin-top:6px">${esc(note)}</p></div>`;
+$('hero').innerHTML=hero('Back in the dorms',B.ret,B.retTitle,B.retNote)+hero('Dining halls open',B.meal,B.mealTitle,B.mealNote);
+const evs=B.ev.map(e=>[dn(e[0]),...e.slice(1)]).sort((a,b)=>a[0]-b[0]);
+const nextI=evs.findIndex(e=>e[0]>=TODAY);
+const TAG={h:['Housing','t-h'],d:['Dining','t-d'],q:['Quarter','t-q']};
+$('tl').innerHTML=evs.map((e,i)=>`<div class="ev ${e[0]<TODAY?'past':''} ${i===nextI?'next':''}"><div class="dt">${MON[d(e[0]).getUTCMonth()]} ${d(e[0]).getUTCDate()}<span>${DOW[d(e[0]).getUTCDay()]} · ${away(e[0])}</span></div><div><b>${esc(e[2])}</b><span class="tag ${TAG[e[1]][1]}">${TAG[e[1]][0]}</span><p>${esc(e[3])}</p></div></div>`).join('');
+if(B.dining.length){$('bd').innerHTML=B.dining.map(r=>`<tr><td style="white-space:nowrap">${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('');$('bdn').textContent=B.diningNote}else $('bdp').hidden=true;
+$('src').innerHTML=B.src.map(s=>`<li><a href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])}</a></li>`).join('');
+</script>
+</body></html>

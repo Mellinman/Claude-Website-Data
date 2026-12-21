@@ -1,0 +1,179 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unit converter · Jared Mellinger</title>
+<meta name="description" content="Engineering unit converter: length, force, torque, pressure and stress, energy, power, mass, temperature, speed, density and more, with every unit shown at once.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<!--
+  Unit converter: static, browser-only page. Nothing is sent anywhere. See CLAUDE.md, "Engineering and campus tools (Dec 20 batch)".
+-->
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#F7F7F4;color:#16181D;font-family:Inter,system-ui,-apple-system,sans-serif;font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%;overflow-x:clip}
+a{color:#B4410C}a:hover{color:#7C2D12}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #B4410C;outline-offset:2px}
+.hd{border-bottom:1px solid #E2E0DA;background:#F7F7F4;position:sticky;top:0;z-index:10}
+.hd div{max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.hd .nm{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px;color:#16181D;text-decoration:none}
+.hd nav{display:flex;gap:24px;font-size:15px;flex-shrink:0}
+@media (max-width:440px){.hd nav{gap:18px}}
+.hd nav a{color:#44464D;text-decoration:none;padding:10px 0}.hd nav a:hover{color:#16181D}
+.hd nav a.on{color:#16181D;font-weight:600}
+main{max-width:1080px;margin:0 auto;padding:24px 24px 96px}
+.eye{margin:0;font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+h1{margin:8px 0 0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;overflow-wrap:anywhere}
+h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+p{margin:0}
+.lede{margin-top:14px;max-width:640px;color:#33353B;font-size:18px}
+.mut{color:#5A5C63}.sm{font-size:14px}
+.panel{margin-top:22px;padding:20px;border-radius:12px;border:1px solid #E2E0DA;background:#fff}
+.panel>h2{margin-bottom:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-weight:500;font-size:15px;cursor:pointer}
+.btn:hover{border-color:#B4410C}
+.btn.pri{background:#B4410C;border-color:#B4410C;color:#fff}
+.btn.pri:hover{background:#7C2D12;border-color:#7C2D12}
+.in{width:100%;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid #CFCDC6;background:#fff;font-size:16px}
+.in:hover{border-color:#B4410C}
+.big{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(26px,4.5vw,36px);line-height:1.15;letter-spacing:-.01em;overflow-wrap:anywhere}
+.big em{font-style:normal;color:#B4410C}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-top:16px}
+.stat{padding:12px 14px;border-radius:10px;background:#F7F7F4;border:1px solid #EFEDE7}
+.stat b{display:block;font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:600}
+.stat span{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+table{width:100%;border-collapse:collapse;margin-top:6px;font-size:16px}
+th{text-align:left;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63;padding:8px 8px 8px 0;border-bottom:1px solid #E2E0DA}
+td{padding:9px 8px 9px 0;border-bottom:1px solid #EFEDE7}
+.chip{display:inline-block;padding:0 8px;border-radius:6px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.c-ok{background:#E6F0E3;color:#2F5E28}
+.c-go{background:#F8E4D9;color:#9A370A}
+.c-no{background:#EDEBE5;color:#5A5C63}
+details summary{cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+.about{max-width:1080px;margin:0 auto;padding:0 24px 64px}
+.about div{max-width:760px;padding-top:28px;border-top:1px solid #E2E0DA;display:grid;gap:12px}
+.about h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px}
+.about h3{margin:8px 0 0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+.about p{margin:0;color:#33353B;font-size:16px;line-height:1.65}
+footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#5A5C63}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.fl{display:grid;gap:4px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+.fl .in,.fl select{text-transform:none;letter-spacing:0;font-family:Inter,system-ui,sans-serif;color:#16181D}
+select.in{appearance:auto}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tw table{min-width:520px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:38px;padding:0 12px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-size:14px;font-weight:500;cursor:pointer}
+.seg button[aria-pressed=true]{background:#16181D;border-color:#16181D;color:#fff}
+.warn{color:#9A370A}
+.note{margin-top:12px;font-size:14px;color:#5A5C63}
+mono,.mono{font-family:'IBM Plex Mono',monospace}
+[hidden]{display:none!important}
+
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media (max-width:560px){.top{grid-template-columns:1fr}}
+#cats{margin-top:4px}
+#list td:first-child{width:45%}
+#list td.v{font-family:'IBM Plex Mono',monospace;font-size:16px;overflow-wrap:anywhere}
+#list tr.me td{background:#FBF1EA;font-weight:600}
+#list tr{cursor:pointer}
+#list tr:hover td{background:#F7F7F4}
+.cp{border:0;background:none;color:#B4410C;font-size:13px;cursor:pointer;padding:4px 6px;border-radius:6px}
+.cp:hover{background:#F2F0EA}
+</style>
+</head>
+<body>
+<header class="hd"><div>
+<a href="/" class="nm">Jared Mellinger</a>
+<nav aria-label="Site"><a href="/">Projects</a><a href="/tools" class="on" aria-current="page">Tools</a><a href="/about">About</a></nav>
+</div></header>
+<main>
+<p class="eye"><a href="/tools" style="color:inherit;text-decoration:none">Engineering</a></p>
+<h1>Unit converter</h1>
+<p class="lede">Type a value once and see it in every unit of that kind at the same time. Built for the conversions that come up in homework and the shop: psi to MPa, ft·lbf to N·m, hp to kW.</p>
+<section class="panel" aria-label="Kind of unit">
+<div class="seg" id="cats" role="group" aria-label="Kind"></div>
+</section>
+<section class="panel" aria-label="Convert">
+<div class="top">
+<label class="fl">Value<input class="in" id="v" inputmode="decimal"></label>
+<label class="fl">Unit<select class="in" id="u"></select></label>
+</div>
+<div class="tw" style="margin-top:14px"><table id="list" style="min-width:0"><thead><tr><th>Unit</th><th>Value</th><th></th></tr></thead><tbody></tbody></table></div>
+<p class="note" id="nt"></p>
+</section>
+</main>
+
+<section class="about" aria-label="About this tool"><div>
+<h2>About unit converter</h2>
+<h3>Features</h3>
+<p>Eighteen kinds of unit (length, force, torque, pressure and stress, energy, power, mass, temperature and temperature difference, speed including SFM and IPM, area, volume, density, flow, angle, rpm, viscosity and thermal conductivity). Type one value and every unit of that kind updates together. Tap a row to make it the input, or Copy to grab the number.</p>
+<h3>Design decisions</h3>
+<p>Showing every unit at once beats a two-box from/to converter when you're checking a homework answer against a table in another unit. Factors are exact definitions where they exist (1 in = 25.4 mm, 1 lbm = 0.45359237 kg, standard gravity 9.80665 m/s²), and temperature and temperature difference are kept separate because mixing them up is the classic mistake. Your last kind, unit and value are saved per kind in this browser.</p>
+</div></section>
+<footer>© 2026 Jared Mellinger</footer>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=v=>{const t=String(v??'').trim().replace(/,/g,'');if(t===''||isNaN(+t))return null;return +t};
+const sig=(x,n=4)=>{if(x==null||!isFinite(x))return '—';if(x===0)return '0';const a=Math.abs(x);if(a>=1e6||a<1e-3)return x.toExponential(n-1).replace('e+','e');return (+x.toPrecision(n)).toLocaleString('en-US',{maximumFractionDigits:8})};
+const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+// Each unit: [name, factor to the SI unit of its kind]. Temperature is handled separately.
+const g=9.80665, lbm=0.45359237, inch=0.0254, ft=0.3048, lbf=lbm*g;
+const C={
+ length:['Length',[['m',1],['mm',1e-3],['cm',1e-2],['km',1e3],['µm',1e-6],['in',inch],['thou (mil)',inch/1000],['ft',ft],['yd',0.9144],['mile',1609.344],['nautical mile',1852]]],
+ force:['Force',[['N',1],['kN',1e3],['MN',1e6],['lbf',lbf],['kip',lbf*1000],['kgf',g],['ozf',lbf/16],['dyn',1e-5]]],
+ torque:['Torque',[['N·m',1],['N·mm',1e-3],['kN·m',1e3],['ft·lbf',lbf*ft],['in·lbf',lbf*inch],['in·ozf',lbf*inch/16],['kgf·m',g],['kgf·cm',g/100]]],
+ pressure:['Pressure / stress',[['Pa',1],['kPa',1e3],['MPa (N/mm²)',1e6],['GPa',1e9],['psi',lbf/inch/inch],['ksi',lbf/inch/inch*1e3],['Msi',lbf/inch/inch*1e6],['bar',1e5],['atm',101325],['mmHg (torr)',101325/760],['inHg',3386.389],['inH₂O',249.0889],['psf (lbf/ft²)',lbf/ft/ft]]],
+ energy:['Energy',[['J',1],['kJ',1e3],['MJ',1e6],['Wh',3600],['kWh',3.6e6],['cal',4.184],['kcal (food Cal)',4184],['BTU',1055.05585],['ft·lbf',lbf*ft],['eV',1.602176634e-19]]],
+ power:['Power',[['W',1],['kW',1e3],['MW',1e6],['hp (mechanical)',745.69987],['hp (metric)',735.49875],['ft·lbf/s',lbf*ft],['BTU/h',1055.05585/3600],['ton (refrigeration)',3516.8528]]],
+ mass:['Mass',[['kg',1],['g',1e-3],['mg',1e-6],['tonne',1e3],['lbm',lbm],['oz',lbm/16],['slug',lbf/ft],['short ton',907.18474],['long ton',1016.0469]]],
+ temp:['Temperature',[['°C'],['°F'],['K'],['°R']]],
+ tdiff:['Temp. difference',[['K or °C',1],['°F or °R',5/9]]],
+ speed:['Speed',[['m/s',1],['km/h',1/3.6],['mph',0.44704],['ft/s',ft],['ft/min (SFM)',ft/60],['knot',1852/3600],['in/min (IPM)',inch/60],['mm/min',1/60000]]],
+ area:['Area',[['m²',1],['mm²',1e-6],['cm²',1e-4],['in²',inch*inch],['ft²',ft*ft],['acre',4046.8564224],['hectare',1e4]]],
+ volume:['Volume',[['m³',1],['L',1e-3],['mL (cm³)',1e-6],['mm³',1e-9],['in³',inch**3],['ft³',ft**3],['US gal',3.785411784e-3],['US fl oz',2.95735295625e-5],['imperial gal',4.54609e-3]]],
+ density:['Density',[['kg/m³',1],['g/cm³',1e3],['lbm/in³',lbm/inch**3],['lbm/ft³',lbm/ft**3],['slug/ft³',lbf/ft/ft**3]]],
+ flow:['Flow rate',[['m³/s',1],['L/s',1e-3],['L/min',1e-3/60],['US gpm',3.785411784e-3/60],['cfm (ft³/min)',ft**3/60]]],
+ angle:['Angle',[['rad',1],['deg',Math.PI/180],['rev',2*Math.PI],['arcmin',Math.PI/10800],['arcsec',Math.PI/648000],['grad',Math.PI/200]]],
+ rot:['Rotation speed',[['rad/s',1],['rpm',2*Math.PI/60],['rev/s (Hz)',2*Math.PI],['deg/s',Math.PI/180]]],
+ visc:['Viscosity (dynamic)',[['Pa·s',1],['cP (mPa·s)',1e-3],['P (poise)',0.1],['lbf·s/ft²',lbf/ft/ft]]],
+ k:['Thermal conductivity',[['W/(m·K)',1],['BTU/(h·ft·°F)',1.730735]]]
+};
+const NOTE={temp:'Absolute temperatures. For a change in temperature (ΔT) use Temp. difference: a 10 °C rise is 18 °F, not 50 °F.',force:'lbf uses standard gravity, 9.80665 m/s².',mass:'1 slug = 1 lbf·s²/ft ≈ 14.59 kg.',pressure:'These are all the same quantity, so they work for gauge or absolute pressure and for stress.',power:'Mechanical hp = 550 ft·lbf/s.',energy:'cal is the thermochemical calorie (4.184 J). BTU is the IT BTU.'};
+const st=load('units.v1')||{c:'pressure',u:{},v:{}};
+let cur=st.c in C?st.c:'pressure';
+$('cats').innerHTML=Object.entries(C).map(([k,c])=>`<button type="button" data-k="${k}" aria-pressed="${k===cur}">${c[0]}</button>`).join('');
+$('cats').onclick=e=>{const b=e.target.closest('button');if(!b)return;cur=b.dataset.k;[...$('cats').children].forEach(x=>x.setAttribute('aria-pressed',x===b));setup()};
+const toK=(v,u)=>u==='°C'?v+273.15:u==='°F'?(v-32)*5/9+273.15:u==='K'?v:v*5/9;
+const fromK=(k,u)=>u==='°C'?k-273.15:u==='°F'?(k-273.15)*9/5+32:u==='K'?k:k*9/5;
+function setup(){
+  const L=C[cur][1];
+  $('u').innerHTML=L.map((x,i)=>`<option value="${i}">${x[0]}</option>`).join('');
+  $('u').value=st.u[cur]??0;$('v').value=st.v[cur]??'1';
+  $('nt').textContent=NOTE[cur]||'';
+  run();
+}
+function run(){
+  const L=C[cur][1],i=+$('u').value,v=num($('v').value);
+  st.c=cur;st.u[cur]=i;st.v[cur]=$('v').value;save('units.v1',st);
+  const tb=$('list').tBodies[0];
+  if(v==null){tb.innerHTML='<tr><td colspan="3" class="mut">Enter a number.</td></tr>';return}
+  const out=cur==='temp'?L.map(x=>fromK(toK(v,L[i][0]),x[0])):L.map(x=>v*L[i][1]/x[1]);
+  tb.innerHTML=L.map((x,j)=>`<tr class="${j===i?'me':''}" data-j="${j}"><td>${x[0]}</td><td class="v">${sig(out[j],6)}</td><td style="text-align:right"><button class="cp" type="button" data-c="${out[j]}">Copy</button></td></tr>`).join('');
+}
+$('list').onclick=e=>{
+  const c=e.target.closest('.cp');
+  if(c){navigator.clipboard&&navigator.clipboard.writeText(String(+(+c.dataset.c).toPrecision(8)));c.textContent='Copied';setTimeout(()=>c.textContent='Copy',1200);return}
+  const r=e.target.closest('tr[data-j]');if(!r)return;
+  const v=r.querySelector('.v').textContent.replace(/,/g,'').replace('e','e');
+  $('u').value=r.dataset.j;$('v').value=isNaN(+v)?$('v').value:String(+v);run();
+};
+$('v').addEventListener('input',run);$('u').addEventListener('input',run);
+setup();
+</script>
+</body></html>

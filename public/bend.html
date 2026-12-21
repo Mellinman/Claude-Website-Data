@@ -1,0 +1,187 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sheet metal bends · Jared Mellinger</title>
+<meta name="description" content="Bend allowance, bend deduction and flat pattern length for sheet metal parts with several bends, plus press brake V-die and tonnage estimates.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<!--
+  Sheet metal bends: static, browser-only page. Nothing is sent anywhere. See CLAUDE.md, "Engineering and campus tools (Dec 20 batch)".
+-->
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#F7F7F4;color:#16181D;font-family:Inter,system-ui,-apple-system,sans-serif;font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%;overflow-x:clip}
+a{color:#B4410C}a:hover{color:#7C2D12}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #B4410C;outline-offset:2px}
+.hd{border-bottom:1px solid #E2E0DA;background:#F7F7F4;position:sticky;top:0;z-index:10}
+.hd div{max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.hd .nm{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px;color:#16181D;text-decoration:none}
+.hd nav{display:flex;gap:24px;font-size:15px;flex-shrink:0}
+@media (max-width:440px){.hd nav{gap:18px}}
+.hd nav a{color:#44464D;text-decoration:none;padding:10px 0}.hd nav a:hover{color:#16181D}
+.hd nav a.on{color:#16181D;font-weight:600}
+main{max-width:1080px;margin:0 auto;padding:24px 24px 96px}
+.eye{margin:0;font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+h1{margin:8px 0 0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;overflow-wrap:anywhere}
+h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+p{margin:0}
+.lede{margin-top:14px;max-width:640px;color:#33353B;font-size:18px}
+.mut{color:#5A5C63}.sm{font-size:14px}
+.panel{margin-top:22px;padding:20px;border-radius:12px;border:1px solid #E2E0DA;background:#fff}
+.panel>h2{margin-bottom:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-weight:500;font-size:15px;cursor:pointer}
+.btn:hover{border-color:#B4410C}
+.btn.pri{background:#B4410C;border-color:#B4410C;color:#fff}
+.btn.pri:hover{background:#7C2D12;border-color:#7C2D12}
+.in{width:100%;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid #CFCDC6;background:#fff;font-size:16px}
+.in:hover{border-color:#B4410C}
+.big{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(26px,4.5vw,36px);line-height:1.15;letter-spacing:-.01em;overflow-wrap:anywhere}
+.big em{font-style:normal;color:#B4410C}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-top:16px}
+.stat{padding:12px 14px;border-radius:10px;background:#F7F7F4;border:1px solid #EFEDE7}
+.stat b{display:block;font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:600}
+.stat span{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+table{width:100%;border-collapse:collapse;margin-top:6px;font-size:16px}
+th{text-align:left;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63;padding:8px 8px 8px 0;border-bottom:1px solid #E2E0DA}
+td{padding:9px 8px 9px 0;border-bottom:1px solid #EFEDE7}
+.chip{display:inline-block;padding:0 8px;border-radius:6px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.c-ok{background:#E6F0E3;color:#2F5E28}
+.c-go{background:#F8E4D9;color:#9A370A}
+.c-no{background:#EDEBE5;color:#5A5C63}
+details summary{cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+.about{max-width:1080px;margin:0 auto;padding:0 24px 64px}
+.about div{max-width:760px;padding-top:28px;border-top:1px solid #E2E0DA;display:grid;gap:12px}
+.about h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px}
+.about h3{margin:8px 0 0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+.about p{margin:0;color:#33353B;font-size:16px;line-height:1.65}
+footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#5A5C63}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.fl{display:grid;gap:4px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+.fl .in,.fl select{text-transform:none;letter-spacing:0;font-family:Inter,system-ui,sans-serif;color:#16181D}
+select.in{appearance:auto}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tw table{min-width:520px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:38px;padding:0 12px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-size:14px;font-weight:500;cursor:pointer}
+.seg button[aria-pressed=true]{background:#16181D;border-color:#16181D;color:#fff}
+.warn{color:#9A370A}
+.note{margin-top:12px;font-size:14px;color:#5A5C63}
+mono,.mono{font-family:'IBM Plex Mono',monospace}
+[hidden]{display:none!important}
+
+.fx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;align-items:end;margin-top:8px}
+.x{width:44px;height:44px;border:0;border-radius:8px;background:none;color:#5A5C63;font-size:22px;cursor:pointer}
+.x:hover{background:#F2F0EA;color:#B4410C}
+#flat{width:100%;height:auto;display:block;margin-top:14px;background:#FBFAF7;border:1px solid #EFEDE7;border-radius:10px}
+</style>
+</head>
+<body>
+<header class="hd"><div>
+<a href="/" class="nm">Jared Mellinger</a>
+<nav aria-label="Site"><a href="/">Projects</a><a href="/tools" class="on" aria-current="page">Tools</a><a href="/about">About</a></nav>
+</div></header>
+<main>
+<p class="eye"><a href="/tools" style="color:inherit;text-decoration:none">Shop</a></p>
+<h1>Sheet metal bends</h1>
+<p class="lede">Enter the sheet thickness, inside bend radius and the outside flange lengths. It works out how long to cut the blank, where the bend lines go, and roughly what die and press force you need.</p>
+<section class="panel" aria-label="Sheet">
+<h2>Sheet and bend</h2>
+<div class="grid2">
+<label class="fl">Units<select class="in" id="un"><option value="in">inch</option><option value="mm">mm</option></select></label>
+<label class="fl">Thickness T<input class="in" id="T" inputmode="decimal"></label>
+<label class="fl">Inside radius R<input class="in" id="R" inputmode="decimal"></label>
+<label class="fl">K-factor<input class="in" id="K" inputmode="decimal"></label>
+<label class="fl">Material (for tonnage)<select class="in" id="mt"><option value="60">Mild steel (~60 ksi UTS)</option><option value="45">Aluminum 5052-H32 (~33 ksi)</option><option value="25">Aluminum 3003/soft (~22 ksi)</option><option value="90">Stainless 304 (~85 ksi)</option></select></label>
+</div>
+<p class="note">K-factor is where the neutral axis sits as a fraction of thickness. 0.44 is a good default for air bending with R ≈ T; use about 0.33 when R is under T and up to 0.5 for big radii. If you've measured a test bend, use that.</p>
+</section>
+<section class="panel" aria-label="Flanges">
+<h2>Flanges (outside dimensions)</h2>
+<div id="fl"></div>
+<div class="btns" style="margin-top:12px"><button class="btn pri" id="add" type="button">+ Add a bend</button><button class="btn" data-p="L" type="button">L bracket</button><button class="btn" data-p="U" type="button">U channel</button><button class="btn" data-p="Z" type="button">Z bracket</button><button class="btn" data-p="H" type="button">Hat section</button></div>
+<p class="note">Each flange is measured to the outside of the bend (to the virtual sharp). Enter each bend's angle as how far it's bent: 90 for a right angle, not the included angle.</p>
+</section>
+<section class="panel" aria-label="Result" aria-live="polite">
+<h2>Flat pattern</h2>
+<div class="stats" id="out"></div>
+<svg id="flat" viewBox="0 0 600 120" aria-label="Flat pattern with bend lines"></svg>
+<div class="tw" style="margin-top:12px"><table id="bl" style="min-width:0"><thead><tr><th>Bend</th><th>Angle</th><th>Allowance</th><th>Deduction</th><th>Bend line from left</th></tr></thead><tbody></tbody></table></div>
+<p class="note" id="nt"></p>
+</section>
+</main>
+
+<section class="about" aria-label="About this tool"><div>
+<h2>About sheet metal bends</h2>
+<h3>Features</h3>
+<p>Any number of bends at any angle, up or down, with presets for an L bracket, U channel, Z bracket and hat section. It gives the blank length, each bend's allowance and deduction, and where to mark each bend line from the left edge, and draws the flat pattern. It also suggests a V-die opening, the press force for a 90° air bend and the inside radius an air bend will naturally make.</p>
+<h3>Design decisions</h3>
+<p>Uses the standard bend allowance BA = θ(R + K·T) and outside setback tan(θ/2)(R + T), with flanges entered as outside (virtual sharp) dimensions since that's how most drawings are dimensioned. The K-factor is editable because it's the number that really varies between shops and materials. Tonnage uses the common 575 T²/V rule for mild steel scaled by tensile strength, labeled as an estimate. Everything is saved in this browser.</p>
+</div></section>
+<footer>© 2026 Jared Mellinger</footer>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=v=>{const t=String(v??'').trim().replace(/,/g,'');if(t===''||isNaN(+t))return null;return +t};
+const sig=(x,n=4)=>{if(x==null||!isFinite(x))return '—';if(x===0)return '0';const a=Math.abs(x);if(a>=1e6||a<1e-3)return x.toExponential(n-1).replace('e+','e');return (+x.toPrecision(n)).toLocaleString('en-US',{maximumFractionDigits:8})};
+const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const PRE={L:[[2],[1.5,90]],U:[[1],[2,90],[1,90]],Z:[[1],[1.5,90],[1,-90]],H:[[0.75],[1,90],[1.5,-90],[1,-90],[0.75,90]]};
+const st=load('bend.v1')||{u:'in',T:'0.0598',R:'0.0625',K:'0.44',mt:'60',f:[['2'],['1.5','90']]};
+['un','T','R','K','mt'].forEach(k=>$(k).value=st[k==='un'?'u':k]);
+let F=st.f;
+function rows(){
+  $('fl').innerHTML=F.map((f,i)=>`<div class="fx"><label class="fl">${i===0?'First flange':'Flange '+(i+1)}<input class="in" data-i="${i}" data-k="0" inputmode="decimal" value="${esc(f[0])}"></label>${i?`<label class="fl">Bend ${i} angle °<input class="in" data-i="${i}" data-k="1" inputmode="decimal" value="${esc(f[1])}"></label><button class="x" data-x="${i}" type="button" aria-label="Remove">×</button>`:'<span></span><span></span>'}</div>`).join('');
+  run();
+}
+$('fl').addEventListener('input',e=>{const t=e.target;if(t.dataset.i==null)return;F[+t.dataset.i][+t.dataset.k]=t.value;run()});
+$('fl').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;F.splice(+b.dataset.x,1);rows()});
+$('add').onclick=()=>{F.push([F[F.length-1][0]||'1','90']);rows()};
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const s=$('un').value==='mm'?25:1;F=PRE[b.dataset.p].map(r=>[String(+(r[0]*s).toFixed(2)),r[1]!=null?String(r[1]):'']);rows()});
+function run(){
+  const mm=$('un').value==='mm',T=num($('T').value),R=num($('R').value),K=num($('K').value);
+  Object.assign(st,{u:$('un').value,T:$('T').value,R:$('R').value,K:$('K').value,mt:$('mt').value,f:F});save('bend.v1',st);
+  const u=mm?'mm':'in',d=x=>sig(x,4);
+  if(!(T>0)||R==null||R<0||K==null){$('out').innerHTML='';$('nt').textContent='Enter thickness, radius and K-factor.';return}
+  let flat=0,pos=0,rowsH='',lines=[],bad=false;
+  const L=F.map(f=>num(f[0]));
+  F.forEach((f,i)=>{
+    if(!(L[i]>0))bad=true;
+    if(i===0){return}
+    const A=Math.abs(num(f[1])||0),a=A*Math.PI/180;
+    const BA=a*(R+K*T),OS=Math.tan(a/2)*(R+T),BD=2*OS-BA;
+    lines.push({i,A,BA,BD,OS});
+  });
+  if(bad){$('out').innerHTML='';$('nt').textContent='Every flange needs a length.';return}
+  // flat segments: flange minus setbacks on each side, plus bend allowances
+  let segs=[],x=0;
+  L.forEach((l,i)=>{const sb=(i>0?lines[i-1].OS:0)+(i<lines.length?lines[i].OS:0);segs.push(['f',l-sb]);if(i<lines.length)segs.push(['b',lines[i].BA])});
+  flat=segs.reduce((s,g)=>s+g[1],0);
+  const neg=segs.some(g=>g[0]==='f'&&g[1]<0);
+  // bend line = center of each bend allowance
+  segs.forEach(g=>{if(g[0]==='b'){g.c=x+g[1]/2}x+=g[1]});
+  const bs=segs.filter(g=>g[0]==='b');
+  rowsH=lines.map((l,j)=>`<tr><td>${l.i}</td><td>${l.A}°</td><td>${d(l.BA)} ${u}</td><td>${d(l.BD)} ${u}</td><td><b>${d(bs[j].c)} ${u}</b></td></tr>`).join('');
+  const sumOut=L.reduce((a,b)=>a+b,0);
+  // press brake (air bending, 90°): V ≈ 8T (6T thin, 10–12T thick); tons per foot = 575 T²/V × (UTS/60) in inch units
+  const Tin=mm?T/25.4:T,V=Tin<=0.125?8*Tin:Tin<=0.5?10*Tin:12*Tin,tpf=575*Tin*Tin/V*(+$('mt').value/60),rin=V*0.16;
+  $('out').innerHTML=`<div class="stat"><b>${d(flat)}</b><span>Blank length ${u}</span></div><div class="stat"><b>${d(sumOut)}</b><span>Sum of outside flanges ${u}</span></div><div class="stat"><b>${mm?sig(V*25.4,3)+' mm':sig(V,3)+'″'}</b><span>V-die opening (air bend)</span></div><div class="stat"><b>${mm?sig(tpf*9.80665*0.907185/0.3048,3)+' kN/m':sig(tpf,3)+' ton/ft'}</b><span>Press force (90°)</span></div><div class="stat"><b>${mm?sig(rin*25.4,3)+' mm':sig(rin,3)+'″'}</b><span>Natural air-bend radius</span></div>`;
+  $('bl').tBodies[0].innerHTML=rowsH;
+  // drawing
+  const W=600,p=16,sc=(W-2*p)/flat;let svg=`<rect x="${p}" y="30" width="${W-2*p}" height="56" fill="#fff" stroke="#16181D" stroke-width="2"/>`;
+  let xx=0;segs.forEach(g=>{if(g[0]==='b'){const x0=p+xx*sc,x1=p+(xx+g[1])*sc;svg+=`<rect x="${x0}" y="30" width="${Math.max(1,x1-x0)}" height="56" fill="#FBF1EA"/><path d="M${(x0+x1)/2} 24V92" stroke="#B4410C" stroke-width="1.5" stroke-dasharray="5 4"/>`}xx+=g[1]});
+  svg+=`<text x="${W/2}" y="112" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="13" fill="#5A5C63">${d(flat)} ${u}</text>`;
+  $('flat').innerHTML=svg;
+  let nt='Bend lines are at the middle of each bend zone (shaded). Line the bend line up with the punch tip or use your brake\'s own backgauge method. ';
+  if(neg)nt='A flange is shorter than its bend setbacks, so this part can\'t be made as drawn. '+nt;
+  if(R<T*0.5)nt+='Inside radius under half the thickness risks cracking, especially in harder aluminum (6061-T6 wants R ≥ 1.5–2T or more). ';
+  nt+=`Air bending tends to make an inside radius of about 16% of the V opening, so set R to that if you don't have a matching punch. Force is an estimate (575 T²/V rule, scaled by tensile strength) for the full bend length.`;
+  $('nt').textContent=nt;
+}
+['un','T','R','K','mt'].forEach(id=>$(id).addEventListener('input',run));
+rows();
+</script>
+</body></html>

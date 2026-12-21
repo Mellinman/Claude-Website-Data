@@ -1,0 +1,206 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab uncertainty · Jared Mellinger</title>
+<meta name="description" content="Error propagation for lab reports: type a formula and each measurement with its uncertainty to get the result ± uncertainty, the biggest contributor and properly rounded sig figs.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<!--
+  Lab uncertainty: static, browser-only page. Nothing is sent anywhere. See CLAUDE.md, "Engineering and campus tools (Dec 20 batch)".
+-->
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#F7F7F4;color:#16181D;font-family:Inter,system-ui,-apple-system,sans-serif;font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%;overflow-x:clip}
+a{color:#B4410C}a:hover{color:#7C2D12}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #B4410C;outline-offset:2px}
+.hd{border-bottom:1px solid #E2E0DA;background:#F7F7F4;position:sticky;top:0;z-index:10}
+.hd div{max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.hd .nm{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px;color:#16181D;text-decoration:none}
+.hd nav{display:flex;gap:24px;font-size:15px;flex-shrink:0}
+@media (max-width:440px){.hd nav{gap:18px}}
+.hd nav a{color:#44464D;text-decoration:none;padding:10px 0}.hd nav a:hover{color:#16181D}
+.hd nav a.on{color:#16181D;font-weight:600}
+main{max-width:1080px;margin:0 auto;padding:24px 24px 96px}
+.eye{margin:0;font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+h1{margin:8px 0 0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;overflow-wrap:anywhere}
+h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+p{margin:0}
+.lede{margin-top:14px;max-width:640px;color:#33353B;font-size:18px}
+.mut{color:#5A5C63}.sm{font-size:14px}
+.panel{margin-top:22px;padding:20px;border-radius:12px;border:1px solid #E2E0DA;background:#fff}
+.panel>h2{margin-bottom:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-weight:500;font-size:15px;cursor:pointer}
+.btn:hover{border-color:#B4410C}
+.btn.pri{background:#B4410C;border-color:#B4410C;color:#fff}
+.btn.pri:hover{background:#7C2D12;border-color:#7C2D12}
+.in{width:100%;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid #CFCDC6;background:#fff;font-size:16px}
+.in:hover{border-color:#B4410C}
+.big{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(26px,4.5vw,36px);line-height:1.15;letter-spacing:-.01em;overflow-wrap:anywhere}
+.big em{font-style:normal;color:#B4410C}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-top:16px}
+.stat{padding:12px 14px;border-radius:10px;background:#F7F7F4;border:1px solid #EFEDE7}
+.stat b{display:block;font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:600}
+.stat span{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+table{width:100%;border-collapse:collapse;margin-top:6px;font-size:16px}
+th{text-align:left;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63;padding:8px 8px 8px 0;border-bottom:1px solid #E2E0DA}
+td{padding:9px 8px 9px 0;border-bottom:1px solid #EFEDE7}
+.chip{display:inline-block;padding:0 8px;border-radius:6px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.c-ok{background:#E6F0E3;color:#2F5E28}
+.c-go{background:#F8E4D9;color:#9A370A}
+.c-no{background:#EDEBE5;color:#5A5C63}
+details summary{cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+.about{max-width:1080px;margin:0 auto;padding:0 24px 64px}
+.about div{max-width:760px;padding-top:28px;border-top:1px solid #E2E0DA;display:grid;gap:12px}
+.about h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px}
+.about h3{margin:8px 0 0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+.about p{margin:0;color:#33353B;font-size:16px;line-height:1.65}
+footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#5A5C63}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.fl{display:grid;gap:4px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+.fl .in,.fl select{text-transform:none;letter-spacing:0;font-family:Inter,system-ui,sans-serif;color:#16181D}
+select.in{appearance:auto}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tw table{min-width:520px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:38px;padding:0 12px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-size:14px;font-weight:500;cursor:pointer}
+.seg button[aria-pressed=true]{background:#16181D;border-color:#16181D;color:#fff}
+.warn{color:#9A370A}
+.note{margin-top:12px;font-size:14px;color:#5A5C63}
+mono,.mono{font-family:'IBM Plex Mono',monospace}
+[hidden]{display:none!important}
+
+.vr{display:grid;grid-template-columns:70px minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;align-items:end;margin-top:8px}
+.vr .nm{font-family:'IBM Plex Mono',monospace;font-size:18px;color:#B4410C;padding-bottom:10px;text-align:center}
+.x{width:44px;height:44px;border:0;border-radius:8px;background:none;color:#5A5C63;font-size:22px;cursor:pointer}
+.bar{height:10px;border-radius:5px;background:#B4410C}
+.bw{background:#F2F0EA;border-radius:5px;overflow:hidden;min-width:80px}
+#fx{font-family:'IBM Plex Mono',monospace}
+</style>
+</head>
+<body>
+<header class="hd"><div>
+<a href="/" class="nm">Jared Mellinger</a>
+<nav aria-label="Site"><a href="/">Projects</a><a href="/tools" class="on" aria-current="page">Tools</a><a href="/about">About</a></nav>
+</div></header>
+<main>
+<p class="eye"><a href="/tools" style="color:inherit;text-decoration:none">School</a></p>
+<h1>Lab uncertainty</h1>
+<p class="lede">Type the formula from your lab, then each measurement and its uncertainty. It propagates the error, shows which measurement matters most, and rounds the answer the way lab reports expect.</p>
+<section class="panel" aria-label="Formula">
+<h2>Formula</h2>
+<label class="fl" style="margin-top:10px">Result =<input class="in" id="fx" spellcheck="false" autocapitalize="off" autocomplete="off"></label>
+<p class="note">Use + − * / ^ and parentheses, and sqrt, sin, cos, tan, asin, acos, atan, ln, log (base 10), exp, abs, pi. Angles in radians unless you pick degrees. Variables can be any name, like m, v, L, T1.</p>
+<div class="btns" style="margin-top:10px">
+<label class="fl" style="flex-direction:row;display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-family:Inter,sans-serif;font-size:15px;color:#33353B"><input type="checkbox" id="deg"> Trig in degrees</label>
+</div>
+<div class="btns" style="margin-top:10px"><button class="btn" data-ex="0" type="button">Kinetic energy</button><button class="btn" data-ex="1" type="button">Pendulum g</button><button class="btn" data-ex="2" type="button">Density of a cylinder</button><button class="btn" data-ex="3" type="button">Young's modulus</button></div>
+</section>
+<section class="panel" aria-label="Measurements">
+<h2>Measurements</h2>
+<div id="vars"></div>
+<p class="note">Variables appear automatically from the formula. Leave ± blank or 0 for an exact number (like a count). For instrument uncertainty, a common rule is half the smallest division on an analog scale and one unit in the last digit on a digital readout.</p>
+</section>
+<section class="panel" aria-label="Result" aria-live="polite">
+<h2>Result</h2>
+<div id="res"></div>
+<div class="tw" style="margin-top:14px"><table id="ct" style="min-width:0"><thead><tr><th>Variable</th><th>∂f/∂x · σx</th><th>Share of variance</th><th></th></tr></thead><tbody></tbody></table></div>
+<p class="note">Assumes the measurements are independent and the uncertainties are small enough for a first-order (linear) estimate: σf² = Σ (∂f/∂xᵢ · σᵢ)². Partial derivatives are taken numerically.</p>
+</section>
+<section class="panel" aria-label="Sig figs">
+<h2>Sig fig counter</h2>
+<label class="fl" style="margin-top:10px">Number<input class="in" id="sf" inputmode="decimal" value="0.004070"></label>
+<p id="sfo" style="margin-top:10px"></p>
+</section>
+</main>
+
+<section class="about" aria-label="About this tool"><div>
+<h2>About the lab uncertainty calculator</h2>
+<h3>Features</h3>
+<p>Type any formula and it finds the variables, asks for each value and its ± uncertainty, and gives the result ± its propagated uncertainty, rounded properly, along with the relative uncertainty and a ranked table of which measurement contributes most. Four worked examples (kinetic energy, pendulum g, density of a cylinder, Young's modulus) load with one tap. A separate counter tells you how many significant figures a number has and flags ambiguous trailing zeros.</p>
+<h3>Design decisions</h3>
+<p>Uses the standard first-order propagation formula with numerical partial derivatives, so any formula works without listing special-case rules for products and powers. The formula is read by a small built-in parser rather than run as code, so typing anything into the box is safe. The contribution table is there because "which measurement should I improve?" is the usual discussion question. The formula, values and settings are saved in this browser.</p>
+</div></section>
+<footer>© 2026 Jared Mellinger</footer>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=v=>{const t=String(v??'').trim().replace(/,/g,'');if(t===''||isNaN(+t))return null;return +t};
+const sig=(x,n=4)=>{if(x==null||!isFinite(x))return '—';if(x===0)return '0';const a=Math.abs(x);if(a>=1e6||a<1e-3)return x.toExponential(n-1).replace('e+','e');return (+x.toPrecision(n)).toLocaleString('en-US',{maximumFractionDigits:8})};
+const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+// --- tiny safe expression parser (no eval) ---
+function parse(src){
+  const toks=[];const re=/\s*(\d+\.?\d*(?:[eE][+-]?\d+)?|\.\d+(?:[eE][+-]?\d+)?|[A-Za-z_][A-Za-z_0-9]*|\*\*|[-+*/^(),])/y;let m,pos=0;
+  while(pos<src.length){re.lastIndex=pos;m=re.exec(src);if(!m){if(/^\s*$/.test(src.slice(pos)))break;throw Error('Can\'t read "'+src.slice(pos).trim().slice(0,8)+'"')}toks.push(m[1]==='**'?'^':m[1]);pos=re.lastIndex}
+  let i=0;const peek=()=>toks[i],next=()=>toks[i++];
+  const F={sqrt:Math.sqrt,sin:'sin',cos:'cos',tan:'tan',asin:'asin',acos:'acos',atan:'atan',ln:Math.log,log:Math.log10,exp:Math.exp,abs:Math.abs};
+  function expr(){let n=term();while(peek()==='+'||peek()==='-'){const o=next(),r=term(),l=n;n=o==='+'?(s=>l(s)+r(s)):(s=>l(s)-r(s))}return n}
+  function term(){let n=unary();while(peek()==='*'||peek()==='/'||(peek()&&/^[A-Za-z_(0-9.]/.test(peek())&&!['+','-','*','/','^',')',','].includes(peek()))){const o=(peek()==='*'||peek()==='/')?next():'*',r=unary(),l=n;n=o==='/'?(s=>l(s)/r(s)):(s=>l(s)*r(s))}return n}
+  function unary(){if(peek()==='-'){next();const u=unary();return s=>-u(s)}if(peek()==='+'){next();return unary()}return pow()}
+  function pow(){const b=atom();if(peek()==='^'){next();const e=unary();return s=>Math.pow(b(s),e(s))}return b}
+  function atom(){const t=next();if(t==null)throw Error('Formula ends too soon');
+    if(t==='('){const e=expr();if(next()!==')')throw Error('Missing )');return e}
+    if(/^[\d.]/.test(t)){const v=+t;return ()=>v}
+    if(t in F&&peek()==='('){next();const a=expr();if(next()!==')')throw Error('Missing )');const f=F[t];
+      if(typeof f==='string'){const g=Math[f],inv=f[0]==='a';return s=>{const k=s.__deg?Math.PI/180:1;return inv?g(a(s))/k:g(a(s)*k)}}return s=>f(a(s))}
+    if(t==='pi')return ()=>Math.PI;if(t==='e'&&peek()!=='(')return ()=>Math.E;
+    if(/^[A-Za-z_]/.test(t)){vars.add(t);return s=>{if(!(t in s))throw Error('No value for '+t);return s[t]}}
+    throw Error('Unexpected "'+t+'"')}
+  const vars=new Set();const f=expr();if(i<toks.length)throw Error('Unexpected "'+toks[i]+'"');return {f,vars:[...vars]};
+}
+const EX=[['0.5*m*v^2',{m:['0.250','0.001'],v:['3.42','0.05']}],['4*pi^2*L/T^2',{L:['0.995','0.002'],T:['2.003','0.010']}],['m/(pi*(d/2)^2*h)',{m:['47.21','0.01'],d:['1.905','0.002'],h:['6.350','0.005']}],['(F/(pi*d^2/4))/(dL/L)',{F:['500','5'],d:['0.00250','0.00001'],dL:['0.00052','0.00002'],L:['1.000','0.001']}]];
+const st=load('uncert.v1')||{fx:EX[0][0],v:EX[0][1],deg:false,sf:'0.004070'};
+$('fx').value=st.fx;$('deg').checked=st.deg;$('sf').value=st.sf;
+let V=st.v||{};
+function vars(list){
+  $('vars').innerHTML=list.length?list.map(n=>{const v=V[n]||['',''];return `<div class="vr"><span class="nm">${esc(n)}</span><label class="fl">Value<input class="in" data-n="${esc(n)}" data-k="0" inputmode="decimal" value="${esc(v[0])}"></label><label class="fl">± uncertainty<input class="in" data-n="${esc(n)}" data-k="1" inputmode="decimal" value="${esc(v[1])}"></label><span></span></div>`}).join(''):'<p class="mut">No variables in the formula.</p>';
+}
+$('vars').addEventListener('input',e=>{const t=e.target;if(!t.dataset.n)return;(V[t.dataset.n]=V[t.dataset.n]||['',''])[+t.dataset.k]=t.value;calc()});
+let P=null,LIST=[];
+function build(){
+  st.fx=$('fx').value;st.deg=$('deg').checked;save('uncert.v1',st);
+  try{P=parse($('fx').value);}catch(err){P=null;$('res').innerHTML=`<p class="warn">${esc(err.message)}</p>`;$('ct').tBodies[0].innerHTML='';return}
+  if(P.vars.join()!==LIST.join()){LIST=P.vars;vars(LIST)}
+  calc();
+}
+// round uncertainty to 1 sig fig (2 if it starts with 1), and value to the same decimal place
+function roundPair(x,s){
+  if(!(s>0))return [sig(x,6),'0'];
+  const e=Math.floor(Math.log10(s)),lead=s/Math.pow(10,e);const nd=lead<2?2:1;const place=e-nd+1;
+  const r=v=>{const k=Math.pow(10,place);const y=Math.round(v/k)*k;return place<0?y.toFixed(-place):String(Math.round(y))};
+  return [r(x),r(s),place];
+}
+function calc(){
+  if(!P)return;
+  const sc={__deg:$('deg').checked},sd={};let missing=[];
+  LIST.forEach(n=>{const v=V[n]||[];const x=num(v[0]);if(x==null)missing.push(n);sc[n]=x;sd[n]=num(v[1])||0});
+  st.v=V;save('uncert.v1',st);
+  if(missing.length){$('res').innerHTML=`<p class="mut">Enter a value for ${missing.map(esc).join(', ')}.</p>`;$('ct').tBodies[0].innerHTML='';return}
+  let f0;try{f0=P.f(sc)}catch(err){$('res').innerHTML=`<p class="warn">${esc(err.message)}</p>`;return}
+  if(!isFinite(f0)){$('res').innerHTML='<p class="warn">The formula doesn\'t give a finite number with these values (divide by zero, square root of a negative…).</p>';return}
+  const terms=LIST.map(n=>{const h=Math.max(Math.abs(sc[n])*1e-6,1e-12);const a={...sc},b={...sc};a[n]+=h;b[n]-=h;const d=(P.f(a)-P.f(b))/(2*h);return [n,d,d*sd[n]]});
+  const s=Math.sqrt(terms.reduce((t,x)=>t+x[2]*x[2],0)),tot=s*s;
+  const [rv,rs]=roundPair(f0,s);
+  $('res').innerHTML=`<p class="big">${rv} <em>± ${rs}</em></p><p class="note">Unrounded: ${sig(f0,8)} ± ${sig(s,4)} · relative uncertainty ${f0?sig(Math.abs(s/f0)*100,3)+'%':'—'}. Rounded with the uncertainty to 1 significant figure (2 if it starts with a 1), and the value to the same decimal place.</p>`;
+  $('ct').tBodies[0].innerHTML=terms.sort((a,b)=>Math.abs(b[2])-Math.abs(a[2])).map(t=>{const sh=tot?t[2]*t[2]/tot:0;return `<tr><td class="mono" style="color:#B4410C">${esc(t[0])}</td><td class="mono">${sig(Math.abs(t[2]),3)}</td><td>${sig(sh*100,3)}%</td><td style="width:35%"><div class="bw"><div class="bar" style="width:${(sh*100).toFixed(1)}%"></div></div></td></tr>`}).join('');
+}
+function sigfig(){
+  const t=$('sf').value.trim();st.sf=t;save('uncert.v1',st);
+  const m=/^[+-]?(\d*)(\.(\d*))?(?:[eE][+-]?\d+)?$/.exec(t);
+  if(!t||!m||(m[1]===''&&!m[3])){$('sfo').innerHTML='<span class="mut">Enter a number.</span>';return}
+  let digits=(m[1]||'')+(m[3]||''),hasDot=m[2]!=null;
+  let stripped=digits.replace(/^0+/,'');let n,amb=false;
+  if(!stripped){n=hasDot?Math.max(1,(m[3]||'').length):1}
+  else if(hasDot)n=stripped.length;
+  else{const tz=stripped.match(/0*$/)[0].length;n=stripped.length-tz;if(tz)amb=true}
+  $('sfo').innerHTML=`<span class="big" style="font-size:30px"><em>${n}</em> significant figure${n===1?'':'s'}</span>${amb?`<br><span class="note">Trailing zeros without a decimal point are ambiguous: it could be ${n} to ${stripped.length}. Write it in scientific notation (or add a decimal point, like "${esc(t)}.") to be clear.</span>`:''}`;
+}
+document.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{const x=EX[+b.dataset.ex];$('fx').value=x[0];V=JSON.parse(JSON.stringify(x[1]));LIST=[];build()});
+$('fx').addEventListener('input',build);$('deg').addEventListener('input',build);$('sf').addEventListener('input',sigfig);
+build();sigfig();
+</script>
+</body></html>

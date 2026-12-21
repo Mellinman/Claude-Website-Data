@@ -1,0 +1,241 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Threads and drills · Jared Mellinger</title>
+<meta name="description" content="Tap drill and clearance hole sizes for UNC, UNF and metric threads, a full number/letter/fraction/metric drill chart with nearest-drill finder, and a bolt torque estimate.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<!--
+  Threads and drills: static, browser-only page. Nothing is sent anywhere. See CLAUDE.md, "Engineering and campus tools (Dec 20 batch)".
+-->
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#F7F7F4;color:#16181D;font-family:Inter,system-ui,-apple-system,sans-serif;font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%;overflow-x:clip}
+a{color:#B4410C}a:hover{color:#7C2D12}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #B4410C;outline-offset:2px}
+.hd{border-bottom:1px solid #E2E0DA;background:#F7F7F4;position:sticky;top:0;z-index:10}
+.hd div{max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.hd .nm{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px;color:#16181D;text-decoration:none}
+.hd nav{display:flex;gap:24px;font-size:15px;flex-shrink:0}
+@media (max-width:440px){.hd nav{gap:18px}}
+.hd nav a{color:#44464D;text-decoration:none;padding:10px 0}.hd nav a:hover{color:#16181D}
+.hd nav a.on{color:#16181D;font-weight:600}
+main{max-width:1080px;margin:0 auto;padding:24px 24px 96px}
+.eye{margin:0;font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+h1{margin:8px 0 0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;overflow-wrap:anywhere}
+h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+p{margin:0}
+.lede{margin-top:14px;max-width:640px;color:#33353B;font-size:18px}
+.mut{color:#5A5C63}.sm{font-size:14px}
+.panel{margin-top:22px;padding:20px;border-radius:12px;border:1px solid #E2E0DA;background:#fff}
+.panel>h2{margin-bottom:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-weight:500;font-size:15px;cursor:pointer}
+.btn:hover{border-color:#B4410C}
+.btn.pri{background:#B4410C;border-color:#B4410C;color:#fff}
+.btn.pri:hover{background:#7C2D12;border-color:#7C2D12}
+.in{width:100%;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid #CFCDC6;background:#fff;font-size:16px}
+.in:hover{border-color:#B4410C}
+.big{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(26px,4.5vw,36px);line-height:1.15;letter-spacing:-.01em;overflow-wrap:anywhere}
+.big em{font-style:normal;color:#B4410C}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-top:16px}
+.stat{padding:12px 14px;border-radius:10px;background:#F7F7F4;border:1px solid #EFEDE7}
+.stat b{display:block;font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:600}
+.stat span{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+table{width:100%;border-collapse:collapse;margin-top:6px;font-size:16px}
+th{text-align:left;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63;padding:8px 8px 8px 0;border-bottom:1px solid #E2E0DA}
+td{padding:9px 8px 9px 0;border-bottom:1px solid #EFEDE7}
+.chip{display:inline-block;padding:0 8px;border-radius:6px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.c-ok{background:#E6F0E3;color:#2F5E28}
+.c-go{background:#F8E4D9;color:#9A370A}
+.c-no{background:#EDEBE5;color:#5A5C63}
+details summary{cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+.about{max-width:1080px;margin:0 auto;padding:0 24px 64px}
+.about div{max-width:760px;padding-top:28px;border-top:1px solid #E2E0DA;display:grid;gap:12px}
+.about h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px}
+.about h3{margin:8px 0 0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+.about p{margin:0;color:#33353B;font-size:16px;line-height:1.65}
+footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#5A5C63}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.fl{display:grid;gap:4px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+.fl .in,.fl select{text-transform:none;letter-spacing:0;font-family:Inter,system-ui,sans-serif;color:#16181D}
+select.in{appearance:auto}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tw table{min-width:520px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:38px;padding:0 12px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-size:14px;font-weight:500;cursor:pointer}
+.seg button[aria-pressed=true]{background:#16181D;border-color:#16181D;color:#fff}
+.warn{color:#9A370A}
+.note{margin-top:12px;font-size:14px;color:#5A5C63}
+mono,.mono{font-family:'IBM Plex Mono',monospace}
+[hidden]{display:none!important}
+
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.card2{padding:14px;border-radius:10px;background:#F7F7F4;border:1px solid #EFEDE7}
+.card2 b{display:block;font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:600}
+.card2 span{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+.card2 i{display:block;font-style:normal;font-size:14px;color:#44464D}
+#dtab td{font-family:'IBM Plex Mono',monospace;font-size:15px}
+#dtab tr.hit td{background:#FBF1EA;font-weight:600}
+#dtab tr.hit td:first-child{box-shadow:inset 3px 0 0 #B4410C;padding-left:10px}
+.scroll{max-height:520px;overflow:auto;border:1px solid #EFEDE7;border-radius:10px}
+.scroll table{margin:0}
+.scroll th{position:sticky;top:0;background:#fff;padding-left:10px}
+.scroll td{padding-left:10px}
+</style>
+</head>
+<body>
+<header class="hd"><div>
+<a href="/" class="nm">Jared Mellinger</a>
+<nav aria-label="Site"><a href="/">Projects</a><a href="/tools" class="on" aria-current="page">Tools</a><a href="/about">About</a></nav>
+</div></header>
+<main>
+<p class="eye"><a href="/tools" style="color:inherit;text-decoration:none">Shop</a></p>
+<h1>Threads and drills</h1>
+<p class="lede">Pick a thread to get its tap drill, close and free clearance holes and a torque estimate. Below that: every number, letter, fraction and metric drill in one sortable chart, and a finder for the nearest drill to any size.</p>
+<section class="panel" aria-label="Thread">
+<h2>Pick a thread</h2>
+<div class="btns" style="margin-bottom:12px"><div class="seg" id="sys"><button type="button" data-s="inch" aria-pressed="true">Inch (UNC / UNF)</button><button type="button" data-s="metric" aria-pressed="false">Metric</button></div></div>
+<div class="pick">
+<label class="fl">Thread<select class="in" id="th"></select></label>
+</div>
+<div class="stats" id="out" aria-live="polite"></div>
+<p class="note" id="tn"></p>
+</section>
+
+<section class="panel" aria-label="Bolt torque">
+<details id="tqd">
+<summary>Bolt torque estimate</summary>
+<p class="sm mut" style="margin-top:10px">T = K × d × F, with preload F = 75% of the bolt's proof load (a common target for reused bolts; use 90% for one-time torque-to-yield style joints). This is a starting point only: use the manufacturer's or drawing's torque when there is one.</p>
+<div class="grid2" style="margin-top:12px">
+<label class="fl">Grade<select class="in" id="gr"></select></label>
+<label class="fl">Condition (K)<select class="in" id="kk"><option value="0.2">Dry, plain or zinc (0.20)</option><option value="0.18">Black oxide / phosphate (0.18)</option><option value="0.15">Oiled (0.15)</option><option value="0.12">Anti-seize / moly (0.12)</option><option value="0.3">Stainless, dry (0.30)</option></select></label>
+<label class="fl">Preload % of proof<input class="in" id="pp" inputmode="decimal" value="75"></label>
+</div>
+<div class="stats" id="tq"></div>
+</details>
+</section>
+
+<section class="panel" aria-label="Nearest drill">
+<h2>Nearest drill</h2>
+<div class="grid2">
+<label class="fl">Size<input class="in" id="ds" inputmode="decimal" value="0.25"></label>
+<label class="fl">Units<select class="in" id="du"><option value="in">inch</option><option value="mm">mm</option></select></label>
+</div>
+<div id="near" style="margin-top:12px"></div>
+</section>
+
+<section class="panel" aria-label="Drill chart">
+<h2>Drill chart</h2>
+<div class="btns" style="margin-bottom:10px"><div class="seg" id="dk"><button type="button" data-k="all" aria-pressed="true">All</button><button type="button" data-k="num" aria-pressed="false">Number</button><button type="button" data-k="let" aria-pressed="false">Letter</button><button type="button" data-k="frac" aria-pressed="false">Fraction</button><button type="button" data-k="mm" aria-pressed="false">Metric</button></div></div>
+<div class="scroll"><table id="dtab"><thead><tr><th>Drill</th><th>Inch</th><th>mm</th><th>Type</th></tr></thead><tbody></tbody></table></div>
+</section>
+</main>
+
+<section class="about" aria-label="About this tool"><div>
+<h2>About threads and drills</h2>
+<h3>Features</h3>
+<p>UNC and UNF from #0 to 1″ and metric coarse and fine from M1.6 to M24: tap drill, clearance holes (close and free for inch, ISO 273 fine, medium and coarse for metric), pitch and tensile stress area, with every drill shown in inches and mm. A bolt torque estimate from grade, lubrication and preload. A nearest-drill finder that gives the drill just under and just over any size in each family, and a chart of all 80 number drills, 26 letter drills, fractions in 64ths to 1-1/32″ and metric drills from 0.5 to 25 mm.</p>
+<h3>Design decisions</h3>
+<p>Tap drills are the standard 75%-thread chart values, and the stress areas use the standard formulas (A = 0.7854(d − 0.9743/n)² for inch, 0.7854(d − 0.9382P)² for metric). Torque uses T = KdF with SAE J429 proof strengths (Grade 2: 55 ksi to 3/4″, 33 above; Grade 5: 85 ksi to 1″; Grade 8: 120 ksi) and ISO 898-1 (8.8: 580 MPa to M16, 600 above; 10.9: 830; 12.9: 970), so it's an estimate to sanity-check against, not a spec. Thread, grade and filters are saved in this browser.</p>
+</div></section>
+<footer>© 2026 Jared Mellinger</footer>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=v=>{const t=String(v??'').trim().replace(/,/g,'');if(t===''||isNaN(+t))return null;return +t};
+const sig=(x,n=4)=>{if(x==null||!isFinite(x))return '—';if(x===0)return '0';const a=Math.abs(x);if(a>=1e6||a<1e-3)return x.toExponential(n-1).replace('e+','e');return (+x.toPrecision(n)).toLocaleString('en-US',{maximumFractionDigits:8})};
+const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+// [name, major dia in, UNC tpi, UNF tpi, UNC tap drill, UNF tap drill, close clearance, free clearance] (75% thread tap drills, standard chart)
+const IN=[
+['#0',.060,null,80,null,'3/64','#52','#50'],['#1',.073,64,72,'#53','#53','#48','#46'],['#2',.086,56,64,'#50','#50','#43','#41'],
+['#3',.099,48,56,'#47','#45','#37','#35'],['#4',.112,40,48,'#43','#42','#32','#30'],['#5',.125,40,44,'#38','#37','#30','#29'],
+['#6',.138,32,40,'#36','#33','#27','#25'],['#8',.164,32,36,'#29','#29','#18','#16'],['#10',.190,24,32,'#25','#21','#9','#7'],
+['#12',.216,24,28,'#16','#14','#2','#1'],['1/4',.25,20,28,'#7','#3','F','H'],['5/16',.3125,18,24,'F','I','P','Q'],
+['3/8',.375,16,24,'5/16','Q','W','X'],['7/16',.4375,14,20,'U','25/64','29/64','15/32'],['1/2',.5,13,20,'27/64','29/64','33/64','17/32'],
+['5/8',.625,11,18,'17/32','37/64','41/64','21/32'],['3/4',.75,10,16,'21/32','11/16','49/64','25/32'],['1',1,8,12,'7/8','59/64','1-1/64','1-1/32']];
+// [d mm, pitch, tap drill, close, medium, coarse clearance (ISO 273)]
+const MM=[[1.6,.35,1.25,1.7,1.8,2],[2,.4,1.6,2.2,2.4,2.6],[2.5,.45,2.05,2.7,2.9,3.1],[3,.5,2.5,3.2,3.4,3.6],[4,.7,3.3,4.3,4.5,4.8],[5,.8,4.2,5.3,5.5,5.8],[6,1,5,6.4,6.6,7],[8,1.25,6.8,8.4,9,10],[8,1,7,8.4,9,10],[10,1.5,8.5,10.5,11,12],[10,1.25,8.8,10.5,11,12],[10,1,9,10.5,11,12],[12,1.75,10.2,13,13.5,14.5],[12,1.5,10.5,13,13.5,14.5],[12,1.25,10.8,13,13.5,14.5],[14,2,12,15,15.5,16.5],[16,2,14,17,17.5,18.5],[16,1.5,14.5,17,17.5,18.5],[20,2.5,17.5,21,22,24],[20,1.5,18.5,21,22,24],[24,3,21,25,26,28]];
+const COARSE={1.6:.35,2:.4,2.5:.45,3:.5,4:.7,5:.8,6:1,8:1.25,10:1.5,12:1.75,14:2,16:2,20:2.5,24:3};
+// Drills
+const NUM=[.2280,.2210,.2130,.2090,.2055,.2040,.2010,.1990,.1960,.1935,.1910,.1890,.1850,.1820,.1800,.1770,.1730,.1695,.1660,.1610,.1590,.1570,.1540,.1520,.1495,.1470,.1440,.1405,.1360,.1285,.1200,.1160,.1130,.1110,.1100,.1065,.1040,.1015,.0995,.0980,.0960,.0935,.0890,.0860,.0820,.0810,.0785,.0760,.0730,.0700,.0670,.0635,.0595,.0550,.0520,.0465,.0430,.0420,.0410,.0400,.0390,.0380,.0370,.0360,.0350,.0330,.0320,.0310,.0292,.0280,.0260,.0250,.0240,.0225,.0210,.0200,.0180,.0160,.0145,.0135];
+const LET={A:.234,B:.238,C:.242,D:.246,E:.250,F:.257,G:.261,H:.266,I:.272,J:.277,K:.281,L:.290,M:.295,N:.302,O:.316,P:.323,Q:.332,R:.339,S:.348,T:.358,U:.368,V:.377,W:.386,X:.397,Y:.404,Z:.413};
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const D=[];
+NUM.forEach((v,i)=>D.push({n:'#'+(i+1),i:v,k:'num'}));
+Object.entries(LET).forEach(([l,v])=>D.push({n:l,i:v,k:'let'}));
+for(let w=0;w<=1;w++)for(let j=1;j<=64;j++){if(w&&j>2)break;const t=w*64+j;if(t>66)break;const fr=j%64;let n;if(fr===0)n=String(w+1);else{const g=gcd(fr,64);n=(w?w+'-':'')+(fr/g)+'/'+(64/g)}D.push({n,i:t/64,k:'frac'})}
+for(let m=5;m<=130;m++)D.push({n:(m/10).toFixed(1)+' mm',i:m/10/25.4,k:'mm'});
+for(let m=135;m<=250;m+=5)D.push({n:(m/10).toFixed(1)+' mm',i:m/10/25.4,k:'mm'});
+D.sort((a,b)=>a.i-b.i);
+const byName=n=>D.find(d=>d.n===n);
+const fmtD=n=>{const d=byName(n);return d?`${n} <i>${d.i.toFixed(4)}″ · ${(d.i*25.4).toFixed(2)} mm</i>`:n};
+const fmtM=mm=>`${mm} mm <i>${(mm/25.4).toFixed(4)}″</i>`;
+const st=load('threads.v1')||{s:'inch',t:10,m:6,g:1,k:'0.2',p:'75',ds:'0.25',du:'in',dk:'all'};
+let SYS=st.s;
+function thOpts(){
+  if(SYS==='inch')$('th').innerHTML=IN.map((r,i)=>[r[2]?`<option value="${i}c">${r[0]}-${r[2]} UNC</option>`:'',`<option value="${i}f">${r[0]}-${r[3]} UNF</option>`].join('')).join('');
+  else $('th').innerHTML=MM.map((r,i)=>`<option value="${i}">M${r[0]}×${r[1]}${COARSE[r[0]]===r[1]?' (coarse)':' (fine)'}</option>`).join('');
+  $('th').value=SYS==='inch'?(st.ti||'10c'):(st.tm??'6');
+  if(!$('th').value)$('th').selectedIndex=0;
+  grOpts();
+}
+// [name, proof strength small, proof strength large, size where it changes (in or mm)]
+const GR={inch:[['SAE Grade 2',55,33,.75],['SAE Grade 5',85,74,1],['SAE Grade 8',120,120,9],['18-8 stainless',null,null,0]],metric:[['Class 8.8',580,600,16],['Class 10.9',830,830,99],['Class 12.9',970,970,99],['A2-70 stainless (yield)',450,450,99]]};
+function grOpts(){$('gr').innerHTML=GR[SYS].map((g,i)=>`<option value="${i}">${g[0]}</option>`).join('');$('gr').value=st.g<GR[SYS].length?st.g:1}
+function run(){
+  const v=$('th').value;let html='',note='',D_,As,dmm;
+  if(SYS==='inch'){
+    const r=IN[parseInt(v)],c=v.endsWith('c'),tpi=c?r[2]:r[3];
+    D_=r[1];As=0.7854*Math.pow(D_-0.9743/tpi,2);
+    html=`<div class="card2"><span>Tap drill (75%)</span><b>${fmtD(c?r[4]:r[5])}</b></div><div class="card2"><span>Close clearance</span><b>${fmtD(r[6])}</b></div><div class="card2"><span>Free clearance</span><b>${fmtD(r[7])}</b></div><div class="card2"><span>Major Ø · pitch</span><b>${D_.toFixed(4)}″ <i>${tpi} TPI · ${(25.4/tpi).toFixed(3)} mm</i></b></div><div class="card2"><span>Stress area</span><b>${As.toFixed(4)} in² <i>${(As*645.16).toFixed(1)} mm²</i></b></div>`;
+    note='Tap drills give about 75% thread. In tough materials (stainless, titanium) going one drill size up makes tapping much easier with little loss in strength. Close fit = accurate location; free fit = allows some misalignment.';
+    st.ti=v;
+  }else{
+    const r=MM[+v];dmm=r[0];D_=dmm/25.4;As=0.7854*Math.pow(r[0]-0.9382*r[1],2);
+    html=`<div class="card2"><span>Tap drill</span><b>${fmtM(r[2])}</b></div><div class="card2"><span>Close (fine) clearance</span><b>${fmtM(r[3])}</b></div><div class="card2"><span>Medium clearance</span><b>${fmtM(r[4])}</b></div><div class="card2"><span>Coarse clearance</span><b>${fmtM(r[5])}</b></div><div class="card2"><span>Stress area</span><b>${As.toFixed(1)} mm² <i>${(As/645.16).toFixed(4)} in²</i></b></div>`;
+    note='Metric tap drill = major diameter − pitch (about 75% thread). Clearance holes are ISO 273 fine, medium and coarse series; medium is the usual default.';
+    st.tm=v;
+  }
+  $('out').innerHTML=html;$('tn').textContent=note;
+  // torque
+  const g=GR[SYS][+$('gr').value],K=+$('kk').value,pp=(num($('pp').value)??75)/100;
+  st.g=+$('gr').value;st.k=$('kk').value;st.p=$('pp').value;
+  if(!g[1]){$('tq').innerHTML='<p class="note">Stainless 18-8 has no single proof strength (it varies with size and cold work). Use the supplier\'s torque chart.</p>'}
+  else if(SYS==='inch'){
+    const proof=D_<=g[3]+1e-9?g[1]:g[2];
+    const F=proof*1000*As*pp,T=K*D_*F; // in·lbf
+    $('tq').innerHTML=`<div class="stat"><b>${sig(T/12,3)}</b><span>ft·lbf</span></div><div class="stat"><b>${sig(T,3)}</b><span>in·lbf</span></div><div class="stat"><b>${sig(T*0.112985,3)}</b><span>N·m</span></div><div class="stat"><b>${sig(F,3)}</b><span>Preload lbf</span></div>`;
+  }else{
+    const proof=dmm<=g[3]?g[1]:g[2];const F=proof*As*pp,T=K*dmm/1000*F;
+    $('tq').innerHTML=`<div class="stat"><b>${sig(T,3)}</b><span>N·m</span></div><div class="stat"><b>${sig(T/1.35582,3)}</b><span>ft·lbf</span></div><div class="stat"><b>${sig(T*8.85075,3)}</b><span>in·lbf</span></div><div class="stat"><b>${sig(F/1000,3)}</b><span>Preload kN</span></div>`;
+  }
+  st.s=SYS;save('threads.v1',st);
+}
+$('sys').onclick=e=>{const b=e.target.closest('button');if(!b)return;SYS=b.dataset.s;[...$('sys').children].forEach(x=>x.setAttribute('aria-pressed',x===b));thOpts();run()};
+['th','gr','kk','pp'].forEach(id=>$(id).addEventListener('input',run));
+let DK=st.dk||'all';
+function chart(hit){
+  $('dtab').tBodies[0].innerHTML=D.filter(d=>DK==='all'||d.k===DK).map(d=>`<tr class="${hit&&hit.includes(d)?'hit':''}"><td>${d.n}</td><td>${d.i.toFixed(4)}</td><td>${(d.i*25.4).toFixed(2)}</td><td class="mut">${{num:'number',let:'letter',frac:'fraction',mm:'metric'}[d.k]}</td></tr>`).join('');
+}
+$('dk').onclick=e=>{const b=e.target.closest('button');if(!b)return;DK=b.dataset.k;st.dk=DK;save('threads.v1',st);[...$('dk').children].forEach(x=>x.setAttribute('aria-pressed',x===b));near()};
+function near(){
+  let v=num($('ds').value);st.ds=$('ds').value;st.du=$('du').value;save('threads.v1',st);
+  if(v==null||v<=0){$('near').innerHTML='<p class="mut">Enter a size.</p>';chart();return}
+  const inch=$('du').value==='mm'?v/25.4:v;
+  const kinds=['num','let','frac','mm'],hit=[];
+  const rows=kinds.map(k=>{const L=D.filter(d=>d.k===k);let under=null,over=null;L.forEach(d=>{if(d.i<=inch+1e-9)under=d;if(d.i>=inch-1e-9&&!over)over=d});return [k,under,over]});
+  $('near').innerHTML=`<div class="tw"><table style="min-width:0"><thead><tr><th>Type</th><th>Just under</th><th>Just over</th></tr></thead><tbody>${rows.map(([k,u,o])=>{if(u)hit.push(u);if(o)hit.push(o);const c=d=>d?`<b>${d.n}</b> <span class="mut sm">${d.i.toFixed(4)}″ · ${(d.i*25.4).toFixed(2)} mm</span>`:'<span class="mut">—</span>';return `<tr><td>${{num:'Number',let:'Letter',frac:'Fraction',mm:'Metric'}[k]}</td><td>${c(u)}</td><td>${c(o)}</td></tr>`}).join('')}</tbody></table></div><p class="note">${inch.toFixed(4)}″ = ${(inch*25.4).toFixed(3)} mm. Matching drills are highlighted in the chart.</p>`;
+  chart(hit);
+}
+['ds','du'].forEach(id=>$(id).addEventListener('input',near));
+$('kk').value=st.k||'0.2';$('pp').value=st.p||'75';$('ds').value=st.ds||'0.25';$('du').value=st.du||'in';
+[...$('sys').children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.s===SYS));
+[...$('dk').children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===DK));
+thOpts();run();near();
+</script>
+</body></html>

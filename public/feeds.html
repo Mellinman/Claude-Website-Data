@@ -1,0 +1,204 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speeds and feeds · Jared Mellinger</title>
+<meta name="description" content="Spindle RPM, feed rate and material removal rate for milling, drilling and turning, from material, tool material and diameter.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<!--
+  Speeds and feeds: static, browser-only page. Nothing is sent anywhere. See CLAUDE.md, "Engineering and campus tools (Dec 20 batch)".
+-->
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#F7F7F4;color:#16181D;font-family:Inter,system-ui,-apple-system,sans-serif;font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%;overflow-x:clip}
+a{color:#B4410C}a:hover{color:#7C2D12}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #B4410C;outline-offset:2px}
+.hd{border-bottom:1px solid #E2E0DA;background:#F7F7F4;position:sticky;top:0;z-index:10}
+.hd div{max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.hd .nm{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px;color:#16181D;text-decoration:none}
+.hd nav{display:flex;gap:24px;font-size:15px;flex-shrink:0}
+@media (max-width:440px){.hd nav{gap:18px}}
+.hd nav a{color:#44464D;text-decoration:none;padding:10px 0}.hd nav a:hover{color:#16181D}
+.hd nav a.on{color:#16181D;font-weight:600}
+main{max-width:1080px;margin:0 auto;padding:24px 24px 96px}
+.eye{margin:0;font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+h1{margin:8px 0 0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;overflow-wrap:anywhere}
+h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+p{margin:0}
+.lede{margin-top:14px;max-width:640px;color:#33353B;font-size:18px}
+.mut{color:#5A5C63}.sm{font-size:14px}
+.panel{margin-top:22px;padding:20px;border-radius:12px;border:1px solid #E2E0DA;background:#fff}
+.panel>h2{margin-bottom:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-weight:500;font-size:15px;cursor:pointer}
+.btn:hover{border-color:#B4410C}
+.btn.pri{background:#B4410C;border-color:#B4410C;color:#fff}
+.btn.pri:hover{background:#7C2D12;border-color:#7C2D12}
+.in{width:100%;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid #CFCDC6;background:#fff;font-size:16px}
+.in:hover{border-color:#B4410C}
+.big{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(26px,4.5vw,36px);line-height:1.15;letter-spacing:-.01em;overflow-wrap:anywhere}
+.big em{font-style:normal;color:#B4410C}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-top:16px}
+.stat{padding:12px 14px;border-radius:10px;background:#F7F7F4;border:1px solid #EFEDE7}
+.stat b{display:block;font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:600}
+.stat span{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+table{width:100%;border-collapse:collapse;margin-top:6px;font-size:16px}
+th{text-align:left;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63;padding:8px 8px 8px 0;border-bottom:1px solid #E2E0DA}
+td{padding:9px 8px 9px 0;border-bottom:1px solid #EFEDE7}
+.chip{display:inline-block;padding:0 8px;border-radius:6px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.c-ok{background:#E6F0E3;color:#2F5E28}
+.c-go{background:#F8E4D9;color:#9A370A}
+.c-no{background:#EDEBE5;color:#5A5C63}
+details summary{cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+.about{max-width:1080px;margin:0 auto;padding:0 24px 64px}
+.about div{max-width:760px;padding-top:28px;border-top:1px solid #E2E0DA;display:grid;gap:12px}
+.about h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px}
+.about h3{margin:8px 0 0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+.about p{margin:0;color:#33353B;font-size:16px;line-height:1.65}
+footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#5A5C63}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.fl{display:grid;gap:4px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+.fl .in,.fl select{text-transform:none;letter-spacing:0;font-family:Inter,system-ui,sans-serif;color:#16181D}
+select.in{appearance:auto}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tw table{min-width:520px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:38px;padding:0 12px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-size:14px;font-weight:500;cursor:pointer}
+.seg button[aria-pressed=true]{background:#16181D;border-color:#16181D;color:#fff}
+.warn{color:#9A370A}
+.note{margin-top:12px;font-size:14px;color:#5A5C63}
+mono,.mono{font-family:'IBM Plex Mono',monospace}
+[hidden]{display:none!important}
+
+.ovr{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:12px}
+.big2{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(28px,5vw,40px);line-height:1.1}
+.big2 small{font-size:15px;font-weight:500;color:#5A5C63;font-family:Inter,sans-serif}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:6px}
+</style>
+</head>
+<body>
+<header class="hd"><div>
+<a href="/" class="nm">Jared Mellinger</a>
+<nav aria-label="Site"><a href="/">Projects</a><a href="/tools" class="on" aria-current="page">Tools</a><a href="/about">About</a></nav>
+</div></header>
+<main>
+<p class="eye"><a href="/tools" style="color:inherit;text-decoration:none">Shop</a></p>
+<h1>Speeds and feeds</h1>
+<p class="lede">Choose the operation, workpiece material, tool and size. You get a starting spindle speed and feed, and you can override the surface speed or chip load if your tooling catalog says otherwise.</p>
+<section class="panel" aria-label="Setup">
+<div class="btns" style="margin-bottom:12px"><div class="seg" id="op"><button type="button" data-o="mill" aria-pressed="true">Milling</button><button type="button" data-o="drill" aria-pressed="false">Drilling</button><button type="button" data-o="turn" aria-pressed="false">Turning</button></div></div>
+<div class="grid2">
+<label class="fl">Workpiece<select class="in" id="mat"></select></label>
+<label class="fl">Tool material<select class="in" id="tool"><option value="0">HSS</option><option value="1">Carbide</option></select></label>
+<label class="fl">Units<select class="in" id="un"><option value="in">inch</option><option value="mm">mm</option></select></label>
+<label class="fl" id="ldia">Tool diameter<input class="in" id="dia" inputmode="decimal"></label>
+<label class="fl" id="lz">Flutes<input class="in" id="z" inputmode="numeric"></label>
+</div>
+<div class="ovr" id="mrr">
+<label class="fl">Width of cut (radial)<input class="in" id="ae" inputmode="decimal"></label>
+<label class="fl">Depth of cut (axial)<input class="in" id="ap" inputmode="decimal"></label>
+</div>
+<details style="margin-top:14px"><summary style="font-size:16px">Override surface speed or chip load</summary>
+<div class="ovr">
+<label class="fl" id="lsfm">Surface speed<input class="in" id="sfm" inputmode="decimal" placeholder="auto"></label>
+<label class="fl" id="lcl">Chip load<input class="in" id="cl" inputmode="decimal" placeholder="auto"></label>
+<label class="fl">Max spindle RPM<input class="in" id="max" inputmode="numeric"></label>
+</div></details>
+</section>
+<section class="panel" aria-label="Result" aria-live="polite">
+<div class="res" id="out"></div>
+<p class="note" id="nt"></p>
+</section>
+</main>
+
+<section class="about" aria-label="About this tool"><div>
+<h2>About speeds and feeds</h2>
+<h3>Features</h3>
+<p>Milling, drilling and turning for nine material groups (aluminum, brass, plastics, mild steel, alloy steel, stainless, cast iron, titanium and nickel alloys like Monel) with HSS or carbide tooling, in inch or metric. It gives spindle RPM, feed rate, chip load or feed per rev, actual surface speed and, for milling, material removal rate, with a chip-thinning hint at light stepovers. You can override surface speed or chip load from a catalog and cap RPM at your machine's limit.</p>
+<h3>Design decisions</h3>
+<p>RPM = surface speed × 12 / (π × D), and feed = RPM × flutes × chip load. Starting surface speeds are middle-of-the-road shop values and chip load scales with tool diameter, so the numbers are deliberately conservative for a manual mill or a small CNC. Every input is saved in this browser.</p>
+</div></section>
+<footer>© 2026 Jared Mellinger</footer>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=v=>{const t=String(v??'').trim().replace(/,/g,'');if(t===''||isNaN(+t))return null;return +t};
+const sig=(x,n=4)=>{if(x==null||!isFinite(x))return '—';if(x===0)return '0';const a=Math.abs(x);if(a>=1e6||a<1e-3)return x.toExponential(n-1).replace('e+','e');return (+x.toPrecision(n)).toLocaleString('en-US',{maximumFractionDigits:8})};
+const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+// [name, SFM HSS, SFM carbide, chip load factor (in/tooth per inch of tool Ø) for milling, drill feed multiplier, turning ipr range]
+const MAT=[
+['Aluminum (6061, 7075)',300,1000,.008,1.5,[.006,.015]],
+['Brass / bronze (free machining)',250,700,.006,1.3,[.005,.012]],
+['Plastics (acetal, ABS, nylon)',300,800,.010,1.5,[.005,.015]],
+['Mild steel (1018, A36)',100,400,.004,1,[.005,.012]],
+['Medium carbon / alloy steel (1045, 4140 annealed)',70,300,.0035,.85,[.004,.010]],
+['Stainless (303, 304, 316)',50,250,.0035,.7,[.003,.008]],
+['Cast iron (gray)',70,300,.005,1.1,[.005,.012]],
+['Titanium (Ti-6Al-4V)',40,150,.003,.6,[.003,.008]],
+['Nickel alloys (Monel, Inconel)',30,120,.0025,.5,[.003,.007]]];
+const st=load('feeds.v1')||{o:'mill',m:3,t:1,u:'in',dia:'0.5',z:'3',ae:'0.25',ap:'0.5',max:'',sfm:'',cl:''};
+let OP=st.o;
+$('mat').innerHTML=MAT.map((m,i)=>`<option value="${i}">${m[0]}</option>`).join('');
+$('mat').value=st.m;$('tool').value=st.t;$('un').value=st.u;['dia','z','ae','ap','max','sfm','cl'].forEach(k=>$(k).value=st[k]??'');
+function run(){
+  [...$('op').children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.o===OP));
+  const mm=$('un').value==='mm',m=MAT[+$('mat').value],t=+$('tool').value;
+  $('lz').hidden=OP!=='mill';$('mrr').hidden=OP!=='mill';
+  $('ldia').firstChild.textContent=OP==='turn'?'Workpiece diameter':'Tool diameter';
+  $('lsfm').firstChild.textContent=mm?'Surface speed (m/min)':'Surface speed (SFM)';
+  $('lcl').firstChild.textContent=OP==='mill'?(mm?'Chip load (mm/tooth)':'Chip load (in/tooth)'):(mm?'Feed (mm/rev)':'Feed (in/rev)');
+  Object.assign(st,{o:OP,m:$('mat').value,t:$('tool').value,u:$('un').value});['dia','z','ae','ap','max','sfm','cl'].forEach(k=>st[k]=$(k).value);save('feeds.v1',st);
+  let D=num($('dia').value);if(!(D>0)){$('out').innerHTML='';$('nt').textContent='Enter a diameter.';return}
+  const Din=mm?D/25.4:D;
+  let sfm=m[1+t]*(OP==='drill'?0.75:1);
+  const so=num($('sfm').value);if(so>0)sfm=mm?so*3.28084:so;
+  let rpm=sfm*12/(Math.PI*Din);
+  const mx=num($('max').value);let capped=false;if(mx>0&&rpm>mx){rpm=mx;capped=true}
+  let html='',note='';
+  const sp=x=>mm?`${sig(x*0.3048,3)} <small>m/min</small>`:`${sig(x,3)} <small>SFM</small>`;
+  const actSfm=rpm*Math.PI*Din/12;
+  if(OP==='mill'){
+    const z=num($('z').value)||2;
+    let cl=Math.min(Math.max(m[3]*Din,0.0003),0.012); if(t===0)cl*=0.75;
+    const co=num($('cl').value);if(co>0)cl=mm?co/25.4:co;
+    const ipm=rpm*z*cl;
+    const ae=num($('ae').value),ap=num($('ap').value);
+    const mrr=ae>0&&ap>0?(mm?ae/25.4:ae)*(mm?ap/25.4:ap)*ipm:null;
+    html=`<div><p class="eye">Spindle</p><p class="big2">${Math.round(rpm).toLocaleString()} <small>RPM</small></p></div>
+<div><p class="eye">Feed</p><p class="big2">${mm?sig(ipm*25.4,3)+' <small>mm/min</small>':sig(ipm,3)+' <small>IPM</small>'}</p></div>
+<div><p class="eye">Chip load</p><p class="big2">${mm?sig(cl*25.4,2)+' <small>mm/tooth</small>':sig(cl,2)+' <small>in/tooth</small>'}</p></div>
+<div><p class="eye">Surface speed</p><p class="big2">${sp(actSfm)}</p></div>
+${mrr?`<div><p class="eye">Removal rate</p><p class="big2">${mm?sig(mrr*16.387,3)+' <small>cm³/min</small>':sig(mrr,3)+' <small>in³/min</small>'}</p></div>`:''}`;
+    if(ae>0){const r=Math.min(ae/D,1);if(r<0.3){const thin=1/(2*Math.sqrt(r*(1-r)));note+=`At ${Math.round(r*100)}% stepover the chips thin out: you can raise the chip load about ${sig(Math.min(thin,4),2)}× (chip thinning) for the same real chip thickness. `}}
+    note+='Chip loads assume a general-purpose end mill at moderate engagement. For slotting (100% width) cut the depth to about ½–1 × diameter in steel. ';
+  }else if(OP==='drill'){
+    let f=Math.min(Math.max(0.015*Din*m[4],0.0005),0.02);
+    const co=num($('cl').value);if(co>0)f=mm?co/25.4:co;
+    const ipm=rpm*f;
+    html=`<div><p class="eye">Spindle</p><p class="big2">${Math.round(rpm).toLocaleString()} <small>RPM</small></p></div>
+<div><p class="eye">Feed per rev</p><p class="big2">${mm?sig(f*25.4,2)+' <small>mm/rev</small>':sig(f,2)+' <small>in/rev</small>'}</p></div>
+<div><p class="eye">Feed</p><p class="big2">${mm?sig(ipm*25.4,3)+' <small>mm/min</small>':sig(ipm,3)+' <small>IPM</small>'}</p></div>
+<div><p class="eye">Surface speed</p><p class="big2">${sp(actSfm)}</p></div>`;
+    note='Drilling runs at about 75% of milling surface speed. Peck deeper than 3× diameter and use coolant in steel. ';
+  }else{
+    const r=m[5];let f=t?r[1]*0.8:r[0]*1.3;const co=num($('cl').value);if(co>0)f=mm?co/25.4:co;
+    html=`<div><p class="eye">Spindle</p><p class="big2">${Math.round(rpm).toLocaleString()} <small>RPM</small></p></div>
+<div><p class="eye">Feed per rev</p><p class="big2">${mm?sig(f*25.4,2)+' <small>mm/rev</small>':sig(f,2)+' <small>in/rev</small>'}</p></div>
+<div><p class="eye">Carriage speed</p><p class="big2">${mm?sig(rpm*f*25.4,3)+' <small>mm/min</small>':sig(rpm*f,3)+' <small>IPM</small>'}</p></div>
+<div><p class="eye">Surface speed</p><p class="big2">${sp(actSfm)}</p></div>`;
+    note=`Typical feed range for this material: ${mm?(r[0]*25.4).toFixed(2)+'–'+(r[1]*25.4).toFixed(2)+' mm/rev':r[0]+'–'+r[1]+' in/rev'} (low end for finishing). RPM is for the diameter being cut, so it goes up as you face toward the center. `;
+  }
+  if(capped)note='Capped at your machine\'s max RPM, so surface speed is lower than recommended. '+note;
+  if(!capped&&rpm>10000)note='That\'s above most manual machines; set your max RPM under Override and the feed will follow. '+note;
+  note+='These are conservative starting points: listen to the cut and check your tool maker\'s chart.';
+  $('out').innerHTML=html;$('nt').textContent=note;
+}
+$('op').onclick=e=>{const b=e.target.closest('button');if(!b)return;OP=b.dataset.o;run()};
+['mat','tool','un','dia','z','ae','ap','max','sfm','cl'].forEach(id=>$(id).addEventListener('input',run));
+run();
+</script>
+</body></html>

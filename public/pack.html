@@ -1,0 +1,187 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Battery pack builder · Jared Mellinger</title>
+<meta name="description" content="Lithium-ion battery pack calculator: series and parallel cell counts to voltage, capacity, energy, current and power, weight, charge time and range.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<!--
+  Battery pack builder: static, browser-only page. Nothing is sent anywhere. See CLAUDE.md, "Engineering and campus tools (Dec 20 batch)".
+-->
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#F7F7F4;color:#16181D;font-family:Inter,system-ui,-apple-system,sans-serif;font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%;overflow-x:clip}
+a{color:#B4410C}a:hover{color:#7C2D12}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #B4410C;outline-offset:2px}
+.hd{border-bottom:1px solid #E2E0DA;background:#F7F7F4;position:sticky;top:0;z-index:10}
+.hd div{max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.hd .nm{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px;color:#16181D;text-decoration:none}
+.hd nav{display:flex;gap:24px;font-size:15px;flex-shrink:0}
+@media (max-width:440px){.hd nav{gap:18px}}
+.hd nav a{color:#44464D;text-decoration:none;padding:10px 0}.hd nav a:hover{color:#16181D}
+.hd nav a.on{color:#16181D;font-weight:600}
+main{max-width:1080px;margin:0 auto;padding:24px 24px 96px}
+.eye{margin:0;font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+h1{margin:8px 0 0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;overflow-wrap:anywhere}
+h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+p{margin:0}
+.lede{margin-top:14px;max-width:640px;color:#33353B;font-size:18px}
+.mut{color:#5A5C63}.sm{font-size:14px}
+.panel{margin-top:22px;padding:20px;border-radius:12px;border:1px solid #E2E0DA;background:#fff}
+.panel>h2{margin-bottom:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-weight:500;font-size:15px;cursor:pointer}
+.btn:hover{border-color:#B4410C}
+.btn.pri{background:#B4410C;border-color:#B4410C;color:#fff}
+.btn.pri:hover{background:#7C2D12;border-color:#7C2D12}
+.in{width:100%;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid #CFCDC6;background:#fff;font-size:16px}
+.in:hover{border-color:#B4410C}
+.big{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(26px,4.5vw,36px);line-height:1.15;letter-spacing:-.01em;overflow-wrap:anywhere}
+.big em{font-style:normal;color:#B4410C}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-top:16px}
+.stat{padding:12px 14px;border-radius:10px;background:#F7F7F4;border:1px solid #EFEDE7}
+.stat b{display:block;font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:600}
+.stat span{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+table{width:100%;border-collapse:collapse;margin-top:6px;font-size:16px}
+th{text-align:left;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63;padding:8px 8px 8px 0;border-bottom:1px solid #E2E0DA}
+td{padding:9px 8px 9px 0;border-bottom:1px solid #EFEDE7}
+.chip{display:inline-block;padding:0 8px;border-radius:6px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.c-ok{background:#E6F0E3;color:#2F5E28}
+.c-go{background:#F8E4D9;color:#9A370A}
+.c-no{background:#EDEBE5;color:#5A5C63}
+details summary{cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+.about{max-width:1080px;margin:0 auto;padding:0 24px 64px}
+.about div{max-width:760px;padding-top:28px;border-top:1px solid #E2E0DA;display:grid;gap:12px}
+.about h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px}
+.about h3{margin:8px 0 0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+.about p{margin:0;color:#33353B;font-size:16px;line-height:1.65}
+footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#5A5C63}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.fl{display:grid;gap:4px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+.fl .in,.fl select{text-transform:none;letter-spacing:0;font-family:Inter,system-ui,sans-serif;color:#16181D}
+select.in{appearance:auto}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tw table{min-width:520px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:38px;padding:0 12px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-size:14px;font-weight:500;cursor:pointer}
+.seg button[aria-pressed=true]{background:#16181D;border-color:#16181D;color:#fff}
+.warn{color:#9A370A}
+.note{margin-top:12px;font-size:14px;color:#5A5C63}
+mono,.mono{font-family:'IBM Plex Mono',monospace}
+[hidden]{display:none!important}
+
+.lay{display:flex;flex-wrap:wrap;gap:3px;margin-top:14px;padding:12px;background:#FBFAF7;border:1px solid #EFEDE7;border-radius:10px}
+.lay .grp{display:flex;flex-direction:column;gap:3px;padding:3px;border-radius:6px;background:#F2F0EA}
+.lay i{width:12px;height:12px;border-radius:50%;background:#B4410C;opacity:.85;display:block}
+</style>
+</head>
+<body>
+<header class="hd"><div>
+<a href="/" class="nm">Jared Mellinger</a>
+<nav aria-label="Site"><a href="/">Projects</a><a href="/tools" class="on" aria-current="page">Tools</a><a href="/about">About</a></nav>
+</div></header>
+<main>
+<p class="eye"><a href="/tools" style="color:inherit;text-decoration:none">Engineering</a></p>
+<h1>Battery pack builder</h1>
+<p class="lede">Pick a cell and an S×P layout to see the pack's voltage range, capacity, energy, current and power limits, weight and how far it will take you. Or start from a target voltage and energy and let it suggest the layout.</p>
+<section class="panel" aria-label="Cells">
+<h2>Cell and layout</h2>
+<div class="grid2">
+<label class="fl">Cell<select class="in" id="cell"></select></label>
+<label class="fl">Series (S)<input class="in" id="s" inputmode="numeric"></label>
+<label class="fl">Parallel (P)<input class="in" id="p" inputmode="numeric"></label>
+</div>
+<div class="grid2" id="cust" style="margin-top:12px" hidden>
+<label class="fl">Nominal V<input class="in" id="cv" inputmode="decimal"></label>
+<label class="fl">Full V<input class="in" id="cf" inputmode="decimal"></label>
+<label class="fl">Empty V<input class="in" id="ce" inputmode="decimal"></label>
+<label class="fl">Capacity mAh<input class="in" id="cc" inputmode="decimal"></label>
+<label class="fl">Max cont. A<input class="in" id="ca" inputmode="decimal"></label>
+<label class="fl">Mass g<input class="in" id="cm" inputmode="decimal"></label>
+</div>
+<div class="lay" id="lay" aria-hidden="true"></div>
+</section>
+<section class="panel" aria-label="Pack" aria-live="polite">
+<h2 id="nm">Pack</h2>
+<div class="stats" id="out"></div>
+</section>
+<section class="panel" aria-label="Use">
+<h2>Charging and range</h2>
+<div class="grid2">
+<label class="fl">Charger current A<input class="in" id="chg" inputmode="decimal"></label>
+<label class="fl">Use (Wh per mile)<input class="in" id="whm" inputmode="decimal"></label>
+<label class="fl">Usable % of capacity<input class="in" id="use" inputmode="decimal"></label>
+<label class="fl">Motor draw W<input class="in" id="pw" inputmode="decimal"></label>
+</div>
+<div class="stats" id="out2"></div>
+<p class="note">Rough Wh/mile: e-bike 15–25, Onewheel or e-skateboard 15–25, e-scooter 15–30, electric go-kart 60–150. Charging time adds about 20% for the slow constant-voltage finish.</p>
+</section>
+<section class="panel" aria-label="Suggest">
+<h2>Suggest a layout</h2>
+<div class="grid2">
+<label class="fl">Target voltage (nominal)<input class="in" id="tv" inputmode="decimal"></label>
+<label class="fl">Target energy Wh<input class="in" id="te" inputmode="decimal"></label>
+<label class="fl">Peak current A<input class="in" id="ta" inputmode="decimal"></label>
+</div>
+<div id="sug" style="margin-top:12px"></div>
+</section>
+</main>
+
+<section class="about" aria-label="About this tool"><div>
+<h2>About battery pack builder</h2>
+<h3>Features</h3>
+<p>Nine common cells (Samsung 30Q, 40T and 50E, Molicel P28A, P42A and P45B, VTC6, LG MJ1 and LiFePO4 32700) or your own. For any S×P layout it shows nominal, full and empty voltage, amp-hours, watt-hours, continuous current and power, cell weight and Wh/kg, draws the cell groups, and works out charge time, per-cell charge rate, range from Wh per mile and run time at a given motor draw. A suggester picks the S×P for a target voltage, energy and peak current.</p>
+<h3>Design decisions</h3>
+<p>Cell specs are the manufacturers' published nominal numbers; real packs lose some to wiring, BMS and nickel strip, and the weight is cells only, so a finished pack is heavier. The suggester sizes parallel count by whichever of energy or current needs more cells, since high-power builds like go-karts and boards are usually current-limited. Everything is saved in this browser.</p>
+</div></section>
+<footer>© 2026 Jared Mellinger</footer>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=v=>{const t=String(v??'').trim().replace(/,/g,'');if(t===''||isNaN(+t))return null;return +t};
+const sig=(x,n=4)=>{if(x==null||!isFinite(x))return '—';if(x===0)return '0';const a=Math.abs(x);if(a>=1e6||a<1e-3)return x.toExponential(n-1).replace('e+','e');return (+x.toPrecision(n)).toLocaleString('en-US',{maximumFractionDigits:8})};
+const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+// name, nominal V, full V, empty V, mAh, max continuous A, grams
+const C=[
+['Samsung 30Q (18650)',3.6,4.2,2.5,3000,15,48],['Molicel P28A (18650)',3.6,4.2,2.5,2800,35,46],['Sony/Murata VTC6 (18650)',3.6,4.2,2.5,3000,15,47],
+['LG MJ1 (18650, high capacity)',3.635,4.2,2.5,3500,10,49],['Samsung 40T (21700)',3.6,4.2,2.5,4000,35,67],['Molicel P42A (21700)',3.6,4.2,2.5,4200,45,70],
+['Molicel P45B (21700)',3.6,4.2,2.5,4500,45,70],['Samsung 50E (21700, high capacity)',3.6,4.2,2.5,5000,10,69],['LiFePO4 32700',3.2,3.65,2.5,6000,18,140],['Custom…',3.6,4.2,3,3000,10,48]];
+const st=load('pack.v1')||{c:5,s:'13',p:'4',cu:{},chg:'4',whm:'20',use:'85',pw:'1500',tv:'48',te:'700',ta:'60'};
+$('cell').innerHTML=C.map((c,i)=>`<option value="${i}">${c[0]}</option>`).join('');
+['s','p','chg','whm','use','pw','tv','te','ta'].forEach(k=>$(k).value=st[k]);$('cell').value=st.c;
+const ck=['cv','cf','ce','cc','ca','cm'];ck.forEach((k,i)=>$(k).value=st.cu[k]??C[C.length-1][i+1]);
+function cell(){const i=+$('cell').value;if(i===C.length-1){const v=ck.map(k=>num($(k).value)||0);return ['Custom',...v]}return C[i]}
+function run(){
+  const i=+$('cell').value;$('cust').hidden=i!==C.length-1;
+  const c=cell(),S=Math.round(num($('s').value)||0),P=Math.round(num($('p').value)||0);
+  Object.assign(st,{c:i});['s','p','chg','whm','use','pw','tv','te','ta'].forEach(k=>st[k]=$(k).value);ck.forEach(k=>st.cu[k]=$(k).value);save('pack.v1',st);
+  if(S<1||P<1){$('out').innerHTML='<p class="note">Enter S and P.</p>';$('out2').innerHTML='';$('lay').innerHTML='';return}
+  const Vn=S*c[1],Vf=S*c[2],Ve=S*c[3],Ah=P*c[4]/1000,Wh=Vn*Ah,A=P*c[5],kW=A*Vn/1000,kg=S*P*c[6]/1000;
+  $('nm').textContent=`${S}S${P}P pack · ${S*P} cells`;
+  $('out').innerHTML=`<div class="stat"><b>${sig(Vn,3)} V</b><span>Nominal</span></div><div class="stat"><b>${sig(Vf,3)} V</b><span>Full charge</span></div><div class="stat"><b>${sig(Ve,3)} V</b><span>Empty (cutoff)</span></div><div class="stat"><b>${sig(Ah,3)} Ah</b><span>Capacity</span></div><div class="stat"><b>${sig(Wh,3)} Wh</b><span>Energy</span></div><div class="stat"><b>${sig(A,3)} A</b><span>Max continuous</span></div><div class="stat"><b>${sig(kW,3)} kW</b><span>Max continuous power</span></div><div class="stat"><b>${sig(kg,3)} kg</b><span>Cells only (${sig(kg*2.20462,3)} lb)</span></div><div class="stat"><b>${sig(Wh/kg,3)}</b><span>Wh/kg (cells)</span></div>`;
+  const chg=num($('chg').value),whm=num($('whm').value),use=(num($('use').value)??85)/100,pw=num($('pw').value);
+  let h='';
+  if(chg>0)h+=`<div class="stat"><b>${sig(Ah/chg*1.2,2)} h</b><span>Charge 0 → 100%</span></div><div class="stat"><b>${sig(chg/P,2)} A</b><span>Per cell (${sig(chg/(P*c[4]/1000),2)}C)</span></div><div class="stat"><b>${sig(Vf*chg,3)} W</b><span>Charger power</span></div>`;
+  if(whm>0)h+=`<div class="stat"><b>${sig(Wh*use/whm,3)} mi</b><span>Range</span></div><div class="stat"><b>${sig(Wh*use/whm*1.609344,3)} km</b><span>Range</span></div>`;
+  if(pw>0)h+=`<div class="stat"><b>${sig(pw/Vn,3)} A</b><span>Current at ${sig(pw,3)} W</span></div><div class="stat"><b>${sig(Wh*use/pw*60,3)} min</b><span>Run time at that draw</span></div>`;
+  if(pw>0&&pw/Vn>A)h+='<p class="note warn" style="grid-column:1/-1">That draw is more than the pack\'s continuous rating: add parallel cells or use a higher-current cell.</p>';
+  $('out2').innerHTML=h;
+  // layout picture (cap for big packs)
+  const sS=Math.min(S,40),pP=Math.min(P,12);
+  $('lay').innerHTML=Array.from({length:sS},()=>`<span class="grp">${'<i></i>'.repeat(pP)}</span>`).join('')+(S>40||P>12?'<span class="sm mut" style="align-self:center;margin-left:8px">(drawing trimmed)</span>':'');
+  // suggest
+  const tv=num($('tv').value),te=num($('te').value),ta=num($('ta').value);
+  if(tv>0&&te>0){
+    const s2=Math.max(1,Math.round(tv/c[1]));const p1=Math.ceil(te/(s2*c[1]*c[4]/1000)),p2=ta>0?Math.ceil(ta/c[5]):1,p3=Math.max(p1,p2);
+    $('sug').innerHTML=`<p class="big" style="font-size:28px">${s2}S${p3}P <span class="mut" style="font-size:16px;font-weight:500">with ${esc(c[0])}</span></p><p class="note">${s2*p3} cells, ${sig(s2*c[1],3)} V nominal (${sig(s2*c[2],3)} V full), ${sig(s2*c[1]*p3*c[4]/1000,3)} Wh, ${p3*c[5]} A continuous. ${p2>p1?'Parallel count set by current, not energy.':''} <button class="btn" type="button" id="usesug" style="margin-left:6px">Use this</button></p>`;
+    $('usesug').onclick=()=>{$('s').value=s2;$('p').value=p3;run()};
+  }else $('sug').innerHTML='<p class="note">Enter a voltage and energy.</p>';
+}
+['cell','s','p','chg','whm','use','pw','tv','te','ta',...ck].forEach(id=>$(id).addEventListener('input',run));
+run();
+</script>
+</body></html>

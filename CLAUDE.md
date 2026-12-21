@@ -61,6 +61,9 @@ public/
   fits.html         /fits       ISO 286 limits and fits calculator (linked from /tools, noindex, browser-only)
   gdt.html          /gdt        GD&T symbols reference and feature control frame builder (linked from /tools, noindex, browser-only)
   swipes.html       /swipes     Meal swipes and dining-dollar pace calculator (linked from /tools, noindex, browser-only)
+  prefixes.html, movein.html, quarter.html, uncert.html, units.html, constants.html, materials.html, beam.html,
+  mohr.html, gears.html, pack.html, threads.html, feeds.html, bend.html
+                    Dec 20 batch of engineering and campus tools (see "Engineering and campus tools"), all browser-only, noindex
   rooms-data/rooms.json         Permanent room info for /rooms: 190 classrooms' building, seats, kind, seating, AV, photo, UCLA page
   404.html                      Shown for any URL that doesn't exist
   <project>-media/              Photos/videos for that project page
@@ -115,6 +118,26 @@ Three small tools with **no server and no data files**: each page is a single HT
 - **/swipes:** swipes and dining dollars left divided by days left (from today, or day 1 of the quarter if it hasn't started, through the last day; default is the Friday of finals week, start + 74 days). Compares with swipes used per day to give a leftover count or the day of running out. Treats swipes as one pool for the rest of the quarter. The "My plan" menu (11, 14 or 19 Premier) fills the starting swipes as weekly meals x 11 weeks (121, 154, 209; matches the 154 and 209 UCLA Housing quoted for 14 and 19 Premier in 2015, so check against the balance page), and a table shows all three plans' quarter totals and even-pace amounts today. If "Swipes at start of quarter" is filled in, it also shows the even-pace amount for today: start x days left / days in the quarter. The page links to UCLA's balance page (https://myhousing.hhs.ucla.edu/shib/swipes, the "Meal Plan Balances" link on dining.ucla.edu); the site can't read the balance itself because it is behind UCLA sign-in.
 - **Quarter dates:** `TERMS` near the top of the script in `crunch.html` and `swipes.html` (start = the Monday of week 1; same dates as `rooms.html`). **Add next year's quarters each summer** along with the rooms page and Worker. Past the last row the pages stay on the last quarter.
 - Each page has an "About" section like the other tools; keep it accurate if the tool changes. `/grade` and `/swipes` are linked from `/tools`; **`/crunch` is hidden for now (its card was removed from `/tools` on 2026-12-20, the page still works at /crunch)**: to show it again, copy a `<div class="tool">` block back with href `/crunch`, label School, title Crunch weeks. All three set `noindex`.
+
+## Engineering and campus tools (Dec 20 batch)
+
+Fourteen static, browser-only pages added on 2026-12-20 when Jared asked for "as many engineering or UCLA tools as you want" so he can turn them on and off. Their cards sit **at the very bottom of `/tools`** (after Weld reference), in this order: Metric prefixes, Move-in and dining dates, Quarter countdown, Lab uncertainty, Unit converter, Constants and formulas, Material properties, Beam calculator, Mohr's circle, Gear and sprocket calculator, Battery pack builder, Threads and drills, Speeds and feeds, Sheet metal bends. **To turn one off**, delete its `<div class="tool">` block from `tools.html` (the page keeps working at its URL, like `/crunch`); to turn it back on, copy a block back. Each page saves its inputs in localStorage `<slug>.v1` and has an About section.
+
+- **/prefixes:** SI prefixes (quetta to quecto, incl. the 2022 additions) table, "common" filter, binary prefixes, converter. Array `P`.
+- **/movein:** move-back-in and dining reopening dates for the current break, from Res Life (reslife.ucla.edu/winterstaythrough) and UCLA Housing. **Hand-updated each quarter**: the `BREAKS` list at the top of the script (return date, first meal, timeline events, break dining table, sources). UCLA doesn't post a single return time for continuing residents, so the page uses front desks returning to 24 hours (Sat Jan 2, 2027 for winter) and says so. Winter 2026-27 values: last plan meal lunch Fri Dec 11, BruinCards off 10 pm Dec 11, closure Dec 23-Jan 1, first meal dinner Sun Jan 3 (Res Life's own schedule also lists lunch that day). Spring break 2027 is "not posted yet": fill it in around March.
+- **/quarter:** week of the quarter, class days left, days to finals/break, upcoming dates, 11-week calendar, personal countdowns. Quarter dates in `TERMS` (same dates as rooms/crunch/swipes; add next year each summer).
+- **/uncert:** error propagation with numerical partial derivatives; formulas are parsed by a small built-in parser (no eval). Rounds uncertainty to 1 sig fig (2 if leading 1). Sig fig counter below.
+- **/units:** 18 kinds of unit, all shown at once. Table `C` (factor to SI); temperature handled separately.
+- **/constants:** constants, air/water properties and formulas, table `K`.
+- **/materials:** 30 materials, typical values, table `M` (density, E, yield, UTS, elongation, k, CTE, max temp, note), weight calculator.
+- **/beam:** 6 support/load cases, 5 sections, closed-form deflection and moment at 241 points, SVG diagrams. Checked: 500 lbf at midspan of 36 in, 1x2 in steel gives 0.0251 in and 6750 psi.
+- **/mohr:** plane stress, principal stresses, von Mises/Tresca SF, circle with τ plotted positive down (Hibbeler), rotatable element.
+- **/gears:** spur gears (module/DP), roller chain incl. #219 kart chain (8.75 mm), speed/torque/ground speed.
+- **/pack:** Li-ion pack S×P calculator with 9 cell presets (`C`), charge time, range, layout suggester.
+- **/threads:** UNC/UNF #0-1 in and metric M1.6-M24 tap drills and clearances (`IN`, `MM`), bolt torque estimate (SAE J429 / ISO 898-1 proof strengths, T = KdF), full drill chart and nearest-drill finder.
+- **/feeds:** speeds and feeds for 9 material groups (`MAT`), HSS/carbide, mill/drill/turn, conservative starting values.
+- **/bend:** flat pattern with any number of bends, BA = θ(R + K·T), outside setback, bend line positions, V-die and 575T²/V tonnage.
+- The pages were generated from a shared template (same header, nav, styles, About and footer as `grade.html`); edit each HTML file directly now.
 
 ## Study sets (/study)
 
@@ -246,6 +269,7 @@ Details that help:
 
 ## Change log
 
+- 2026-12-20: Added 14 browser-only tools (/prefixes, /movein, /quarter, /uncert, /units, /constants, /materials, /beam, /mohr, /gears, /pack, /threads, /feeds, /bend) with cards at the bottom of `/tools`.
 - 2026-12-20: Added `/gdt` (GD&T symbols, frame builder, modifiers) and its card on `/tools` after Fits and tolerances.
 - 2026-12-20: `/fits`: added the hideable "What the letters and numbers mean" chart and IT-grade table.
 - 2026-12-20: Homepage: added a "Check out the tools" card linking to `/tools` as the last card in the projects grid (it always stays last).
