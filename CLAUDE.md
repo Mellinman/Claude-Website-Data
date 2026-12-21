@@ -62,8 +62,9 @@ public/
   gdt.html          /gdt        GD&T symbols reference and feature control frame builder (linked from /tools, noindex, browser-only)
   swipes.html       /swipes     Meal swipes and dining-dollar pace calculator (linked from /tools, noindex, browser-only)
   prefixes.html, movein.html, quarter.html, uncert.html, units.html, constants.html, materials.html, beam.html,
-  mohr.html, gears.html, pack.html, threads.html, feeds.html, bend.html
-                    Dec 20 batch of engineering and campus tools (see "Engineering and campus tools"), all browser-only, noindex
+  mohr.html, gears.html, pack.html, threads.html, feeds.html, bend.html, focus.html, stackup.html, springs.html,
+  shaft.html, pipe.html, circuits.html, boltcircle.html, thermal.html, hardness.html, heat.html
+                    Dec 20 batches of engineering and campus tools (see "Engineering and campus tools"), all browser-only, noindex
   rooms-data/rooms.json         Permanent room info for /rooms: 190 classrooms' building, seats, kind, seating, AV, photo, UCLA page
   404.html                      Shown for any URL that doesn't exist
   <project>-media/              Photos/videos for that project page
@@ -121,7 +122,7 @@ Three small tools with **no server and no data files**: each page is a single HT
 
 ## Engineering and campus tools (Dec 20 batch)
 
-Fourteen static, browser-only pages added on 2026-12-20 when Jared asked for "as many engineering or UCLA tools as you want" so he can turn them on and off. Their cards sit **at the very bottom of `/tools`** (after Weld reference), in this order: Metric prefixes, Move-in and dining dates, Quarter countdown, Lab uncertainty, Unit converter, Constants and formulas, Material properties, Beam calculator, Mohr's circle, Gear and sprocket calculator, Battery pack builder, Threads and drills, Speeds and feeds, Sheet metal bends. **To turn one off**, delete its `<div class="tool">` block from `tools.html` (the page keeps working at its URL, like `/crunch`); to turn it back on, copy a block back. Each page saves its inputs in localStorage `<slug>.v1` and has an About section.
+Twenty-four static, browser-only pages added on 2026-12-20 in two batches (14, then 10) when Jared asked for "as many engineering or UCLA tools as you want" so he can turn them on and off. Their cards sit **at the very bottom of `/tools`** (after Weld reference), in this order: Metric prefixes, Move-in and dining dates, Quarter countdown, Lab uncertainty, Unit converter, Constants and formulas, Material properties, Beam calculator, Mohr's circle, Gear and sprocket calculator, Battery pack builder, Threads and drills, Speeds and feeds, Sheet metal bends. **To turn one off**, delete its `<div class="tool">` block from `tools.html` (the page keeps working at its URL, like `/crunch`); to turn it back on, copy a block back. Each page saves its inputs in localStorage `<slug>.v1` and has an About section.
 
 - **/prefixes:** SI prefixes (quetta to quecto, incl. the 2022 additions) table, "common" filter, binary prefixes, converter. Array `P`.
 - **/movein:** move-back-in and dining reopening dates for the current break, from Res Life (reslife.ucla.edu/winterstaythrough) and UCLA Housing. **Hand-updated each quarter**: the `BREAKS` list at the top of the script (return date, first meal, timeline events, break dining table, sources). UCLA doesn't post a single return time for continuing residents, so the page uses front desks returning to 24 hours (Sat Jan 2, 2027 for winter) and says so. Winter 2026-27 values: last plan meal lunch Fri Dec 11, BruinCards off 10 pm Dec 11, closure Dec 23-Jan 1, first meal dinner Sun Jan 3 (Res Life's own schedule also lists lunch that day). Spring break 2027 is "not posted yet": fill it in around March.
@@ -137,6 +138,8 @@ Fourteen static, browser-only pages added on 2026-12-20 when Jared asked for "as
 - **/threads:** UNC/UNF #0-1 in and metric M1.6-M24 tap drills and clearances (`IN`, `MM`), bolt torque estimate (SAE J429 / ISO 898-1 proof strengths, T = KdF), full drill chart and nearest-drill finder.
 - **/feeds:** speeds and feeds for 9 material groups (`MAT`), HSS/carbide, mill/drill/turn, conservative starting values.
 - **/bend:** flat pattern with any number of bends, BA = θ(R + K·T), outside setback, bend line positions, V-die and 575T²/V tonnage.
+- **Second batch (same day, cards after the first batch):** Focus timer (/focus: Pomodoro, per-class weekly log in localStorage), Tolerance stack-up (/stackup: worst case and RSS, unequal tolerances centered first), Spring calculator (/springs: Shigley k = Gd⁴/8D³Na, Bergsträsser factor, Sut = A/dᵐ Table 10-4, allowable 0.45 Sut), Shafts and bearings (/shaft: P-n-T from any two, τ = Tr/J, shear yield 0.577 Sy, L10 with ISO 281 a1), Pipe flow (/pipe: Darcy–Weisbach, Colebrook, K values), Circuits helper (/circuits: color code both ways, Ohm, divider with E12 picker, LED resistor, AWG table), Bolt circle and triangles (/boltcircle), Thermal expansion and shrink fits (/thermal: Lamé fit pressure, LN₂ option), Hardness and surface finish (/hardness: approximate steel table interpolated on HV, N grades, process chart), Weld heat input and preheat (/heat: ASME IX/AWS heat input without efficiency by default, CE IIW and AWS, rule-of-thumb preheat bands).
+- Greek letters (σ, τ, µ, Ω…) inside uppercase labels are wrapped in `<i class="g">` with `text-transform:none`, because CSS uppercase turns σ into Σ and µ into a capital M look-alike. Keep that when editing labels.
 - The pages were generated from a shared template (same header, nav, styles, About and footer as `grade.html`); edit each HTML file directly now.
 
 ## Study sets (/study)
@@ -269,6 +272,7 @@ Details that help:
 
 ## Change log
 
+- 2026-12-20: Added 10 more browser-only tools (/focus, /stackup, /springs, /shaft, /pipe, /circuits, /boltcircle, /thermal, /hardness, /heat) at the bottom of `/tools`, after the first batch.
 - 2026-12-20: Added 14 browser-only tools (/prefixes, /movein, /quarter, /uncert, /units, /constants, /materials, /beam, /mohr, /gears, /pack, /threads, /feeds, /bend) with cards at the bottom of `/tools`.
 - 2026-12-20: Added `/gdt` (GD&T symbols, frame builder, modifiers) and its card on `/tools` after Fits and tolerances.
 - 2026-12-20: `/fits`: added the hideable "What the letters and numbers mean" chart and IT-grade table.

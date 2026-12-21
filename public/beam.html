@@ -72,6 +72,7 @@ select.in{appearance:auto}
 .note{margin-top:12px;font-size:14px;color:#5A5C63}
 mono,.mono{font-family:'IBM Plex Mono',monospace}
 [hidden]{display:none!important}
+.g{text-transform:none;font-style:normal}
 
 .sec{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:12px}
 .dg{margin-top:16px;display:grid;gap:14px}
@@ -235,7 +236,7 @@ function run(){
   const wt=U==='us'?S.A*L*rho:S.A*L*1e-9*rho;
   const dU=U==='us'?'in':'mm',mU=U==='us'?'in·lbf':'N·mm',sU=U==='us'?'psi':'MPa';
   $('out').innerHTML=`<div class="stat"><b>${sig(Math.abs(ymax),3)}</b><span>Max deflection ${dU}</span></div>
-<div class="stat"><b>${sig(L/Math.abs(ymax),3)}</b><span>Span / deflection (L/δ)</span></div>
+<div class="stat"><b>${sig(L/Math.abs(ymax),3)}</b><span>Span / deflection (L/<i class="g">δ</i>)</span></div>
 <div class="stat"><b>${sig(Math.abs(mmax),3)}</b><span>Max moment ${mU}</span></div>
 <div class="stat"><b>${sig(sig_,3)}</b><span>Max bending stress ${sU}</span></div>
 <div class="stat"><b class="${sf==null?'':sf>=2?'sf-ok':'sf-lo'}">${sf==null?'—':sig(sf,3)}</b><span>Safety factor on yield</span></div>

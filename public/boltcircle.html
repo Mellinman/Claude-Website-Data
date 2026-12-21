@@ -1,0 +1,184 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bolt circle and triangles · Jared Mellinger</title>
+<meta name="description" content="Bolt hole circle coordinates for the mill DRO, plus a right-triangle solver for the shop.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<!--
+  Bolt circle and triangles: static, browser-only page. Nothing is sent anywhere. See CLAUDE.md, "Engineering and campus tools (Dec 20 batch)".
+-->
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#F7F7F4;color:#16181D;font-family:Inter,system-ui,-apple-system,sans-serif;font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%;overflow-x:clip}
+a{color:#B4410C}a:hover{color:#7C2D12}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #B4410C;outline-offset:2px}
+.hd{border-bottom:1px solid #E2E0DA;background:#F7F7F4;position:sticky;top:0;z-index:10}
+.hd div{max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.hd .nm{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px;color:#16181D;text-decoration:none}
+.hd nav{display:flex;gap:24px;font-size:15px;flex-shrink:0}
+@media (max-width:440px){.hd nav{gap:18px}}
+.hd nav a{color:#44464D;text-decoration:none;padding:10px 0}.hd nav a:hover{color:#16181D}
+.hd nav a.on{color:#16181D;font-weight:600}
+main{max-width:1080px;margin:0 auto;padding:24px 24px 96px}
+.eye{margin:0;font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+h1{margin:8px 0 0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;overflow-wrap:anywhere}
+h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+p{margin:0}
+.lede{margin-top:14px;max-width:640px;color:#33353B;font-size:18px}
+.mut{color:#5A5C63}.sm{font-size:14px}
+.panel{margin-top:22px;padding:20px;border-radius:12px;border:1px solid #E2E0DA;background:#fff}
+.panel>h2{margin-bottom:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-weight:500;font-size:15px;cursor:pointer}
+.btn:hover{border-color:#B4410C}
+.btn.pri{background:#B4410C;border-color:#B4410C;color:#fff}
+.btn.pri:hover{background:#7C2D12;border-color:#7C2D12}
+.in{width:100%;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid #CFCDC6;background:#fff;font-size:16px}
+.in:hover{border-color:#B4410C}
+.big{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(26px,4.5vw,36px);line-height:1.15;letter-spacing:-.01em;overflow-wrap:anywhere}
+.big em{font-style:normal;color:#B4410C}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-top:16px}
+.stat{padding:12px 14px;border-radius:10px;background:#F7F7F4;border:1px solid #EFEDE7}
+.stat b{display:block;font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:600}
+.stat span{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+table{width:100%;border-collapse:collapse;margin-top:6px;font-size:16px}
+th{text-align:left;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63;padding:8px 8px 8px 0;border-bottom:1px solid #E2E0DA}
+td{padding:9px 8px 9px 0;border-bottom:1px solid #EFEDE7}
+.chip{display:inline-block;padding:0 8px;border-radius:6px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.c-ok{background:#E6F0E3;color:#2F5E28}
+.c-go{background:#F8E4D9;color:#9A370A}
+.c-no{background:#EDEBE5;color:#5A5C63}
+details summary{cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+.about{max-width:1080px;margin:0 auto;padding:0 24px 64px}
+.about div{max-width:760px;padding-top:28px;border-top:1px solid #E2E0DA;display:grid;gap:12px}
+.about h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px}
+.about h3{margin:8px 0 0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+.about p{margin:0;color:#33353B;font-size:16px;line-height:1.65}
+footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#5A5C63}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.fl{display:grid;gap:4px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+.fl .in,.fl select{text-transform:none;letter-spacing:0;font-family:Inter,system-ui,sans-serif;color:#16181D}
+select.in{appearance:auto}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tw table{min-width:520px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:38px;padding:0 12px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-size:14px;font-weight:500;cursor:pointer}
+.seg button[aria-pressed=true]{background:#16181D;border-color:#16181D;color:#fff}
+.warn{color:#9A370A}
+.note{margin-top:12px;font-size:14px;color:#5A5C63}
+mono,.mono{font-family:'IBM Plex Mono',monospace}
+[hidden]{display:none!important}
+.g{text-transform:none;font-style:normal}
+
+#bc{width:100%;max-width:360px;height:auto;display:block;margin:14px auto 0}
+.t{font-family:'IBM Plex Mono',monospace;font-size:11px;fill:#5A5C63}
+#ht td{font-family:'IBM Plex Mono',monospace;font-size:15px}
+#tri{width:100%;max-width:360px;height:auto;display:block;margin-top:12px}
+</style>
+</head>
+<body>
+<header class="hd"><div>
+<a href="/" class="nm">Jared Mellinger</a>
+<nav aria-label="Site"><a href="/">Projects</a><a href="/tools" class="on" aria-current="page">Tools</a><a href="/about">About</a></nav>
+</div></header>
+<main>
+<p class="eye"><a href="/tools" style="color:inherit;text-decoration:none">Shop</a></p>
+<h1>Bolt circle and triangles</h1>
+<p class="lede">Enter the bolt circle diameter, number of holes and start angle to get the X/Y of every hole, ready to punch into the DRO. Below that, a right-triangle solver: give any two values and it fills in the rest.</p>
+<section class="panel" aria-label="Bolt circle">
+<h2>Bolt hole circle</h2>
+<div class="grid2" style="margin-top:10px">
+<label class="fl">Circle diameter<input class="in" id="d" inputmode="decimal"></label>
+<label class="fl">Holes<input class="in" id="n" inputmode="numeric"></label>
+<label class="fl">Start angle ° (from +X, ccw)<input class="in" id="a0" inputmode="decimal"></label>
+<label class="fl">Center X<input class="in" id="cx" inputmode="decimal"></label>
+<label class="fl">Center Y<input class="in" id="cy" inputmode="decimal"></label>
+<label class="fl">Decimals<select class="in" id="dp"><option>3</option><option selected>4</option><option>2</option></select></label>
+</div>
+<svg id="bc" viewBox="-130 -130 260 260" aria-hidden="true"></svg>
+<div class="tw"><table id="ht" style="min-width:0"><thead><tr><th>Hole</th><th>Angle</th><th>X</th><th>Y</th></tr></thead><tbody></tbody></table></div>
+<p class="note" id="bn"></p>
+</section>
+<section class="panel" aria-label="Right triangle">
+<h2>Right triangle</h2>
+<p class="sm mut" style="margin-top:6px">Fill in any two (at least one side). C is the right angle; side c is the hypotenuse.</p>
+<div class="grid2" style="margin-top:10px">
+<label class="fl">Side a<input class="in tv" id="ta" inputmode="decimal"></label>
+<label class="fl">Side b<input class="in tv" id="tb" inputmode="decimal"></label>
+<label class="fl">Hypotenuse c<input class="in tv" id="tc" inputmode="decimal"></label>
+<label class="fl">Angle A °<input class="in tv" id="tA" inputmode="decimal"></label>
+<label class="fl">Angle B °<input class="in tv" id="tB" inputmode="decimal"></label>
+</div>
+<div class="btns" style="margin-top:10px"><button class="btn" id="tclr" type="button">Clear</button></div>
+<svg id="tri" viewBox="0 0 360 200" aria-hidden="true"></svg>
+<div class="stats" id="tout"></div>
+</section>
+</main>
+
+<section class="about" aria-label="About this tool"><div>
+<h2>About bolt circle and triangles</h2>
+<h3>Features</h3>
+<p>Bolt hole circle coordinates for any diameter, number of holes, start angle and center, shown as a table for the DRO and a drawing with numbered holes, plus the hole-to-hole chord. A right-triangle solver that takes any two values (two sides, or a side and an angle) and gives the other sides, both angles and the area, with a sketch.</p>
+<h3>Design decisions</h3>
+<p>Angles run counterclockwise from +X like a standard XY plot, and the page says so because machines differ. The triangle solver uses the last two boxes you typed in, so you can change which values are given without clearing. Inputs are saved in this browser.</p>
+</div></section>
+<footer>© 2026 Jared Mellinger</footer>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=v=>{const t=String(v??'').trim().replace(/,/g,'');if(t===''||isNaN(+t))return null;return +t};
+const sig=(x,n=4)=>{if(x==null||!isFinite(x))return '—';if(x===0)return '0';const a=Math.abs(x);if(a>=1e6||a<1e-3)return x.toExponential(n-1).replace('e+','e');return (+x.toPrecision(n)).toLocaleString('en-US',{maximumFractionDigits:8})};
+const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const st=load('boltcircle.v1')||{d:'3',n:'6',a0:'0',cx:'0',cy:'0',dp:'4',t:{}};
+['d','n','a0','cx','cy','dp'].forEach(k=>$(k).value=st[k]);
+function bc(){
+  ['d','n','a0','cx','cy','dp'].forEach(k=>st[k]=$(k).value);save('boltcircle.v1',st);
+  const D=num($('d').value),n=Math.round(num($('n').value)||0),a0=num($('a0').value)||0,cx=num($('cx').value)||0,cy=num($('cy').value)||0,dp=+$('dp').value;
+  if(!(D>0)||n<1||n>360){$('ht').tBodies[0].innerHTML='';$('bc').innerHTML='';$('bn').textContent='Enter a diameter and 1–360 holes.';return}
+  const r=D/2,H=[];for(let i=0;i<n;i++){const a=a0+360*i/n,t=a*Math.PI/180;H.push([i+1,a,cx+r*Math.cos(t),cy+r*Math.sin(t)])}
+  const f=v=>{const x=Math.abs(v)<5*Math.pow(10,-dp-1)?0:v;return x.toFixed(dp)};
+  $('ht').tBodies[0].innerHTML=H.map(h=>`<tr><td>${h[0]}</td><td>${sig(h[1]%360,5)}°</td><td>${f(h[2])}</td><td>${f(h[3])}</td></tr>`).join('');
+  const R=100;let s=`<circle r="${R}" fill="none" stroke="#CFCDC6" stroke-dasharray="4 4"/><path d="M-125 0H125M0 -125V125" stroke="#E2E0DA"/>`;
+  H.forEach(h=>{const t=h[1]*Math.PI/180,x=R*Math.cos(t),y=-R*Math.sin(t);s+=`<circle cx="${x}" cy="${y}" r="9" fill="#fff" stroke="#B4410C" stroke-width="2.5"/><text class="t" x="${x*1.22}" y="${y*1.22+4}" text-anchor="middle">${h[0]}</text>`});
+  $('bc').innerHTML=s;
+  const chord=D*Math.sin(Math.PI/n);
+  $('bn').textContent=`Hole-to-hole spacing (chord) ${sig(chord,5)}. Angle between holes ${sig(360/n,5)}°. Angles are counterclockwise from +X, like a standard XY plot; if your machine's Y is reversed, flip the sign of Y.`;
+}
+['d','n','a0','cx','cy','dp'].forEach(id=>$(id).addEventListener('input',bc));
+const TK=['ta','tb','tc','tA','tB'];TK.forEach(k=>$(k).value=(st.t||{})[k]||'');
+let order=[];
+TK.forEach(k=>$(k).addEventListener('input',()=>{order=order.filter(x=>x!==k);if($(k).value.trim())order.push(k);tri()}));
+$('tclr').onclick=()=>{TK.forEach(k=>$(k).value='');order=[];tri()};
+function tri(){
+  st.t={};TK.forEach(k=>st.t[k]=$(k).value);save('boltcircle.v1',st);
+  let given=order.slice(-2);if(given.length<2)given=TK.filter(k=>num($(k).value)!=null).slice(0,2);
+  const v={};given.forEach(k=>v[k]=num($(k).value));
+  const R=Math.PI/180;let a,b,c,A,B,err='';
+  const has=k=>v[k]!=null;
+  if(given.length<2){$('tout').innerHTML='<p class="note">Enter two values.</p>';$('tri').innerHTML='';return}
+  if(has('tA')&&has('tB')){err='Two angles don\'t fix the size: give at least one side.'}
+  else{
+    if(has('tA'))B=90-v.tA;if(has('tB'))A=90-v.tB;if(has('tA'))A=v.tA;if(has('tB'))B=v.tB;
+    if(has('ta')&&has('tb')){a=v.ta;b=v.tb;c=Math.hypot(a,b)}
+    else if(has('ta')&&has('tc')){a=v.ta;c=v.tc;if(a>=c)err='Side a must be shorter than the hypotenuse.';b=Math.sqrt(c*c-a*a)}
+    else if(has('tb')&&has('tc')){b=v.tb;c=v.tc;if(b>=c)err='Side b must be shorter than the hypotenuse.';a=Math.sqrt(c*c-b*b)}
+    else{const ang=A;if(!(ang>0&&ang<90))err='Angles must be between 0 and 90°.';
+      if(has('ta')){a=v.ta;c=a/Math.sin(ang*R);b=a/Math.tan(ang*R)}
+      else if(has('tb')){b=v.tb;c=b/Math.cos(ang*R);a=b*Math.tan(ang*R)}
+      else if(has('tc')){c=v.tc;a=c*Math.sin(ang*R);b=c*Math.cos(ang*R)}}
+    if(A==null){A=Math.atan2(a,b)/R;B=90-A}
+  }
+  if(err||![a,b,c,A].every(isFinite)){$('tout').innerHTML=`<p class="note warn">${err||'Check the values.'}</p>`;$('tri').innerHTML='';return}
+  $('tout').innerHTML=[['a',a],['b',b],['c (hyp.)',c],['A',A,'°'],['B',B,'°'],['Area',a*b/2]].map(x=>`<div class="stat"><b>${sig(x[1],6)}${x[2]||''}</b><span>${x[0]}</span></div>`).join('');
+  // drawing: right angle at bottom-right, b along bottom, a vertical
+  const sc=Math.min(300/b,160/a),x0=30,y0=180,x1=x0+b*sc,y1=y0-a*sc;
+  $('tri').innerHTML=`<path d="M${x0} ${y0}L${x1} ${y0}L${x1} ${y1}Z" fill="#FBF1EA" stroke="#16181D" stroke-width="2"/><path d="M${x1-12} ${y0}V${y0-12}H${x1}" fill="none" stroke="#5A5C63"/><text class="t" x="${(x0+x1)/2}" y="${y0+16}" text-anchor="middle">b</text><text class="t" x="${x1+8}" y="${(y0+y1)/2}">a</text><text class="t" x="${(x0+x1)/2-10}" y="${(y0+y1)/2-6}" text-anchor="end">c</text><text class="t" x="${x0+22}" y="${y0-6}">A</text><text class="t" x="${x1-16}" y="${y1+22}">B</text>`;
+}
+bc();tri();
+</script>
+</body></html>

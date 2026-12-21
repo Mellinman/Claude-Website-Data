@@ -1,0 +1,175 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hardness and surface finish · Jared Mellinger</title>
+<meta name="description" content="Convert between Rockwell C, Rockwell B, Brinell and Vickers hardness with an approximate tensile strength, plus surface finish Ra, RMS and N grades with typical processes.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<!--
+  Hardness and surface finish: static, browser-only page. Nothing is sent anywhere. See CLAUDE.md, "Engineering and campus tools (Dec 20 batch)".
+-->
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#F7F7F4;color:#16181D;font-family:Inter,system-ui,-apple-system,sans-serif;font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%;overflow-x:clip}
+a{color:#B4410C}a:hover{color:#7C2D12}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #B4410C;outline-offset:2px}
+.hd{border-bottom:1px solid #E2E0DA;background:#F7F7F4;position:sticky;top:0;z-index:10}
+.hd div{max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.hd .nm{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px;color:#16181D;text-decoration:none}
+.hd nav{display:flex;gap:24px;font-size:15px;flex-shrink:0}
+@media (max-width:440px){.hd nav{gap:18px}}
+.hd nav a{color:#44464D;text-decoration:none;padding:10px 0}.hd nav a:hover{color:#16181D}
+.hd nav a.on{color:#16181D;font-weight:600}
+main{max-width:1080px;margin:0 auto;padding:24px 24px 96px}
+.eye{margin:0;font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+h1{margin:8px 0 0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;overflow-wrap:anywhere}
+h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+p{margin:0}
+.lede{margin-top:14px;max-width:640px;color:#33353B;font-size:18px}
+.mut{color:#5A5C63}.sm{font-size:14px}
+.panel{margin-top:22px;padding:20px;border-radius:12px;border:1px solid #E2E0DA;background:#fff}
+.panel>h2{margin-bottom:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-weight:500;font-size:15px;cursor:pointer}
+.btn:hover{border-color:#B4410C}
+.btn.pri{background:#B4410C;border-color:#B4410C;color:#fff}
+.btn.pri:hover{background:#7C2D12;border-color:#7C2D12}
+.in{width:100%;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid #CFCDC6;background:#fff;font-size:16px}
+.in:hover{border-color:#B4410C}
+.big{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(26px,4.5vw,36px);line-height:1.15;letter-spacing:-.01em;overflow-wrap:anywhere}
+.big em{font-style:normal;color:#B4410C}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-top:16px}
+.stat{padding:12px 14px;border-radius:10px;background:#F7F7F4;border:1px solid #EFEDE7}
+.stat b{display:block;font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:600}
+.stat span{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+table{width:100%;border-collapse:collapse;margin-top:6px;font-size:16px}
+th{text-align:left;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63;padding:8px 8px 8px 0;border-bottom:1px solid #E2E0DA}
+td{padding:9px 8px 9px 0;border-bottom:1px solid #EFEDE7}
+.chip{display:inline-block;padding:0 8px;border-radius:6px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.c-ok{background:#E6F0E3;color:#2F5E28}
+.c-go{background:#F8E4D9;color:#9A370A}
+.c-no{background:#EDEBE5;color:#5A5C63}
+details summary{cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+.about{max-width:1080px;margin:0 auto;padding:0 24px 64px}
+.about div{max-width:760px;padding-top:28px;border-top:1px solid #E2E0DA;display:grid;gap:12px}
+.about h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px}
+.about h3{margin:8px 0 0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+.about p{margin:0;color:#33353B;font-size:16px;line-height:1.65}
+footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#5A5C63}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.fl{display:grid;gap:4px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+.fl .in,.fl select{text-transform:none;letter-spacing:0;font-family:Inter,system-ui,sans-serif;color:#16181D}
+select.in{appearance:auto}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tw table{min-width:520px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:38px;padding:0 12px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-size:14px;font-weight:500;cursor:pointer}
+.seg button[aria-pressed=true]{background:#16181D;border-color:#16181D;color:#fff}
+.warn{color:#9A370A}
+.note{margin-top:12px;font-size:14px;color:#5A5C63}
+mono,.mono{font-family:'IBM Plex Mono',monospace}
+[hidden]{display:none!important}
+.g{text-transform:none;font-style:normal}
+
+.big3{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:30px}
+#ht td,#ft td{font-family:'IBM Plex Mono',monospace;font-size:15px}
+#ht tr.hit td,#ft tr.hit td{background:#FBF1EA;font-weight:600}
+.pr{position:relative;height:16px;background:#F2F0EA;border-radius:4px}
+.pr i{position:absolute;top:0;bottom:0;background:#B4410C;opacity:.8;border-radius:4px}
+.prr{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px;align-items:center;font-size:14px;margin-top:6px}
+.scale{display:flex;justify-content:space-between;font-family:'IBM Plex Mono',monospace;font-size:11px;color:#5A5C63;margin:4px 0 0 160px}
+@media (max-width:520px){.prr{grid-template-columns:110px minmax(0,1fr)}.scale{margin-left:120px}}
+</style>
+</head>
+<body>
+<header class="hd"><div>
+<a href="/" class="nm">Jared Mellinger</a>
+<nav aria-label="Site"><a href="/">Projects</a><a href="/tools" class="on" aria-current="page">Tools</a><a href="/about">About</a></nav>
+</div></header>
+<main>
+<p class="eye"><a href="/tools" style="color:inherit;text-decoration:none">Shop</a></p>
+<h1>Hardness and surface finish</h1>
+<p class="lede">Convert a hardness reading between Rockwell C, Rockwell B, Brinell and Vickers and get a rough tensile strength. Below that, surface finish: Ra in microinches and microns, N grades, and what process gets you there.</p>
+<section class="panel" aria-label="Hardness">
+<h2>Hardness conversion</h2>
+<div class="grid2" style="margin-top:10px">
+<label class="fl">Scale<select class="in" id="sc"><option value="1">Rockwell C (HRC)</option><option value="3">Rockwell B (HRB)</option><option value="2">Brinell (HB)</option><option value="0">Vickers (HV)</option></select></label>
+<label class="fl">Reading<input class="in" id="hv" inputmode="decimal"></label>
+</div>
+<div class="stats" id="hout"></div>
+<p class="note">Approximate conversions for carbon and alloy steels (in the style of ASTM E140), interpolated between table points. Conversions don't hold for stainless, aluminum, brass or case-hardened parts, and tensile strength ≈ 3.45 × HB MPa (≈ 0.5 × HB ksi) is a rough rule for steel only.</p>
+<details style="margin-top:10px"><summary style="font-size:16px">Full table</summary><div class="tw"><table id="ht" style="min-width:0"><thead><tr><th>HRC</th><th>HRB</th><th>HB</th><th>HV</th><th>≈ UTS ksi</th></tr></thead><tbody></tbody></table></div></details>
+</section>
+<section class="panel" aria-label="Surface finish">
+<h2>Surface finish</h2>
+<div class="grid2" style="margin-top:10px">
+<label class="fl">Value<input class="in" id="fv" inputmode="decimal"></label>
+<label class="fl">Given as<select class="in" id="fu"><option value="uin">Ra µin</option><option value="um">Ra µm</option><option value="rms">RMS µin</option><option value="N">N grade</option></select></label>
+</div>
+<div class="stats" id="fout"></div>
+<div class="tw" style="margin-top:12px"><table id="ft" style="min-width:0"><thead><tr><th>N grade</th><th>Ra <i class="g">µ</i>m</th><th>Ra <i class="g">µ</i>in</th><th>Looks / feels like</th></tr></thead><tbody></tbody></table></div>
+<h2 style="margin-top:18px">Typical finish by process</h2>
+<div id="proc" style="margin-top:8px"></div>
+<div class="scale"><span>0.025</span><span>0.1</span><span>0.4</span><span>1.6</span><span>6.3</span><span>25 <i class="g">µ</i>m</span></div>
+<p class="note">Bars are typical production ranges; careful work beats them and worn tools miss them. RMS ≈ 1.11 × Ra for a regular profile. Rz is usually about 4–7 × Ra.</p>
+</section>
+</main>
+
+<section class="about" aria-label="About this tool"><div>
+<h2>About hardness and surface finish</h2>
+<h3>Features</h3>
+<p>Hardness conversion between Rockwell C, Rockwell B, Brinell and Vickers for steels, with approximate tensile strength, a plain-English sense of how hard that is, and the full table with the nearest row highlighted. Surface finish conversion between Ra in microinches and microns, RMS and N grades (N1 to N12) with what each grade looks like, plus a chart of typical finish ranges for fifteen processes with your value marked.</p>
+<h3>Design decisions</h3>
+<p>Hardness is interpolated on Vickers between approximate steel table points, and the page is explicit that it's for carbon and alloy steels only. The process chart is on a log scale because finishes span three orders of magnitude. Inputs are saved in this browser.</p>
+</div></section>
+<footer>© 2026 Jared Mellinger</footer>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=v=>{const t=String(v??'').trim().replace(/,/g,'');if(t===''||isNaN(+t))return null;return +t};
+const sig=(x,n=4)=>{if(x==null||!isFinite(x))return '—';if(x===0)return '0';const a=Math.abs(x);if(a>=1e6||a<1e-3)return x.toExponential(n-1).replace('e+','e');return (+x.toPrecision(n)).toLocaleString('en-US',{maximumFractionDigits:8})};
+const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+// [HV, HRC, HB, HRB]  approximate, steel
+const T=[[940,68,null,null],[832,65,null,null],[746,62,null,null],[697,60,null,null],[653,58,615,null],[595,55,560,null],[544,52,512,null],[513,50,481,null],[484,48,456,null],[446,45,421,null],[412,42,390,null],[392,40,371,null],[372,38,353,null],[345,35,327,null],[318,32,301,null],[302,30,286,null],[286,28,271,null],[266,25,253,null],[248,22,237,null],[240,20.5,228,100],[216,null,207,95],[196,null,187,90],[176,null,167,85],[160,null,152,80],[146,null,138,75],[131,null,125,70],[117,null,111,62]];
+const NM=['HV','HRC','HB','HRB'];
+function conv(col,v){ // returns HV by interpolation over rows that have col
+  const R=T.filter(r=>r[col]!=null).sort((a,b)=>a[col]-b[col]);
+  if(v<R[0][col]||v>R[R.length-1][col])return null;
+  for(let i=1;i<R.length;i++)if(v<=R[i][col]){const a=R[i-1],b=R[i],t=(v-a[col])/(b[col]-a[col]);return a[0]+t*(b[0]-a[0])}
+}
+function fromHV(col,hv){const R=T.filter(r=>r[col]!=null).sort((a,b)=>a[0]-b[0]);if(hv<R[0][0]||hv>R[R.length-1][0])return null;for(let i=1;i<R.length;i++)if(hv<=R[i][0]){const a=R[i-1],b=R[i],t=(hv-a[0])/(b[0]-a[0]);return a[col]+t*(b[col]-a[col])}}
+const st=load('hardness.v1')||{sc:'1',hv:'30',fv:'63',fu:'uin'};
+['sc','hv','fv','fu'].forEach(k=>$(k).value=st[k]);
+$('ht').tBodies[0].innerHTML=T.map(r=>`<tr data-hv="${r[0]}"><td>${r[1]??'—'}</td><td>${r[3]??'—'}</td><td>${r[2]??'—'}</td><td>${r[0]}</td><td>${r[2]?Math.round(r[2]*0.5):'—'}</td></tr>`).join('');
+function hard(){
+  st.sc=$('sc').value;st.hv=$('hv').value;save('hardness.v1',st);
+  const c=+$('sc').value,v=num($('hv').value);
+  if(v==null){$('hout').innerHTML='';return}
+  const hv=c===0?v:conv(c,v);
+  if(hv==null){$('hout').innerHTML=`<p class="note warn">Outside the range this table covers for ${NM[c]}.</p>`;return}
+  const o=[1,3,2,0].map(k=>{const x=k===0?hv:fromHV(k,hv);return [k,x]});
+  const hb=fromHV(2,hv);
+  $('hout').innerHTML=o.map(([k,x])=>`<div class="stat"><b>${x==null?'—':sig(x,k===0||k===2?3:3)}</b><span>${NM[k]}${k===c?' (given)':''}</span></div>`).join('')+(hb?`<div class="stat"><b>≈ ${Math.round(hb*0.5)} ksi</b><span>Tensile (${Math.round(hb*3.45)} MPa)</span></div>`:'')+`<div class="stat"><b style="font-size:16px">${hv>=600?'File won\'t bite; tool steel, hardened':hv>=450?'Hardened (springs, blades)':hv>=280?'Pre-hard / heat treated (4140 at 28–32 HRC)':hv>=180?'Medium (1045, A36)':'Soft (1018, annealed)'}</b><span>Rough feel</span></div>`;
+  let best=null;$('ht').tBodies[0].querySelectorAll('tr').forEach(r=>{if(best==null||Math.abs(+r.dataset.hv-hv)<Math.abs(+best.dataset.hv-hv))best=r;r.classList.remove('hit')});best&&best.classList.add('hit');
+}
+const N=[[1,0.025],[2,0.05],[3,0.1],[4,0.2],[5,0.4],[6,0.8],[7,1.6],[8,3.2],[9,6.3],[10,12.5],[11,25],[12,50]];
+const FEEL={1:'Mirror, gauge blocks',2:'Mirror, lapped',3:'Polished, superfinish',4:'Fine ground, honed bores',5:'Ground, seal surfaces',6:'Precision machined, bearing seats',7:'Good machined finish',8:'Standard machined (125 µin)',9:'Rough machined, visible tool marks',10:'Rough cut, sawn',11:'Flame cut, sand cast',12:'Very rough cast or forged'};
+const PR=[['Lapping',0.05,0.4],['Polishing',0.1,0.4],['Honing',0.1,0.8],['Grinding',0.1,1.6],['Reaming',0.4,3.2],['Turning',0.4,6.3],['Milling',0.8,6.3],['Wire EDM',0.4,3.2],['Drilling',1.6,6.3],['Laser / waterjet',0.8,12.5],['Die casting',0.8,3.2],['Sawing',3.2,25],['Plasma / flame cut',6.3,25],['Sand casting',6.3,25],['FDM 3D print',6.3,25]];
+const lx=um=>(Math.log10(um)-Math.log10(0.025))/(Math.log10(25)-Math.log10(0.025))*100;
+function fin(){
+  st.fv=$('fv').value;st.fu=$('fu').value;save('hardness.v1',st);
+  const v=num($('fv').value),u=$('fu').value;let um=null;
+  if(v!=null&&v>0){um=u==='uin'?v*0.0254:u==='um'?v:u==='rms'?v/1.11*0.0254:(N.find(n=>n[0]===Math.round(v))||[])[1]??null}
+  const ng=um?N.reduce((a,b)=>Math.abs(Math.log(b[1]/um))<Math.abs(Math.log(a[1]/um))?b:a):null;
+  $('fout').innerHTML=um?`<div class="stat"><b>${sig(um,3)}</b><span>Ra <i class="g">µ</i>m</span></div><div class="stat"><b>${sig(um/0.0254,3)}</b><span>Ra <i class="g">µ</i>in</span></div><div class="stat"><b>${sig(um/0.0254*1.11,3)}</b><span>≈ RMS <i class="g">µ</i>in</span></div><div class="stat"><b>N${ng[0]}</b><span>Nearest N grade</span></div><div class="stat"><b>${sig(um*4,2)}–${sig(um*7,2)}</b><span>≈ Rz <i class="g">µ</i>m</span></div>`:'<p class="note">Enter a finish.</p>';
+  $('ft').tBodies[0].innerHTML=N.map(n=>`<tr class="${ng&&ng[0]===n[0]?'hit':''}"><td>N${n[0]}</td><td>${n[1]}</td><td>${Math.round(n[1]/0.0254)}</td><td style="font-family:Inter,sans-serif">${FEEL[n[0]]}</td></tr>`).join('');
+  $('proc').innerHTML=PR.map(p=>`<div class="prr"><span>${p[0]}</span><div class="pr"><i style="left:${lx(p[1])}%;width:${lx(p[2])-lx(p[1])}%"></i>${um?`<b style="position:absolute;top:-3px;bottom:-3px;width:2px;background:#16181D;left:${Math.min(100,Math.max(0,lx(um)))}%"></b>`:''}</div></div>`).join('');
+}
+['sc','hv'].forEach(id=>$(id).addEventListener('input',hard));['fv','fu'].forEach(id=>$(id).addEventListener('input',fin));
+hard();fin();
+</script>
+</body></html>

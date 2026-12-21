@@ -1,0 +1,171 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thermal expansion and shrink fits · Jared Mellinger</title>
+<meta name="description" content="How much a part grows with temperature, the oven or freezer temperature needed to assemble a shrink fit, and the contact pressure and torque an interference fit holds.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<!--
+  Thermal expansion and shrink fits: static, browser-only page. Nothing is sent anywhere. See CLAUDE.md, "Engineering and campus tools (Dec 20 batch)".
+-->
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#F7F7F4;color:#16181D;font-family:Inter,system-ui,-apple-system,sans-serif;font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%;overflow-x:clip}
+a{color:#B4410C}a:hover{color:#7C2D12}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #B4410C;outline-offset:2px}
+.hd{border-bottom:1px solid #E2E0DA;background:#F7F7F4;position:sticky;top:0;z-index:10}
+.hd div{max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.hd .nm{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px;color:#16181D;text-decoration:none}
+.hd nav{display:flex;gap:24px;font-size:15px;flex-shrink:0}
+@media (max-width:440px){.hd nav{gap:18px}}
+.hd nav a{color:#44464D;text-decoration:none;padding:10px 0}.hd nav a:hover{color:#16181D}
+.hd nav a.on{color:#16181D;font-weight:600}
+main{max-width:1080px;margin:0 auto;padding:24px 24px 96px}
+.eye{margin:0;font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+h1{margin:8px 0 0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;overflow-wrap:anywhere}
+h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+p{margin:0}
+.lede{margin-top:14px;max-width:640px;color:#33353B;font-size:18px}
+.mut{color:#5A5C63}.sm{font-size:14px}
+.panel{margin-top:22px;padding:20px;border-radius:12px;border:1px solid #E2E0DA;background:#fff}
+.panel>h2{margin-bottom:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-weight:500;font-size:15px;cursor:pointer}
+.btn:hover{border-color:#B4410C}
+.btn.pri{background:#B4410C;border-color:#B4410C;color:#fff}
+.btn.pri:hover{background:#7C2D12;border-color:#7C2D12}
+.in{width:100%;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid #CFCDC6;background:#fff;font-size:16px}
+.in:hover{border-color:#B4410C}
+.big{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(26px,4.5vw,36px);line-height:1.15;letter-spacing:-.01em;overflow-wrap:anywhere}
+.big em{font-style:normal;color:#B4410C}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-top:16px}
+.stat{padding:12px 14px;border-radius:10px;background:#F7F7F4;border:1px solid #EFEDE7}
+.stat b{display:block;font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:600}
+.stat span{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+table{width:100%;border-collapse:collapse;margin-top:6px;font-size:16px}
+th{text-align:left;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63;padding:8px 8px 8px 0;border-bottom:1px solid #E2E0DA}
+td{padding:9px 8px 9px 0;border-bottom:1px solid #EFEDE7}
+.chip{display:inline-block;padding:0 8px;border-radius:6px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.c-ok{background:#E6F0E3;color:#2F5E28}
+.c-go{background:#F8E4D9;color:#9A370A}
+.c-no{background:#EDEBE5;color:#5A5C63}
+details summary{cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+.about{max-width:1080px;margin:0 auto;padding:0 24px 64px}
+.about div{max-width:760px;padding-top:28px;border-top:1px solid #E2E0DA;display:grid;gap:12px}
+.about h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px}
+.about h3{margin:8px 0 0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+.about p{margin:0;color:#33353B;font-size:16px;line-height:1.65}
+footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#5A5C63}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.fl{display:grid;gap:4px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+.fl .in,.fl select{text-transform:none;letter-spacing:0;font-family:Inter,system-ui,sans-serif;color:#16181D}
+select.in{appearance:auto}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tw table{min-width:520px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:38px;padding:0 12px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-size:14px;font-weight:500;cursor:pointer}
+.seg button[aria-pressed=true]{background:#16181D;border-color:#16181D;color:#fff}
+.warn{color:#9A370A}
+.note{margin-top:12px;font-size:14px;color:#5A5C63}
+mono,.mono{font-family:'IBM Plex Mono',monospace}
+[hidden]{display:none!important}
+.g{text-transform:none;font-style:normal}
+
+.ok{color:#2F5E28}.bad{color:#9A370A}
+</style>
+</head>
+<body>
+<header class="hd"><div>
+<a href="/" class="nm">Jared Mellinger</a>
+<nav aria-label="Site"><a href="/">Projects</a><a href="/tools" class="on" aria-current="page">Tools</a><a href="/about">About</a></nav>
+</div></header>
+<main>
+<p class="eye"><a href="/tools" style="color:inherit;text-decoration:none">Shop</a></p>
+<h1>Thermal expansion and shrink fits</h1>
+<p class="lede">Work out how much a part grows or shrinks with temperature, how hot to heat a hub (or how cold to chill a shaft) to slip a press fit together, and how much torque the fit will hold once it's back to room temperature.</p>
+<section class="panel" aria-label="Expansion">
+<h2>Expansion</h2>
+<div class="grid2" style="margin-top:10px">
+<label class="fl">Material<select class="in mat" id="m1"></select></label>
+<label class="fl">Length or diameter<input class="in" id="L" inputmode="decimal"></label>
+<label class="fl">From °F / °C<input class="in" id="t1" inputmode="decimal"></label>
+<label class="fl">To<input class="in" id="t2" inputmode="decimal"></label>
+<label class="fl">Temp units<select class="in" id="tu"><option value="F">°F</option><option value="C">°C</option></select></label>
+</div>
+<div class="stats" id="eout"></div>
+</section>
+<section class="panel" aria-label="Shrink fit">
+<h2>Shrink fit</h2>
+<div class="grid2" style="margin-top:10px">
+<label class="fl">Units<select class="in" id="su"><option value="in">inch</option><option value="mm">mm</option></select></label>
+<label class="fl">Shaft diameter<input class="in" id="d" inputmode="decimal"></label>
+<label class="fl">Interference (diametral)<input class="in" id="del" inputmode="decimal"></label>
+<label class="fl">Assembly clearance wanted<input class="in" id="cl" inputmode="decimal"></label>
+<label class="fl">Hub material<select class="in mat" id="mh"></select></label>
+<label class="fl">Shaft material<select class="in mat" id="ms"></select></label>
+<label class="fl">Hub outside diameter<input class="in" id="do" inputmode="decimal"></label>
+<label class="fl">Hub length (engagement)<input class="in" id="len" inputmode="decimal"></label>
+<label class="fl">Friction coefficient<input class="in" id="mu" inputmode="decimal"></label>
+<label class="fl">Room temperature<input class="in" id="room" inputmode="decimal"></label>
+</div>
+<div class="stats" id="sout"></div>
+<p class="note" id="sn"></p>
+</section>
+</main>
+
+<section class="about" aria-label="About this tool"><div>
+<h2>About thermal expansion and shrink fits</h2>
+<h3>Features</h3>
+<p>Linear expansion for ten materials between any two temperatures in °F or °C. For a shrink fit it gives the temperature to heat the hub to, the temperature to chill the shaft to, and the hub temperature needed if the shaft goes in liquid nitrogen, with warnings when the oven temperature would hurt the hub's temper. With the hub's outside diameter and length it adds contact pressure, hub hoop stress, and the torque and axial force the fit holds.</p>
+<h3>Design decisions</h3>
+<p>Expansion is ΔL = αLΔT with typical room-temperature coefficients, which is close enough for the few hundred degrees used in shop shrink fits. The fit strength uses Lamé thick-walled cylinder equations for a solid shaft, which is the standard Shigley approach. Inputs are saved in this browser.</p>
+</div></section>
+<footer>© 2026 Jared Mellinger</footer>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=v=>{const t=String(v??'').trim().replace(/,/g,'');if(t===''||isNaN(+t))return null;return +t};
+const sig=(x,n=4)=>{if(x==null||!isFinite(x))return '—';if(x===0)return '0';const a=Math.abs(x);if(a>=1e6||a<1e-3)return x.toExponential(n-1).replace('e+','e');return (+x.toPrecision(n)).toLocaleString('en-US',{maximumFractionDigits:8})};
+const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+// name, alpha µm/(m·K), E GPa, max oven temp °C (rough: avoid tempering/aging)
+const M=[['Carbon / alloy steel',12.0,205,300],['Stainless 304/316',17.3,193,400],['Aluminum 6061',23.6,69,175],['Aluminum 7075',23.4,72,120],['Cast iron',11.0,100,300],['Brass',20.5,97,250],['Bronze (bearing)',18.0,110,250],['Copper',17.0,115,250],['Titanium Ti-6Al-4V',8.6,114,400],['Monel 400',13.9,179,400]];
+const st=load('thermal.v1')||{m1:2,L:'10',t1:'70',t2:'150',tu:'F',su:'in',d:'1.000',del:'0.001',cl:'0.001',mh:0,ms:0,do:'2',len:'1',mu:'0.15',room:'70'};
+document.querySelectorAll('.mat').forEach(s=>s.innerHTML=M.map((m,i)=>`<option value="${i}">${m[0]}</option>`).join(''));
+const K=['m1','L','t1','t2','tu','su','d','del','cl','mh','ms','do','len','mu','room'];K.forEach(k=>$(k).value=st[k]);
+function run(){
+  K.forEach(k=>st[k]=$(k).value);save('thermal.v1',st);
+  const F=$('tu').value==='F',toC=t=>F?(t-32)*5/9:t,fromC=t=>F?t*9/5+32:t,dC=dt=>F?dt*5/9:dt,u=F?'°F':'°C';
+  const a=M[+$('m1').value][1]*1e-6,L=num($('L').value),t1=num($('t1').value),t2=num($('t2').value);
+  if(L!=null&&t1!=null&&t2!=null){const dL=a*L*dC(t2-t1);$('eout').innerHTML=`<div class="stat"><b>${dL>=0?'+':''}${sig(dL,4)}</b><span>Change (same units as length)</span></div><div class="stat"><b>${sig(L+dL,7)}</b><span>New size</span></div><div class="stat"><b>${sig(a*1e6*(F?5/9:1),3)}</b><span><i class="g">α</i> (×10⁻⁶ per ${u})</span></div>`}else $('eout').innerHTML='<p class="note">Enter a size and two temperatures.</p>';
+  // shrink fit
+  const d=num($('d').value),del=num($('del').value),cl=num($('cl').value)||0,Do=num($('do').value),len=num($('len').value),mu=num($('mu').value)||0.15,room=num($('room').value)??(F?70:21);
+  const H=M[+$('mh').value],S=M[+$('ms').value];
+  if(!(d>0)||!(del>0)){$('sout').innerHTML='';$('sn').textContent='Enter the shaft diameter and interference.';return}
+  const need=del+cl,ah=H[1]*1e-6,as=S[1]*1e-6;
+  const dThub=need/(ah*d),dTshaft=need/(as*d); // °C (K) changes
+  const hubT=fromC(toC(room)+dThub),shaftT=fromC(toC(room)-dTshaft);
+  // both: hub heated, shaft in liquid nitrogen (-196 °C)
+  const lnShrink=as*d*(toC(room)+196),hubBoth=fromC(toC(room)+Math.max(0,need-lnShrink)/(ah*d));
+  let h=`<div class="stat"><b>${sig(hubT,3)}${u}</b><span>Heat hub to (shaft at room)</span></div><div class="stat"><b>${sig(shaftT,3)}${u}</b><span>Chill shaft to (hub at room)</span></div><div class="stat"><b>${sig(hubBoth,3)}${u}</b><span>Hub temp if shaft is in LN₂</span></div>`;
+  let nt=`Heating the hub by ΔT grows its bore by α·d·ΔT; the target is the interference plus ${sig(cl,3)} of assembly clearance so it drops on before it cools. `;
+  if(toC(hubT)>H[3])nt+=`That hub temperature is above about ${fromC(H[3]).toFixed(0)}${u}, where ${H[0].toLowerCase()} can lose temper or strength: chill the shaft too. `;
+  if(toC(shaftT)<-78)nt+='Below dry ice (−78 °C / −109 °F) you need liquid nitrogen (−196 °C / −321 °F). ';
+  if(Do>d&&len>0){
+    const Eh=H[2]*1e9,Es=S[2]*1e9,r=d/2,ro=Do/2,nu=0.3,k=$('su').value==='in'?0.0254:0.001;
+    // thick-walled hub on solid shaft: p = δ / [ d/Eh*((ro²+r²)/(ro²−r²)+ν) + d/Es*(1−ν) ]
+    const p=(del*k)/((d*k)/Eh*((ro*ro+r*r)/(ro*ro-r*r)+nu)+(d*k)/Es*(1-nu));
+    const hoop=p*(ro*ro+r*r)/(ro*ro-r*r);
+    const T=mu*p*Math.PI*(d*k)*(d*k)*(len*k)/2,Fax=mu*p*Math.PI*(d*k)*(len*k);
+    h+=`<div class="stat"><b>${sig(p/6894.757,3)} psi</b><span>Contact pressure (${sig(p/1e6,3)} MPa)</span></div><div class="stat"><b>${sig(hoop/6894.757,3)} psi</b><span>Hub hoop stress at bore (${sig(hoop/1e6,3)} MPa)</span></div><div class="stat"><b>${sig(T,3)} N·m</b><span>Torque it holds (${sig(T/1.3558179,3)} ft·lbf)</span></div><div class="stat"><b>${sig(Fax/4.44822,3)} lbf</b><span>Axial push-out (${sig(Fax/1000,3)} kN)</span></div>`;
+    nt+='Pressure and hoop stress use thick-walled cylinder equations for a solid shaft in a hub (ν = 0.3). Compare the hoop stress with the hub\'s yield strength; torque and push-out depend heavily on friction (0.1–0.2 for dry steel).';
+  }
+  $('sout').innerHTML=h;$('sn').textContent=nt;
+}
+K.forEach(k=>$(k).addEventListener('input',run));
+run();
+</script>
+</body></html>

@@ -1,0 +1,167 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spring calculator · Jared Mellinger</title>
+<meta name="description" content="Helical compression spring rate, load, shear stress with the Wahl factor, solid height and safety factor from wire size, coil diameter and coil count.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<!--
+  Spring calculator: static, browser-only page. Nothing is sent anywhere. See CLAUDE.md, "Engineering and campus tools (Dec 20 batch)".
+-->
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#F7F7F4;color:#16181D;font-family:Inter,system-ui,-apple-system,sans-serif;font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%;overflow-x:clip}
+a{color:#B4410C}a:hover{color:#7C2D12}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #B4410C;outline-offset:2px}
+.hd{border-bottom:1px solid #E2E0DA;background:#F7F7F4;position:sticky;top:0;z-index:10}
+.hd div{max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.hd .nm{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px;color:#16181D;text-decoration:none}
+.hd nav{display:flex;gap:24px;font-size:15px;flex-shrink:0}
+@media (max-width:440px){.hd nav{gap:18px}}
+.hd nav a{color:#44464D;text-decoration:none;padding:10px 0}.hd nav a:hover{color:#16181D}
+.hd nav a.on{color:#16181D;font-weight:600}
+main{max-width:1080px;margin:0 auto;padding:24px 24px 96px}
+.eye{margin:0;font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+h1{margin:8px 0 0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;overflow-wrap:anywhere}
+h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+p{margin:0}
+.lede{margin-top:14px;max-width:640px;color:#33353B;font-size:18px}
+.mut{color:#5A5C63}.sm{font-size:14px}
+.panel{margin-top:22px;padding:20px;border-radius:12px;border:1px solid #E2E0DA;background:#fff}
+.panel>h2{margin-bottom:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-weight:500;font-size:15px;cursor:pointer}
+.btn:hover{border-color:#B4410C}
+.btn.pri{background:#B4410C;border-color:#B4410C;color:#fff}
+.btn.pri:hover{background:#7C2D12;border-color:#7C2D12}
+.in{width:100%;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid #CFCDC6;background:#fff;font-size:16px}
+.in:hover{border-color:#B4410C}
+.big{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(26px,4.5vw,36px);line-height:1.15;letter-spacing:-.01em;overflow-wrap:anywhere}
+.big em{font-style:normal;color:#B4410C}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-top:16px}
+.stat{padding:12px 14px;border-radius:10px;background:#F7F7F4;border:1px solid #EFEDE7}
+.stat b{display:block;font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:600}
+.stat span{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+table{width:100%;border-collapse:collapse;margin-top:6px;font-size:16px}
+th{text-align:left;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63;padding:8px 8px 8px 0;border-bottom:1px solid #E2E0DA}
+td{padding:9px 8px 9px 0;border-bottom:1px solid #EFEDE7}
+.chip{display:inline-block;padding:0 8px;border-radius:6px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.c-ok{background:#E6F0E3;color:#2F5E28}
+.c-go{background:#F8E4D9;color:#9A370A}
+.c-no{background:#EDEBE5;color:#5A5C63}
+details summary{cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+.about{max-width:1080px;margin:0 auto;padding:0 24px 64px}
+.about div{max-width:760px;padding-top:28px;border-top:1px solid #E2E0DA;display:grid;gap:12px}
+.about h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px}
+.about h3{margin:8px 0 0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+.about p{margin:0;color:#33353B;font-size:16px;line-height:1.65}
+footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#5A5C63}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.fl{display:grid;gap:4px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+.fl .in,.fl select{text-transform:none;letter-spacing:0;font-family:Inter,system-ui,sans-serif;color:#16181D}
+select.in{appearance:auto}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tw table{min-width:520px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:38px;padding:0 12px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-size:14px;font-weight:500;cursor:pointer}
+.seg button[aria-pressed=true]{background:#16181D;border-color:#16181D;color:#fff}
+.warn{color:#9A370A}
+.note{margin-top:12px;font-size:14px;color:#5A5C63}
+mono,.mono{font-family:'IBM Plex Mono',monospace}
+[hidden]{display:none!important}
+.g{text-transform:none;font-style:normal}
+
+#sp{width:100%;max-width:300px;height:auto;display:block;margin:12px auto 0}
+.ok{color:#2F5E28}.bad{color:#9A370A}
+</style>
+</head>
+<body>
+<header class="hd"><div>
+<a href="/" class="nm">Jared Mellinger</a>
+<nav aria-label="Site"><a href="/">Projects</a><a href="/tools" class="on" aria-current="page">Tools</a><a href="/about">About</a></nav>
+</div></header>
+<main>
+<p class="eye"><a href="/tools" style="color:inherit;text-decoration:none">Engineering</a></p>
+<h1>Spring calculator</h1>
+<p class="lede">Enter the wire diameter, mean coil diameter and number of active coils. You get the spring rate, the force at a deflection, the shear stress and how close it is to the wire's limit, and the solid height.</p>
+<section class="panel" aria-label="Spring">
+<div class="btns" style="margin-bottom:12px"><div class="seg" id="us"><button type="button" data-u="us" aria-pressed="true">inch, lbf</button><button type="button" data-u="si" aria-pressed="false">mm, N</button></div></div>
+<div class="grid2">
+<label class="fl">Wire diameter d<input class="in" id="d" inputmode="decimal"></label>
+<label class="fl">Diameter given is<select class="in" id="dk"><option value="od">Outside (OD)</option><option value="mean">Mean</option><option value="id">Inside (ID)</option></select></label>
+<label class="fl">Coil diameter<input class="in" id="D" inputmode="decimal"></label>
+<label class="fl">Active coils Na<input class="in" id="na" inputmode="decimal"></label>
+<label class="fl">Ends<select class="in" id="ends"><option value="sg">Squared and ground</option><option value="s">Squared (closed)</option><option value="p">Plain</option><option value="pg">Plain and ground</option></select></label>
+<label class="fl">Free length<input class="in" id="lf" inputmode="decimal"></label>
+<label class="fl">Material<select class="in" id="mat"></select></label>
+<label class="fl">Working deflection<input class="in" id="x" inputmode="decimal"></label>
+</div>
+<svg id="sp" viewBox="0 0 200 260" aria-hidden="true"></svg>
+</section>
+<section class="panel" aria-label="Results" aria-live="polite">
+<div class="stats" id="out"></div>
+<p class="note" id="nt"></p>
+</section>
+</main>
+
+<section class="about" aria-label="About this tool"><div>
+<h2>About the spring calculator</h2>
+<h3>Features</h3>
+<p>Helical compression springs in music wire, oil-tempered, hard-drawn, chrome-vanadium, chrome-silicon or 302 stainless, with the coil diameter given as OD, mean or ID and four end types. It gives spring rate, spring index, total coils and solid height, the force and shear stress at your working deflection, the force and stress at solid, the wire's minimum tensile strength and a safety factor, with warnings for awkward index, buckling, travel past solid and taking a set. Works in inches or mm.</p>
+<h3>Design decisions</h3>
+<p>Standard Shigley formulas: k = Gd⁴/(8D³Na), stress with the Bergsträsser curvature factor, and minimum wire strength from Sut = A/dᵐ (Table 10-4). The allowable is 45% of Sut, which is conservative for a spring that hasn't been preset. Fatigue isn't checked. Inputs are saved in this browser.</p>
+</div></section>
+<footer>© 2026 Jared Mellinger</footer>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=v=>{const t=String(v??'').trim().replace(/,/g,'');if(t===''||isNaN(+t))return null;return +t};
+const sig=(x,n=4)=>{if(x==null||!isFinite(x))return '—';if(x===0)return '0';const a=Math.abs(x);if(a>=1e6||a<1e-3)return x.toExponential(n-1).replace('e+','e');return (+x.toPrecision(n)).toLocaleString('en-US',{maximumFractionDigits:8})};
+const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+// [name, G (Mpsi), A (kpsi·in^m), m]  minimum tensile Sut = A / d^m (Shigley Table 10-4, d in inches); shear limit taken as 0.45 Sut (set) and torsional yield
+const MAT=[['Music wire (A228)',11.75,201,0.145],['Oil-tempered (A229)',11.2,147,0.187],['Hard-drawn (A227)',11.5,140,0.190],['Chrome-vanadium (A232)',11.2,169,0.168],['Chrome-silicon (A401)',11.2,202,0.108],['302 stainless (A313)',10.0,169,0.146]];
+const st=load('springs.v1')||{u:'us',d:'0.063',dk:'od',D:'0.5',na:'8',ends:'sg',lf:'1.5',mat:0,x:'0.4'};
+let U=st.u;$('mat').innerHTML=MAT.map((m,i)=>`<option value="${i}">${m[0]}</option>`).join('');
+['d','dk','D','na','ends','lf','mat','x'].forEach(k=>$(k).value=st[k]);
+function run(){
+  [...$('us').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.u===U));
+  st.u=U;['d','dk','D','na','ends','lf','mat','x'].forEach(k=>st[k]=$(k).value);save('springs.v1',st);
+  const k1=U==='us'?1:25.4; // convert inputs to inches
+  let d=num($('d').value),Dg=num($('D').value),na=num($('na').value),lf=num($('lf').value),x=num($('x').value);
+  if(!(d>0)||!(Dg>0)||!(na>0)){$('out').innerHTML='';$('nt').textContent='Enter wire diameter, coil diameter and active coils.';$('sp').innerHTML='';return}
+  d/=k1;Dg/=k1;if(lf!=null)lf/=k1;if(x!=null)x/=k1;
+  const D=$('dk').value==='od'?Dg-d:$('dk').value==='id'?Dg+d:Dg;
+  if(D<=d){$('out').innerHTML='';$('nt').textContent='The coil diameter is too small for that wire.';return}
+  const m=MAT[+$('mat').value],G=m[1]*1e6,C=D/d,Kw=(4*C-1)/(4*C-4)+0.615/C,KB=(4*C+2)/(4*C-3);
+  const k=G*Math.pow(d,4)/(8*Math.pow(D,3)*na); // lbf/in
+  const e=$('ends').value,Nt=e==='sg'||e==='s'?na+2:e==='pg'?na+1:na;
+  const Ls=e==='sg'?Nt*d:e==='s'?(Nt+1)*d:e==='pg'?Nt*d:(Nt+1)*d;
+  const Sut=m[2]/Math.pow(d,m[3])*1000,Ssy=0.45*Sut;
+  const F=x!=null?k*x:null,tau=F!=null?KB*8*F*D/(Math.PI*d**3):null;
+  const xs=lf!=null?lf-Ls:null,Fs=xs!=null?k*xs:null,taus=Fs!=null?KB*8*Fs*D/(Math.PI*d**3):null;
+  const L=v=>U==='us'?sig(v,4)+' in':sig(v*25.4,4)+' mm',Fo=v=>U==='us'?sig(v,4)+' lbf':sig(v*4.44822,4)+' N',Sx=v=>U==='us'?sig(v/1000,4)+' ksi':sig(v*0.00689476,4)+' MPa';
+  const kk=U==='us'?sig(k,4)+' lbf/in':sig(k*0.175127,4)+' N/mm';
+  let h=`<div class="stat"><b>${kk}</b><span>Spring rate k</span></div><div class="stat"><b>${sig(C,3)}</b><span>Spring index D/d</span></div><div class="stat"><b>${L(D)}</b><span>Mean diameter</span></div><div class="stat"><b>${L(Ls)}</b><span>Solid height (${sig(Nt,3)} total coils)</span></div>`;
+  if(F!=null)h+=`<div class="stat"><b>${Fo(F)}</b><span>Force at ${L(x)}</span></div><div class="stat"><b>${Sx(tau)}</b><span>Shear stress there</span></div><div class="stat"><b class="${Ssy/tau>=1.2?'ok':'bad'}">${sig(Ssy/tau,3)}</b><span>Safety factor (yield)</span></div>`;
+  if(Fs!=null&&xs>0)h+=`<div class="stat"><b>${Fo(Fs)}</b><span>Force at solid</span></div><div class="stat"><b class="${taus<=Ssy?'ok':'bad'}">${Sx(taus)}</b><span>Stress at solid</span></div>`;
+  h+=`<div class="stat"><b>${Sx(Sut)}</b><span>Wire min. tensile</span></div>`;
+  $('out').innerHTML=h;
+  let nt=`k = Gd⁴/(8D³Na). Stress uses the Bergsträsser factor ${sig(KB,4)} (Wahl ${sig(Kw,4)}). Allowable shear is taken as 45% of the wire's minimum tensile strength (Shigley, for springs not set), a conservative static limit. `;
+  if(C<4)nt+='Index under 4 is hard to coil. ';if(C>12)nt+='Index over 12 tends to tangle and buckle. ';
+  if(lf!=null&&x!=null&&x>xs)nt+='That deflection is more than the spring can travel before going solid. ';
+  if(lf!=null&&lf/D>2.63&&(e==='sg'||e==='s'))nt+='Free length over 2.6× the mean diameter can buckle unless it runs in a bore or on a rod. ';
+  if(Fs!=null&&taus>Ssy)nt+='Compressed to solid it will take a set (permanently shorten): limit travel or pick a bigger wire. ';
+  $('nt').textContent=nt;
+  // drawing
+  const n=Math.min(Math.round(Nt),30),hgt=220,w=60;let p=`M${100-w} 20`;for(let i=0;i<n;i++){const y=20+hgt*i/n;p+=` L${100+w} ${y+hgt/n/2} L${100-w} ${y+hgt/n}`}
+  $('sp').innerHTML=`<path d="${p}" fill="none" stroke="#B4410C" stroke-width="${Math.max(2,Math.min(8,60*d/D))}" stroke-linejoin="round"/><path d="M30 18H170M30 242H170" stroke="#5A5C63" stroke-width="2"/>`;
+}
+$('us').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.u===U)return;const f=b.dataset.u==='si'?25.4:1/25.4;['d','D','lf','x'].forEach(k=>{const v=num($(k).value);if(v!=null)$(k).value=+(v*f).toPrecision(4)});U=b.dataset.u;run()};
+['d','dk','D','na','ends','lf','mat','x'].forEach(id=>$(id).addEventListener('input',run));
+run();
+</script>
+</body></html>

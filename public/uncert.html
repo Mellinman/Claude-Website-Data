@@ -72,6 +72,7 @@ select.in{appearance:auto}
 .note{margin-top:12px;font-size:14px;color:#5A5C63}
 mono,.mono{font-family:'IBM Plex Mono',monospace}
 [hidden]{display:none!important}
+.g{text-transform:none;font-style:normal}
 
 .vr{display:grid;grid-template-columns:70px minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;align-items:end;margin-top:8px}
 .vr .nm{font-family:'IBM Plex Mono',monospace;font-size:18px;color:#B4410C;padding-bottom:10px;text-align:center}
@@ -107,7 +108,7 @@ mono,.mono{font-family:'IBM Plex Mono',monospace}
 <section class="panel" aria-label="Result" aria-live="polite">
 <h2>Result</h2>
 <div id="res"></div>
-<div class="tw" style="margin-top:14px"><table id="ct" style="min-width:0"><thead><tr><th>Variable</th><th>∂f/∂x · σx</th><th>Share of variance</th><th></th></tr></thead><tbody></tbody></table></div>
+<div class="tw" style="margin-top:14px"><table id="ct" style="min-width:0"><thead><tr><th>Variable</th><th><i class="g">∂</i>f/<i class="g">∂</i>x · <i class="g">σ</i>x</th><th>Share of variance</th><th></th></tr></thead><tbody></tbody></table></div>
 <p class="note">Assumes the measurements are independent and the uncertainties are small enough for a first-order (linear) estimate: σf² = Σ (∂f/∂xᵢ · σᵢ)². Partial derivatives are taken numerically.</p>
 </section>
 <section class="panel" aria-label="Sig figs">

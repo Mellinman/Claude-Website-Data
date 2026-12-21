@@ -72,6 +72,7 @@ select.in{appearance:auto}
 .note{margin-top:12px;font-size:14px;color:#5A5C63}
 mono,.mono{font-family:'IBM Plex Mono',monospace}
 [hidden]{display:none!important}
+.g{text-transform:none;font-style:normal}
 
 .mc{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:start}
 @media (max-width:760px){.mc{grid-template-columns:1fr}}
@@ -91,9 +92,9 @@ mono,.mono{font-family:'IBM Plex Mono',monospace}
 <p class="lede">Enter σx, σy and τxy. You get the principal stresses and their angle, the maximum in-plane shear, von Mises stress and safety factors, plus the circle itself and the stress on any rotated plane.</p>
 <section class="panel" aria-label="Stresses">
 <div class="grid2">
-<label class="fl">σx<input class="in" id="sx" inputmode="decimal"></label>
-<label class="fl">σy<input class="in" id="sy" inputmode="decimal"></label>
-<label class="fl">τxy<input class="in" id="txy" inputmode="decimal"></label>
+<label class="fl"><span><i class="g">σ</i>x</span><input class="in" id="sx" inputmode="decimal"></label>
+<label class="fl"><span><i class="g">σ</i>y</span><input class="in" id="sy" inputmode="decimal"></label>
+<label class="fl"><span><i class="g">τ</i>xy</span><input class="in" id="txy" inputmode="decimal"></label>
 <label class="fl">Units<input class="in" id="un"></label>
 <label class="fl">Yield strength (optional)<input class="in" id="yld" inputmode="decimal"></label>
 </div>
@@ -108,7 +109,7 @@ mono,.mono{font-family:'IBM Plex Mono',monospace}
 <svg id="circ" viewBox="0 0 400 400" aria-label="Mohr's circle"></svg>
 <div>
 <h2>Rotate the element</h2>
-<label class="fl" style="margin-top:12px">Angle θ (counterclockwise) <span id="tv"></span><input type="range" id="th" min="-90" max="90" step="0.5" value="0"></label>
+<label class="fl" style="margin-top:12px"><span>Angle <i class="g">θ</i> (counterclockwise) </span><span id="tv"></span><input type="range" id="th" min="-90" max="90" step="0.5" value="0"></label>
 <svg id="el" viewBox="0 0 260 260" style="margin-top:12px" aria-label="Rotated stress element"></svg>
 <div class="stats" id="rot"></div>
 </div>
@@ -141,7 +142,7 @@ function run(){
   const tp=0.5*Math.atan2(2*t,sx-sy)*180/Math.PI; // angle to σ1
   const vm=Math.sqrt(s1*s1-s1*s2+s2*s2);
   const p=[s1,s2,0].sort((a,b)=>b-a),tabs=(p[0]-p[2])/2;
-  let h=`<div class="stat"><b>${sig(s1,4)}</b><span>σ1 ${u}</span></div><div class="stat"><b>${sig(s2,4)}</b><span>σ2 ${u}</span></div><div class="stat"><b>${sig(tp,4)}°</b><span>θp (x to σ1, ccw)</span></div><div class="stat"><b>${sig(R,4)}</b><span>Max in-plane shear ${u}</span></div><div class="stat"><b>${sig(tabs,4)}</b><span>Absolute max shear ${u}</span></div><div class="stat"><b>${sig(c,4)}</b><span>Average (center) ${u}</span></div><div class="stat"><b>${sig(vm,4)}</b><span>Von Mises ${u}</span></div>`;
+  let h=`<div class="stat"><b>${sig(s1,4)}</b><span><i class="g">σ</i>1 ${u}</span></div><div class="stat"><b>${sig(s2,4)}</b><span><i class="g">σ</i>2 ${u}</span></div><div class="stat"><b>${sig(tp,4)}°</b><span><i class="g">θ</i>p (x to <i class="g">σ</i>1, ccw)</span></div><div class="stat"><b>${sig(R,4)}</b><span>Max in-plane shear ${u}</span></div><div class="stat"><b>${sig(tabs,4)}</b><span>Absolute max shear ${u}</span></div><div class="stat"><b>${sig(c,4)}</b><span>Average (center) ${u}</span></div><div class="stat"><b>${sig(vm,4)}</b><span>Von Mises ${u}</span></div>`;
   if(Y>0)h+=`<div class="stat"><b>${vm?sig(Y/vm,3):'∞'}</b><span>SF von Mises</span></div><div class="stat"><b>${tabs?sig(Y/(2*tabs),3):'∞'}</b><span>SF Tresca</span></div>`;
   $('out').innerHTML=h;
   $('nt').textContent=`Max shear planes are at θp ${tp>=0?'−':'+'} 45° = ${sig(tp>0?tp-45:tp+45,4)}°, where the normal stress is ${sig(c,4)} ${$('un').value}. ${Math.sign(s1)!==Math.sign(s2)&&s2!==0?'':'Both principal stresses have the same sign, so the absolute max shear is out of plane (using σ3 = 0) and is bigger than the in-plane one. '}`;
@@ -169,7 +170,7 @@ function run(){
   if(Math.abs(txr)>mx*1e-3)e+=arr(176,130+sh*l/2,176,130-sh*l/2,'#5A5C63')+arr(84,130-sh*l/2,84,130+sh*l/2,'#5A5C63')+arr(130-sh*l/2,84,130+sh*l/2,84,'#5A5C63')+arr(130+sh*l/2,176,130-sh*l/2,176,'#5A5C63');
   e+=`</g><text class="t" x="8" y="252">θ = ${th}°</text>`;
   $('el').innerHTML=e;
-  $('rot').innerHTML=`<div class="stat"><b>${sig(sxr,4)}</b><span>σx′</span></div><div class="stat"><b>${sig(syr,4)}</b><span>σy′</span></div><div class="stat"><b>${sig(txr,4)}</b><span>τx′y′</span></div>`;
+  $('rot').innerHTML=`<div class="stat"><b>${sig(sxr,4)}</b><span><i class="g">σ</i>x′</span></div><div class="stat"><b>${sig(syr,4)}</b><span><i class="g">σ</i>y′</span></div><div class="stat"><b>${sig(txr,4)}</b><span><i class="g">τ</i>x′y′</span></div>`;
 }
 ['sx','sy','txy','un','yld','th'].forEach(id=>$(id).addEventListener('input',run));
 run();

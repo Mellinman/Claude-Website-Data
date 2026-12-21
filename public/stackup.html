@@ -1,0 +1,159 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tolerance stack-up · Jared Mellinger</title>
+<meta name="description" content="One-dimensional tolerance stack-up: worst case and statistical (RSS) gap with a contribution chart, for checking whether parts will fit.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<!--
+  Tolerance stack-up: static, browser-only page. Nothing is sent anywhere. See CLAUDE.md, "Engineering and campus tools (Dec 20 batch)".
+-->
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#F7F7F4;color:#16181D;font-family:Inter,system-ui,-apple-system,sans-serif;font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%;overflow-x:clip}
+a{color:#B4410C}a:hover{color:#7C2D12}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #B4410C;outline-offset:2px}
+.hd{border-bottom:1px solid #E2E0DA;background:#F7F7F4;position:sticky;top:0;z-index:10}
+.hd div{max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.hd .nm{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px;color:#16181D;text-decoration:none}
+.hd nav{display:flex;gap:24px;font-size:15px;flex-shrink:0}
+@media (max-width:440px){.hd nav{gap:18px}}
+.hd nav a{color:#44464D;text-decoration:none;padding:10px 0}.hd nav a:hover{color:#16181D}
+.hd nav a.on{color:#16181D;font-weight:600}
+main{max-width:1080px;margin:0 auto;padding:24px 24px 96px}
+.eye{margin:0;font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+h1{margin:8px 0 0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;overflow-wrap:anywhere}
+h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+p{margin:0}
+.lede{margin-top:14px;max-width:640px;color:#33353B;font-size:18px}
+.mut{color:#5A5C63}.sm{font-size:14px}
+.panel{margin-top:22px;padding:20px;border-radius:12px;border:1px solid #E2E0DA;background:#fff}
+.panel>h2{margin-bottom:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-weight:500;font-size:15px;cursor:pointer}
+.btn:hover{border-color:#B4410C}
+.btn.pri{background:#B4410C;border-color:#B4410C;color:#fff}
+.btn.pri:hover{background:#7C2D12;border-color:#7C2D12}
+.in{width:100%;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid #CFCDC6;background:#fff;font-size:16px}
+.in:hover{border-color:#B4410C}
+.big{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(26px,4.5vw,36px);line-height:1.15;letter-spacing:-.01em;overflow-wrap:anywhere}
+.big em{font-style:normal;color:#B4410C}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-top:16px}
+.stat{padding:12px 14px;border-radius:10px;background:#F7F7F4;border:1px solid #EFEDE7}
+.stat b{display:block;font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:600}
+.stat span{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+table{width:100%;border-collapse:collapse;margin-top:6px;font-size:16px}
+th{text-align:left;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63;padding:8px 8px 8px 0;border-bottom:1px solid #E2E0DA}
+td{padding:9px 8px 9px 0;border-bottom:1px solid #EFEDE7}
+.chip{display:inline-block;padding:0 8px;border-radius:6px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.c-ok{background:#E6F0E3;color:#2F5E28}
+.c-go{background:#F8E4D9;color:#9A370A}
+.c-no{background:#EDEBE5;color:#5A5C63}
+details summary{cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+.about{max-width:1080px;margin:0 auto;padding:0 24px 64px}
+.about div{max-width:760px;padding-top:28px;border-top:1px solid #E2E0DA;display:grid;gap:12px}
+.about h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px}
+.about h3{margin:8px 0 0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+.about p{margin:0;color:#33353B;font-size:16px;line-height:1.65}
+footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#5A5C63}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.fl{display:grid;gap:4px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+.fl .in,.fl select{text-transform:none;letter-spacing:0;font-family:Inter,system-ui,sans-serif;color:#16181D}
+select.in{appearance:auto}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tw table{min-width:520px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:38px;padding:0 12px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-size:14px;font-weight:500;cursor:pointer}
+.seg button[aria-pressed=true]{background:#16181D;border-color:#16181D;color:#fff}
+.warn{color:#9A370A}
+.note{margin-top:12px;font-size:14px;color:#5A5C63}
+mono,.mono{font-family:'IBM Plex Mono',monospace}
+[hidden]{display:none!important}
+.g{text-transform:none;font-style:normal}
+
+.sr{display:grid;grid-template-columns:minmax(0,1.3fr) 88px minmax(0,.9fr) minmax(0,.9fr) 40px;gap:8px;align-items:end;margin-top:8px}
+@media (max-width:620px){.sr{grid-template-columns:1fr 1fr 40px;grid-template-areas:"n n x" "d s s" "p m m"}.sr .n{grid-area:n}.sr .x{grid-area:x}.sr .dir{grid-area:d}.sr .nom{grid-area:s}.sr .tp{grid-area:p}.sr .tm{grid-area:m}.sr{padding-bottom:10px;border-bottom:1px solid #EFEDE7}}
+.x{width:40px;height:44px;border:0;border-radius:8px;background:none;color:#5A5C63;font-size:22px;cursor:pointer}
+.dir select{font-weight:600}
+.bar{height:10px;border-radius:5px;background:#B4410C}
+.bw{background:#F2F0EA;border-radius:5px;overflow:hidden}
+.ok{color:#2F5E28}.bad{color:#9A370A}
+</style>
+</head>
+<body>
+<header class="hd"><div>
+<a href="/" class="nm">Jared Mellinger</a>
+<nav aria-label="Site"><a href="/">Projects</a><a href="/tools" class="on" aria-current="page">Tools</a><a href="/about">About</a></nav>
+</div></header>
+<main>
+<p class="eye"><a href="/tools" style="color:inherit;text-decoration:none">Engineering</a></p>
+<h1>Tolerance stack-up</h1>
+<p class="lede">List the dimensions in the chain around the gap you care about, each with its tolerance and whether it adds to or subtracts from the gap. You get the nominal gap, the worst-case range, the statistical (RSS) range, and which dimension drives it.</p>
+<section class="panel" aria-label="Chain">
+<h2>Dimension chain</h2>
+<div id="rows"></div>
+<div class="btns" style="margin-top:12px"><button class="btn pri" id="add" type="button">+ Add a dimension</button><button class="btn" id="ex" type="button">Example: shaft in a housing</button><button class="btn" id="clr" type="button">Clear</button></div>
+<p class="note">"+" dimensions make the gap bigger, "−" make it smaller. Enter tolerances as + and − amounts (for ±0.005 put 0.005 in both).</p>
+</section>
+<section class="panel" aria-label="Limits">
+<h2>What the gap must be</h2>
+<div class="grid2" style="margin-top:10px"><label class="fl">Minimum gap<input class="in" id="gmin" inputmode="decimal" placeholder="optional"></label><label class="fl">Maximum gap<input class="in" id="gmax" inputmode="decimal" placeholder="optional"></label></div>
+</section>
+<section class="panel" aria-label="Result" aria-live="polite">
+<h2>Gap</h2>
+<div class="stats" id="out"></div>
+<p class="note" id="nt"></p>
+<div class="tw" style="margin-top:12px"><table id="ct" style="min-width:0"><thead><tr><th>Dimension</th><th>Tol. width</th><th>Share (RSS)</th><th></th></tr></thead><tbody></tbody></table></div>
+</section>
+</main>
+
+<section class="about" aria-label="About this tool"><div>
+<h2>About the tolerance stack-up</h2>
+<h3>Features</h3>
+<p>Any number of dimensions in a one-dimensional chain, each adding to or subtracting from the gap with its own plus and minus tolerance (unequal is fine). It gives the nominal gap, the worst-case range, the statistical RSS range and spreads, checks both against your minimum and maximum gap, and ranks which dimension contributes most. An example (a shaft with two bearings, a spacer and a retaining ring in a housing) loads with one tap.</p>
+<h3>Design decisions</h3>
+<p>Worst case is the simple sum of limits; RSS centers each unequal tolerance first and root-sum-squares the half-widths, the usual textbook method. The contribution table uses RSS shares because that's what tells you which tolerance is worth tightening. Inputs are saved in this browser; units are whatever you type, as long as they're consistent.</p>
+</div></section>
+<footer>© 2026 Jared Mellinger</footer>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=v=>{const t=String(v??'').trim().replace(/,/g,'');if(t===''||isNaN(+t))return null;return +t};
+const sig=(x,n=4)=>{if(x==null||!isFinite(x))return '—';if(x===0)return '0';const a=Math.abs(x);if(a>=1e6||a<1e-3)return x.toExponential(n-1).replace('e+','e');return (+x.toPrecision(n)).toLocaleString('en-US',{maximumFractionDigits:8})};
+const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const EX=[['Housing bore depth','+','2.000','0.005','0.005'],['Bearing width','-','0.500','0.000','0.002'],['Spacer','-','1.000','0.003','0.003'],['Bearing width','-','0.500','0.000','0.002'],['Retaining ring groove','+','0.0','0.002','0.000']];
+const st=load('stackup.v1')||{r:EX.map(r=>r.slice()),gmin:'0',gmax:'0.015'};
+let R=st.r;$('gmin').value=st.gmin;$('gmax').value=st.gmax;
+function rows(){
+  $('rows').innerHTML=R.map((r,i)=>`<div class="sr"><label class="fl n">Name<input class="in" data-i="${i}" data-k="0" value="${esc(r[0])}"></label><label class="fl dir">Effect<select class="in" data-i="${i}" data-k="1"><option value="+" ${r[1]==='+'?'selected':''}>+ gap</option><option value="-" ${r[1]==='-'?'selected':''}>− gap</option></select></label><label class="fl nom">Nominal<input class="in" data-i="${i}" data-k="2" inputmode="decimal" value="${esc(r[2])}"></label><label class="fl tp">+ tol<input class="in" data-i="${i}" data-k="3" inputmode="decimal" value="${esc(r[3])}"></label><label class="fl tm">− tol<input class="in" data-i="${i}" data-k="4" inputmode="decimal" value="${esc(r[4])}"></label><button class="x" data-x="${i}" type="button" aria-label="Remove">×</button></div>`).join('');
+  run();
+}
+$('rows').addEventListener('input',e=>{const t=e.target;if(t.dataset.i==null)return;R[+t.dataset.i][+t.dataset.k]=t.value;run()});
+$('rows').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;R.splice(+b.dataset.x,1);rows()});
+$('add').onclick=()=>{R.push(['Dimension '+(R.length+1),'+','','','']);rows()};
+$('ex').onclick=()=>{R=EX.map(r=>r.slice());$('gmin').value='0';$('gmax').value='0.015';rows()};
+$('clr').onclick=()=>{R=[['Dimension 1','+','','','']];rows()};
+['gmin','gmax'].forEach(id=>$(id).addEventListener('input',run));
+function run(){
+  st.r=R;st.gmin=$('gmin').value;st.gmax=$('gmax').value;save('stackup.v1',st);
+  let nom=0,wcMax=0,wcMin=0,varSum=0,meanShift=0,ok=0;const C=[];
+  R.forEach(r=>{const n=num(r[2]),tp=Math.abs(num(r[3])||0),tm=Math.abs(num(r[4])||0);if(n==null)return;ok++;const s=r[1]==='-'?-1:1;
+    nom+=s*n;const hi=s>0?n+tp:-(n-tm),lo=s>0?n-tm:-(n+tp);wcMax+=hi;wcMin+=lo;
+    const w=tp+tm,half=w/2,mid=(tp-tm)/2;meanShift+=s*mid;varSum+=half*half;C.push([r[0],w,half*half])});
+  if(!ok){$('out').innerHTML='';$('nt').textContent='Add at least one dimension with a nominal.';$('ct').tBodies[0].innerHTML='';return}
+  const mean=nom+meanShift,rss=Math.sqrt(varSum),rMin=mean-rss,rMax=mean+rss;
+  const gmin=num($('gmin').value),gmax=num($('gmax').value);
+  const chk=(lo,hi)=>{if(gmin==null&&gmax==null)return '';const bad=(gmin!=null&&lo<gmin-1e-12)||(gmax!=null&&hi>gmax+1e-12);return bad?'<span class="bad"> ✕ outside limits</span>':'<span class="ok"> ✓ within limits</span>'};
+  const d=x=>sig(x,5);
+  $('out').innerHTML=`<div class="stat"><b>${d(nom)}</b><span>Nominal gap</span></div><div class="stat"><b>${d(wcMin)} to ${d(wcMax)}</b><span>Worst case${chk(wcMin,wcMax)}</span></div><div class="stat"><b>${d(rMin)} to ${d(rMax)}</b><span>RSS (statistical)${chk(rMin,rMax)}</span></div><div class="stat"><b>±${d((wcMax-wcMin)/2)}</b><span>Worst-case spread</span></div><div class="stat"><b>±${d(rss)}</b><span>RSS spread</span></div>`;
+  $('nt').textContent=`Worst case assumes every part lands at its worst limit at once: guaranteed, but pessimistic. RSS (root sum of squares) assumes each dimension varies independently and is centered, with its tolerance at about ±3σ, so about 99.7% of assemblies fall inside the RSS range${C.length<4?'; with only a few dimensions RSS is optimistic, so lean on worst case':''}. ${gmin!=null&&wcMin<gmin?'Worst case can interfere: tighten the biggest contributor first.':''}`;
+  const tot=varSum||1;
+  $('ct').tBodies[0].innerHTML=C.map(c=>[c,c[2]/tot]).sort((a,b)=>b[1]-a[1]).map(([c,s])=>`<tr><td>${esc(c[0])}</td><td class="mono">${d(c[1])}</td><td>${sig(s*100,3)}%</td><td style="width:30%"><div class="bw"><div class="bar" style="width:${(s*100).toFixed(1)}%"></div></div></td></tr>`).join('');
+}
+rows();
+</script>
+</body></html>

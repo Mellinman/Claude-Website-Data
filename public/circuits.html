@@ -1,0 +1,236 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Circuits helper · Jared Mellinger</title>
+<meta name="description" content="Resistor color code reader, Ohm&#x27;s law and power, voltage divider, LED resistor and wire gauge reference for hobby electronics and EE lab.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<!--
+  Circuits helper: static, browser-only page. Nothing is sent anywhere. See CLAUDE.md, "Engineering and campus tools (Dec 20 batch)".
+-->
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#F7F7F4;color:#16181D;font-family:Inter,system-ui,-apple-system,sans-serif;font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%;overflow-x:clip}
+a{color:#B4410C}a:hover{color:#7C2D12}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #B4410C;outline-offset:2px}
+.hd{border-bottom:1px solid #E2E0DA;background:#F7F7F4;position:sticky;top:0;z-index:10}
+.hd div{max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.hd .nm{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px;color:#16181D;text-decoration:none}
+.hd nav{display:flex;gap:24px;font-size:15px;flex-shrink:0}
+@media (max-width:440px){.hd nav{gap:18px}}
+.hd nav a{color:#44464D;text-decoration:none;padding:10px 0}.hd nav a:hover{color:#16181D}
+.hd nav a.on{color:#16181D;font-weight:600}
+main{max-width:1080px;margin:0 auto;padding:24px 24px 96px}
+.eye{margin:0;font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+h1{margin:8px 0 0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;overflow-wrap:anywhere}
+h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+p{margin:0}
+.lede{margin-top:14px;max-width:640px;color:#33353B;font-size:18px}
+.mut{color:#5A5C63}.sm{font-size:14px}
+.panel{margin-top:22px;padding:20px;border-radius:12px;border:1px solid #E2E0DA;background:#fff}
+.panel>h2{margin-bottom:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-weight:500;font-size:15px;cursor:pointer}
+.btn:hover{border-color:#B4410C}
+.btn.pri{background:#B4410C;border-color:#B4410C;color:#fff}
+.btn.pri:hover{background:#7C2D12;border-color:#7C2D12}
+.in{width:100%;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid #CFCDC6;background:#fff;font-size:16px}
+.in:hover{border-color:#B4410C}
+.big{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(26px,4.5vw,36px);line-height:1.15;letter-spacing:-.01em;overflow-wrap:anywhere}
+.big em{font-style:normal;color:#B4410C}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-top:16px}
+.stat{padding:12px 14px;border-radius:10px;background:#F7F7F4;border:1px solid #EFEDE7}
+.stat b{display:block;font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:600}
+.stat span{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+table{width:100%;border-collapse:collapse;margin-top:6px;font-size:16px}
+th{text-align:left;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63;padding:8px 8px 8px 0;border-bottom:1px solid #E2E0DA}
+td{padding:9px 8px 9px 0;border-bottom:1px solid #EFEDE7}
+.chip{display:inline-block;padding:0 8px;border-radius:6px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.c-ok{background:#E6F0E3;color:#2F5E28}
+.c-go{background:#F8E4D9;color:#9A370A}
+.c-no{background:#EDEBE5;color:#5A5C63}
+details summary{cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+.about{max-width:1080px;margin:0 auto;padding:0 24px 64px}
+.about div{max-width:760px;padding-top:28px;border-top:1px solid #E2E0DA;display:grid;gap:12px}
+.about h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px}
+.about h3{margin:8px 0 0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+.about p{margin:0;color:#33353B;font-size:16px;line-height:1.65}
+footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#5A5C63}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.fl{display:grid;gap:4px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+.fl .in,.fl select{text-transform:none;letter-spacing:0;font-family:Inter,system-ui,sans-serif;color:#16181D}
+select.in{appearance:auto}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tw table{min-width:520px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:38px;padding:0 12px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-size:14px;font-weight:500;cursor:pointer}
+.seg button[aria-pressed=true]{background:#16181D;border-color:#16181D;color:#fff}
+.warn{color:#9A370A}
+.note{margin-top:12px;font-size:14px;color:#5A5C63}
+mono,.mono{font-family:'IBM Plex Mono',monospace}
+[hidden]{display:none!important}
+.g{text-transform:none;font-style:normal}
+
+.bands{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+#res{width:100%;max-width:420px;height:auto;display:block;margin:14px auto 0}
+.sw{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px;border:1px solid #CFCDC6}
+#awg td{font-family:'IBM Plex Mono',monospace;font-size:15px}
+</style>
+</head>
+<body>
+<header class="hd"><div>
+<a href="/" class="nm">Jared Mellinger</a>
+<nav aria-label="Site"><a href="/">Projects</a><a href="/tools" class="on" aria-current="page">Tools</a><a href="/about">About</a></nav>
+</div></header>
+<main>
+<p class="eye"><a href="/tools" style="color:inherit;text-decoration:none">Engineering</a></p>
+<h1>Circuits helper</h1>
+<p class="lede">Read a resistor's color bands, solve Ohm's law from any two values, size a voltage divider or an LED resistor, and look up wire gauge sizes and current limits.</p>
+<section class="panel" aria-label="Resistor">
+<h2>Resistor color code</h2>
+<div class="btns" style="margin:10px 0"><div class="seg" id="nb"><button type="button" data-n="4" aria-pressed="true">4 band</button><button type="button" data-n="5" aria-pressed="false">5 band</button></div></div>
+<div class="bands" id="bands"></div>
+<svg id="res" viewBox="0 0 420 110" aria-hidden="true"></svg>
+<p class="big" id="rv" style="text-align:center;margin-top:8px"></p>
+<p class="note" style="text-align:center" id="rr"></p>
+<div class="grid2" style="margin-top:12px"><label class="fl">Or type a value to get its bands (e.g. 4.7k)<input class="in" id="rin"></label></div>
+<p id="rbands" style="margin-top:8px"></p>
+</section>
+<section class="panel" aria-label="Ohm's law">
+<h2>Ohm's law</h2>
+<p class="sm mut" style="margin-top:6px">Fill in any two.</p>
+<div class="grid2" style="margin-top:10px">
+<label class="fl">Voltage V<input class="in om" id="oV" inputmode="decimal"></label>
+<label class="fl">Current A<input class="in om" id="oI" inputmode="decimal"></label>
+<label class="fl"><span>Resistance <i class="g">Ω</i></span><input class="in om" id="oR" inputmode="decimal"></label>
+<label class="fl">Power W<input class="in om" id="oP" inputmode="decimal"></label>
+</div>
+<div class="stats" id="oout"></div>
+</section>
+<section class="panel" aria-label="Divider and LED">
+<h2>Voltage divider</h2>
+<div class="grid2" style="margin-top:10px">
+<label class="fl">Vin<input class="in" id="dVin" inputmode="decimal"></label>
+<label class="fl"><span>R1 (top) <i class="g">Ω</i></span><input class="in" id="dR1" inputmode="decimal"></label>
+<label class="fl"><span>R2 (bottom) <i class="g">Ω</i></span><input class="in" id="dR2" inputmode="decimal"></label>
+<label class="fl">Or target Vout<input class="in" id="dT" inputmode="decimal" placeholder="optional"></label>
+</div>
+<div class="stats" id="dout"></div>
+<h2 style="margin-top:20px">LED resistor</h2>
+<div class="grid2" style="margin-top:10px">
+<label class="fl">Supply V<input class="in" id="lVs" inputmode="decimal"></label>
+<label class="fl">LED color<select class="in" id="lc"><option value="2.0">Red (~2.0 V)</option><option value="2.1">Yellow/orange (~2.1 V)</option><option value="3.1">Green (~3.1 V)</option><option value="3.2">Blue / white (~3.2 V)</option><option value="1.2">IR (~1.2 V)</option></select></label>
+<label class="fl">LEDs in series<input class="in" id="ln" inputmode="numeric"></label>
+<label class="fl">Current mA<input class="in" id="lI" inputmode="decimal"></label>
+</div>
+<div class="stats" id="lout"></div>
+</section>
+<section class="panel" aria-label="Wire gauge">
+<details><summary>Wire gauge (AWG)</summary>
+<div class="tw" style="margin-top:10px"><table id="awg" style="min-width:0"><thead><tr><th>AWG</th><th>Ø mm</th><th>mm²</th><th><i class="g">Ω</i>/1000 ft</th><th>Chassis A*</th></tr></thead><tbody></tbody></table></div>
+<p class="note">*Rough maximum for short single wires in open air (chassis wiring); bundled wire or building wire is rated far lower: use the NEC tables for house wiring. Resistance is for copper at 20 °C.</p>
+</details>
+</section>
+</main>
+
+<section class="about" aria-label="About this tool"><div>
+<h2>About the circuits helper</h2>
+<h3>Features</h3>
+<p>A 4- or 5-band resistor color code reader with a drawn resistor and tolerance range, and the reverse (type 4.7k and get the bands). Ohm's law from any two of voltage, current, resistance and power, with a suggested resistor wattage. A voltage divider that gives Vout, current and output impedance or picks E12 resistors for a target voltage, an LED series resistor calculator, and an AWG table from 0 to 30 with diameter, area, resistance and a rough chassis current limit.</p>
+<h3>Design decisions</h3>
+<p>Everything is computed rather than looked up where possible (AWG diameters from the defining formula, resistance from copper's 10.37 Ω·cmil/ft), and the wire current column is clearly marked as a rough chassis-wiring figure, not a code ampacity. Inputs are saved in this browser.</p>
+</div></section>
+<footer>© 2026 Jared Mellinger</footer>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=v=>{const t=String(v??'').trim().replace(/,/g,'');if(t===''||isNaN(+t))return null;return +t};
+const sig=(x,n=4)=>{if(x==null||!isFinite(x))return '—';if(x===0)return '0';const a=Math.abs(x);if(a>=1e6||a<1e-3)return x.toExponential(n-1).replace('e+','e');return (+x.toPrecision(n)).toLocaleString('en-US',{maximumFractionDigits:8})};
+const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const COL=[['black','#16181D'],['brown','#7B4A2B'],['red','#C8312B'],['orange','#E8822A'],['yellow','#F2C230'],['green','#2E8B4A'],['blue','#2F5FB5'],['violet','#7B4BB0'],['grey','#8A8A8A'],['white','#FFFFFF'],['gold','#C9A227'],['silver','#BFC3C7']];
+const MULT={black:1,brown:10,red:100,orange:1e3,yellow:1e4,green:1e5,blue:1e6,violet:1e7,grey:1e8,white:1e9,gold:0.1,silver:0.01};
+const TOL={brown:'±1%',red:'±2%',green:'±0.5%',blue:'±0.25%',violet:'±0.1%',grey:'±0.05%',gold:'±5%',silver:'±10%'};
+const st=load('circuits.v1')||{n:4,b:['yellow','violet','red','gold','brown'],rin:'',o:{},d:['12','10000','4700',''],l:['5','2.0','1','15']};
+let NB=st.n,B=st.b;
+const dig=COL.slice(0,10).map(c=>c[0]);
+function opts(list,sel){return list.map(c=>`<option value="${c}" ${c===sel?'selected':''}>${c}</option>`).join('')}
+function bands(){
+  [...$('nb').children].forEach(x=>x.setAttribute('aria-pressed',+x.dataset.n===NB));
+  const nd=NB===4?2:3;const labels=[...Array(nd)].map((_,i)=>'Digit '+(i+1)).concat(['Multiplier','Tolerance']);
+  const lists=[...Array(nd)].map(()=>dig).concat([Object.keys(MULT),Object.keys(TOL)]);
+  const cur=[...B.slice(0,nd),B[3]&&MULT[B[nd]]!=null?B[nd]:'red',TOL[B[nd+1]]?B[nd+1]:'gold'];
+  if(NB===5&&B.length>=5){}
+  $('bands').innerHTML=labels.map((l,i)=>`<label class="fl">${l}<select class="in" data-b="${i}">${opts(lists[i],cur[i])}</select></label>`).join('');
+  $('bands').querySelectorAll('select').forEach(s=>s.addEventListener('input',readB));
+  readB();
+}
+const fmtR=r=>r>=1e9?sig(r/1e9,4)+' GΩ':r>=1e6?sig(r/1e6,4)+' MΩ':r>=1e3?sig(r/1e3,4)+' kΩ':sig(r,4)+' Ω';
+function readB(){
+  const v=[...$('bands').querySelectorAll('select')].map(s=>s.value);B=v.concat(B.slice(v.length));st.b=v;st.n=NB;save('circuits.v1',st);
+  const nd=NB===4?2:3;let n=0;for(let i=0;i<nd;i++)n=n*10+dig.indexOf(v[i]);const r=n*MULT[v[nd]],t=v[nd+1];
+  $('rv').textContent=fmtR(r);const pct=parseFloat(TOL[t].slice(1))/100;$('rr').textContent=`${TOL[t]} → ${fmtR(r*(1-pct))} to ${fmtR(r*(1+pct))}`;
+  const hex=c=>COL.find(x=>x[0]===c)[1];
+  let s=`<path d="M10 55H90M330 55H410" stroke="#8A8A8A" stroke-width="5"/><rect x="90" y="25" width="240" height="60" rx="28" fill="#E9D7B5" stroke="#C9B48E"/>`;
+  const xs=NB===4?[125,160,195,280]:[120,150,180,210,280];
+  v.forEach((c,i)=>s+=`<rect x="${xs[i]}" y="25" width="16" height="60" fill="${hex(c)}" stroke="${c==='white'?'#CFCDC6':'none'}"/>`);
+  $('res').innerHTML=s;
+}
+function parseR(t){const m=/^\s*([\d.]+)\s*([kKmMgGrR]?)\s*([\d]*)\s*(Ω|ohm)?\s*$/.exec(t||'');if(!m)return null;let s=m[1];const u=m[2].toLowerCase();if(m[3])s+=(s.includes('.')?'':'.')+m[3];let v=+s;if(isNaN(v))return null;return v*(u==='k'?1e3:u==='m'?1e6:u==='g'?1e9:1)}
+function toBands(){
+  st.rin=$('rin').value;save('circuits.v1',st);
+  const r=parseR($('rin').value);if(r==null||r<=0){$('rbands').innerHTML='';return}
+  const nd=NB===4?2:3;const e=Math.floor(Math.log10(r))-(nd-1);const digits=Math.round(r/Math.pow(10,e));let ee=e,dd=digits;if(String(dd).length>nd){dd=Math.round(dd/10);ee++}
+  const mult=Object.keys(MULT).find(k=>Math.abs(Math.log10(MULT[k])-ee)<1e-9);
+  if(!mult){$('rbands').innerHTML='<span class="mut">Out of range.</span>';return}
+  const ds=String(dd).padStart(nd,'0').split('').map(x=>dig[+x]);
+  const sw=c=>`<span class="sw" style="background:${COL.find(x=>x[0]===c)[1]}"></span>${c}`;
+  $('rbands').innerHTML=[...ds,mult].map(sw).join(' · ')+` · tolerance band${Math.abs(dd*Math.pow(10,ee)-r)/r>0.001?` <span class="mut">(nearest: ${fmtR(dd*Math.pow(10,ee))})</span>`:''}`;
+  $('bands').querySelectorAll('select').forEach((s,i)=>{if(i<nd)s.value=ds[i];if(i===nd)s.value=mult});readB();
+}
+$('nb').onclick=e=>{const b=e.target.closest('button');if(!b)return;NB=+b.dataset.n;bands();toBands()};
+$('rin').addEventListener('input',toBands);
+// Ohm
+let ord=[];const OK=['oV','oI','oR','oP'];
+OK.forEach(k=>{$(k).value=(st.o||{})[k]||'';$(k).addEventListener('input',()=>{ord=ord.filter(x=>x!==k);if($(k).value.trim())ord.push(k);ohm()})});
+function ohm(){
+  st.o={};OK.forEach(k=>st.o[k]=$(k).value);save('circuits.v1',st);
+  const g=ord.slice(-2);if(g.length<2){const f=OK.filter(k=>num($(k).value)!=null);g.splice(0,g.length,...f.slice(0,2))}
+  if(g.length<2){$('oout').innerHTML='<p class="note">Enter two values.</p>';return}
+  const v={};g.forEach(k=>v[k]=num($(k).value));let V=v.oV,I=v.oI,R=v.oR,P=v.oP;
+  if(V!=null&&I!=null){R=V/I;P=V*I}else if(V!=null&&R!=null){I=V/R;P=V*V/R}else if(V!=null&&P!=null){I=P/V;R=V*V/P}else if(I!=null&&R!=null){V=I*R;P=I*I*R}else if(I!=null&&P!=null){V=P/I;R=P/(I*I)}else if(R!=null&&P!=null){V=Math.sqrt(P*R);I=Math.sqrt(P/R)}
+  $('oout').innerHTML=`<div class="stat"><b>${sig(V,4)} V</b><span>Voltage</span></div><div class="stat"><b>${I<1?sig(I*1000,4)+' mA':sig(I,4)+' A'}</b><span>Current</span></div><div class="stat"><b>${fmtR(R)}</b><span>Resistance</span></div><div class="stat"><b>${P<1?sig(P*1000,4)+' mW':sig(P,4)+' W'}</b><span>Power</span></div><div class="stat"><b>${P<=0.125?'⅛ W':P<=0.25?'¼ W':P<=0.5?'½ W':P<=1?'1 W':P<=2?'2 W':'5 W+'}</b><span>Resistor rating (≥2× margin: ${P*2<=0.25?'¼ W':P*2<=0.5?'½ W':P*2<=1?'1 W':'bigger'})</span></div>`;
+}
+// divider
+const DK=['dVin','dR1','dR2','dT'];DK.forEach((k,i)=>{$(k).value=st.d[i];$(k).addEventListener('input',div)});
+const E12=[1,1.2,1.5,1.8,2.2,2.7,3.3,3.9,4.7,5.6,6.8,8.2];
+function div(){
+  st.d=DK.map(k=>$(k).value);save('circuits.v1',st);
+  const Vin=num($('dVin').value),R1=num($('dR1').value),R2=num($('dR2').value),T=num($('dT').value);
+  if(!(Vin>0)){$('dout').innerHTML='';return}
+  let h='';
+  if(R1>0&&R2>0){const Vo=Vin*R2/(R1+R2);h+=`<div class="stat"><b>${sig(Vo,4)} V</b><span>Vout</span></div><div class="stat"><b>${sig(Vin/(R1+R2)*1000,3)} mA</b><span>Divider current</span></div><div class="stat"><b>${fmtR(R1*R2/(R1+R2))}</b><span>Output impedance</span></div>`}
+  if(T>0&&T<Vin){const ratio=T/(Vin-T);let best=null;// R2/R1 = ratio, pick E12 pair near 10k
+    for(const a of E12)for(const b of E12)for(const da of [1e3,1e4])for(const db of [1e3,1e4,1e5]){const r1=a*da,r2=b*db;const err=Math.abs(Vin*r2/(r1+r2)-T);if(!best||err<best[2])best=[r1,r2,err]}
+    h+=`<div class="stat"><b>${fmtR(best[0])} / ${fmtR(best[1])}</b><span>E12 R1 / R2 for ${T} V</span></div><div class="stat"><b>${sig(Vin*best[1]/(best[0]+best[1]),4)} V</b><span>That gives</span></div>`}
+  $('dout').innerHTML=h;
+}
+const LK=['lVs','lc','ln','lI'];LK.forEach((k,i)=>{$(k).value=st.l[i];$(k).addEventListener('input',led)});
+function led(){
+  st.l=LK.map(k=>$(k).value);save('circuits.v1',st);
+  const Vs=num($('lVs').value),Vf=+$('lc').value,n=Math.round(num($('ln').value)||1),I=(num($('lI').value)||0)/1000;
+  if(!(Vs>0)||!(I>0)){$('lout').innerHTML='';return}
+  const Vr=Vs-n*Vf;if(Vr<=0){$('lout').innerHTML=`<p class="note warn">${n} LEDs need about ${sig(n*Vf,3)} V; the supply is too low.</p>`;return}
+  const R=Vr/I;const dec=Math.floor(Math.log10(R)),std=E12.map(x=>x*Math.pow(10,dec)).concat(E12.map(x=>x*Math.pow(10,dec+1))).find(x=>x>=R);
+  $('lout').innerHTML=`<div class="stat"><b>${fmtR(R)}</b><span>Exact resistor</span></div><div class="stat"><b>${fmtR(std)}</b><span>Next E12 value up</span></div><div class="stat"><b>${sig(Vr/std*1000,3)} mA</b><span>Current with it</span></div><div class="stat"><b>${sig(Vr*Vr/std*1000,3)} mW</b><span>Resistor power</span></div>`;
+}
+const AWG=[];for(let g=0;g<=30;g+=(g<10?2:2)){const d=0.127*Math.pow(92,(36-g)/39);const a=Math.PI*d*d/4;AWG.push([g,d,a,10.371/Math.pow(d/25.4,2)/1e6*1000*1000/1000])}
+const CH={0:245,2:181,4:135,6:101,8:73,10:55,12:41,14:32,16:22,18:16,20:11,22:7,24:3.5,26:2.2,28:1.4,30:0.86};
+$('awg').tBodies[0].innerHTML=AWG.map(r=>{const ohmPerKft=10.371/Math.pow(r[1]/0.0254,2)*1000/1000; // ohm-cmil/ft / cmil * 1000ft
+  const cmil=Math.pow(r[1]/0.0254,2);return `<tr><td>${r[0]}</td><td>${r[1].toFixed(3)}</td><td>${r[2]<1?r[2].toFixed(3):r[2].toFixed(2)}</td><td>${sig(10.371*1000/cmil,3)}</td><td>${CH[r[0]]??''}</td></tr>`}).join('');
+bands();toBands();ohm();div();led();
+</script>
+</body></html>

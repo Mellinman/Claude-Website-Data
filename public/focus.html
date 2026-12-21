@@ -1,0 +1,171 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Focus timer · Jared Mellinger</title>
+<meta name="description" content="A Pomodoro-style study timer with adjustable work and break lengths, a tally of focus time per class, and a weekly total.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<!--
+  Focus timer: static, browser-only page. Nothing is sent anywhere. See CLAUDE.md, "Engineering and campus tools (Dec 20 batch)".
+-->
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#F7F7F4;color:#16181D;font-family:Inter,system-ui,-apple-system,sans-serif;font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%;overflow-x:clip}
+a{color:#B4410C}a:hover{color:#7C2D12}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #B4410C;outline-offset:2px}
+.hd{border-bottom:1px solid #E2E0DA;background:#F7F7F4;position:sticky;top:0;z-index:10}
+.hd div{max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.hd .nm{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px;color:#16181D;text-decoration:none}
+.hd nav{display:flex;gap:24px;font-size:15px;flex-shrink:0}
+@media (max-width:440px){.hd nav{gap:18px}}
+.hd nav a{color:#44464D;text-decoration:none;padding:10px 0}.hd nav a:hover{color:#16181D}
+.hd nav a.on{color:#16181D;font-weight:600}
+main{max-width:1080px;margin:0 auto;padding:24px 24px 96px}
+.eye{margin:0;font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+h1{margin:8px 0 0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;overflow-wrap:anywhere}
+h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+p{margin:0}
+.lede{margin-top:14px;max-width:640px;color:#33353B;font-size:18px}
+.mut{color:#5A5C63}.sm{font-size:14px}
+.panel{margin-top:22px;padding:20px;border-radius:12px;border:1px solid #E2E0DA;background:#fff}
+.panel>h2{margin-bottom:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-weight:500;font-size:15px;cursor:pointer}
+.btn:hover{border-color:#B4410C}
+.btn.pri{background:#B4410C;border-color:#B4410C;color:#fff}
+.btn.pri:hover{background:#7C2D12;border-color:#7C2D12}
+.in{width:100%;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid #CFCDC6;background:#fff;font-size:16px}
+.in:hover{border-color:#B4410C}
+.big{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(26px,4.5vw,36px);line-height:1.15;letter-spacing:-.01em;overflow-wrap:anywhere}
+.big em{font-style:normal;color:#B4410C}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-top:16px}
+.stat{padding:12px 14px;border-radius:10px;background:#F7F7F4;border:1px solid #EFEDE7}
+.stat b{display:block;font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:600}
+.stat span{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+table{width:100%;border-collapse:collapse;margin-top:6px;font-size:16px}
+th{text-align:left;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63;padding:8px 8px 8px 0;border-bottom:1px solid #E2E0DA}
+td{padding:9px 8px 9px 0;border-bottom:1px solid #EFEDE7}
+.chip{display:inline-block;padding:0 8px;border-radius:6px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.c-ok{background:#E6F0E3;color:#2F5E28}
+.c-go{background:#F8E4D9;color:#9A370A}
+.c-no{background:#EDEBE5;color:#5A5C63}
+details summary{cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+.about{max-width:1080px;margin:0 auto;padding:0 24px 64px}
+.about div{max-width:760px;padding-top:28px;border-top:1px solid #E2E0DA;display:grid;gap:12px}
+.about h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px}
+.about h3{margin:8px 0 0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+.about p{margin:0;color:#33353B;font-size:16px;line-height:1.65}
+footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#5A5C63}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.fl{display:grid;gap:4px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+.fl .in,.fl select{text-transform:none;letter-spacing:0;font-family:Inter,system-ui,sans-serif;color:#16181D}
+select.in{appearance:auto}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tw table{min-width:520px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:38px;padding:0 12px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-size:14px;font-weight:500;cursor:pointer}
+.seg button[aria-pressed=true]{background:#16181D;border-color:#16181D;color:#fff}
+.warn{color:#9A370A}
+.note{margin-top:12px;font-size:14px;color:#5A5C63}
+mono,.mono{font-family:'IBM Plex Mono',monospace}
+[hidden]{display:none!important}
+.g{text-transform:none;font-style:normal}
+
+.clock{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(64px,18vw,120px);line-height:1;text-align:center;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.ph{text-align:center;font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#B4410C;margin-top:8px}
+.ring{width:240px;max-width:70vw;height:auto;display:block;margin:10px auto}
+.ctr{display:flex;justify-content:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+.ctr .btn{min-height:48px;padding:0 22px;font-size:16px}
+.bar{height:10px;border-radius:5px;background:#B4410C}
+.bw{background:#F2F0EA;border-radius:5px;overflow:hidden}
+</style>
+</head>
+<body>
+<header class="hd"><div>
+<a href="/" class="nm">Jared Mellinger</a>
+<nav aria-label="Site"><a href="/">Projects</a><a href="/tools" class="on" aria-current="page">Tools</a><a href="/about">About</a></nav>
+</div></header>
+<main>
+<p class="eye"><a href="/tools" style="color:inherit;text-decoration:none">School</a></p>
+<h1>Focus timer</h1>
+<p class="lede">Pick a class, start a focus block, take the break when it rings. It keeps a running tally of how much real study time each class got this week.</p>
+<section class="panel" aria-label="Timer">
+<p class="ph" id="ph">Focus</p>
+<svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="#F2F0EA" stroke-width="8"/><circle id="arc" cx="60" cy="60" r="52" fill="none" stroke="#B4410C" stroke-width="8" stroke-linecap="round" transform="rotate(-90 60 60)" stroke-dasharray="326.7" stroke-dashoffset="0"/></svg>
+<p class="clock" id="clk" aria-live="off">25:00</p>
+<div class="ctr"><button class="btn pri" id="go" type="button">Start</button><button class="btn" id="skip" type="button">Skip</button><button class="btn" id="rst" type="button">Reset</button></div>
+<div class="grid2" style="margin-top:16px">
+<label class="fl">Class / task<input class="in" id="cls" list="clsl" placeholder="MAE 103"></label><datalist id="clsl"></datalist>
+<label class="fl">Focus min<input class="in" id="wm" inputmode="numeric"></label>
+<label class="fl">Short break min<input class="in" id="sb" inputmode="numeric"></label>
+<label class="fl">Long break min (every 4th)<input class="in" id="lb" inputmode="numeric"></label>
+</div>
+<p class="note" id="cnt"></p>
+</section>
+<section class="panel" aria-label="This week">
+<div class="btns" style="justify-content:space-between;align-items:center"><h2>This week</h2><button class="btn" id="clr" type="button">Clear history</button></div>
+<div class="stats" id="wk"></div>
+<div class="tw" style="margin-top:10px"><table id="byc" style="min-width:0"><thead><tr><th>Class</th><th>Time</th><th>Blocks</th><th></th></tr></thead><tbody></tbody></table></div>
+<p class="note">Weeks start Monday. History is saved only in this browser. Keep the tab open: phones may pause timers in background tabs, but the clock catches up from the real time when you come back.</p>
+</section>
+</main>
+
+<section class="about" aria-label="About this tool"><div>
+<h2>About the focus timer</h2>
+<h3>Features</h3>
+<p>A Pomodoro timer with adjustable focus, short break and long break lengths (a long break after every fourth block), a progress ring, a chime and vibration when a block ends, and the time left in the tab title. Each finished block is logged to the class you typed, and the page shows this week's total, today's total and a per-class breakdown.</p>
+<h3>Design decisions</h3>
+<p>The timer counts down to a fixed end time instead of counting ticks, so it stays right even if the phone throttles the tab. Skipped blocks don't count toward your totals. History stays in this browser only, since it's personal and the site has no accounts.</p>
+</div></section>
+<footer>© 2026 Jared Mellinger</footer>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=v=>{const t=String(v??'').trim().replace(/,/g,'');if(t===''||isNaN(+t))return null;return +t};
+const sig=(x,n=4)=>{if(x==null||!isFinite(x))return '—';if(x===0)return '0';const a=Math.abs(x);if(a>=1e6||a<1e-3)return x.toExponential(n-1).replace('e+','e');return (+x.toPrecision(n)).toLocaleString('en-US',{maximumFractionDigits:8})};
+const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const st=load('focus.v1')||{wm:'25',sb:'5',lb:'15',cls:'',log:[],n:0};
+['wm','sb','lb','cls'].forEach(k=>$(k).value=st[k]);
+let phase='work',end=null,left=null,timer=null,count=st.n||0;
+const dur=p=>(num($(p==='work'?'wm':p==='short'?'sb':'lb').value)||({work:25,short:5,long:15}[p]))*60;
+left=dur('work');
+const mmss=s=>{s=Math.max(0,Math.round(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+function draw(){
+  const s=end?(end-Date.now())/1000:left;$('clk').textContent=mmss(s);document.title=(end?mmss(s)+' · ':'')+'Focus timer · Jared Mellinger';
+  $('ph').textContent={work:'Focus',short:'Short break',long:'Long break'}[phase];
+  $('arc').style.stroke=phase==='work'?'#B4410C':'#2F5E28';
+  $('arc').setAttribute('stroke-dashoffset',326.7*(1-Math.max(0,s)/dur(phase)));
+  $('go').textContent=end?'Pause':'Start';
+  $('cnt').textContent=`${count} focus block${count===1?'':'s'} done today${count%4===3&&phase==='work'?' · long break after this one':''}.`;
+}
+function beep(){try{const a=new (window.AudioContext||window.webkitAudioContext)();[0,0.35,0.7].forEach(t=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=880;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(0.2,a.currentTime+t);g.gain.exponentialRampToValueAtTime(0.001,a.currentTime+t+0.3);o.start(a.currentTime+t);o.stop(a.currentTime+t+0.3)})}catch(e){}if(navigator.vibrate)navigator.vibrate([200,100,200])}
+function finish(logIt){
+  if(phase==='work'){if(logIt){st.log.push({c:($('cls').value.trim()||'Unlabeled'),m:dur('work')/60,t:Date.now()});count++;st.n=count}phase=count%4===0?'long':'short'}else phase='work';
+  end=null;left=dur(phase);clearInterval(timer);timer=null;save('focus.v1',st);table();draw();
+}
+function tick(){if(end&&Date.now()>=end){beep();finish(true)}else draw()}
+$('go').onclick=()=>{if(end){left=(end-Date.now())/1000;end=null;clearInterval(timer);timer=null}else{end=Date.now()+left*1000;timer=setInterval(tick,250)}draw()};
+$('skip').onclick=()=>finish(false);
+$('rst').onclick=()=>{end=null;clearInterval(timer);timer=null;phase='work';left=dur('work');draw()};
+['wm','sb','lb'].forEach(k=>$(k).addEventListener('input',()=>{st[k]=$(k).value;save('focus.v1',st);if(!end){left=dur(phase);draw()}}));
+$('cls').addEventListener('input',()=>{st.cls=$('cls').value;save('focus.v1',st)});
+$('clr').onclick=()=>{if(confirm('Clear all focus history in this browser?')){st.log=[];count=0;st.n=0;save('focus.v1',st);table();draw()}};
+function weekStart(){const d=new Date();const day=(d.getDay()+6)%7;d.setHours(0,0,0,0);d.setDate(d.getDate()-day);return d.getTime()}
+function table(){
+  const ws=weekStart(),L=st.log.filter(x=>x.t>=ws),today=new Date().setHours(0,0,0,0);
+  count=st.log.filter(x=>x.t>=today).length;
+  const tot=L.reduce((a,x)=>a+x.m,0),by={};L.forEach(x=>{by[x.c]=by[x.c]||[0,0];by[x.c][0]+=x.m;by[x.c][1]++});
+  const h=m=>m>=60?Math.floor(m/60)+' h '+Math.round(m%60)+' m':Math.round(m)+' m';
+  $('wk').innerHTML=`<div class="stat"><b>${h(tot)}</b><span>Focus this week</span></div><div class="stat"><b>${L.length}</b><span>Blocks</span></div><div class="stat"><b>${h(st.log.filter(x=>x.t>=today).reduce((a,x)=>a+x.m,0))}</b><span>Today</span></div>`;
+  const mx=Math.max(1,...Object.values(by).map(v=>v[0]));
+  $('byc').tBodies[0].innerHTML=Object.entries(by).sort((a,b)=>b[1][0]-a[1][0]).map(([c,v])=>`<tr><td>${esc(c)}</td><td>${h(v[0])}</td><td>${v[1]}</td><td style="width:35%"><div class="bw"><div class="bar" style="width:${v[0]/mx*100}%"></div></div></td></tr>`).join('')||'<tr><td colspan="4" class="mut">Nothing yet this week.</td></tr>';
+  $('clsl').innerHTML=[...new Set(st.log.map(x=>x.c))].map(c=>`<option value="${esc(c)}">`).join('');
+}
+document.addEventListener('visibilitychange',tick);
+table();draw();
+</script>
+</body></html>

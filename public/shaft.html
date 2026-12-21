@@ -1,0 +1,193 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shafts and bearings · Jared Mellinger</title>
+<meta name="description" content="Shaft torque, power and rpm, torsional stress and twist for solid or hollow shafts, the diameter needed for a torque, and ball/roller bearing L10 life.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<!--
+  Shafts and bearings: static, browser-only page. Nothing is sent anywhere. See CLAUDE.md, "Engineering and campus tools (Dec 20 batch)".
+-->
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#F7F7F4;color:#16181D;font-family:Inter,system-ui,-apple-system,sans-serif;font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%;overflow-x:clip}
+a{color:#B4410C}a:hover{color:#7C2D12}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #B4410C;outline-offset:2px}
+.hd{border-bottom:1px solid #E2E0DA;background:#F7F7F4;position:sticky;top:0;z-index:10}
+.hd div{max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.hd .nm{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px;color:#16181D;text-decoration:none}
+.hd nav{display:flex;gap:24px;font-size:15px;flex-shrink:0}
+@media (max-width:440px){.hd nav{gap:18px}}
+.hd nav a{color:#44464D;text-decoration:none;padding:10px 0}.hd nav a:hover{color:#16181D}
+.hd nav a.on{color:#16181D;font-weight:600}
+main{max-width:1080px;margin:0 auto;padding:24px 24px 96px}
+.eye{margin:0;font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+h1{margin:8px 0 0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;overflow-wrap:anywhere}
+h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+p{margin:0}
+.lede{margin-top:14px;max-width:640px;color:#33353B;font-size:18px}
+.mut{color:#5A5C63}.sm{font-size:14px}
+.panel{margin-top:22px;padding:20px;border-radius:12px;border:1px solid #E2E0DA;background:#fff}
+.panel>h2{margin-bottom:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-weight:500;font-size:15px;cursor:pointer}
+.btn:hover{border-color:#B4410C}
+.btn.pri{background:#B4410C;border-color:#B4410C;color:#fff}
+.btn.pri:hover{background:#7C2D12;border-color:#7C2D12}
+.in{width:100%;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid #CFCDC6;background:#fff;font-size:16px}
+.in:hover{border-color:#B4410C}
+.big{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(26px,4.5vw,36px);line-height:1.15;letter-spacing:-.01em;overflow-wrap:anywhere}
+.big em{font-style:normal;color:#B4410C}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-top:16px}
+.stat{padding:12px 14px;border-radius:10px;background:#F7F7F4;border:1px solid #EFEDE7}
+.stat b{display:block;font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:600}
+.stat span{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+table{width:100%;border-collapse:collapse;margin-top:6px;font-size:16px}
+th{text-align:left;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63;padding:8px 8px 8px 0;border-bottom:1px solid #E2E0DA}
+td{padding:9px 8px 9px 0;border-bottom:1px solid #EFEDE7}
+.chip{display:inline-block;padding:0 8px;border-radius:6px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.c-ok{background:#E6F0E3;color:#2F5E28}
+.c-go{background:#F8E4D9;color:#9A370A}
+.c-no{background:#EDEBE5;color:#5A5C63}
+details summary{cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+.about{max-width:1080px;margin:0 auto;padding:0 24px 64px}
+.about div{max-width:760px;padding-top:28px;border-top:1px solid #E2E0DA;display:grid;gap:12px}
+.about h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px}
+.about h3{margin:8px 0 0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+.about p{margin:0;color:#33353B;font-size:16px;line-height:1.65}
+footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#5A5C63}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.fl{display:grid;gap:4px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+.fl .in,.fl select{text-transform:none;letter-spacing:0;font-family:Inter,system-ui,sans-serif;color:#16181D}
+select.in{appearance:auto}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tw table{min-width:520px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:38px;padding:0 12px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-size:14px;font-weight:500;cursor:pointer}
+.seg button[aria-pressed=true]{background:#16181D;border-color:#16181D;color:#fff}
+.warn{color:#9A370A}
+.note{margin-top:12px;font-size:14px;color:#5A5C63}
+mono,.mono{font-family:'IBM Plex Mono',monospace}
+[hidden]{display:none!important}
+.g{text-transform:none;font-style:normal}
+
+.ok{color:#2F5E28}.bad{color:#9A370A}
+</style>
+</head>
+<body>
+<header class="hd"><div>
+<a href="/" class="nm">Jared Mellinger</a>
+<nav aria-label="Site"><a href="/">Projects</a><a href="/tools" class="on" aria-current="page">Tools</a><a href="/about">About</a></nav>
+</div></header>
+<main>
+<p class="eye"><a href="/tools" style="color:inherit;text-decoration:none">Engineering</a></p>
+<h1>Shafts and bearings</h1>
+<p class="lede">Power, speed and torque in one place, what that torque does to a solid or hollow shaft, the smallest diameter that carries it, and how long a bearing will last at your load and speed.</p>
+<section class="panel" aria-label="Power">
+<h2>Power, speed and torque</h2>
+<p class="sm mut" style="margin-top:6px">Fill in any two; the third is worked out from the last two you typed.</p>
+<div class="grid2" style="margin-top:10px">
+<label class="fl">Power<input class="in pv" id="P" inputmode="decimal"></label>
+<label class="fl">Power units<select class="in" id="Pu"><option value="1">W</option><option value="1000">kW</option><option value="745.69987">hp</option></select></label>
+<label class="fl">Speed (rpm)<input class="in pv" id="n" inputmode="decimal"></label>
+<label class="fl">Torque<input class="in pv" id="T" inputmode="decimal"></label>
+<label class="fl">Torque units<select class="in" id="Tu"><option value="1">N·m</option><option value="1.3558179">ft·lbf</option><option value="0.11298483">in·lbf</option></select></label>
+</div>
+</section>
+<section class="panel" aria-label="Shaft">
+<h2>Shaft in torsion</h2>
+<div class="grid2" style="margin-top:10px">
+<label class="fl">Units<select class="in" id="su"><option value="in">inch, psi</option><option value="mm">mm, MPa</option></select></label>
+<label class="fl">Outside diameter<input class="in" id="do" inputmode="decimal"></label>
+<label class="fl">Inside diameter (0 = solid)<input class="in" id="di" inputmode="decimal"></label>
+<label class="fl">Length (for twist)<input class="in" id="L" inputmode="decimal"></label>
+<label class="fl">Material<select class="in" id="mat"></select></label>
+<label class="fl">Target safety factor<input class="in" id="sf" inputmode="decimal"></label>
+</div>
+<div class="stats" id="sout"></div>
+<p class="note" id="sn"></p>
+</section>
+<section class="panel" aria-label="Bearing">
+<h2>Bearing life (L10)</h2>
+<div class="grid2" style="margin-top:10px">
+<label class="fl">Type<select class="in" id="bt"><option value="3">Ball bearing</option><option value="3.3333333">Roller bearing</option></select></label>
+<label class="fl">Dynamic rating C<input class="in" id="C" inputmode="decimal"></label>
+<label class="fl">Equivalent load P (same units)<input class="in" id="Pb" inputmode="decimal"></label>
+<label class="fl">Speed (rpm)<input class="in" id="bn" inputmode="decimal"></label>
+<label class="fl">Reliability<select class="in" id="rel"><option value="1">90% (L10)</option><option value="0.64">95%</option><option value="0.55">96%</option><option value="0.47">97%</option><option value="0.37">98%</option><option value="0.25">99%</option></select></label>
+</div>
+<div class="stats" id="bout"></div>
+<p class="note">L10 = (C/P)^p million revolutions, p = 3 for ball and 10/3 for roller bearings, adjusted by the ISO 281 reliability factor. C comes from the bearing catalog (e.g. a 6205 is about 14.8 kN). For combined loads, P = XFr + YFa from the catalog.</p>
+</section>
+</main>
+
+<section class="about" aria-label="About this tool"><div>
+<h2>About shafts and bearings</h2>
+<h3>Features</h3>
+<p>Converts between power (W, kW, hp), speed and torque (N·m, ft·lbf, in·lbf) from any two. For a solid or hollow shaft in nine common materials it gives maximum shear stress, safety factor, twist over the length and per foot or meter, the polar moment J and the smallest solid diameter for your target safety factor. A bearing section gives L10 life in revolutions, hours and years for ball or roller bearings, with ISO 281 reliability factors from 90% to 99%.</p>
+<h3>Design decisions</h3>
+<p>Torsion uses τ = Tr/J and φ = TL/GJ with shear yield = 0.577 × tensile yield; it's pure torsion on purpose, and the note says what it leaves out (bending, keyways, fatigue). The bearing speed follows the shaft speed until you change it. Inputs are saved in this browser.</p>
+</div></section>
+<footer>© 2026 Jared Mellinger</footer>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=v=>{const t=String(v??'').trim().replace(/,/g,'');if(t===''||isNaN(+t))return null;return +t};
+const sig=(x,n=4)=>{if(x==null||!isFinite(x))return '—';if(x===0)return '0';const a=Math.abs(x);if(a>=1e6||a<1e-3)return x.toExponential(n-1).replace('e+','e');return (+x.toPrecision(n)).toLocaleString('en-US',{maximumFractionDigits:8})};
+const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+// [name, shear yield as fraction of tensile yield uses 0.577 (von Mises); yield MPa, G GPa]
+const MAT=[['1018 steel (cold drawn)',370,80],['1045 steel (cold drawn)',530,80],['4140 (pre-hard, ~30 HRC)',655,80],['4130 normalized',460,80],['7075-T6 aluminum',503,26.9],['6061-T6 aluminum',276,26],['304 stainless',215,77],['17-4 PH H1025',1000,77],['Ti-6Al-4V',880,44]];
+const st=load('shaft.v1')||{P:'5',Pu:'745.69987',n:'3000',T:'',Tu:'1',su:'in',do:'0.75',di:'0',L:'12',mat:0,sf:'2',bt:'3',C:'14.8',Pb:'1.5',bn:'3000',rel:'1',ord:['P','n']};
+$('mat').innerHTML=MAT.map((m,i)=>`<option value="${i}">${m[0]}</option>`).join('');
+const KS=['P','Pu','n','T','Tu','su','do','di','L','mat','sf','bt','C','Pb','bn','rel'];KS.forEach(k=>$(k).value=st[k]);
+let ord=st.ord||['P','n'];
+['P','n','T'].forEach(k=>$(k).addEventListener('input',()=>{ord=ord.filter(x=>x!==k);if($(k).value.trim())ord.push(k);ord=ord.slice(-2);power()}));
+let TNm=null;
+function power(){
+  const Pu=+$('Pu').value,Tu=+$('Tu').value;let P=num($('P').value),n=num($('n').value),T=num($('T').value);
+  const miss=['P','n','T'].find(k=>!ord.includes(k));
+  if(ord.length===2){
+    if(miss==='T'&&P!=null&&n>0){T=P*Pu/(n*2*Math.PI/60)/Tu;$('T').value=+T.toPrecision(5)}
+    if(miss==='P'&&T!=null&&n!=null){P=T*Tu*n*2*Math.PI/60/Pu;$('P').value=+P.toPrecision(5)}
+    if(miss==='n'&&P!=null&&T>0){n=P*Pu/(T*Tu)*60/(2*Math.PI);$('n').value=+n.toPrecision(5)}
+  }
+  T=num($('T').value);TNm=T!=null?T*Tu:null;
+  if(!$('bn').dataset.touched&&num($('n').value)!=null)$('bn').value=$('n').value;
+  shaft();
+}
+function shaft(){
+  st.ord=ord;KS.forEach(k=>st[k]=$(k).value);save('shaft.v1',st);
+  const mm=$('su').value==='mm',k=mm?1e-3:0.0254;
+  const Do=num($('do').value),Di=num($('di').value)||0,L=num($('L').value),sf=num($('sf').value)||2,m=MAT[+$('mat').value];
+  if(TNm==null||!(Do>0)||Di>=Do){$('sout').innerHTML='';$('sn').textContent=TNm==null?'Enter power and speed, or a torque, above.':'Check the diameters.';return}
+  const ro=Do*k/2,ri=Di*k/2,J=Math.PI/2*(ro**4-ri**4);
+  const tau=Math.abs(TNm)*ro/J; // Pa
+  const Ssy=0.577*m[1]*1e6,G=m[2]*1e9;
+  const phi=L!=null?Math.abs(TNm)*L*k/(G*J):null;
+  // required solid diameter for target SF
+  const dreq=Math.cbrt(16*Math.abs(TNm)*sf/(Math.PI*Ssy));
+  const S=v=>mm?sig(v/1e6,4)+' MPa':sig(v/6894.757,4)+' psi',Ln=v=>mm?sig(v*1000,4)+' mm':sig(v/0.0254,4)+' in';
+  let h=`<div class="stat"><b>${sig(TNm,4)} N·m</b><span>Torque (${sig(TNm/1.3558179,4)} ft·lbf)</span></div><div class="stat"><b>${S(tau)}</b><span>Max shear stress</span></div><div class="stat"><b class="${Ssy/tau>=sf?'ok':'bad'}">${sig(Ssy/tau,3)}</b><span>Safety factor (shear yield)</span></div>`;
+  if(phi!=null)h+=`<div class="stat"><b>${sig(phi*180/Math.PI,3)}°</b><span>Twist over length</span></div><div class="stat"><b>${sig(phi*180/Math.PI/(L*k)*(mm?1:0.3048),3)}°</b><span>Twist per ${mm?'m':'ft'}</span></div>`;
+  h+=`<div class="stat"><b>${Ln(dreq)}</b><span>Min. solid Ø for SF ${sf}</span></div><div class="stat"><b>${sig(J/(mm?1e-12:Math.pow(0.0254,4)),4)}</b><span>J (${mm?'mm⁴':'in⁴'})</span></div>`;
+  $('sout').innerHTML=h;
+  $('sn').textContent=`Pure torsion: τ = Tr/J, φ = TL/(GJ), shear yield taken as 0.577 × tensile yield (von Mises). Real shafts also carry bending from gears, belts or chain and have stress raisers at keyways and shoulders (keyways roughly halve fatigue strength), so treat this as the minimum. A common stiffness limit is about 0.25–1° of twist per foot (0.8–3.3°/m) for machine shafts.`;
+  bearing();
+}
+function bearing(){
+  const p=+$('bt').value,C=num($('C').value),P=num($('Pb').value),n=num($('bn').value),a1=+$('rel').value;
+  if(!(C>0)||!(P>0)){$('bout').innerHTML='<p class="note">Enter C and P.</p>';return}
+  const Lm=a1*Math.pow(C/P,p),h=n>0?Lm*1e6/(60*n):null;
+  $('bout').innerHTML=`<div class="stat"><b>${sig(Lm,4)}</b><span>Million revolutions</span></div>${h!=null?`<div class="stat"><b>${sig(h,4)}</b><span>Hours</span></div><div class="stat"><b>${sig(h/24/365,3)}</b><span>Years running 24/7</span></div><div class="stat"><b>${sig(h/2000,3)}</b><span>Years at 2000 h/yr</span></div>`:''}<div class="stat"><b>${sig(C/P,3)}</b><span>C / P</span></div>`;
+}
+['Pu','Tu'].forEach(id=>$(id).addEventListener('input',power));
+['su','do','di','L','mat','sf'].forEach(id=>$(id).addEventListener('input',shaft));
+['bt','C','Pb','rel'].forEach(id=>$(id).addEventListener('input',()=>{shaft()}));
+$('bn').addEventListener('input',()=>{$('bn').dataset.touched=1;shaft()});
+power();
+</script>
+</body></html>

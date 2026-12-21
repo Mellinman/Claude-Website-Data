@@ -1,0 +1,161 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pipe flow · Jared Mellinger</title>
+<meta name="description" content="Pipe flow calculator: velocity, Reynolds number, friction factor (Colebrook), head loss and pressure drop with fittings, for water, air or oil.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<!--
+  Pipe flow: static, browser-only page. Nothing is sent anywhere. See CLAUDE.md, "Engineering and campus tools (Dec 20 batch)".
+-->
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#F7F7F4;color:#16181D;font-family:Inter,system-ui,-apple-system,sans-serif;font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%;overflow-x:clip}
+a{color:#B4410C}a:hover{color:#7C2D12}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #B4410C;outline-offset:2px}
+.hd{border-bottom:1px solid #E2E0DA;background:#F7F7F4;position:sticky;top:0;z-index:10}
+.hd div{max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.hd .nm{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px;color:#16181D;text-decoration:none}
+.hd nav{display:flex;gap:24px;font-size:15px;flex-shrink:0}
+@media (max-width:440px){.hd nav{gap:18px}}
+.hd nav a{color:#44464D;text-decoration:none;padding:10px 0}.hd nav a:hover{color:#16181D}
+.hd nav a.on{color:#16181D;font-weight:600}
+main{max-width:1080px;margin:0 auto;padding:24px 24px 96px}
+.eye{margin:0;font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+h1{margin:8px 0 0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;overflow-wrap:anywhere}
+h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+p{margin:0}
+.lede{margin-top:14px;max-width:640px;color:#33353B;font-size:18px}
+.mut{color:#5A5C63}.sm{font-size:14px}
+.panel{margin-top:22px;padding:20px;border-radius:12px;border:1px solid #E2E0DA;background:#fff}
+.panel>h2{margin-bottom:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-weight:500;font-size:15px;cursor:pointer}
+.btn:hover{border-color:#B4410C}
+.btn.pri{background:#B4410C;border-color:#B4410C;color:#fff}
+.btn.pri:hover{background:#7C2D12;border-color:#7C2D12}
+.in{width:100%;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid #CFCDC6;background:#fff;font-size:16px}
+.in:hover{border-color:#B4410C}
+.big{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(26px,4.5vw,36px);line-height:1.15;letter-spacing:-.01em;overflow-wrap:anywhere}
+.big em{font-style:normal;color:#B4410C}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-top:16px}
+.stat{padding:12px 14px;border-radius:10px;background:#F7F7F4;border:1px solid #EFEDE7}
+.stat b{display:block;font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:600}
+.stat span{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+table{width:100%;border-collapse:collapse;margin-top:6px;font-size:16px}
+th{text-align:left;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63;padding:8px 8px 8px 0;border-bottom:1px solid #E2E0DA}
+td{padding:9px 8px 9px 0;border-bottom:1px solid #EFEDE7}
+.chip{display:inline-block;padding:0 8px;border-radius:6px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.c-ok{background:#E6F0E3;color:#2F5E28}
+.c-go{background:#F8E4D9;color:#9A370A}
+.c-no{background:#EDEBE5;color:#5A5C63}
+details summary{cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+.about{max-width:1080px;margin:0 auto;padding:0 24px 64px}
+.about div{max-width:760px;padding-top:28px;border-top:1px solid #E2E0DA;display:grid;gap:12px}
+.about h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px}
+.about h3{margin:8px 0 0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+.about p{margin:0;color:#33353B;font-size:16px;line-height:1.65}
+footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#5A5C63}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.fl{display:grid;gap:4px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+.fl .in,.fl select{text-transform:none;letter-spacing:0;font-family:Inter,system-ui,sans-serif;color:#16181D}
+select.in{appearance:auto}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tw table{min-width:520px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:38px;padding:0 12px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-size:14px;font-weight:500;cursor:pointer}
+.seg button[aria-pressed=true]{background:#16181D;border-color:#16181D;color:#fff}
+.warn{color:#9A370A}
+.note{margin-top:12px;font-size:14px;color:#5A5C63}
+mono,.mono{font-family:'IBM Plex Mono',monospace}
+[hidden]{display:none!important}
+.g{text-transform:none;font-style:normal}
+
+.fit{display:grid;grid-template-columns:minmax(0,1fr) 90px;gap:8px;align-items:center;margin-top:6px;font-size:15px}
+.fit input{min-height:40px}
+</style>
+</head>
+<body>
+<header class="hd"><div>
+<a href="/" class="nm">Jared Mellinger</a>
+<nav aria-label="Site"><a href="/">Projects</a><a href="/tools" class="on" aria-current="page">Tools</a><a href="/about">About</a></nav>
+</div></header>
+<main>
+<p class="eye"><a href="/tools" style="color:inherit;text-decoration:none">Engineering</a></p>
+<h1>Pipe flow</h1>
+<p class="lede">Pick a fluid, pipe size, roughness and flow rate. It gives the velocity, Reynolds number and flow regime, the friction factor, and the head loss and pressure drop including fittings.</p>
+<section class="panel" aria-label="Fluid and pipe">
+<div class="grid2">
+<label class="fl">Fluid<select class="in" id="fl"></select></label>
+<label class="fl">Density kg/m³<input class="in" id="rho" inputmode="decimal"></label>
+<label class="fl">Viscosity mPa·s (cP)<input class="in" id="mu" inputmode="decimal"></label>
+<label class="fl">Units<select class="in" id="un"><option value="us">US (in, ft, gpm, psi)</option><option value="si">SI (mm, m, L/min, kPa)</option></select></label>
+<label class="fl" id="lD">Inside diameter<input class="in" id="D" inputmode="decimal"></label>
+<label class="fl" id="lL">Length<input class="in" id="L" inputmode="decimal"></label>
+<label class="fl" id="lQ">Flow rate<input class="in" id="Q" inputmode="decimal"></label>
+<label class="fl">Pipe material (roughness)<select class="in" id="rg"><option value="0.0015">Drawn tubing, copper, PVC (0.0015 mm)</option><option value="0.045">Commercial steel (0.045 mm)</option><option value="0.15">Galvanized steel (0.15 mm)</option><option value="0.26">Cast iron (0.26 mm)</option><option value="0.007">Smooth hose (0.007 mm)</option></select></label>
+<label class="fl" id="lz">Height rise (outlet above inlet)<input class="in" id="z" inputmode="decimal"></label>
+</div>
+</section>
+<section class="panel" aria-label="Fittings">
+<details><summary>Fittings and valves</summary>
+<div id="fits" style="margin-top:10px"></div>
+</details>
+</section>
+<section class="panel" aria-label="Result" aria-live="polite">
+<div class="stats" id="out"></div>
+<p class="note" id="nt"></p>
+</section>
+</main>
+
+<section class="about" aria-label="About this tool"><div>
+<h2>About the pipe flow calculator</h2>
+<h3>Features</h3>
+<p>Eight fluids (water at two temperatures, air, hydraulic oil, motor oil, gasoline, glycol mix, or your own density and viscosity), five pipe roughnesses, and eleven common fittings and valves. It gives velocity, Reynolds number and regime, Darcy friction factor, pipe and fitting head loss, total pressure drop including any height rise, and the fluid power needed. US or SI units.</p>
+<h3>Design decisions</h3>
+<p>Darcy–Weisbach with an iterated Colebrook friction factor (64/Re when laminar) and standard K values for fittings, the method taught in fluids classes. Air is treated as incompressible, with a warning at high speed. Inputs are saved in this browser.</p>
+</div></section>
+<footer>© 2026 Jared Mellinger</footer>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=v=>{const t=String(v??'').trim().replace(/,/g,'');if(t===''||isNaN(+t))return null;return +t};
+const sig=(x,n=4)=>{if(x==null||!isFinite(x))return '—';if(x===0)return '0';const a=Math.abs(x);if(a>=1e6||a<1e-3)return x.toExponential(n-1).replace('e+','e');return (+x.toPrecision(n)).toLocaleString('en-US',{maximumFractionDigits:8})};
+const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+// fluids: name, rho kg/m3, mu mPa·s
+const FL=[['Water, 20 °C',998.2,1.002],['Water, 60 °C',983.2,0.467],['Air, 20 °C (low speed)',1.204,0.01813],['Hydraulic oil ISO 32, 40 °C',857,27.4],['SAE 30 motor oil, 20 °C',890,290],['Gasoline, 20 °C',740,0.6],['50/50 glycol–water, 20 °C',1070,4],['Custom…',1000,1]];
+// fittings: name, K
+const FT=[['90° elbow, standard',0.75],['90° elbow, long radius',0.45],['45° elbow',0.35],['Tee, through run',0.4],['Tee, through branch',1.0],['Gate valve, open',0.17],['Ball valve, open',0.05],['Globe valve, open',6],['Check valve, swing',2],['Sharp entrance',0.5],['Exit into tank',1.0]];
+const st=load('pipe.v1')||{fl:0,rho:'',mu:'',un:'us',D:'1.049',L:'100',Q:'10',rg:'0.045',z:'0',f:{}};
+$('fl').innerHTML=FL.map((f,i)=>`<option value="${i}">${f[0]}</option>`).join('');
+['fl','un','D','L','Q','rg','z'].forEach(k=>$(k).value=st[k]);
+$('fits').innerHTML=FT.map((f,i)=>`<label class="fit"><span>${f[0]} <span class="mut sm">K ${f[1]}</span></span><input class="in" data-i="${i}" inputmode="numeric" placeholder="0" value="${esc(st.f[i]||'')}"></label>`).join('');
+function fluid(){const i=+$('fl').value,c=i===FL.length-1;$('rho').readOnly=!c;$('mu').readOnly=!c;if(!c){$('rho').value=FL[i][1];$('mu').value=FL[i][2]}else{$('rho').value=st.rho||1000;$('mu').value=st.mu||1}}
+function labels(){const us=$('un').value==='us';$('lD').firstChild.textContent=us?'Inside diameter (in)':'Inside diameter (mm)';$('lL').firstChild.textContent=us?'Length (ft)':'Length (m)';$('lQ').firstChild.textContent=us?'Flow rate (gpm, or cfm for air)':'Flow rate (L/min)';$('lz').firstChild.textContent=us?'Height rise (ft)':'Height rise (m)'}
+function run(){
+  labels();const us=$('un').value==='us';
+  ['fl','un','D','L','Q','rg','z'].forEach(k=>st[k]=$(k).value);if(+$('fl').value===FL.length-1){st.rho=$('rho').value;st.mu=$('mu').value}
+  st.f={};$('fits').querySelectorAll('input').forEach(i=>{if(i.value)st.f[i.dataset.i]=i.value});save('pipe.v1',st);
+  const rho=num($('rho').value),mu=(num($('mu').value)||0)/1000;let D=num($('D').value),L=num($('L').value),Q=num($('Q').value),z=num($('z').value)||0;
+  if(!(rho>0)||!(mu>0)||!(D>0)||L==null||Q==null){$('out').innerHTML='';$('nt').textContent='Fill in the pipe and flow.';return}
+  const air=$('fl').value==='2';
+  D=us?D*0.0254:D/1000;L=us?L*0.3048:L;z=us?z*0.3048:z;
+  Q=us?(air?Q*0.000471947:Q*6.30902e-5):Q/60000;
+  const A=Math.PI*D*D/4,V=Q/A,Re=rho*V*D/mu,eps=(+$('rg').value)/1000,rr=eps/D;
+  let f;if(Re<2300)f=64/Re;else{f=0.02;for(let i=0;i<50;i++){f=Math.pow(-2*Math.log10(rr/3.7+2.51/(Re*Math.sqrt(f))),-2)}}
+  let K=0;$('fits').querySelectorAll('input').forEach(i=>{const n=num(i.value);if(n>0)K+=n*FT[+i.dataset.i][1]});
+  const g=9.80665,hv=V*V/(2*g),hf=f*L/D*hv,hm=K*hv,dp=rho*g*(hf+hm+z);
+  const reg=Re<2300?'Laminar':Re<4000?'Transitional':'Turbulent';
+  $('out').innerHTML=`<div class="stat"><b>${us?sig(V/0.3048,3)+' ft/s':sig(V,3)+' m/s'}</b><span>Velocity</span></div><div class="stat"><b>${sig(Re,3)}</b><span>Reynolds · ${reg}</span></div><div class="stat"><b>${sig(f,3)}</b><span>Friction factor (Darcy)</span></div><div class="stat"><b>${us?sig(hf/0.3048,3)+' ft':sig(hf,3)+' m'}</b><span>Pipe head loss</span></div><div class="stat"><b>${us?sig(hm/0.3048,3)+' ft':sig(hm,3)+' m'}</b><span>Fittings loss (<i class="g">Σ</i>K ${sig(K,3)})</span></div><div class="stat"><b>${us?sig(dp/6894.757,3)+' psi':sig(dp/1000,3)+' kPa'}</b><span>Total pressure drop</span></div><div class="stat"><b>${us?sig(dp*Q/745.7,3)+' hp':sig(dp*Q,3)+' W'}</b><span>Fluid power needed</span></div>`;
+  $('nt').textContent=`Darcy–Weisbach with ${Re<2300?'f = 64/Re (laminar)':'the Colebrook equation'}; minor losses from K × V²/2g. ${Re>=2300&&Re<4000?'Transitional flow is unpredictable, so treat the friction factor loosely. ':''}${air&&V>50?'Air this fast is compressible; these incompressible results are only a rough guide. ':''}Typical design velocities: water 3–8 ft/s (1–2.5 m/s) in supply lines, hydraulic pressure lines 10–20 ft/s. Pump shaft power = fluid power ÷ pump efficiency.`;
+}
+$('fl').addEventListener('input',()=>{fluid();run()});
+['rho','mu','un','D','L','Q','rg','z'].forEach(id=>$(id).addEventListener('input',run));
+$('fits').addEventListener('input',run);
+fluid();run();
+</script>
+</body></html>

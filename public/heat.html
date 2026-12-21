@@ -1,0 +1,168 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weld heat input and preheat · Jared Mellinger</title>
+<meta name="description" content="Welding heat input from volts, amps and travel speed, travel speed for a target heat input, and carbon equivalent with a rule-of-thumb preheat.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<!--
+  Weld heat input and preheat: static, browser-only page. Nothing is sent anywhere. See CLAUDE.md, "Engineering and campus tools (Dec 20 batch)".
+-->
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#F7F7F4;color:#16181D;font-family:Inter,system-ui,-apple-system,sans-serif;font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%;overflow-x:clip}
+a{color:#B4410C}a:hover{color:#7C2D12}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #B4410C;outline-offset:2px}
+.hd{border-bottom:1px solid #E2E0DA;background:#F7F7F4;position:sticky;top:0;z-index:10}
+.hd div{max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.hd .nm{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px;color:#16181D;text-decoration:none}
+.hd nav{display:flex;gap:24px;font-size:15px;flex-shrink:0}
+@media (max-width:440px){.hd nav{gap:18px}}
+.hd nav a{color:#44464D;text-decoration:none;padding:10px 0}.hd nav a:hover{color:#16181D}
+.hd nav a.on{color:#16181D;font-weight:600}
+main{max-width:1080px;margin:0 auto;padding:24px 24px 96px}
+.eye{margin:0;font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+h1{margin:8px 0 0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;overflow-wrap:anywhere}
+h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+p{margin:0}
+.lede{margin-top:14px;max-width:640px;color:#33353B;font-size:18px}
+.mut{color:#5A5C63}.sm{font-size:14px}
+.panel{margin-top:22px;padding:20px;border-radius:12px;border:1px solid #E2E0DA;background:#fff}
+.panel>h2{margin-bottom:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-weight:500;font-size:15px;cursor:pointer}
+.btn:hover{border-color:#B4410C}
+.btn.pri{background:#B4410C;border-color:#B4410C;color:#fff}
+.btn.pri:hover{background:#7C2D12;border-color:#7C2D12}
+.in{width:100%;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid #CFCDC6;background:#fff;font-size:16px}
+.in:hover{border-color:#B4410C}
+.big{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(26px,4.5vw,36px);line-height:1.15;letter-spacing:-.01em;overflow-wrap:anywhere}
+.big em{font-style:normal;color:#B4410C}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-top:16px}
+.stat{padding:12px 14px;border-radius:10px;background:#F7F7F4;border:1px solid #EFEDE7}
+.stat b{display:block;font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:600}
+.stat span{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+table{width:100%;border-collapse:collapse;margin-top:6px;font-size:16px}
+th{text-align:left;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63;padding:8px 8px 8px 0;border-bottom:1px solid #E2E0DA}
+td{padding:9px 8px 9px 0;border-bottom:1px solid #EFEDE7}
+.chip{display:inline-block;padding:0 8px;border-radius:6px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.c-ok{background:#E6F0E3;color:#2F5E28}
+.c-go{background:#F8E4D9;color:#9A370A}
+.c-no{background:#EDEBE5;color:#5A5C63}
+details summary{cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+.about{max-width:1080px;margin:0 auto;padding:0 24px 64px}
+.about div{max-width:760px;padding-top:28px;border-top:1px solid #E2E0DA;display:grid;gap:12px}
+.about h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px}
+.about h3{margin:8px 0 0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+.about p{margin:0;color:#33353B;font-size:16px;line-height:1.65}
+footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#5A5C63}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.fl{display:grid;gap:4px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+.fl .in,.fl select{text-transform:none;letter-spacing:0;font-family:Inter,system-ui,sans-serif;color:#16181D}
+select.in{appearance:auto}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tw table{min-width:520px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:38px;padding:0 12px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-size:14px;font-weight:500;cursor:pointer}
+.seg button[aria-pressed=true]{background:#16181D;border-color:#16181D;color:#fff}
+.warn{color:#9A370A}
+.note{margin-top:12px;font-size:14px;color:#5A5C63}
+mono,.mono{font-family:'IBM Plex Mono',monospace}
+[hidden]{display:none!important}
+.g{text-transform:none;font-style:normal}
+
+.ok{color:#2F5E28}.bad{color:#9A370A}
+</style>
+</head>
+<body>
+<header class="hd"><div>
+<a href="/" class="nm">Jared Mellinger</a>
+<nav aria-label="Site"><a href="/">Projects</a><a href="/tools" class="on" aria-current="page">Tools</a><a href="/about">About</a></nav>
+</div></header>
+<main>
+<p class="eye"><a href="/tools" style="color:inherit;text-decoration:none">Shop</a></p>
+<h1>Weld heat input and preheat</h1>
+<p class="lede">Heat input from your volts, amps and travel speed (or time over a measured length), the travel speed that hits a WPS limit, and the carbon equivalent of a steel with a starting preheat.</p>
+<section class="panel" aria-label="Heat input">
+<h2>Heat input</h2>
+<div class="grid2" style="margin-top:10px">
+<label class="fl">Volts<input class="in" id="V" inputmode="decimal"></label>
+<label class="fl">Amps<input class="in" id="A" inputmode="decimal"></label>
+<label class="fl">Travel given as<select class="in" id="tm"><option value="ipm">Speed (in/min)</option><option value="mmps">Speed (mm/s)</option><option value="time">Length and time</option></select></label>
+<label class="fl" id="ls">Travel speed<input class="in" id="ts" inputmode="decimal"></label>
+<label class="fl" id="ll" hidden>Weld length (in)<input class="in" id="wl" inputmode="decimal"></label>
+<label class="fl" id="lt" hidden>Arc time (s)<input class="in" id="wt" inputmode="decimal"></label>
+<label class="fl">Process<select class="in" id="pr"><option value="1">As measured (ASME IX, no efficiency)</option><option value="0.8">SMAW / GMAW / FCAW (k = 0.8)</option><option value="0.6">GTAW (k = 0.6)</option><option value="1.0">SAW (k = 1.0)</option></select></label>
+<label class="fl">WPS max heat input (kJ/in)<input class="in" id="mx" inputmode="decimal" placeholder="optional"></label>
+</div>
+<div class="stats" id="out"></div>
+<p class="note" id="nt"></p>
+</section>
+<section class="panel" aria-label="Carbon equivalent">
+<h2>Carbon equivalent and preheat</h2>
+<p class="sm mut" style="margin-top:6px">Weight percent from the mill cert.</p>
+<div class="grid2" style="margin-top:10px">
+<label class="fl">C<input class="in ce" id="C" inputmode="decimal"></label>
+<label class="fl">Mn<input class="in ce" id="Mn" inputmode="decimal"></label>
+<label class="fl">Cr<input class="in ce" id="Cr" inputmode="decimal"></label>
+<label class="fl">Mo<input class="in ce" id="Mo" inputmode="decimal"></label>
+<label class="fl">V<input class="in ce" id="Vv" inputmode="decimal"></label>
+<label class="fl">Ni<input class="in ce" id="Ni" inputmode="decimal"></label>
+<label class="fl">Cu<input class="in ce" id="Cu" inputmode="decimal"></label>
+<label class="fl">Si<input class="in ce" id="Si" inputmode="decimal"></label>
+</div>
+<div class="btns" style="margin-top:10px"><button class="btn" data-s="a36" type="button">A36 typical</button><button class="btn" data-s="1018" type="button">1018</button><button class="btn" data-s="4130" type="button">4130</button><button class="btn" data-s="4140" type="button">4140</button><button class="btn" data-s="1045" type="button">1045</button></div>
+<div class="stats" id="cout"></div>
+<p class="note" id="cn"></p>
+</section>
+</main>
+
+<section class="about" aria-label="About this tool"><div>
+<h2>About weld heat input and preheat</h2>
+<h3>Features</h3>
+<p>Heat input in kJ/in and kJ/mm from volts, amps and travel speed (in/min, mm/s, or a measured length and arc time), with optional arc-efficiency factors, arc power, and the minimum travel speed to stay under a WPS maximum. A carbon equivalent calculator (IIW and the AWS version with silicon) with presets for A36, 1018, 4130, 4140 and 1045 and a rule-of-thumb preheat band.</p>
+<h3>Design decisions</h3>
+<p>Heat input defaults to the ASME IX / AWS definition with no efficiency factor, since that's what a WPS limit means in US shops; EN-style k factors are an option. The preheat bands are deliberately labeled a rule of thumb, with the code tables named as the real authority. Inputs are saved in this browser.</p>
+</div></section>
+<footer>© 2026 Jared Mellinger</footer>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=v=>{const t=String(v??'').trim().replace(/,/g,'');if(t===''||isNaN(+t))return null;return +t};
+const sig=(x,n=4)=>{if(x==null||!isFinite(x))return '—';if(x===0)return '0';const a=Math.abs(x);if(a>=1e6||a<1e-3)return x.toExponential(n-1).replace('e+','e');return (+x.toPrecision(n)).toLocaleString('en-US',{maximumFractionDigits:8})};
+const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const ST={a36:{C:.20,Mn:.90,Cr:0,Mo:0,Vv:0,Ni:0,Cu:.20,Si:.25},'1018':{C:.18,Mn:.75,Cr:0,Mo:0,Vv:0,Ni:0,Cu:0,Si:.2},'4130':{C:.30,Mn:.50,Cr:.95,Mo:.20,Vv:0,Ni:0,Cu:0,Si:.25},'4140':{C:.40,Mn:.88,Cr:.95,Mo:.20,Vv:0,Ni:0,Cu:0,Si:.25},'1045':{C:.45,Mn:.75,Cr:0,Mo:0,Vv:0,Ni:0,Cu:0,Si:.2}};
+const CE=['C','Mn','Cr','Mo','Vv','Ni','Cu','Si'];
+const st=load('heat.v1')||{V:'24',A:'180',tm:'ipm',ts:'8',wl:'',wt:'',pr:'1',mx:'',ce:ST.a36};
+['V','A','tm','ts','wl','wt','pr','mx'].forEach(k=>$(k).value=st[k]);CE.forEach(k=>$(k).value=st.ce[k]??'');
+function run(){
+  ['V','A','tm','ts','wl','wt','pr','mx'].forEach(k=>st[k]=$(k).value);save('heat.v1',st);
+  const tm=$('tm').value;$('ls').hidden=tm==='time';$('ll').hidden=$('lt').hidden=tm!=='time';
+  $('ls').firstChild.textContent=tm==='mmps'?'Travel speed (mm/s)':'Travel speed (in/min)';
+  const V=num($('V').value),A=num($('A').value),k=+$('pr').value,mx=num($('mx').value);
+  let ipm=null;if(tm==='ipm')ipm=num($('ts').value);else if(tm==='mmps'){const s=num($('ts').value);ipm=s!=null?s*60/25.4:null}else{const l=num($('wl').value),t=num($('wt').value);ipm=l>0&&t>0?l/(t/60):null}
+  if(!(V>0)||!(A>0)||!(ipm>0)){$('out').innerHTML='';$('nt').textContent='Enter volts, amps and travel.';return}
+  const HI=V*A*60/(ipm*1000)*k; // kJ/in
+  let h=`<div class="stat"><b class="${mx&&HI>mx?'bad':''}">${sig(HI,3)}</b><span>kJ/in</span></div><div class="stat"><b>${sig(HI/25.4,3)}</b><span>kJ/mm</span></div><div class="stat"><b>${sig(ipm,3)}</b><span>in/min</span></div><div class="stat"><b>${sig(ipm*25.4/60,3)}</b><span>mm/s</span></div><div class="stat"><b>${sig(V*A/1000,3)}</b><span>Arc power kW</span></div>`;
+  if(mx>0)h+=`<div class="stat"><b>${sig(V*A*60*k/(mx*1000),3)}</b><span>Min. in/min for ${mx} kJ/in</span></div>`;
+  $('out').innerHTML=h;
+  $('nt').textContent=`Heat input = V × A × 60 / (travel in/min × 1000)${k!==1?` × ${k} arc efficiency`:''}. ASME Section IX and AWS D1.1 use it without an efficiency factor; EN 1011 applies k. ${mx&&HI>mx?'Over the WPS maximum: travel faster or turn down the amps. ':''}High heat input coarsens grain and lowers toughness; very low heat input on thick or high-CE steel risks hard, crack-prone heat affected zones. Pulsed processes need instantaneous power from the machine, not the meter averages.`;
+}
+function ce(){
+  st.ce={};CE.forEach(k=>st.ce[k]=$(k).value);save('heat.v1',st);
+  const g=k=>num($(k).value)||0;
+  const iiw=g('C')+g('Mn')/6+(g('Cr')+g('Mo')+g('Vv'))/5+(g('Ni')+g('Cu'))/15;
+  const aws=g('C')+(g('Mn')+g('Si'))/6+(g('Cr')+g('Mo')+g('Vv'))/5+(g('Ni')+g('Cu'))/15;
+  const pre=iiw<0.35?['None usually needed','ok']:iiw<0.45?['Optional: 100–200 °F (40–95 °C), more on thick sections','ok']:iiw<0.60?['200–400 °F (95–200 °C)','bad']:['400–700 °F (200–370 °C); low-hydrogen only, consider PWHT','bad'];
+  $('cout').innerHTML=`<div class="stat"><b>${sig(iiw,3)}</b><span>CE (IIW)</span></div><div class="stat"><b>${sig(aws,3)}</b><span>CE (AWS D1.1 Annex)</span></div><div class="stat" style="grid-column:span 2"><b class="${pre[1]}" style="font-size:18px">${pre[0]}</b><span>Rule-of-thumb preheat</span></div>`;
+  $('cn').textContent='CE (IIW) = C + Mn/6 + (Cr + Mo + V)/5 + (Ni + Cu)/15. The preheat bands are a common shop rule of thumb that ignores thickness, restraint and hydrogen level: the WPS or code (AWS D1.1 prequalified preheat table and its hydrogen-control annex) governs. Use low-hydrogen filler (E7018, not E6010) from about CE 0.45 up.';
+}
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const s=ST[b.dataset.s];CE.forEach(k=>$(k).value=s[k]);ce()});
+['V','A','tm','ts','wl','wt','pr','mx'].forEach(id=>$(id).addEventListener('input',run));CE.forEach(id=>$(id).addEventListener('input',ce));
+run();ce();
+</script>
+</body></html>
