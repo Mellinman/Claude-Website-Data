@@ -21,6 +21,7 @@ Jared builds and updates the site from Claude chats, not from his own computer. 
 | Pages project `jaredmellinger` | An **older** copy of the site (only 5 pages). The domain is still listed on it, but the Worker routes take over, so it serves nothing on jaredmellinger.com | **Stale.** Don't deploy to it or edit it |
 | Worker `gokart-media` / repo `Mellinman/gokart-media` | Older experiment for hosting go-kart media. The site doesn't use it: its media is in `public/gokart-media/` | Unused |
 | Worker `ucla-rooms` | Serves `/api/rooms` (zone routes `jaredmellinger.com/api/rooms*` and `www.jaredmellinger.com/api/rooms*`), KV namespace `ucla-rooms`, crons `* * * * *` and `13 9 * * *`. Source copy in `workers/ucla-rooms/` | **Live.** Deployed through the Cloudflare API, not by pushes |
+| Worker `ucla-crowds` | Serves `/api/crowds` (zone routes `jaredmellinger.com/api/crowds*` and `www.jaredmellinger.com/api/crowds*`), D1 database `ucla-crowds`, cron `*/5 * * * *`. Source copy in `workers/ucla-crowds/` | **Live.** Deployed through the Cloudflare API, not by pushes |
 | Repo `Mellinman/pintpack-medi` | Older media repo for the Onewheel page | Unused by the site |
 
 The Worker's version list includes versions 8–10 from Dec 17, 2026, labeled "temp source view / temp test (not deployed)". They were never deployed and can be ignored.
@@ -47,6 +48,7 @@ public/
   sheets-data/sheets.json       The list of classes and sheets (edit only with tools/add_sheet.py)
   sheets/<class-id>/            The sheet files (PDFs and images)
   dining.html       /dining     UCLA dining hall mains today (linked from /tools, noindex)
+  crowds.html       /crowds     UCLA dining hall occupancy: live, typical day, people per day, halls compared (linked from /tools, noindex)
   rooms.html        /rooms      UCLA classrooms free right now (linked from /tools, noindex)
   courses.html      /courses    Course tracker: UCLA MechE requirements, what to take next, roadmap (linked from /tools, noindex)
   courses-data/mae.json         Requirements, prerequisites and usual terms for /courses (see "Course tracker")
@@ -59,6 +61,7 @@ public/
   <project>-media/              Photos/videos for that project page
 tools/add_study_set.py          Adds a study set to public/study-data/sets.json (not served)
 tools/add_sheet.py              Adds an equation sheet to /sheets (not served)
+workers/ucla-crowds/worker.js   Copy of the separate ucla-crowds Worker behind /api/crowds (not served, not auto-deployed)
 workers/ucla-rooms/worker.js    Copy of the separate ucla-rooms Worker behind /api/rooms (not served, not auto-deployed)
 wrangler.jsonc                  Cloudflare deploy settings (read its comments)
 README.md                       Human-readable version of these notes
@@ -151,6 +154,16 @@ Three small tools with **no server and no data files**: each page is a single HT
 - **Late night = food trucks only.** Jared doesn't want the halls' late-night menus, so the page skips them and its Late night tab lists which trucks are at Sproul and at Rieber for the 9 p.m.–midnight slot. The Worker reads them from the two tables (one `<h3>` per location) on https://dining.ucla.edu/meal-swipe-exchange/ and puts today's row in `trucks` in the feed. Debug at `https://deneve-menu.jaredmellinger00.workers.dev/?debug=trucks`.
 - JSON shape: `{date, updated, places:{<id>:{id,name,special,meals:{<meal>:[{station,dish,veg?,watch?,missing?}]}}}, trucks:{date, lateTime, locations:{Sproul|Rieber:{posted, late:[names], slots:[{time,trucks}]}}}}`. `?hall=<id>` returns one place. Debug a hall's full parse at `https://deneve-menu.jaredmellinger00.workers.dev/?debug=<id>`.
 
+## UCLA dining crowds (/crowds and /api/crowds)
+
+`/crowds` logs how full UCLA's dining halls are and shows: live % of capacity for every location, a "typical day" line chart for the chosen hall (Weekdays, Weekends or one weekday, 15-minute steps), people served per day (bars), a table comparing halls (avg inside while open, highest reading, people/day, share of dining traffic), and one day up close (busiest hour, time at or above 25/50/75%, longest such stretch). Hall, period, average stay and threshold are saved in localStorage `crowds.v1`.
+
+- **Source:** Waitz's public UCLA feed `https://waitz.io/live/ucla` (Occuspace Wi-Fi/Bluetooth sensors; `people`, `capacity`, `isOpen` per location, ids like De Neve 78, Bruin Plate 77, Epicuria at Covel 88, Feast 100, Powell CLICC 104). The sensors count people inside right now, not entries, so "people served" = person-minutes / average stay (default 25 min, editable on the page). Capacities are Waitz's numbers, not necessarily fire code.
+- **Worker `ucla-crowds`** (not deployed by pushes; `workers/ucla-crowds/worker.js` is the copy, keep it in sync). Cron `*/5 * * * *` polls the feed and writes to **D1 database `ucla-crowds`** (binding `DB`): `samples` (raw, open locations only, kept forever), `slots` (15-min buckets per LA day), `days` (person-minutes `pm`, samples `n`, `peak`, `peak_min` per LA day), `locs`, `meta` ('last' poll JSON, 'error' if the last poll failed). `INTERVAL` in the code must match the cron.
+- Why 5 minutes: free plan allows 5 crons per account (now 4 used: deneve-menu, ucla-rooms x2, ucla-crowds) and 100,000 D1 rows written a day; 5-minute polls write about 20k rows/day while halls are open. Charts read the `days`/`slots` summaries, so a year of data stays far under the 5M rows-read/day limit. Raw samples grow about 1-1.5M rows a year (well under the 500 MB database cap).
+- **API:** `/api/crowds` (latest poll + `days`, `?days=N` up to 400), `?day=YYYY-MM-DD` (15-min slots), `?pattern=1&weeks=N` (avg by weekday x slot, up to 26 weeks), `?csv=days`, `?csv=raw&day=…`, `?status=1`. Responses are edge-cached 2 min (pattern 30 min). Debug at `https://ucla-crowds.jaredmellinger00.workers.dev/api/crowds?status=1`.
+- To change the Worker: edit the copy, then PUT `/accounts/{account}/workers/scripts/ucla-crowds` as an ES module with a `d1` binding `DB` to database `ucla-crowds` (id d48fb2c9-b565-43ac-b153-acf3f52082fe). Logging started 2026-12-20 (winter break, most halls closed).
+
 ## UCLA open rooms (/rooms and /api/rooms)
 
 `/rooms` lists UCLA classrooms with no class scheduled at a chosen time (now by default), how long each stays free, and filters for building (dropdown lists every building from the inventory and the schedule; quick buttons for Boelter and MS that can be combined and override the dropdown), size (seats), "free for at least", sort (free longest, building, biggest, smallest) and "Classrooms only" (the 190 general-assignment rooms). Each room shows UCLA's photo; tapping it shows that day's schedule, seating and AV tags, a link to UCLA's room page and Apple Maps directions.
@@ -185,6 +198,7 @@ Details that help:
 
 ## Change log
 
+- 2026-12-20: Added `/crowds` (dining hall occupancy over time), its card on `/tools`, and the `ucla-crowds` Worker + D1 database behind `/api/crowds` (polls Waitz every 5 minutes).
 - 2026-12-20: Added `/crunch` (exam/deadline load planner), `/grade` (grade calculator) and `/swipes` (meal swipe pace) with cards on `/tools`. Browser-only; quarter dates in `TERMS` on `crunch.html` and `swipes.html`.
 - 2026-12-20: `/courses` opens on Jared's transcript but has a Clear button that lets any visitor enter their own courses (own mode, browser-only).
 - 2026-12-20: `/courses` now shows Jared's own transcript (courses-data/mine.json, read-only) and has a GPA section (per-term GPA, what-if grades, target calculator).

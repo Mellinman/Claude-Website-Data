@@ -1,0 +1,322 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dining hall crowds · Jared Mellinger</title>
+<meta name="description" content="How full UCLA's dining halls are right now, and their busy times, logged every 5 minutes.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#F7F7F4;color:#16181D;font-family:Inter,system-ui,-apple-system,sans-serif;font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%;overflow-x:clip}
+a{color:#B4410C}a:hover{color:#7C2D12}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #B4410C;outline-offset:2px}
+.hd{border-bottom:1px solid #E2E0DA;background:#F7F7F4;position:sticky;top:0;z-index:10}
+.hd div{max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.hd .nm{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px;color:#16181D;text-decoration:none}
+.hd nav{display:flex;gap:24px;font-size:15px;flex-shrink:0}
+@media (max-width:440px){.hd nav{gap:18px}}
+.hd nav a{color:#44464D;text-decoration:none;padding:10px 0}.hd nav a:hover{color:#16181D}
+.hd nav a.on{color:#16181D;font-weight:600}
+main{max-width:1080px;margin:0 auto;padding:24px 24px 96px}
+.eye{margin:0;font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+h1{margin:8px 0 0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;overflow-wrap:anywhere}
+h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+p{margin:0}
+.lede{margin-top:14px;max-width:640px;color:#33353B;font-size:18px}
+.mut{color:#5A5C63}.sm{font-size:14px}
+.panel{margin-top:22px;padding:20px;border-radius:12px;border:1px solid #E2E0DA;background:#fff}
+.panel>h2{margin-bottom:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-weight:500;font-size:15px;cursor:pointer}
+.btn:hover{border-color:#B4410C}
+.btn.pri{background:#B4410C;border-color:#B4410C;color:#fff}
+.btn.pri:hover{background:#7C2D12;border-color:#7C2D12}
+.in{width:100%;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid #CFCDC6;background:#fff;font-size:16px}
+.in:hover{border-color:#B4410C}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-items:end}
+.form label{display:grid;gap:4px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+.big{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(26px,4.5vw,36px);line-height:1.15;letter-spacing:-.01em;overflow-wrap:anywhere}
+.big em{font-style:normal;color:#B4410C}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-top:16px}
+.stat{padding:12px 14px;border-radius:10px;background:#F7F7F4;border:1px solid #EFEDE7}
+.stat b{display:block;font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:600}
+.stat span{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
+.meter{margin-top:16px;height:14px;border-radius:999px;background:#EDEBE5;overflow:hidden;position:relative}
+.meter i{position:absolute;inset:0 auto 0 0;background:#B4410C;border-radius:999px}
+.meter u{position:absolute;top:-3px;bottom:-3px;width:2px;background:#16181D}
+.mlab{display:flex;justify-content:space-between;gap:12px;margin-top:6px;font-size:13px;color:#5A5C63}
+.tap{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th{text-align:left;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63;padding:8px 8px 8px 0;border-bottom:1px solid #E2E0DA}
+td{padding:9px 8px 9px 0;border-bottom:1px solid #EFEDE7}
+tr.me td{background:#FBF1EA;font-weight:600}
+tr.me td:first-child{box-shadow:inset 3px 0 0 #B4410C;padding-left:10px}
+.about{max-width:1080px;margin:0 auto;padding:0 24px 64px}
+.about div{max-width:760px;padding-top:28px;border-top:1px solid #E2E0DA;display:grid;gap:12px}
+.about h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px}
+.about h3{margin:8px 0 0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+.about p{margin:0;color:#33353B;font-size:16px;line-height:1.65}
+footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#5A5C63}
+.now{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:minmax(110px,180px) 1fr auto;gap:12px;align-items:center;font-size:15px}
+.row .bar{height:12px;border-radius:999px;background:#EDEBE5;overflow:hidden}
+.row .bar i{display:block;height:100%;background:#B4410C;border-radius:999px;min-width:2px}
+.row.off{color:#8A8C92}.row.off .bar i{background:#CFCDC6}
+.row b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chart{position:relative;margin-top:12px}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart text{font-family:'IBM Plex Mono',monospace;font-size:11px;fill:#5A5C63}
+.tip{position:absolute;pointer-events:none;background:#16181D;color:#fff;font-size:13px;line-height:1.45;padding:8px 10px;border-radius:8px;white-space:nowrap;transform:translate(-50%,-100%);margin-top:-10px;display:none;z-index:2}
+.tip b{font-weight:600}
+.empty{padding:28px 0;text-align:center;color:#5A5C63;font-size:15px}
+.ctl{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-top:22px}
+.ctl label{display:grid;gap:4px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63;flex:1 1 150px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.seg button{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-size:14px;cursor:pointer}
+.seg button[aria-pressed=true]{background:#16181D;border-color:#16181D;color:#fff}
+.tw{overflow-x:auto}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<header class="hd"><div>
+<a href="/" class="nm">Jared Mellinger</a>
+<nav aria-label="Site"><a href="/">Projects</a><a href="/tools" class="on" aria-current="page">Tools</a><a href="/about">About</a></nav>
+</div></header>
+<main>
+<p class="eye"><a href="/tools" style="color:inherit;text-decoration:none">Campus</a></p>
+<h1>Dining hall crowds</h1>
+<p class="lede">How full each UCLA dining hall is right now, and the long-run picture: busy times by day of the week, how many people each hall serves, and which halls everyone goes to. Logged every 5 minutes.</p>
+
+<section class="panel" aria-label="Right now">
+<h2>Right now</h2>
+<p class="sm mut" id="nowAt" style="margin-top:-6px;margin-bottom:14px"></p>
+<div class="now" id="now"><p class="empty">Loading…</p></div>
+</section>
+
+<div class="ctl">
+<label>Hall<select class="in" id="hall"></select></label>
+<label>Period<select class="in" id="period"><option value="14">Last 2 weeks</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option><option value="365">Last year</option></select></label>
+<label>Average stay (minutes)<input class="in" id="dwell" inputmode="numeric" value="25"></label>
+</div>
+
+<section class="panel" aria-label="Typical day">
+<h2>Typical day</h2>
+<p class="sm mut" id="patNote" style="margin-top:-6px"></p>
+<div class="seg" id="dows" role="group" aria-label="Day of the week"></div>
+<div class="chart" id="patChart"></div>
+</section>
+
+<section class="panel" aria-label="Day by day">
+<h2>People served per day</h2>
+<p class="sm mut" style="margin-top:-6px">Estimate: people-minutes in the hall divided by the average stay above. Change the stay to see how the count moves.</p>
+<div class="stats" id="dayStats"></div>
+<div class="chart" id="dayChart"></div>
+</section>
+
+<section class="panel" aria-label="Halls compared">
+<h2>Halls compared</h2>
+<p class="sm mut" style="margin-top:-6px" id="cmpNote"></p>
+<div class="tw"><table id="cmp"><thead><tr><th>Hall</th><th class="n">Days</th><th class="n">Avg in hall</th><th class="n">Busiest</th><th class="n">People / day</th><th class="n">Share</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section class="panel" aria-label="One day up close">
+<h2>One day up close</h2>
+<div class="form" style="margin-top:4px">
+<label>Date<input class="in" id="date" type="date"></label>
+<label>Busy means at least<select class="in" id="thr"><option value="25">25% full</option><option value="50" selected>50% full</option><option value="75">75% full</option></select></label>
+</div>
+<div class="stats" id="oneStats"></div>
+<div class="chart" id="oneChart"></div>
+<p class="sm" style="margin-top:14px"><a id="rawCsv" href="#">Download this day’s raw readings (CSV)</a> · <a href="/api/crowds?csv=days">Download every day, every hall (CSV)</a></p>
+</section>
+</main>
+
+<section class="about" aria-label="About this tool"><div>
+<h2>About dining hall crowds</h2>
+<h3>Features</h3>
+<p>Every 5 minutes a small server reads how many people are in each UCLA dining hall and saves it. The page shows the live numbers, a typical day for any hall and day of the week (averaged in 15-minute steps), an estimate of how many people each hall serves per day, a table ranking the halls by traffic and share, and a close look at any single day: its busiest hour and how long it stayed above a crowd level you pick. Both the daily totals and the raw readings can be downloaded as spreadsheets.</p>
+<h3>Design decisions</h3>
+<p>The counts come from Waitz, the occupancy service UCLA uses in the dining halls. Its sensors pick up phone Wi-Fi and Bluetooth signals, so they measure how many people are inside at that moment, not how many came through the door. People served per day is therefore an estimate: total people-minutes divided by an average stay you can change. The percentages are against Waitz’s own capacity for each hall (De Neve 500, Bruin Plate 600 and so on), which may not be the posted fire-code limit. UCLA only shows the live number, so the history starts the day this tool started logging (December 20, 2026), and winter break numbers are low because most halls are closed. I log every 5 minutes rather than every 2 because the sensor number is smoothed and meal rushes last 30 to 60 minutes, so 5 minutes still catches every peak while using far less of Cloudflare’s free database allowance. The server keeps daily and 15-minute summaries as it goes, so charts covering a whole year load as fast as a week.</p>
+</div></section>
+
+<footer>© 2026 Jared Mellinger</footer>
+<script>
+const API='/api/crowds';
+const $=id=>document.getElementById(id);
+const DOWN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const DINING=[78,77,88,100,82,79,83,247,108,81]; // shown first, in this order; others (Powell CLICC) after
+const SHORT={77:'Bruin Plate',78:'De Neve',79:'Bruin Café',81:'The Drey',82:'Rendezvous',83:'The Study',88:'Epicuria at Covel',100:'Feast',104:'Powell CLICC (library)',108:'Epicuria at Ackerman',247:'Café 1919'};
+const KEY='crowds.v1';
+const todayLA=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles'}).format(new Date());
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const clock=m=>{m=Math.round(m);const h=Math.floor(m/60)%24,mm=m%60,ap=h<12?'am':'pm',h12=h%12||12;return h12+(mm?':'+String(mm).padStart(2,'0'):'')+ap};
+const nf=x=>Math.round(x).toLocaleString('en-US');
+const dlabel=s=>{const [y,m,d]=s.split('-').map(Number);const dt=new Date(Date.UTC(y,m-1,d));return DOWN[dt.getUTCDay()]+' '+MON[m-1]+' '+d};
+let S={hall:78,period:30,dwell:25,dow:'wk',thr:50};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let LOCS={},MAIN=null,PAT=null,DAY=null;
+const nameOf=id=>SHORT[id]||(LOCS[id]&&LOCS[id].name)||('#'+id);
+const capOf=id=>(LOCS[id]&&LOCS[id].cap)||0;
+const getJSON=u=>fetch(u).then(r=>r.json());
+
+/* ---------- tiny SVG charts (one series, accent color) ---------- */
+function tipFor(box){let t=box.querySelector('.tip');if(!t){t=document.createElement('div');t.className='tip';box.appendChild(t)}return t}
+function lineChart(box,pts,opt){
+  // pts: [{x (minutes), y (people), note}] ; y axis drawn as % of cap
+  box.innerHTML='';
+  if(!pts.length){box.innerHTML='<p class="empty">'+(opt.empty||'No readings yet.')+'</p>';return}
+  const W=720,H=260,L=40,R=12,T=12,B=28,cap=opt.cap||0;
+  const x0=Math.max(0,Math.floor(Math.min(...pts.map(p=>p.x))/60)*60),x1=Math.min(1440,Math.ceil((Math.max(...pts.map(p=>p.x))+15)/60)*60);
+  const ys=pts.map(p=>cap?p.y/cap*100:p.y);let ymax=Math.max(...ys,cap?20:5);
+  const step=ymax>60?20:ymax>30?10:5;ymax=Math.ceil(ymax/step)*step;
+  const X=v=>L+(v-x0)/(x1-x0||1)*(W-L-R),Y=v=>T+(1-v/ymax)*(H-T-B);
+  let g='';
+  for(let v=0;v<=ymax;v+=step)g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v?'#EFEDE7':'#CFCDC6'}"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v}${cap?'%':''}</text>`;
+  const span=(x1-x0)/60,hs=span>12?3:span>6?2:1;
+  for(let h=x0;h<=x1;h+=60*hs)g+=`<text x="${X(h)}" y="${H-8}" text-anchor="middle">${clock(h)}</text>`;
+  if(opt.thr&&cap&&opt.thr<=ymax)g+=`<line x1="${L}" x2="${W-R}" y1="${Y(opt.thr)}" y2="${Y(opt.thr)}" stroke="#16181D" stroke-dasharray="4 4" stroke-width="1"/><text x="${W-R}" y="${Y(opt.thr)-5}" text-anchor="end">busy line</text>`;
+  // split into runs where consecutive slots are 15 min apart
+  const runs=[];let cur=[];pts.forEach((p,i)=>{if(cur.length&&p.x-cur[cur.length-1].x>15){runs.push(cur);cur=[]}cur.push({...p,v:ys[i]})});if(cur.length)runs.push(cur);
+  for(const r of runs){
+    const d=r.map((p,i)=>(i?'L':'M')+X(p.x+7.5).toFixed(1)+' '+Y(p.v).toFixed(1)).join(' ');
+    const a=d+` L${X(r[r.length-1].x+7.5).toFixed(1)} ${Y(0)} L${X(r[0].x+7.5).toFixed(1)} ${Y(0)} Z`;
+    g+=`<path d="${a}" fill="#B4410C" fill-opacity=".10"/><path d="${d}" fill="none" stroke="#B4410C" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    if(r.length===1)g+=`<circle cx="${X(r[0].x+7.5)}" cy="${Y(r[0].v)}" r="4" fill="#B4410C"/>`;
+  }
+  g+=`<line id="xh" x1="0" x2="0" y1="${T}" y2="${H-B}" stroke="#16181D" stroke-width="1" visibility="hidden"/><circle id="xd" r="5" fill="#B4410C" stroke="#fff" stroke-width="2" visibility="hidden"/>`;
+  g+=`<rect x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="transparent"/>`;
+  box.insertAdjacentHTML('beforeend',`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opt.label||'Chart')}">${g}</svg>`);
+  const svg=box.querySelector('svg'),tip=tipFor(box),xh=svg.querySelector('#xh'),xd=svg.querySelector('#xd');
+  const move=e=>{const r=svg.getBoundingClientRect(),cx=((e.touches?e.touches[0].clientX:e.clientX)-r.left)/r.width*W;
+    let best=null,bd=1e9;pts.forEach((p,i)=>{const d=Math.abs(X(p.x+7.5)-cx);if(d<bd){bd=d;best=i}});if(best==null)return;
+    const p=pts[best],px=X(p.x+7.5),py=Y(ys[best]);
+    xh.setAttribute('x1',px);xh.setAttribute('x2',px);xh.setAttribute('visibility','visible');xd.setAttribute('cx',px);xd.setAttribute('cy',py);xd.setAttribute('visibility','visible');
+    tip.innerHTML=`<b>${clock(p.x)}–${clock(p.x+15)}</b><br>${nf(p.y)} people${cap?' · '+Math.round(ys[best])+'% full':''}${p.note?'<br>'+p.note:''}`;
+    tip.style.display='block';tip.style.left=Math.min(Math.max(px/W*r.width,70),r.width-70)+'px';tip.style.top=(py/H*r.height)+'px'};
+  const out=()=>{tip.style.display='none';xh.setAttribute('visibility','hidden');xd.setAttribute('visibility','hidden')};
+  svg.addEventListener('pointermove',move);svg.addEventListener('pointerdown',move);svg.addEventListener('pointerleave',out);
+}
+function barChart(box,bars,opt){
+  // bars: [{label, v, tip}]
+  box.innerHTML='';
+  if(!bars.length){box.innerHTML='<p class="empty">'+(opt.empty||'No days logged yet.')+'</p>';return}
+  const W=720,H=240,L=46,R=8,T=12,B=28;
+  let ymax=Math.max(...bars.map(b=>b.v),1);const mag=Math.pow(10,Math.floor(Math.log10(ymax)));const step=[1,2,2.5,5,10].map(s=>s*mag).find(s=>ymax/s<=5);ymax=Math.ceil(ymax/step)*step;
+  const n=bars.length,bw=(W-L-R)/n,gap=Math.min(2,bw*.3),Y=v=>T+(1-v/ymax)*(H-T-B);
+  let g='';
+  for(let v=0;v<=ymax+1e-9;v+=step)g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v?'#EFEDE7':'#CFCDC6'}"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${nf(v)}</text>`;
+  const every=Math.ceil(n/8);
+  bars.forEach((b,i)=>{const x=L+i*bw+gap/2,w=Math.max(1,bw-gap),h=Math.max(0,Y(0)-Y(b.v)),r=Math.min(4,w/2,h);
+    if(h>0)g+=`<path d="M${x} ${Y(0)} V${Y(b.v)+r} Q${x} ${Y(b.v)} ${x+r} ${Y(b.v)} H${x+w-r} Q${x+w} ${Y(b.v)} ${x+w} ${Y(b.v)+r} V${Y(0)} Z" fill="#B4410C" data-i="${i}"/>`;
+    if(i%every===0)g+=`<text x="${x+w/2}" y="${H-8}" text-anchor="middle">${esc(b.label)}</text>`;
+    g+=`<rect x="${L+i*bw}" y="${T}" width="${bw}" height="${H-T-B}" fill="transparent" data-i="${i}"/>`});
+  box.insertAdjacentHTML('beforeend',`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opt.label||'Chart')}">${g}</svg>`);
+  const svg=box.querySelector('svg'),tip=tipFor(box);
+  const show=e=>{const t=e.target.closest('[data-i]');if(!t)return;const i=+t.dataset.i,b=bars[i],r=svg.getBoundingClientRect();
+    svg.querySelectorAll('path[data-i]').forEach(p=>p.setAttribute('fill-opacity',+p.dataset.i===i?1:.45));
+    tip.innerHTML=b.tip;tip.style.display='block';tip.style.left=Math.min(Math.max((L+(i+.5)*bw)/W*r.width,90),r.width-90)+'px';tip.style.top=(Y(b.v)/H*r.height)+'px'};
+  svg.addEventListener('pointerover',show);svg.addEventListener('pointerdown',show);
+  svg.addEventListener('pointerleave',()=>{tip.style.display='none';svg.querySelectorAll('path[data-i]').forEach(p=>p.setAttribute('fill-opacity',1))});
+}
+
+/* ---------- sections ---------- */
+function renderNow(){
+  const last=MAIN&&MAIN.last;
+  if(!last){$('now').innerHTML='<p class="empty">No readings yet. The first one arrives within 5 minutes.</p>';return}
+  const ago=Math.round((Date.now()/1000-last.ts)/60);
+  $('nowAt').textContent='Updated '+(ago<1?'just now':ago+' min ago')+' · % of each hall’s capacity';
+  const ls=[...last.locs].sort((a,b)=>(b.open-a.open)||((DINING.indexOf(a.id)+99)%99-(DINING.indexOf(b.id)+99)%99));
+  $('now').innerHTML=ls.map(l=>{const p=l.cap?Math.min(100,l.people/l.cap*100):0;
+    return `<div class="row${l.open?'':' off'}"><span>${esc(nameOf(l.id))}</span><span class="bar"><i style="width:${l.open?p:0}%"></i></span><b>${l.open?Math.round(p)+'% · '+nf(l.people)+' / '+nf(l.cap):'Closed'}</b></div>`}).join('');
+}
+function cutoff(days){const [y,m,d]=todayLA().split('-').map(Number);return new Date(Date.UTC(y,m-1,d-days+1)).toISOString().slice(0,10)}
+function hallDays(id,days){const c=cutoff(days);return (MAIN?MAIN.days:[]).filter(d=>d[2]===id&&d[0]>=c)}
+function renderDays(){
+  const id=+S.hall,dw=Math.max(1,+S.dwell||25),iv=MAIN?MAIN.interval:5;
+  const rows=hallDays(id,S.period),cap=capOf(id);
+  const per=rows.map(d=>({day:d[0],pm:d[3],n:d[4],peak:d[5],pmin:d[6],est:d[3]/dw,avg:d[3]/(d[4]*iv),hrs:d[4]*iv/60}));
+  if(per.length){
+    const tot=per.reduce((s,p)=>s+p.est,0),avg=tot/per.length,best=per.reduce((a,b)=>b.est>a.est?b:a),pk=per.reduce((a,b)=>b.peak>a.peak?b:a);
+    $('dayStats').innerHTML=`<div class="stat"><b>${nf(avg)}</b><span>People / day</span></div><div class="stat"><b>${nf(tot)}</b><span>Total, ${per.length} day${per.length>1?'s':''}</span></div><div class="stat"><b>${nf(best.est)}</b><span>Busiest: ${dlabel(best.day)}</span></div><div class="stat"><b>${cap?Math.round(pk.peak/cap*100)+'%':nf(pk.peak)}</b><span>Fullest: ${nf(pk.peak)} people</span></div>`;
+  }else $('dayStats').innerHTML='';
+  barChart($('dayChart'),per.map(p=>{const [,m,d]=p.day.split('-').map(Number);return{label:(m)+'/'+d,v:p.est,
+    tip:`<b>${dlabel(p.day)}</b><br>≈ ${nf(p.est)} people served<br>${(p.pm/60).toFixed(0)} people-hours over ${p.hrs.toFixed(1)} h open<br>Avg ${nf(p.avg)} inside · peak ${nf(p.peak)}${cap?' ('+Math.round(p.peak/cap*100)+'%)':''} at ${clock(p.pmin)}`}}),
+    {label:'People served per day at '+nameOf(id),empty:'No days logged for this hall yet. It fills in as the hall opens.'});
+}
+function renderCompare(){
+  const dw=Math.max(1,+S.dwell||25),iv=MAIN?MAIN.interval:5,agg={};
+  const cut=cutoff(S.period);
+  (MAIN?MAIN.days:[]).forEach(d=>{if(cut&&d[0]<cut)return;const a=agg[d[2]]||(agg[d[2]]={days:0,pm:0,n:0,peak:0});a.days++;a.pm+=d[3];a.n+=d[4];a.peak=Math.max(a.peak,d[5])});
+  const ids=Object.keys(agg).map(Number).filter(id=>agg[id].pm>0);
+  const tot=ids.filter(id=>id!==104).reduce((s,id)=>s+agg[id].pm/agg[id].days,0);
+  ids.sort((a,b)=>agg[b].pm/agg[b].days-agg[a].pm/agg[a].days);
+  $('cmpNote').textContent=ids.length?'Share counts dining locations only. “Avg in hall” is while it was open; “Busiest” is the highest single reading.':'';
+  $('cmp').tBodies[0].innerHTML=ids.length?ids.map(id=>{const a=agg[id],cap=capOf(id),perDay=a.pm/a.days/dw;
+    return `<tr${id===+S.hall?' class="me"':''}><td>${esc(nameOf(id))}</td><td class="n">${a.days}</td><td class="n">${nf(a.pm/(a.n*iv))}</td><td class="n">${cap?Math.round(a.peak/cap*100)+'%':nf(a.peak)}</td><td class="n">${nf(perDay)}</td><td class="n">${id===104?'–':Math.round(a.pm/a.days/tot*100)+'%'}</td></tr>`}).join(''):'<tr><td colspan="6" class="mut">No readings from open halls yet.</td></tr>';
+}
+function renderPattern(){
+  const id=+S.hall,cap=capOf(id);
+  const btns=[['wk','Weekdays'],['we','Weekends'],...DOWN.map((d,i)=>[String(i),d])];
+  $('dows').innerHTML=btns.map(([v,t])=>`<button type="button" data-v="${v}" aria-pressed="${S.dow===v}">${t}</button>`).join('');
+  if(!PAT){$('patChart').innerHTML='<p class="empty">Loading…</p>';return}
+  const want=S.dow==='wk'?[1,2,3,4,5]:S.dow==='we'?[0,6]:[+S.dow];
+  const by={};let ndays=0;
+  PAT.pattern.forEach(([loc,dow,slot,avg,d])=>{if(loc!==id||!want.includes(dow))return;const b=by[slot]||(by[slot]={s:0,w:0});b.s+=avg*d;b.w+=d});
+  const pts=Object.keys(by).map(Number).sort((a,b)=>a-b).map(s=>({x:s*15,y:by[s].s/by[s].w,note:`${by[s].w} day${by[s].w>1?'s':''} averaged`}));
+  ndays=Math.max(0,...Object.values(by).map(b=>b.w));
+  $('patNote').textContent=`${nameOf(id)}, average people inside per 15 minutes over the last ${PAT.weeks} weeks${ndays?' (up to '+ndays+' days per point)':''}.`;
+  lineChart($('patChart'),pts,{cap,label:'Typical day at '+nameOf(id),empty:'Not enough readings yet for this hall and day. Check back after it has been open a few times.'});
+}
+function renderOne(){
+  const id=+S.hall,cap=capOf(id),thr=+S.thr;
+  if(!DAY){$('oneChart').innerHTML='<p class="empty">Loading…</p>';$('oneStats').innerHTML='';return}
+  const pts=DAY.slots.filter(s=>s[0]===id).map(s=>({x:s[1]*15,y:s[2],peak:s[3],note:'peak reading '+nf(s[3])}));
+  $('rawCsv').href=API+'?csv=raw&day='+DAY.day;
+  if(pts.length){
+    // busiest hour: best 4 consecutive 15-min slots
+    let bh=null;for(let i=0;i<pts.length;i++){const w=pts.slice(i,i+4);if(w.length<4||w[3].x-w[0].x!==45)continue;const a=w.reduce((s,p)=>s+p.y,0)/4;if(!bh||a>bh.a)bh={a,x:w[0].x}}
+    const lim=cap*thr/100;let above=0,run=0,best=0,bestStart=null,runStart=null,prev=null;
+    pts.forEach(p=>{const on=cap&&p.y>=lim;if(on){above+=15;if(run&&prev!=null&&p.x-prev===15){run+=15}else{run=15;runStart=p.x}if(run>best){best=run;bestStart=runStart}}else run=0;prev=p.x});
+    const pm=pts.reduce((s,p)=>s+p.y*15,0),open=pts.length*15;
+    const hm=m=>m>=60?Math.floor(m/60)+'h'+(m%60?' '+m%60+'m':''):m+'m';
+    $('oneStats').innerHTML=(bh?`<div class="stat"><b>${clock(bh.x)}</b><span>Busiest hour · avg ${nf(bh.a)}${cap?' ('+Math.round(bh.a/cap*100)+'%)':''}</span></div>`:'')+
+      `<div class="stat"><b>${hm(above)}</b><span>Time at ${thr}%+ (${nf(lim)}+ people)</span></div>`+
+      `<div class="stat"><b>${best?hm(best):'–'}</b><span>Longest stretch${best?' from '+clock(bestStart):''}</span></div>`+
+      `<div class="stat"><b>${nf(pm/Math.max(1,+S.dwell||25))}</b><span>≈ People served · ${hm(open)} logged</span></div>`;
+  }else $('oneStats').innerHTML='';
+  lineChart($('oneChart'),pts,{cap,thr,label:nameOf(id)+' on '+DAY.day,empty:'No readings for this hall on '+dlabel(DAY.day)+'. It may have been closed.'});
+}
+function renderAll(){renderNow();renderPattern();renderDays();renderCompare();renderOne()}
+
+/* ---------- controls and loading ---------- */
+function fillHalls(){
+  const ids=Object.keys(LOCS).map(Number).sort((a,b)=>((DINING.indexOf(a)+99)%99)-((DINING.indexOf(b)+99)%99));
+  if(!ids.includes(+S.hall)&&ids.length)S.hall=ids[0];
+  $('hall').innerHTML=ids.map(id=>`<option value="${id}"${id===+S.hall?' selected':''}>${esc(nameOf(id))}</option>`).join('');
+}
+async function loadPattern(){PAT=null;renderPattern();PAT=await getJSON(API+'?pattern=1&weeks='+(S.period>=90?26:8));renderPattern()}
+async function loadDay(){DAY=null;renderOne();DAY=await getJSON(API+'?day='+$('date').value);renderOne()}
+$('period').value=String(S.period);$('dwell').value=S.dwell;$('thr').value=String(S.thr);$('date').value=todayLA();$('date').max=todayLA();
+$('hall').onchange=e=>{S.hall=+e.target.value;save();renderPattern();renderDays();renderCompare();renderOne()};
+$('period').onchange=e=>{const old=S.period;S.period=+e.target.value;save();renderDays();renderCompare();if((old>=90)!==(S.period>=90))loadPattern()};
+$('dwell').oninput=e=>{const v=parseInt(e.target.value,10);if(v>0){S.dwell=v;save();renderDays();renderCompare();renderOne()}};
+$('thr').onchange=e=>{S.thr=+e.target.value;save();renderOne()};
+$('date').onchange=()=>loadDay();
+$('dows').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.dow=b.dataset.v;save();renderPattern()};
+(async()=>{
+  try{
+    MAIN=await getJSON(API+'?days=400');
+    (MAIN.locs||[]).forEach(l=>LOCS[l.id]=l);
+    fillHalls();renderNow();renderDays();renderCompare();
+    loadPattern();loadDay();
+  }catch(e){$('now').innerHTML='<p class="empty">Couldn’t load the crowd data. Try again in a minute.</p>'}
+  setInterval(async()=>{try{const m=await getJSON(API+'?days=400&t='+Math.floor(Date.now()/120000));if(m.last){MAIN=m;(m.locs||[]).forEach(l=>LOCS[l.id]=l);renderNow();renderDays();renderCompare()}}catch(e){}},120000);
+})();
+</script>
+</body>
+</html>
