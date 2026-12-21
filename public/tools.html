@@ -38,6 +38,11 @@ p{margin:0}
 .tool .lab{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
 .tool .go{color:#B4410C;font-weight:500;font-size:15px;margin-top:4px}
 .tool .go::before{content:"Open →"}
+.tool.more{font:inherit;text-align:left;cursor:pointer;background:#FBFAF7;border-style:dashed}
+.tool.more .mdesc{color:#44464D;font-size:16px}
+.tool.more .mgo{color:#B4410C;font-weight:500;font-size:15px;margin-top:4px}
+#moreTools{margin-top:16px}
+#moreTools[hidden]{display:none}
 footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#5A5C63}
 </style>
 </head>
@@ -93,13 +98,6 @@ footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#
 </div>
 
 <div class="tool">
-<span class="lab">Campus</span>
-<h2><a href="/crowds">Dining hall crowds</a></h2>
-<p class="desc" role="button" tabindex="0" aria-expanded="false" title="Show more">How full each dining hall is right now, plus the long-run picture: busy times by day of the week, roughly how many people each hall serves a day, and which halls everyone goes to. It logs UCLA’s occupancy sensors every 5 minutes.</p>
-<span class="go" aria-hidden="true"></span>
-</div>
-
-<div class="tool">
 <span class="lab">School</span>
 <h2><a href="/courses">Course tracker</a></h2>
 <p class="desc" role="button" tabindex="0" aria-expanded="false" title="Show more">Where I am in my Mechanical Engineering degree: my classes and GPA from my transcript, plus what to take next from what UCLA is actually offering, checking prerequisites and ranking by what unlocks the most. It also lays out a quarter-by-quarter path to graduating.</p>
@@ -110,6 +108,36 @@ footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#
 <span class="lab">School</span>
 <h2><a href="/study">Study sets</a></h2>
 <p class="desc" role="button" tabindex="0" aria-expanded="false" title="Show more">Flashcards for my classes, with a multiple-choice Learn mode and a timed Match game. I use it in place of Quizlet, and it keeps my progress on each device.</p>
+<span class="go" aria-hidden="true"></span>
+</div>
+
+<div class="tool">
+<span class="lab">Engineering</span>
+<h2><a href="/prefixes">Metric prefixes</a></h2>
+<p class="desc" role="button" tabindex="0" aria-expanded="false" title="Show more">Every SI prefix from quetta to quecto in one table with symbols and powers of ten, the binary byte prefixes, and a quick converter between any two prefixes.</p>
+<span class="go" aria-hidden="true"></span>
+</div>
+
+<div class="tool">
+<span class="lab">Campus</span>
+<h2><a href="/swipes">Meal swipes</a></h2>
+<p class="desc" role="button" tabindex="0" aria-expanded="false" title="Show more">How many swipes and dining dollars you can use per day and still last to the end of the quarter, and the day you’d run out at your current pace.</p>
+<span class="go" aria-hidden="true"></span>
+</div>
+
+<button type="button" class="tool more" id="moreBtn" aria-expanded="false" aria-controls="moreTools">
+<span class="lab">More</span>
+<h2>More tools</h2>
+<p class="mdesc">42 more: engineering calculators, shop references and campus helpers.</p>
+<span class="mgo">Show all →</span>
+</button>
+</section>
+
+<section class="grid" id="moreTools" aria-label="More tools" hidden>
+<div class="tool">
+<span class="lab">Campus</span>
+<h2><a href="/crowds">Dining hall crowds</a></h2>
+<p class="desc" role="button" tabindex="0" aria-expanded="false" title="Show more">How full each dining hall is right now, plus the long-run picture: busy times by day of the week, roughly how many people each hall serves a day, and which halls everyone goes to. It logs UCLA’s occupancy sensors every 5 minutes.</p>
 <span class="go" aria-hidden="true"></span>
 </div>
 
@@ -128,23 +156,9 @@ footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#
 </div>
 
 <div class="tool">
-<span class="lab">Campus</span>
-<h2><a href="/swipes">Meal swipes</a></h2>
-<p class="desc" role="button" tabindex="0" aria-expanded="false" title="Show more">How many swipes and dining dollars you can use per day and still last to the end of the quarter, and the day you’d run out at your current pace.</p>
-<span class="go" aria-hidden="true"></span>
-</div>
-
-<div class="tool">
 <span class="lab">Shop</span>
 <h2><a href="/weld">Weld reference</a></h2>
 <p class="desc" role="button" tabindex="0" aria-expanded="false" title="Show more">Every AWS weld symbol on a reference line, flippable between arrow side and other side, plus the five joint types.</p>
-<span class="go" aria-hidden="true"></span>
-</div>
-
-<div class="tool">
-<span class="lab">Engineering</span>
-<h2><a href="/prefixes">Metric prefixes</a></h2>
-<p class="desc" role="button" tabindex="0" aria-expanded="false" title="Show more">Every SI prefix from quetta to quecto in one table with symbols and powers of ten, the binary byte prefixes, and a quick converter between any two prefixes.</p>
 <span class="go" aria-hidden="true"></span>
 </div>
 
@@ -371,6 +385,7 @@ footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#
 <p class="desc" role="button" tabindex="0" aria-expanded="false" title="Show more">Hole, counterbore, countersink and thread callouts explained, about fifty print abbreviations, line types, first vs. third angle projection and sheet sizes.</p>
 <span class="go" aria-hidden="true"></span>
 </div>
+
 <div class="tool">
 <span class="lab">Shop</span>
 <h2><a href="/keys">Keys and keyways</a></h2>
@@ -398,12 +413,14 @@ footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#
 <p class="desc" role="button" tabindex="0" aria-expanded="false" title="Show more">Compound setting, tailstock offset, taper per foot and the sine bar stack to check it, with Morse, 7:24 and metric taper presets.</p>
 <span class="go" aria-hidden="true"></span>
 </div>
+
 <div class="tool">
 <span class="lab">Shop</span>
 <h2><a href="/fillet">Fillet weld strength</a></h2>
 <p class="desc" role="button" tabindex="0" aria-expanded="false" title="Show more">AISC fillet weld capacity (ASD or LRFD) for any leg, length, electrode and load angle, weld length needed, and min/max fillet size for the plate.</p>
 <span class="go" aria-hidden="true"></span>
 </div>
+
 <div class="tool">
 <span class="lab">Engineering</span>
 <h2><a href="/boltgroup">Bolt group loads</a></h2>
@@ -419,6 +436,14 @@ document.querySelectorAll('.tool .desc').forEach(b=>{
   b.addEventListener('click',toggle);
   b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}});
 });
+// "More tools" card shows or hides the second grid; open state is remembered in this browser.
+(()=>{const btn=document.getElementById('moreBtn'),sec=document.getElementById('moreTools'),go=btn.querySelector('.mgo');
+  const set=open=>{sec.hidden=!open;btn.setAttribute('aria-expanded',open);go.textContent=open?'Hide ↑':'Show all →';try{localStorage.setItem('tools.more',open?'1':'0')}catch(e){}};
+  let start=false;try{start=localStorage.getItem('tools.more')==='1'}catch(e){}
+  if(location.hash==='#more')start=true;
+  set(start);
+  btn.addEventListener('click',()=>{const open=sec.hidden;set(open);if(open)sec.scrollIntoView({behavior:'smooth',block:'start'})});
+})();
 </script>
 <footer>© 2026 Jared Mellinger</footer>
 </body></html>
