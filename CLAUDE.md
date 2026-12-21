@@ -51,6 +51,9 @@ public/
   courses.html      /courses    Course tracker: UCLA MechE requirements, what to take next, roadmap (linked from /tools, noindex)
   courses-data/mae.json         Requirements, prerequisites and usual terms for /courses (see "Course tracker")
   courses-data/mine.json        Jared's courses and grades for /courses (edit only from his transcript)
+  crunch.html       /crunch     Crunch weeks: exam/deadline load planner (linked from /tools, noindex, browser-only)
+  grade.html        /grade      Grade calculator: what do I need on the final (linked from /tools, noindex, browser-only)
+  swipes.html       /swipes     Meal swipes and dining-dollar pace calculator (linked from /tools, noindex, browser-only)
   rooms-data/rooms.json         Permanent room info for /rooms: 190 classrooms' building, seats, kind, seating, AV, photo, UCLA page
   404.html                      Shown for any URL that doesn't exist
   <project>-media/              Photos/videos for that project page
@@ -94,6 +97,16 @@ Pages are served without `.html` (`public/gokart.html` is `/gokart`, and `/gokar
 ## Tools page (/tools)
 
 `/tools` lists the site's non-project pages (UCLA dining, Open classrooms, Course tracker, Study sets, Equation sheets) as cards, each with a label, a title, a one- or two-sentence purpose and "Open →". Each tool page ends with an "About <tool>" section (`<section class="about">`, after `</main>`) with a Features paragraph and a Design decisions paragraph; keep it accurate when the tool changes. To add a future tool: build its page, give it that section, then copy one `<div class="tool">` block in `public/tools.html` and set its link (`<h2><a href>`), label, title and description. Descriptions show as one line ending in "…" and expand when tapped; tapping anywhere else on the card opens the tool. In the new page's nav, mark Tools as current.
+
+## Crunch weeks, Grade calculator and Meal swipes (/crunch, /grade, /swipes)
+
+Three small tools with **no server and no data files**: each page is a single HTML file whose script runs in the visitor's browser and saves to that browser's localStorage (`crunch.v1`, `grade.v1`, `swipes.v1`). Nothing is stored on the server, so there is nothing to update except the quarter dates.
+
+- **/crunch:** items (class, name, type, load 1-3, date) are added to weeks 1-10 plus finals week of the chosen quarter. A week with load 4+ is "busy", 6+ is a "crunch"; it also warns about two heavy items on one day and three heavy items within four days. "Download calendar" writes an .ics file of all-day events. Dates are handled as plain calendar days (UTC day numbers), so time zones can't shift them. "Today" is the date in America/Los_Angeles.
+- **/grade:** weighted parts with a blank score meaning "not taken yet". Shows the score needed on the remaining weight for each letter, using editable cutoffs (defaults A+ 97, A 93, A- 90, B+ 87, B 83, B- 80, C+ 77, C 73, C- 70, D 60). Weights that don't sum to 100 are scaled.
+- **/swipes:** swipes and dining dollars left divided by days left (from today, or day 1 of the quarter if it hasn't started, through the last day; default is the Friday of finals week, start + 74 days). Compares with swipes used per day to give a leftover count or the day of running out. Treats swipes as one pool for the rest of the quarter.
+- **Quarter dates:** `TERMS` near the top of the script in `crunch.html` and `swipes.html` (start = the Monday of week 1; same dates as `rooms.html`). **Add next year's quarters each summer** along with the rooms page and Worker. Past the last row the pages stay on the last quarter.
+- Each page has an "About" section like the other tools; keep it accurate if the tool changes. All three are linked from `/tools` and set `noindex`.
 
 ## Study sets (/study)
 
@@ -172,6 +185,7 @@ Details that help:
 
 ## Change log
 
+- 2026-12-20: Added `/crunch` (exam/deadline load planner), `/grade` (grade calculator) and `/swipes` (meal swipe pace) with cards on `/tools`. Browser-only; quarter dates in `TERMS` on `crunch.html` and `swipes.html`.
 - 2026-12-20: `/courses` opens on Jared's transcript but has a Clear button that lets any visitor enter their own courses (own mode, browser-only).
 - 2026-12-20: `/courses` now shows Jared's own transcript (courses-data/mine.json, read-only) and has a GPA section (per-term GPA, what-if grades, target calculator).
 - 2026-12-20: Added `/courses` (courses.html, courses-data/mae.json) and its card on `/tools`.
