@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Weld reference · Jared Mellinger</title>
+<meta name="description" content="Weld symbol lookup (AWS A2.4), the five joint types, a filler rod finder by base metal and the shop rod inventory.">
+<meta name="robots" content="noindex">
+<!--
+  Weld reference: one static page, everything runs in the browser.
+  Shop inventory is the INV array in the script; filler catalog is R. See CLAUDE.md, "Weld reference".
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#F7F7F4;--ink:#16181D;--mute:#5A5C63;--panel:#fff;--line:#E2E0DA;--acc:#B4410C}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,-apple-system,sans-serif;-webkit-text-size-adjust:100%;overflow-x:clip}
+h1,h2,h3{line-height:1.05;margin:0;font-family:"Space Grotesk",sans-serif;letter-spacing:-.01em}
+a{color:var(--acc)}a:hover{color:#7C2D12}
+.hd{border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:10}
+.hd div{max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.hd .nm{font-family:"Space Grotesk",sans-serif;font-weight:600;font-size:18px;color:var(--ink);text-decoration:none}
+.hd nav{display:flex;gap:24px;font-size:15px;flex-shrink:0}
+@media (max-width:440px){.hd nav{gap:18px}}
+.hd nav a{color:#44464D;text-decoration:none;padding:10px 0}.hd nav a:hover{color:var(--ink)}
+.hd nav a.on{color:var(--ink);font-weight:600}
+.eye{margin:0;font-family:"IBM Plex Mono",monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--acc)}
+.about{max-width:1080px;margin:0 auto;padding:0 24px 64px}
+.about div{max-width:760px;padding-top:28px;border-top:1px solid var(--line);display:grid;gap:12px}
+.about h2{font-weight:600;font-size:22px}
+.about h3{margin:8px 0 0;font-family:"IBM Plex Mono",monospace;font-weight:500;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--acc)}
+.about p{margin:0;color:#33353B;font-size:16px;line-height:1.65}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header.wrap{padding:24px 24px 14px}
+header h1{font-size:clamp(32px,5vw,48px);font-weight:700;margin-top:8px;letter-spacing:-.02em}
+header.wrap p:not(.eye){margin:14px 0 0;color:#33353B;font-size:18px;max-width:640px}
+</style>
+<header class="hd"><div>
+<a href="/" class="nm">Jared Mellinger</a>
+<nav aria-label="Site"><a href="/">Projects</a><a href="/tools" class="on" aria-current="page">Tools</a><a href="/about">About</a></nav>
+</div></header>
+<header class="wrap">
+  <p class="eye"><a href="/tools" style="color:inherit;text-decoration:none">Shop</a></p>
+  <h1>Weld reference</h1>
+  <p>Every basic and supplementary symbol from AWS A2.4, drawn on the reference line, plus joint types, a rod finder and the shop's rod inventory. Pick a symbol, then move it to the arrow side, other side or both, and stack on the extras.</p>
+  <p style="font-size:15px"><a href="#joints" style="color:var(--acc)">Joint types</a> · <a href="#rods" style="color:var(--acc)">Rod finder</a> · <a href="#inventory" style="color:var(--acc)">Inventory</a></p>
+</header>
+
+<style>
+.bench{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:0;background:var(--panel);border:1px solid var(--line)}
+@media(max-width:820px){.bench{grid-template-columns:minmax(0,1fr)}}
+.stage{padding:14px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+@media(max-width:820px){.stage{border-right:0;border-bottom:1px solid var(--line)}}
+.stage svg{width:100%;height:auto;display:block;color:var(--ink);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:20px 20px;background-position:-1px -1px;border:1px solid var(--line)}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--ink)}
+.seg button{background:none;border:0;padding:0 14px;min-height:44px;cursor:pointer;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
+.seg button:disabled{opacity:.35;cursor:not-allowed}
+label.ck{display:inline-flex;gap:6px;align-items:center;min-height:44px;cursor:pointer}
+label.ck input{width:20px;height:20px;accent-color:var(--acc)}
+.sel{display:inline-flex;gap:6px;align-items:center}
+.sel select{font-size:16px;min-height:44px;padding:0 8px;background:var(--panel);border:1px solid var(--ink)}
+.info{padding:18px 20px}
+.info .cat{color:var(--acc);font-weight:700;font-size:14px}
+.info h2{font-size:clamp(28px,3.4vw,40px);font-weight:700;margin:4px 0 10px}
+.info p{margin:0 0 12px;max-width:62ch}
+.info dl{margin:14px 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;font-size:15px;border-top:1px solid var(--line);padding-top:12px}
+.info dt{font-weight:700}
+.info dd{margin:0;color:var(--mute)}
+</style>
+<section class="wrap" aria-label="Symbol builder">
+  <div class="bench">
+    <div class="stage">
+      <svg id="big" viewBox="0 0 260 140" role="img" aria-label="Selected weld symbol"></svg>
+      <div class="ctrl">
+        <div class="seg" role="group" aria-label="Side">
+          <button id="sa" data-s="a" aria-pressed="true">Arrow side</button>
+          <button id="so" data-s="o" aria-pressed="false">Other side</button>
+          <button id="sb" data-s="b" aria-pressed="false">Both</button>
+        </div>
+        <label class="ck"><input type="checkbox" id="dims" checked> Dimensions</label>
+        <label class="ck"><input type="checkbox" id="around"> All around</label>
+        <label class="ck"><input type="checkbox" id="field"> Field weld</label>
+      </div>
+      <div class="ctrl">
+        <label class="sel">Contour <select id="contour"><option value="">None</option><option value="flush">Flush / flat</option><option value="convex">Convex</option><option value="concave">Concave</option></select></label>
+        <label class="sel">Finish <select id="finish"><option value="">None</option><option>C</option><option>G</option><option>H</option><option>M</option><option>P</option><option>R</option><option>U</option></select></label>
+        <label class="sel">Tail <select id="tail"><option value="">No tail</option><option>SMAW</option><option>GMAW</option><option>GTAW</option><option>FCAW</option><option>SAW</option></select></label>
+      </div>
+    </div>
+    <div class="info" id="info" aria-live="polite"></div>
+  </div>
+</section>
+
+<style>
+.lib{padding:30px 0 10px}
+.lib h2{font-size:clamp(26px,3vw,34px);font-weight:700}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+.bar input{flex:1 1 220px;font-size:16px;min-height:44px;padding:0 12px;border:1px solid var(--ink);background:var(--panel)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{min-height:44px;padding:0 14px;border:1px solid var(--ink);background:none;cursor:pointer;font-weight:600}
+.chips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.card{background:var(--panel);border:0;padding:8px 10px 12px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.card svg{width:100%;height:auto;color:var(--ink)}
+.card b{font-size:15px}
+.card small{color:var(--mute);font-size:13px}
+.card[aria-current=true]{outline:3px solid var(--acc);outline-offset:-3px}
+.card:hover b{color:var(--acc)}
+.empty{padding:20px;background:var(--panel);color:var(--mute)}
+</style>
+<section class="wrap lib">
+  <h2>All symbols</h2>
+  <div class="bar">
+    <input id="q" type="search" placeholder="Search, e.g. bevel, melt, seam" aria-label="Search symbols">
+    <div class="chips" id="chips"></div>
+  </div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<style>
+.ref{padding:30px 0 50px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
+.ref section{background:var(--panel);border:1px solid var(--line);padding:18px 20px}
+.ref h3{font-size:22px;font-weight:700;margin-bottom:10px}
+.ref ol{margin:0;padding-left:20px}
+.ref li{margin-bottom:8px}
+.ref table{width:100%;border-collapse:collapse;font-size:15px}
+.ref td{border-top:1px solid var(--line);padding:6px 8px 6px 0;vertical-align:top}
+.ref td:first-child{font-weight:700;color:var(--acc);width:4.5em}
+footer{color:var(--mute);font-size:13px;padding:0 0 30px}
+</style>
+<div class="wrap ref">
+  <section>
+    <h3>Reading the reference line</h3>
+    <ol>
+      <li><b>Below the line is the arrow side</b>, the side of the joint the arrow touches. Above the line is the other side.</li>
+      <li>The vertical leg of fillet, bevel and J symbols is <b>always on the left</b>, whichever way the arrow points.</li>
+      <li>On bevel and J joints the arrow is <b>broken toward the member that gets prepared</b>.</li>
+      <li>Size goes left of the symbol; length and pitch go right (2-6 means 2 in. welds on 6 in. centers).</li>
+      <li>Groove angle sits beyond the symbol; root opening sits inside it. Effective throat goes in parentheses after the depth, like 1/2 (5/8).</li>
+      <li>The tail carries process, spec or procedure references. If there are none, leave the tail off.</li>
+      <li>With several reference lines, the one nearest the arrow is the first operation.</li>
+    </ol>
+  </section>
+  <section>
+    <h3>Finish letters</h3>
+    <table><tbody id="fin"></tbody></table>
+  </section>
+  <section>
+    <h3>Testing symbols (NDE)</h3>
+    <table><tbody id="nde"></tbody></table>
+  </section>
+</div>
+<style>
+.blk{padding:10px 0 34px}
+.blk h2{font-size:clamp(26px,3vw,34px);font-weight:700}
+.blk>p{color:var(--mute);margin:6px 0 14px;max-width:66ch}
+.joints{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.joint{background:var(--panel);padding:12px 14px 16px}
+.joint svg{width:100%;height:auto;display:block;color:var(--ink)}
+.joint h3{font-size:19px;font-weight:700;margin:6px 0 4px}
+.joint p{margin:0 0 6px;font-size:15px}
+.joint small{color:var(--mute);font-size:13px;display:block}
+.finder{background:var(--panel);border:1px solid var(--line);padding:16px 18px}
+.finder .ctrl{margin-bottom:12px}
+.finder table{width:100%;border-collapse:collapse;font-size:15px}
+.finder th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;padding:6px 10px 6px 0;border-bottom:2px solid var(--ink)}
+.finder td{border-top:1px solid var(--line);padding:8px 10px 8px 0;vertical-align:top}
+.finder td:first-child{font-weight:700;white-space:nowrap}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.tag.in{background:var(--acc);border-color:var(--acc);color:#fff}
+.inv-empty{color:var(--mute);padding:10px 0}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:600}.stack td:empty{display:none}.stack tr{border-top:1px solid var(--line)}}
+</style>
+<section class="wrap blk" id="joints">
+  <h2>Joint types</h2>
+  <p>The five basic joints, by how the two members meet. Shown in cross-section.</p>
+  <div class="joints" id="jgrid"></div>
+</section>
+
+<section class="wrap blk" id="rods">
+  <h2>Rod finder</h2>
+  <p>Pick the base metal and it lists the filler metals that match. Rods in the shop inventory are marked in stock.</p>
+  <div class="finder">
+    <div class="ctrl">
+      <label class="sel">Material <select id="mat"></select></label>
+      <label class="sel">Process <select id="proc"><option value="">Any</option><option>Stick</option><option>MIG</option><option>TIG</option><option>Flux core</option></select></label>
+      <label class="ck"><input type="checkbox" id="stockonly"> In stock only</label>
+    </div>
+    <table class="stack"><thead><tr><th>Filler</th><th>Process</th><th>Use it for</th><th>Shop</th></tr></thead><tbody id="rodrows"></tbody></table>
+    <p style="font-size:13px;color:var(--mute);margin:12px 0 0">General guidance. The WPS for the job governs which filler you actually use.</p>
+  </div>
+</section>
+
+<section class="wrap blk" id="inventory">
+  <h2>Shop inventory</h2>
+  <div class="finder">
+    <table class="stack"><thead><tr><th>Filler</th><th>Size</th><th>Process</th><th>Brand</th><th>Qty</th></tr></thead><tbody id="invrows"></tbody></table>
+  </div>
+</section>
+
+<section class="about" aria-label="About this tool"><div>
+<h2>About the weld reference</h2>
+<h3>Features</h3>
+<p>Every basic weld symbol from AWS A2.4 (groove, fillet, plug and slot, spot, seam, stud, surfacing, back weld) and the supplementary marks (all-around, field weld, melt-through, backing, spacer, consumable insert, contours and finish letters), drawn on a reference line. Pick one and move it to the arrow side, the other side or both, and add the extras to see how a full callout reads. Below that are the five joint types, a rod finder that lists filler metals for a base metal and process, and the shop's rod inventory, which marks which of those rods are on hand.</p>
+<h3>Design decisions</h3>
+<p>I learned to read weld callouts doing weld workmanship inspection, and the thing that trips people up is arrow side versus other side, so the builder flips a symbol across the line instead of showing a static chart. The symbols are drawn in code rather than images so they stay sharp and the dimensions can be shown or hidden. The rod finder covers the base metals I actually work with, Monel and K-Monel included, and it's guidance only: the WPS for the job decides the filler. The edge weld symbol is left out until I confirm its current form in A2.4.</p>
+</div></section>
+
+<footer class="wrap" style="font-size:14px;color:var(--mute);padding-bottom:48px">© 2026 Jared Mellinger · Based on AWS A2.4 conventions. Check your drawing's own standard and edition before relying on a detail.</footer>
+
+<script>
+{
+const C='M-7 8a7 7 0 1 0 14 0a7 7 0 1 0-14 0';
+const V='M-10 16L0 0L10 16';
+const S=[
+ {id:'fillet',n:'Fillet',c:'Fillet',g:'M-8 0V16L8 0',dm:{l:'1/4',r:'2-6'},d:'Joins two surfaces at about a right angle: T, lap and corner joints. The most common weld on most drawings.',h:'Leg size to the left. Length and pitch to the right for intermittent welds. Unequal legs are written like 1/4 x 3/8 with the orientation shown on the drawing.'},
+ {id:'square',n:'Square groove',c:'Groove',g:'M-4 0V16M4 0V16',dm:{l:'1/8',root:'0'},d:'Butt joint with no edge prep. Used on thin material where the weld can penetrate without a bevel.',h:'Depth of fusion to the left, root opening inside the symbol.'},
+ {id:'v',n:'V groove',c:'Groove',g:V,dm:{l:'1/2',ang:'60°',root:'1/8'},d:'Both members beveled to form a V. Choose Both for a double-V on thick plate.',h:'Depth of prep, then effective throat in parentheses, on the left. Included angle beyond the symbol, root opening inside.'},
+ {id:'bevel',n:'Bevel groove',c:'Groove',g:'M-5 0V16M-5 0L8 16',dm:{l:'3/8',ang:'45°',root:'1/8'},d:'Only one member is beveled. Common on T and corner joints. Break the arrow toward the beveled member.',h:'Same layout as the V. The angle is the bevel angle of the one prepared member.'},
+ {id:'u',n:'U groove',c:'Groove',g:'M0 0V7M-8 15A8 8 0 0 1 8 15',dm:{l:'5/8',ang:'20°',root:'1/8'},d:'Both members machined with a radiused root. Uses less filler than a V on heavy sections.',h:'Depth on the left, groove angle beyond, root opening inside. The root radius is usually shown in a detail.'},
+ {id:'j',n:'J groove',c:'Groove',g:'M-5 0V16M-5 7A9 9 0 0 1 4 16',dm:{l:'5/8',ang:'20°',root:'1/8'},d:'One member machined with a radiused root, the bevel version of a U. Break the arrow toward the J member.',h:'Same layout as the U groove.'},
+ {id:'flarev',n:'Flare-V groove',c:'Groove',g:'M-11 0A10 10 0 0 1-11 16M11 0A10 10 0 0 0 11 16',dm:{l:'(3/16)'},d:'Between two rounded surfaces, like two pieces of round bar or tube side by side.',h:'Effective throat in parentheses on the left.'},
+ {id:'flareb',n:'Flare-bevel groove',c:'Groove',g:'M-6 0V16M10 0A10 10 0 0 0 10 16',dm:{l:'(1/8)'},d:'Between one rounded surface and one flat one, like a bar or bent edge against a plate.',h:'Effective throat in parentheses on the left.'},
+ {id:'scarf',n:'Scarf',c:'Groove',g:'M-8 16L0 0M0 16L8 0',dm:{},d:'Angled lap used for brazed joints. Shown here for completeness; you will mostly see it on braze drawings.',h:'Joint details are usually shown in a section view.'},
+ {id:'plug',n:'Plug or slot',c:'Plug and slot',g:'M-8 0V9H8V0',dm:{l:'1',r:'6',ang:'45°'},d:'Weld made through a hole (plug) or an elongated slot in one lapped member.',h:'Hole diameter or slot width on the left, pitch on the right, countersink angle beyond. Fill depth goes inside the symbol if partial.'},
+ {id:'spot',n:'Spot or projection',c:'Spot and seam',g:C,dm:{l:'0.30',r:'2'},d:'Resistance, arc or laser spot welds between lapped sheets. The same symbol is used for projection welds with the process in the tail.',h:'Spot diameter or strength on the left, pitch on the right, number of welds in parentheses.'},
+ {id:'seam',n:'Seam',c:'Spot and seam',g:C+'M-11 5H11M-11 11H11',dm:{l:'0.25',r:'12'},d:'A continuous weld between lapped sheets, often by resistance seam welding wheels.',h:'Seam width on the left, length on the right.'},
+ {id:'stud',n:'Stud',c:'Other',g:C+'M-5 3L5 13M5 3L-5 13',arrowOnly:1,dm:{l:'3/8',r:'6'},d:'Arc or capacitor discharge stud welding. Arrow side only.',h:'Stud diameter on the left, pitch on the right, number of studs in parentheses.'},
+ {id:'surf',n:'Surfacing',c:'Other',g:'M-12 0A6 6 0 0 0 0 0A6 6 0 0 0 12 0',arrowOnly:1,dm:{l:'1/8'},d:'Buildup or overlay on a surface, like hardfacing or cladding. Arrow side only, no other-side meaning.',h:'Minimum buildup height on the left. Extent goes on the drawing.'},
+ {id:'back',n:'Back or backing weld',c:'Other',g:V,mods:['backweld'],tail:'BACK WELD',dm:{l:'1/2',ang:'60°'},d:'The half-circle goes on the side opposite the groove. Whether it is a back weld (after) or a backing weld (before) is stated in the tail or by multiple reference lines.',h:'Height of reinforcement can go left of the half-circle.'},
+ {id:'around',n:'Weld all around',c:'Supplementary',g:'M-8 0V16L8 0',pre:{around:1},dm:{l:'1/4'},d:'Circle at the arrow joint. The weld goes completely around the joint, like a tube to a plate.',h:'Adds to any symbol.'},
+ {id:'fieldw',n:'Field weld',c:'Supplementary',g:'M-8 0V16L8 0',pre:{field:1},dm:{l:'1/4'},d:'Flag at the arrow joint. The weld is made at the job site, not in the shop.',h:'The flag can point either way.'},
+ {id:'melt',n:'Melt-through',c:'Supplementary',g:V,mods:['melt'],dm:{l:'1/2',ang:'60°'},d:'Filled half-circle opposite the groove. Calls for visible root reinforcement from a weld made from one side.',h:'Root reinforcement height can go to the left.'},
+ {id:'backing',n:'Backing',c:'Supplementary',g:V,mods:['backing'],dm:{l:'1/2',ang:'60°',root:'1/4'},d:'Rectangle opposite the groove for a backing strip or bar. An R inside means remove it after welding.',h:'Material and size of the backing go in the tail or a note.'},
+ {id:'spacer',n:'Spacer',c:'Supplementary',g:V,both:1,mods:['spacer'],dm:{l:'1/2',ang:'60°'},d:'Rectangle straddling the line on a double groove: a spacer bar sits between the members at the root.',h:'Spacer material and size go in the tail or a note.'},
+ {id:'insert',n:'Consumable insert',c:'Supplementary',g:V,mods:['insert'],tail:'CLASS 1',dm:{l:'1/2',ang:'60°'},d:'Square opposite the groove. A preplaced insert gets melted into the root, common on pipe with GTAW.',h:'The insert class goes in the tail.'},
+ {id:'flush',n:'Flush or flat contour',c:'Contour',g:V,pre:{contour:'flush',finish:'G'},dm:{l:'1/2',ang:'60°'},d:'A straight line beyond the symbol. The weld face is to be flush or flat, with a finish letter if it must be made that way.',h:'Pair with a finish letter, like G for grinding.'},
+ {id:'convex',n:'Convex contour',c:'Contour',g:V,pre:{contour:'convex'},dm:{l:'1/2',ang:'60°'},d:'Arc bowing away from the symbol. The weld face is to be crowned.',h:'Add a finish letter if it must be made by a method.'},
+ {id:'concave',n:'Concave contour',c:'Contour',g:'M-8 0V16L8 0',pre:{contour:'concave'},dm:{l:'1/4'},d:'Arc bowing toward the symbol. The weld face is to be dished, often seen on fillets for fatigue.',h:'Add a finish letter if it must be made by a method.'}
+];
+const FIN=[['C','Chipping'],['G','Grinding'],['H','Hammering'],['M','Machining'],['P','Planishing'],['R','Rolling'],['U','Unspecified method']];
+const NDE=[['VT','Visual'],['PT','Liquid penetrant'],['MT','Magnetic particle'],['RT','Radiographic'],['UT','Ultrasonic'],['ET','Electromagnetic (eddy current)'],['LT','Leak'],['AET','Acoustic emission'],['NRT','Neutron radiographic'],['PRT','Proof']];
+const CATS=['All','Groove','Fillet','Plug and slot','Spot and seam','Other','Supplementary','Contour'];
+const $=i=>document.getElementById(i);
+let st={id:'fillet',side:'a',dims:true,around:false,field:false,contour:'',finish:'',tail:''},cat='All';
+const X=130,Y=70;
+const ty=(s,d)=>s==='o'?Y-d+3.5:Y+d+3.5;
+const grp=(s,inner)=>`<g transform="translate(${X} ${Y}) scale(1 ${s==='o'?-1:1})">${inner}</g>`;
+const pth=(d,f)=>`<path d="${d}" fill="${f?'currentColor':'none'}"/>`;
+const txt=(x,y,t,a,cls)=>`<text x="${x}" y="${y}" text-anchor="${a||'middle'}" ${cls||''}>${t}</text>`;
+function draw(it,o,full){
+  const side=it.arrowOnly?'a':(it.both&&!full?'b':o.side);
+  const sides=side==='b'?['a','o']:[side];
+  const opp=side==='o'?'a':'o';
+  let p=`<g stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none">`;
+  p+=`<path d="M60 70H200M60 70L25 120"/><path d="M25 120L34 114L27.4 109.5Z" fill="currentColor"/>`;
+  sides.forEach(s=>p+=grp(s,pth(it.g)));
+  (it.mods||[]).forEach(m=>{
+    if(m==='spacer'){p+=`<rect x="121" y="65" width="18" height="10" fill="var(--panel)"/>`;return}
+    if(side==='b')return;
+    if(m==='backweld')p+=grp(opp,pth('M-8 0A8 8 0 0 0 8 0'));
+    if(m==='melt')p+=grp(opp,pth('M-8 0A8 8 0 0 0 8 0Z',1));
+    if(m==='backing'){p+=grp(opp,pth('M-10 0V9H10V0'));p+=`<text x="130" y="${ty(opp,5)}" text-anchor="middle" stroke="none" fill="currentColor" font-size="8" font-weight="700">R</text>`}
+    if(m==='insert')p+=grp(opp,pth('M-5 0V10H5V0'));
+  });
+  if(o.around)p+=`<circle cx="60" cy="70" r="6"/>`;
+  if(o.field)p+=`<path d="M60 70V46"/><path d="M60 46L75 51L60 56Z" fill="currentColor"/>`;
+  const cs=sides[0];
+  if(o.contour){
+    const cd={flush:'M-11 23H11',convex:'M-11 22A16 16 0 0 0 11 22',concave:'M-11 25A16 16 0 0 1 11 25'}[o.contour];
+    p+=grp(cs,pth(cd));
+  }
+  const tail=o.tail;
+  if(tail)p+=`<path d="M200 70L212 59M200 70L212 81"/>`;
+  p+='</g><g fill="currentColor" font-size="10" font-family="Inter,system-ui,sans-serif" font-weight="600">';
+  if(o.finish&&o.contour)p+=txt(X,ty(cs,36),o.finish);
+  if(tail)p+=txt(215,73.5,tail,'start');
+  if(o.dims&&it.dm){
+    const d=it.dm;
+    sides.forEach(s=>{
+      if(d.l)p+=txt(X-17,ty(s,9),d.l,'end');
+      if(d.r)p+=txt(X+17,ty(s,9),d.r,'start');
+      if(d.ang)p+=txt(X,ty(s,o.contour&&s===cs?50:26),d.ang,'middle','fill="var(--acc)"');
+      if(d.root)p+=`<text x="${X}" y="${ty(s,12)}" text-anchor="middle" font-size="7" fill="var(--acc)">${d.root}</text>`;
+    });
+  }
+  return p+'</g>';
+}
+function thumb(it){
+  return draw(it,{side:it.arrowOnly?'a':'a',around:it.pre?.around,field:it.pre?.field,contour:it.pre?.contour||'',finish:it.pre?.finish||'',tail:''},false);
+}
+function render(){
+  const it=S.find(s=>s.id===st.id);
+  const side=it.arrowOnly?'a':st.side;
+  ['a','o','b'].forEach(k=>{const b=$('s'+k);b.setAttribute('aria-pressed',side===k);b.disabled=!!it.arrowOnly&&k!=='a'});
+  $('big').innerHTML=draw(it,{...st,side},true);
+  const sideTxt=it.arrowOnly?'Arrow side only.':side==='a'?'Shown on the arrow side (below the line).':side==='o'?'Shown on the other side (above the line).':'Shown on both sides of the joint.';
+  $('info').innerHTML=`<div class="cat">${it.c}</div><h2>${it.n}</h2><p>${it.d}</p><dl><dt>Dimensions</dt><dd>${it.h}</dd><dt>Placement</dt><dd>${sideTxt}</dd></dl>`;
+  document.querySelectorAll('.card').forEach(c=>c.setAttribute('aria-current',c.dataset.id===st.id));
+}
+function pick(id){
+  const it=S.find(s=>s.id===id);
+  st.id=id;
+  st.around=!!it.pre?.around;st.field=!!it.pre?.field;st.contour=it.pre?.contour||'';st.finish=it.pre?.finish||'';st.tail=it.tail||'';
+  st.side=it.both?'b':'a';
+  syncForm();render();
+}
+function syncForm(){
+  $('around').checked=st.around;$('field').checked=st.field;$('dims').checked=st.dims;
+  $('contour').value=st.contour;$('finish').value=st.finish;
+  const t=$('tail');
+  if(st.tail&&![...t.options].some(o=>o.value===st.tail)){const op=document.createElement('option');op.textContent=st.tail;t.appendChild(op)}
+  t.value=st.tail;
+}
+function list(){
+  const q=$('q').value.trim().toLowerCase();
+  const items=S.filter(s=>(cat==='All'||s.c===cat)&&(!q||(s.n+' '+s.c+' '+s.d).toLowerCase().includes(q)));
+  $('grid').innerHTML=items.length?items.map(s=>`<button class="card" data-id="${s.id}" aria-current="${s.id===st.id}"><svg viewBox="0 0 260 140" aria-hidden="true">${thumb(s)}</svg><b>${s.n}</b><small>${s.c}</small></button>`).join(''):'<div class="empty">No symbols match that search.</div>';
+}
+$('chips').innerHTML=CATS.map(c=>`<button data-c="${c}" aria-pressed="${c==='All'}">${c}</button>`).join('');
+$('fin').innerHTML=FIN.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+$('nde').innerHTML=NDE.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cat=b.dataset.c;document.querySelectorAll('#chips button').forEach(x=>x.setAttribute('aria-pressed',x===b));list()});
+$('q').addEventListener('input',list);
+$('grid').addEventListener('click',e=>{const b=e.target.closest('.card');if(!b)return;pick(b.dataset.id);if(innerWidth<820)$('big').scrollIntoView({behavior:'smooth',block:'start'})});
+document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;st.side=b.dataset.s;render()});
+['dims','around','field'].forEach(k=>$(k).addEventListener('change',e=>{st[k]=e.target.checked;render()}));
+['contour','finish','tail'].forEach(k=>$(k).addEventListener('change',e=>{st[k]=e.target.value;render()}));
+list();render();
+
+const PL='fill="var(--line)" stroke="currentColor" stroke-width="1.6"';
+const W='fill="var(--acc)" stroke="none"';
+const J=[
+ {n:'Butt',d:'Two members in the same plane, edge to edge.',w:'Square, V, bevel, U, J, flare groove',s:`<rect x="10" y="40" width="88" height="22" ${PL}/><rect x="122" y="40" width="88" height="22" ${PL}/><path d="M98 40L122 40L110 62Z" ${W}/>`},
+ {n:'Tee (T)',d:'One member square to the face of the other, making a T.',w:'Fillet, bevel, J, flare-bevel, plug',s:`<rect x="20" y="70" width="180" height="20" ${PL}/><rect x="100" y="12" width="20" height="58" ${PL}/><path d="M100 70V56L86 70Z M120 70V56L134 70Z" ${W}/>`},
+ {n:'Corner',d:'Two members meet at their edges at about a right angle, making an L.',w:'Fillet, V, bevel, U, J, flare groove, edge',s:`<rect x="60" y="70" width="140" height="20" ${PL}/><rect x="40" y="12" width="20" height="78" ${PL}/><path d="M60 70V58L72 70Z" ${W}/>`},
+ {n:'Lap',d:'Two members overlap, face to face.',w:'Fillet, plug, slot, spot, seam, bevel, J',s:`<rect x="10" y="62" width="130" height="20" ${PL}/><rect x="80" y="42" width="130" height="20" ${PL}/><path d="M80 62V48L66 62Z M140 62H154L140 76Z" ${W}/>`},
+ {n:'Edge',d:'Two members side by side, welded along their shared edges.',w:'Edge, square, V, bevel, U, J, flare groove',s:`<rect x="70" y="30" width="34" height="62" ${PL}/><rect x="116" y="30" width="34" height="62" ${PL}/><path d="M104 30H116V40H104Z M98 30A12 8 0 0 1 122 30Z" ${W}/>`}
+];
+$('jgrid').innerHTML=J.map(j=>`<div class="joint"><svg viewBox="0 0 220 100" role="img" aria-label="${j.n} joint cross-section">${j.s}</svg><h3>${j.n}</h3><p>${j.d}</p><small>Welds used: ${j.w}</small></div>`).join('');
+
+// Filler catalog. m = materials it suits.
+const R=[
+ {f:'E6010',p:'Stick',m:['cs'],u:'Deep, digging arc for root passes, pipe and dirty or rusty steel. DC+.'},
+ {f:'E6011',p:'Stick',m:['cs'],u:'Like 6010 but runs on AC too. Good for dirty steel and repair.'},
+ {f:'E6013',p:'Stick',m:['cs'],u:'Soft arc, easy slag, light sheet and general fab. Low penetration.'},
+ {f:'E7018',p:'Stick',m:['cs'],u:'Low hydrogen, the structural workhorse. Keep it in a rod oven.'},
+ {f:'E7024',p:'Stick',m:['cs'],u:'Fast fill on flat and horizontal fillets.'},
+ {f:'ER70S-6',p:'MIG',m:['cs'],u:'Most common mild steel wire. Extra deoxidizers handle mill scale.'},
+ {f:'ER70S-2',p:'TIG',m:['cs'],u:'Mild steel TIG rod, good on clean root passes.'},
+ {f:'E71T-1',p:'Flux core',m:['cs'],u:'Gas-shielded flux core for all position structural work.'},
+ {f:'E8018-C3',p:'Stick',m:['hsla'],u:'1% nickel low hydrogen for higher strength and low temperature steels.'},
+ {f:'E11018-M',p:'Stick',m:['hsla'],u:'High strength steels like HY-80 and T-1 type plate.'},
+ {f:'E8018-B2',p:'Stick',m:['crmo'],u:'1¼ Cr ½ Mo (P11) pipe and plate.'},
+ {f:'ER80S-B2',p:'TIG',m:['crmo'],u:'TIG match for 1¼ Cr ½ Mo.'},
+ {f:'E9018-B3',p:'Stick',m:['crmo'],u:'2¼ Cr 1 Mo (P22).'},
+ {f:'E308L-16',p:'Stick',m:['ss304'],u:'304 and 304L stainless.'},
+ {f:'ER308L',p:'TIG',m:['ss304'],u:'304 and 304L stainless, TIG or MIG.'},
+ {f:'E316L-16',p:'Stick',m:['ss316'],u:'316 and 316L stainless, better pitting resistance.'},
+ {f:'ER316L',p:'TIG',m:['ss316'],u:'316 and 316L stainless, TIG or MIG.'},
+ {f:'E309L-16',p:'Stick',m:['dis','ss304'],u:'Stainless to carbon steel, and buffer layers.'},
+ {f:'ER309L',p:'TIG',m:['dis'],u:'Stainless to carbon steel, TIG or MIG.'},
+ {f:'ER4043',p:'TIG',m:['al6'],u:'6061 and cast aluminum. Flows well, less crack prone. Not for anodizing match.'},
+ {f:'ER5356',p:'MIG',m:['al6','al5'],u:'5xxx and 6061 aluminum. Stronger, better color match after anodizing.'},
+ {f:'ENiCu-7',p:'Stick',m:['monel','cuni'],u:'Monel 400 and nickel-copper to itself or to steel.'},
+ {f:'ERNiCu-7',p:'TIG',m:['monel','kmonel'],u:'Monel 400 and K-500. On K-Monel the weld will not age harden to match.'},
+ {f:'ERCuNi',p:'TIG',m:['cuni'],u:'70/30 and 90/10 copper-nickel.'},
+ {f:'ENiCrFe-3',p:'Stick',m:['niss','monel'],u:'Nickel alloys to steel and other dissimilar joints (Inconel 182 type).'},
+ {f:'ERNiCr-3',p:'TIG',m:['niss','monel'],u:'Nickel alloys to steel and other dissimilar joints (Inconel 82 type).'},
+ {f:'ENi-CI',p:'Stick',m:['ci'],u:'Cast iron repair, machinable, 99% nickel.'},
+ {f:'ENiFe-CI',p:'Stick',m:['ci'],u:'Cast iron and ductile iron, stronger and cheaper than ENi-CI.'}
+];
+const M=[['cs','Mild / carbon steel (A36, 1018)'],['hsla','High strength low alloy steel'],['crmo','Chrome-moly steel (P11, P22)'],['ss304','Stainless 304 / 304L'],['ss316','Stainless 316 / 316L'],['dis','Stainless to carbon steel'],['al6','Aluminum 6061'],['al5','Aluminum 5052 / 5083'],['monel','Monel 400 (nickel-copper)'],['kmonel','K-Monel (K-500)'],['cuni','Copper-nickel 70/30, 90/10'],['niss','Nickel alloy to steel'],['ci','Cast iron']];
+
+// Shop inventory: filled in from photos of the rods on hand.
+const INV=[];
+// {f:'E7018',size:'1/8"',p:'Stick',brand:'Lincoln',qty:'10 lb'}
+
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inStock=f=>INV.some(i=>i.f.toUpperCase()===f.toUpperCase());
+$('mat').innerHTML=M.map(m=>`<option value="${m[0]}">${m[1]}</option>`).join('');
+function rods(){
+  const m=$('mat').value,p=$('proc').value,so=$('stockonly').checked;
+  const rows=R.filter(r=>r.m.includes(m)&&(!p||r.p===p||(p==='MIG'&&r.p==='TIG'&&/^ER/.test(r.f))||(p==='TIG'&&r.p==='MIG'&&/^ER/.test(r.f)))&&(!so||inStock(r.f)));
+  $('rodrows').innerHTML=rows.length?rows.map(r=>`<tr><td>${r.f}</td><td>${/^ER/.test(r.f)?'TIG / MIG':r.p}</td><td>${r.u}</td><td>${inStock(r.f)?'<span class="tag in">In stock</span>':'<span class="tag">Not logged</span>'}</td></tr>`).join(''):`<tr><td colspan="4" style="font-weight:400;color:var(--mute)">${so?'None of the matching rods are in the inventory yet.':'No filler listed for that combination.'}</td></tr>`;
+}
+['mat','proc','stockonly'].forEach(k=>$(k).addEventListener('change',rods));
+rods();
+$('invrows').innerHTML=INV.length?INV.map(i=>`<tr><td>${esc(i.f)}</td><td>${esc(i.size)}</td><td>${esc(i.p)}</td><td>${esc(i.brand)}</td><td>${esc(i.qty)}</td></tr>`).join(''):'<tr><td colspan="5" class="inv-empty" style="font-weight:400">No rods logged yet.</td></tr>';
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

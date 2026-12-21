@@ -55,6 +55,7 @@ public/
   courses-data/mine.json        Jared's courses and grades for /courses (edit only from his transcript)
   crunch.html       /crunch     Crunch weeks: exam/deadline load planner (linked from /tools, noindex, browser-only)
   grade.html        /grade      Grade calculator: what do I need on the final (linked from /tools, noindex, browser-only)
+  weld.html         /weld       Weld symbols, joint types, rod finder and shop rod inventory (linked from /tools, noindex, browser-only)
   swipes.html       /swipes     Meal swipes and dining-dollar pace calculator (linked from /tools, noindex, browser-only)
   rooms-data/rooms.json         Permanent room info for /rooms: 190 classrooms' building, seats, kind, seating, AV, photo, UCLA page
   404.html                      Shown for any URL that doesn't exist
@@ -177,6 +178,15 @@ Three small tools with **no server and no data files**: each page is a single HT
 - To change the Worker: edit `workers/ucla-rooms/worker.js`, then upload it with the Cloudflare API (PUT `/accounts/{account}/workers/scripts/ucla-rooms` as an ES module with bindings `ROOMS` = KV namespace `ucla-rooms` and plain-text `KICK_KEY`; reuse the current key value from the dashboard). GET `.../scripts/ucla-rooms/content/v2` returns the deployed source as multipart.
 - JSON shape: `{term, built, crawlMinutes, requests, errors, rooms:{"Boelter Hall 5249":[[day 0-6, startMin, endMin, "COM SCI 35L Lec 1"],...]}}` (schedule only).
 
+## Weld reference (/weld)
+
+`/weld` (`public/weld.html`) is a single static page, browser-only, no data files. It has a weld symbol builder and library (AWS A2.4 basic and supplementary symbols drawn as SVG on a reference line, arrow side / other side / both), the five joint types, a rod finder (base metal + process -> filler metals) and the shop rod inventory.
+
+- **Symbols:** the `S` array in the script. Each has a glyph path `g` drawn in arrow-side coordinates (y down from the reference line; other side is the same path flipped), example dimensions `dm`, and optional `mods`, `pre`, `arrowOnly`. The edge weld symbol is left out on purpose until its current A2.4 form is confirmed.
+- **Rod finder:** the `R` array (filler `f`, process `p`, materials `m`, note `u`) and the material list `M`. ER wires show as TIG / MIG.
+- **Shop inventory:** the `INV` array (`{f, size, p, brand, qty}`), empty at launch. Jared sends photos of the rods; read the AWS classification, diameter, brand and amount off each label, add rows, push. A rod is "In stock" in the finder when its `f` matches an `INV` row (case-insensitive), so use the exact classification (e.g. `E7018`, `ER70S-6`).
+- The page has an About section; keep it accurate. Linked from `/tools` (label Shop), `noindex`.
+
 ## Adding a new project
 
 To add a project, make a new branch in the Claude-Website-Data repo. Copy an existing page like `public/amradio.html` to `public/yourproject.html` and rewrite the text. Put its photos in a new `public/yourproject-media/` folder and point the `<img>` tags at `/yourproject-media/photo.jpg`. Then add a card for it to the projects grid in `public/index.html`, copying one of the existing `<a class="card-link">` blocks.
@@ -197,6 +207,8 @@ Details that help:
 - Local preview, if a machine has Node: `npx wrangler dev` serves the site at http://localhost:8787.
 
 ## Change log
+
+- 2026-12-20: Added `/weld` (weld symbol reference, joint types, rod finder, shop rod inventory) and its card on `/tools`.
 
 - 2026-12-20: Added `/crowds` (dining hall occupancy over time), its card on `/tools`, and the `ucla-crowds` Worker + D1 database behind `/api/crowds` (polls Waitz every 5 minutes).
 - 2026-12-20: Added `/crunch` (exam/deadline load planner), `/grade` (grade calculator) and `/swipes` (meal swipe pace) with cards on `/tools`. Browser-only; quarter dates in `TERMS` on `crunch.html` and `swipes.html`.
