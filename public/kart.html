@@ -3,6 +3,11 @@
 <title>Kart time trial · Jared Mellinger</title>
 <meta name="robots" content="noindex">
 <meta name="description" content="Drive my electric go-kart on my dirt track, up Bolinas-Fairfax Road at night, or on a kart circuit.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kart">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="/kart-media/icon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wdth,wght@75..100,500..800&display=swap">
 <style>
@@ -29,6 +34,8 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 #lapmsg{top:calc(98px + var(--t));left:calc(12px + var(--l));font-size:15px;font-weight:700;padding:4px 10px}
 #tools{position:absolute;top:calc(12px + var(--t));right:calc(12px + var(--r));display:flex;gap:8px}
 #tools button{background:var(--board);border-radius:6px;height:44px;min-width:44px;padding:0 12px;font-weight:700}
+#fs{display:grid;place-items:center}
+#fs[hidden],#tip[hidden]{display:none}#tip{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:20px;background:rgba(18,18,18,.6)}#tip>div{background:var(--board);border-radius:10px;padding:20px;max-width:360px}#tip b{font-size:20px}#tip p{margin:8px 0 16px}#tip button{background:var(--ink);color:#fff;border-radius:6px;min-height:44px;padding:0 20px;font-weight:700}
 #map{position:absolute;right:calc(12px + var(--r));bottom:calc(12px + var(--b));width:176px;height:136px;background:rgba(18,18,18,.82);border-radius:8px}
 #speed{right:calc(200px + var(--r));bottom:calc(12px + var(--b));font:800 40px/1 Saira,"Arial Narrow",sans-serif;font-stretch:80%;padding:8px 12px;text-align:right;min-width:92px}
 #speed small{font:500 14px/1 Saira,sans-serif;display:block;color:var(--dim);margin-top:2px}
@@ -46,10 +53,11 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 @media(orientation:portrait){.tc #gas{right:calc(14px + var(--r));bottom:calc(126px + var(--b))}.tc #brake{right:calc(104px + var(--r));bottom:calc(126px + var(--b))}.tc #speed{right:auto;left:calc(12px + var(--l));bottom:calc(118px + var(--b))}.tc #steer{width:min(196px,calc(100vw - 172px))}}
 @media(max-width:560px){#clock{font-size:30px;min-width:102px;padding:9px 12px}#laps b{font-size:18px}#tools{flex-direction:column}#laps{padding:5px 9px}}
 </style>
+<div id="tip" role="dialog" aria-labelledby="tipT" hidden><div><b id="tipT">Full screen on iPhone</b><p>iPhone browsers don’t let a page go full screen. To play that way, tap Share, then Add to Home Screen, and open the game from its icon.</p><button id="tipOk" type="button">Got it</button></div></div>
 <div id="hud" hidden>
   <div id="laps" class="plate"><b id="lapn">Lap 1 of 3</b><span id="last">Last –</span><span id="best">Best –</span><span id="gh" hidden></span><span id="gap" hidden></span></div>
   <div id="clock" class="plate" role="timer">0:00.0</div>
-  <div id="tools"><button id="look" type="button">Look</button><button id="pause" type="button">Pause</button></div>
+  <div id="tools"><button id="look" type="button">Look</button><button id="pause" type="button">Pause</button><button id="fs" type="button" aria-label="Full screen"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path id="fsi" d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5"/></svg></button></div>
   <div id="msg" aria-live="polite"></div>
   <div id="lapmsg" class="plate" aria-live="polite" hidden></div>
   <div id="speed" class="plate"><span id="kmh">0</span><small>mph</small></div>
@@ -693,7 +701,7 @@ function sound(gas){if(!eng)return;const t=ac.currentTime,on=snd&&(state=='race'
 const key={},tch={s:0,gas:0,brake:0};let ks=0,kb=0,auto=store.get('auto',false);
 const KM={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'g',KeyW:'g',ArrowDown:'b',KeyS:'b',Space:'b'};
 addEventListener('keydown',e=>{const a=KM[e.code];if(a&&(state=='race'||state=='count')){key[a]=1;e.preventDefault()}if(e.repeat||e.metaKey||e.ctrlKey)return;
- if(/^Digit[1-5]$/.test(e.code))pick(+e.code[5]-1);else if(e.code=='KeyR'&&(state=='race'||state=='pause'))start();else if(e.code=='KeyP'||e.code=='Escape')state=='pause'?resume():pause()});
+ if(/^Digit[1-5]$/.test(e.code))pick(+e.code[5]-1);else if(e.code=='KeyR'&&(state=='race'||state=='pause'))start();else if(e.code=='KeyF'&&canFS)fullScreen();else if(e.code=='KeyP'||e.code=='Escape')state=='pause'?resume():pause()});
 addEventListener('keyup',e=>{const a=KM[e.code];if(a)key[a]=0});
 addEventListener('blur',()=>{for(const a in key)key[a]=0;clearT();pause()});document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();ac?.suspend()}else ac?.resume()});
 const ptr={};function clearT(){for(const i in ptr)delete ptr[i];tch.s=tch.gas=tch.brake=0;showT()}
@@ -763,13 +771,18 @@ function profile(){const e=$('prof'),w=e.clientWidth,h=e.clientHeight;if(!OPEN||
 function marks(){for(const i of[0,1,2]){$('track'+i).setAttribute('aria-pressed',i==trk);$('track'+i).disabled=state=='pause'}LOOKS.forEach((_,i)=>$('look'+i).setAttribute('aria-pressed',i==look));DIFF.forEach((d,i)=>{$('diff'+i).textContent=d[0]+' '+fmt(d[1],0);$('diff'+i).setAttribute('aria-pressed',i==diff)});KARTS.forEach((_,i)=>{$('kart'+i).setAttribute('aria-pressed',i==kt);$('kart'+i).disabled=state=='pause'});$('auto').textContent='Auto gas: '+(auto?'on':'off');$('auto').setAttribute('aria-pressed',auto);$('ghost').hidden=!trace;$('ghost').textContent='Ghost: '+(ghostOn?'on':'off');$('ghost').setAttribute('aria-pressed',ghostOn);$('snd').textContent='Sound: '+(snd?'on':'off');$('snd').setAttribute('aria-pressed',snd)}
 for(const i of[0,1,2])$('track'+i).onclick=()=>{if(i==trk)return;$('sub').textContent='Loading the track…';store.set('track',i);setTimeout(()=>{state='menu';useTrack(i)},30)};
 function pick(i){if(trk)return;setLook(i);store.set('look2',i);size();marks();dirty=1;if(!$('hud').hidden&&state!='pause')say(L.n,1.1)}
-function how(){$('how').textContent=touch?'Slide your left thumb to steer. Gas and brake are on the right: press higher on the brake to brake harder. Turn your phone sideways for a wider view.':'Arrow keys or WASD to drive, Space to brake (hold for more), R to restart, P to pause'+(trk?'.':', 1 to 5 to change the look.')}
+function how(){$('how').textContent=touch?'Slide your left thumb to steer. Gas and brake are on the right: press higher on the brake to brake harder. Turn your phone sideways for a wider view.':'Arrow keys or WASD to drive, Space to brake (hold for more), R to restart, P to pause, F for full screen'+(trk?'.':', 1 to 5 to change the look.')}
 LOOKS.forEach((_,i)=>$('look'+i).onclick=()=>pick(i));
 KARTS.forEach((_,i)=>$('kart'+i).onclick=()=>{setKart(i);DIFF=LIM[trk*2+i];store.set('kart',i);best=store.get(bk(),null);marks()});
 DN.forEach((_,i)=>$('diff'+i).onclick=()=>{diff=i;store.set('diff',i);marks()});
 $('ghost').onclick=()=>{ghostOn=!ghostOn;store.set('ghost',ghostOn);marks();hud(true);dirty=1};
 $('auto').onclick=()=>{auto=!auto;store.set('auto',auto);marks()};$('snd').onclick=()=>{snd=!snd;store.set('snd',snd);marks()};
-$('full').hidden=!document.fullscreenEnabled;$('full').onclick=()=>{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen())?.catch(()=>$('full').hidden=true)};
+/* Full screen: the real thing where the browser allows it; on iPhone, how to get it from the Home Screen */
+const root0=document.documentElement,canFS=!!(document.fullscreenEnabled||document.webkitFullscreenEnabled),isFS=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+const tipFS=!canFS&&self===top&&/iPhone|iPod/.test(navigator.userAgent)&&!navigator.standalone;$('full').hidden=$('fs').hidden=!canFS&&!tipFS;
+function fullScreen(){if(tipFS){pause();$('tip').hidden=false;$('tipOk').focus();return}try{const p=isFS()?(document.exitFullscreen||document.webkitExitFullscreen).call(document):(root0.requestFullscreen||root0.webkitRequestFullscreen).call(root0);p?.catch?.(()=>{})}catch{}}
+$('full').onclick=$('fs').onclick=e=>{fullScreen();if(!tipFS)e.currentTarget.blur()};$('tipOk').onclick=()=>$('tip').hidden=true;
+for(const n of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(n,()=>{const f=isFS();$('full').textContent=f?'Exit full screen':'Full screen';$('fs').setAttribute('aria-label',f?'Exit full screen':'Full screen');$('fsi').setAttribute('d',f?'M7 2v5H2M18 7h-5V2M13 18v-5h5M2 13h5v5':'M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5')});
 $('go').onclick=start;$('resume').onclick=resume;$('pause').onclick=pause;$('look').onclick=()=>pick((look+1)%LOOKS.length);
 addEventListener('resize',()=>{size();profile();mapSize();dirty=1});
 function boot(){place(k,floor(N*.045));k.v=0;

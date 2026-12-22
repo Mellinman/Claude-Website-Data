@@ -157,6 +157,7 @@ Thirty-nine static, browser-only pages added on 2026-12-20 in four batches (14, 
 - **Tracks:** `TR` index 0 kart circuit, 1 Bolinas-Fairfax Road (USGS centreline and lidar in `ROAD`, night only), 2 Jared's Dirt Track (`LAP`: time, speed, heading read from the onboard video, with the bends made about 1.8x stronger at Jared's request). First-time visitors open on track 2.
 - **Ghost:** `GT` is the ghost's lap time in seconds on the dirt track (19, set by Jared). The ghost kart is modelled from his night photo of the kart.
 - **Karts:** `KARTS`; Jared's uses the figures on `/gokart` (8 kW, 0-30 mph in 2.5 s, 47 mph, 2 g) and assumes 160 kg with driver.
+- **Full screen:** button on the driving screen and in the menu (F key). iPhone browsers have no page full screen, so there it explains Add to Home Screen, which opens full screen thanks to the `apple-mobile-web-app` tags and `kart-media/icon.png`.
 - Best times and settings are saved in each visitor's browser (localStorage keys starting `kart.`).
 - The same game is also a private Claude artifact, "Kart time trial" (https://claude.ai/artifact/LgFeUztFG4bLNbHjDKrrpS). This copy differs only in the three.js path, the head tags, the default track and the "Back to the go-kart" link. When the game changes, update both.
 
@@ -290,6 +291,7 @@ Details that help:
 
 ## Change log
 
+- 2026-12-21: `/kart`: full screen button while driving, Home Screen icon and full-screen launch on iPhone.
 - 2026-12-21: `/gokart`: added a screenshot and short description of the game; `/kart`: stronger bends on the dirt track, ghost kart remodelled from a photo.
 - 2026-12-21: Added `/kart` (go-kart driving game, unlisted) and a sentence linking to it at the end of the Track section on `/gokart`.
 - 2026-12-21: `/rooms`: added the 24 Boelter and Math Sciences department rooms with classes (8500, 7702, 4760, MS 2000, 7121, ...) to rooms.json so "Classrooms only" shows them; split schedule entries that name two rooms (Boelter 4283 showed twice and looked free when it wasn't).
