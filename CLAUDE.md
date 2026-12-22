@@ -165,6 +165,7 @@ Thirty-nine static, browser-only pages added on 2026-12-20 in four batches (14, 
 - **Dirt mounds:** hitting the mounds beside the dirt track slows the kart (`k.mound`, `MD`): about 27 to 16 mph in a second on the gas. The grass past them slows it only a little.
 - **Picture on `/gokart`:** `gokart-media/game.jpg` copies the freeze frame of `track-onboard.mp4` (15.0 s into it): dirt track sample 215, camera tilted and wider than in play, no on-screen boxes. It has a `?v=` in the page, so raise that number when the picture changes. The big tree on the right there was added to the game to match.
 - **Dirt steering:** the dirt track has more steering lock than the others (`LK`: 40° max against 30°), to hold and catch slides.
+- **Keyboard:** S or down arrow only slows the kart (`calm`: the brake eases and the kart is steadied before the tail can swing; about 6° at most on the grippy tracks, 15° on dirt). Space is the drift brake on every track (`hand`: locks the back wheels and cuts the gas while held). Phones keep the one variable brake pedal.
 - **Karts:** `KARTS`; Jared's uses the figures on `/gokart` (8 kW, 0-30 mph in 2.5 s, 47 mph, 2 g) and assumes 160 kg with driver.
 - **Phone layout:** on touch screens (`.tc`) the map is top left and the lap box (lap count, lap times, ghost gap) is bottom right; on desktop they are the other way round (Jared's request). The countdown clock is top centre on both.
 - **Gas touch area:** bigger than the drawn button on purpose (`over()`): 80 px to the right over the lap box when the phone is sideways, 70 px below the button when upright. Keep it invisible (Jared's request).
@@ -316,6 +317,7 @@ Details that help:
 
 ## Change log
 
+- 2026-12-21: `/kart`: on a keyboard, S slows down and Space drifts.
 - 2026-12-21: `/drone-sim`: Tuning tab is now Settings, with field of view first; the slider works on wide screens and previews the drone's view.
 - 2026-12-21: `/drone-sim`: added two detailed maps, Jungle temple and Giant workbench.
 - 2026-12-21: Added `/drone-sim` (FPV drone simulator, unlisted) and a line linking to it at the very end of `/drones`.
