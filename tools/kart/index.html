@@ -42,9 +42,12 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .ped{position:absolute;width:82px;height:104px;border-radius:12px;background:rgba(18,18,18,.55);border:2px solid rgba(255,255,255,.75);color:#fff;font-weight:700;display:grid;place-items:center;touch-action:none}
 .ped.on{background:#fff;color:#121212}#brake{overflow:hidden;background:linear-gradient(to top,var(--red) var(--f,0%),rgba(18,18,18,.55) var(--f,0%));color:#fff;height:132px}#brake::before{content:"";position:absolute;left:12px;right:12px;top:14px;height:3px;border-radius:2px;background:rgba(255,255,255,.8)}
 #gas{right:calc(154px + var(--r));bottom:calc(16px + var(--b))}#brake{right:calc(246px + var(--r));bottom:calc(16px + var(--b))}
-.tc #map{width:132px;height:102px}
-.tc #speed{right:calc(12px + var(--r));bottom:calc(122px + var(--b));font-size:28px;min-width:76px;padding:6px 10px}
-@media(orientation:portrait){.tc #gas{right:calc(14px + var(--r));bottom:calc(126px + var(--b))}.tc #brake{right:calc(104px + var(--r));bottom:calc(126px + var(--b))}.tc #speed{right:auto;left:calc(12px + var(--l));bottom:calc(118px + var(--b))}.tc #steer{width:min(196px,calc(100vw - 172px))}}
+/* phones: the map is at the top and the clock is by the thumb, where a covering hand hides less */
+.tc #map{width:132px;height:96px;right:auto;bottom:auto;left:50%;top:calc(12px + var(--t));transform:translateX(-50%)}
+.tc #clock{top:auto;left:auto;transform:none;right:calc(12px + var(--r));bottom:calc(16px + var(--b));font-size:32px;min-width:0;width:132px;padding:9px 6px}
+.tc #msg{top:calc(116px + var(--t))}
+.tc #speed{right:calc(12px + var(--r));bottom:calc(76px + var(--b));font-size:28px;min-width:76px;padding:6px 10px}
+@media(orientation:portrait){.tc #map{width:116px;left:auto;right:calc(92px + var(--r));transform:none}.tc #msg{top:27%}.tc #gas{right:calc(14px + var(--r));bottom:calc(126px + var(--b))}.tc #brake{right:calc(104px + var(--r));bottom:calc(126px + var(--b))}.tc #speed{right:auto;left:calc(12px + var(--l));bottom:calc(118px + var(--b))}.tc #steer{width:min(196px,calc(100vw - 172px))}}
 @media(max-width:560px){#clock{font-size:30px;min-width:102px;padding:9px 12px}#laps b{font-size:18px}#tools{flex-direction:column}#laps{padding:5px 9px}}
 </style>
 <div id="tip" role="dialog" aria-labelledby="tipT" hidden><div><b id="tipT">Full screen on iPhone</b><p>iPhone browsers don’t let a page go full screen. To play that way, tap Share, then Add to Home Screen, and open the game from its icon.</p><button id="tipOk" type="button">Got it</button></div></div>
