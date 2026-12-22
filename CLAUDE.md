@@ -74,6 +74,7 @@ public/
   <project>-media/              Photos/videos for that project page
 tools/add_study_set.py          Adds a study set to public/study-data/sets.json (not served)
 tools/add_sheet.py              Adds an equation sheet to /sheets (not served)
+tools/kart/                     Source of the go-kart game (index.html), tosite.py (builds public/kart.html) and check.py (not served)
 workers/ucla-crowds/worker.js   Copy of the separate ucla-crowds Worker behind /api/crowds (not served, not auto-deployed)
 workers/ucla-rooms/worker.js    Copy of the separate ucla-rooms Worker behind /api/rooms (not served, not auto-deployed)
 wrangler.jsonc                  Cloudflare deploy settings (read its comments)
@@ -162,6 +163,7 @@ Thirty-nine static, browser-only pages added on 2026-12-20 in four batches (14, 
 - **Full screen:** button on the driving screen and in the menu (F key). iPhone browsers have no page full screen, so there it explains Add to Home Screen, which opens full screen thanks to the `apple-mobile-web-app` tags and `kart-media/icon.png`.
 - Best times and settings are saved in each visitor's browser (localStorage keys starting `kart.`).
 - The same game is also a private Claude artifact, "Kart time trial" (https://claude.ai/artifact/LgFeUztFG4bLNbHjDKrrpS). This copy differs only in the three.js path, the head tags, the default track and the "Back to the go-kart" link. When the game changes, update both.
+- **How to change the game:** the source is `tools/kart/index.html` (not served). Edit that, never `public/kart.html`. Then run `python3 tools/kart/check.py` (laps, slides, screenshots), run `python3 tools/kart/tosite.py` to rebuild `public/kart.html`, commit and push, and update the artifact with the same `tools/kart/index.html`. Tests can use the `window.__k` hook in the page.
 
 ## Study sets (/study)
 
@@ -293,6 +295,7 @@ Details that help:
 
 ## Change log
 
+- 2026-12-21: Added `tools/kart/`: the go-kart game's source, build script and test.
 - 2026-12-21: `/kart`: the dirt brake only starts a drift from 75% pedal up.
 - 2026-12-21: `/kart`: dirt brake slides the tail much more easily, and the gas holds the drift.
 - 2026-12-21: `/kart`: more steering angle on the dirt track.
