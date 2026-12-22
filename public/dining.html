@@ -83,7 +83,7 @@ footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#
 <h3>Design decisions</h3>
 <p>UCLA’s menu site lists every station, side and dessert, which is a lot of scrolling for the one thing I’m deciding on. So a Cloudflare Worker reads UCLA’s menu pages every hour, keeps only the stations I care about, and publishes a small feed at /api/dining that both this page and the widget read. Doing the scraping on the server means that if UCLA changes its page, I fix one parser and nothing on my phone changes, and the widget downloads a few hundred bytes instead of a whole web page. The last good menu is kept, so a failed check never blanks the page, and it all runs on Cloudflare’s free tier.</p>
 </div></section>
-<footer>© 2026 Jared Mellinger · Menus from <a href="https://dining.ucla.edu/menus-at-a-glance/">dining.ucla.edu</a>, checked every hour</footer>
+<footer>© 2026 Jared Mellinger · Menus from <a href="https://dining.ucla.edu/menus-at-a-glance/">dining.ucla.edu</a>, checked every hour · Not affiliated with UCLA.</footer>
 
 <script>
 {

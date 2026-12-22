@@ -301,6 +301,7 @@ Details that help:
 
 ## Change log
 
+- 2026-12-21: Footer disclaimers: engineering and shop tools say "For reference only", UCLA tools say "Not affiliated with UCLA". New tools should get the matching line.
 - 2026-12-21: `/gokart`: game picture now matches the onboard video's freeze frame. `/kart`: the dirt mounds slow you down; big tree added where the video has one.
 - 2026-12-21: `/kart`: added Sonoma Raceway, the GT3 course at 42% scale.
 - 2026-12-21: `/kart`: Quit button in the Pause menu, back to choosing a track.

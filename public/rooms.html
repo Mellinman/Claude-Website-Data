@@ -110,7 +110,7 @@ footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#
 <h3>Design decisions</h3>
 <p>UCLA doesn’t publish a room calendar, but the public Schedule of Classes lists the days, time and room of every lecture and discussion, so the room schedule can be rebuilt from it. Once a quarter, about a week before classes start, a Cloudflare Worker crawls the whole schedule (every subject, course and section) at a couple dozen requests a minute so it stays on the free tier and never hammers the Registrar, and publishes one compact file of room → weekly meetings at /api/rooms. The things that don’t change each quarter (building, seats, seating, equipment, photo) live in a permanent file on the site instead, so the quarterly crawl only has to fetch the schedule. All the “is it free” math happens on the phone, so changing the time or filter is instant and the server only has to serve one cached file. The last complete crawl is kept, so a failed crawl never blanks the page. It only knows about scheduled classes: review sessions, exams and events booked separately won’t show, and some rooms may be locked.</p>
 </div></section>
-<footer>© 2026 Jared Mellinger · Schedules from the <a href="https://sa.ucla.edu/ro/Public/SOC">UCLA Schedule of Classes</a>, rebuilt each quarter</footer>
+<footer>© 2026 Jared Mellinger · Schedules from the <a href="https://sa.ucla.edu/ro/Public/SOC">UCLA Schedule of Classes</a>, rebuilt each quarter · Not affiliated with UCLA.</footer>
 
 <script>
 {
