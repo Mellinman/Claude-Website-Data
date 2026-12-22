@@ -1051,12 +1051,32 @@ WORLD.MAPS.bench = {
   osd.addEventListener('pointermove', e => { const s = sticks.find(s => s.id === e.pointerId); if (!s) return; const r = SR(); s.x = clamp((e.clientX - s.x0) / r, -1, 1); s.y = clamp((s.y0 - e.clientY) / r, -1, 1); if (s === sticks[0] && S.mode !== 'easy') held = clamp(s.h0 + (s.y0 - e.clientY) / (2 * r), 0, 1); });
   const up = e => { const s = sticks.find(s => s.id === e.pointerId); if (s) { s.id = null; s.x = s.y = 0; } }; osd.addEventListener('pointerup', up); osd.addEventListener('pointercancel', up);
 
-  const CH = ['thr', 'yaw', 'pitch', 'roll']; let pad = null, learn = null, btn = [];
-  const padMap = p => S.pads && S.pads[p.id] || (p.mapping === 'standard' ? { thr: [1, -1], yaw: [0, 1], pitch: [3, -1], roll: [2, 1], spring: true } : { thr: [2, 1], yaw: [3, 1], pitch: [1, 1], roll: [0, 1], spring: false });
+  const CH = ['thr', 'yaw', 'pitch', 'roll']; let pad = null, learn = null, btn = [], blocked = false, rest = null; const seen = {}, taer = {};
+  const padMap = p => S.pads && S.pads[p.id] || (p.mapping === 'standard' ? { thr: [1, -1], yaw: [0, 1], pitch: [3, -1], roll: [2, 1], spring: true } : taer[p.id] ? { thr: [0, 1], yaw: [3, 1], pitch: [2, 1], roll: [1, 1], spring: false } : { thr: [2, 1], yaw: [3, 1], pitch: [1, 1], roll: [0, 1], spring: false });
+  // Several devices can show up as gamepads. Fly with whichever one moved last; before anything moves, prefer an EdgeTX/OpenTX radio (USB id 1209:4f54).
+  const isRadio = p => /radiomaster|edgetx|opentx|jumper|1209.{1,12}4f54/i.test(p.id);
+  function choosePad() {
+    let list = []; try { list = [...navigator.getGamepads()].filter(p => p && p.connected && p.axes.length > 1); blocked = false; } catch { blocked = true; }
+    let now = list.find(p => pad && p.index === pad.index && p.id === pad.id), moved = null; for (const i in seen) if (!list.some(p => p.index === +i)) delete seen[i];
+    for (const p of list) { const a = seen[p.index]; if (!a) seen[p.index] = [...p.axes]; else if (p.axes.some((v, i) => Math.abs(v - a[i]) > .3)) { seen[p.index] = [...p.axes]; if (!moved || p === now) moved = p; } }
+    if (moved && !(learn && now)) { now = moved; src = 'pad'; }
+    if (!now && pad) { learn = null; if (src === 'pad') { src = touch ? 'touch' : 'keys'; held = S.mode === 'easy' ? .5 : 0; if (state === 'fly') menu(); } }   // unplugged: pause instead of flying on
+    pad = now || list.find(isRadio) || list[0] || null;
+  }
+  // EdgeTX sends channels 1-8 as axes 0-7. Channel order is usually AETR (throttle third) but can be TAER (throttle first).
+  // With the sticks at rest only the throttle sits at the bottom, so that tells which.
+  function findOrder() {
+    if (pad.mapping === 'standard' || pad.axes.length < 4 || pad.id in taer || (S.pads && S.pads[pad.id])) return;
+    const a = pad.axes.slice(0, 4), low = a.findIndex(v => v < -.95); if ((low !== 0 && low !== 2) || a.some((v, i) => i !== low && Math.abs(v) > .15)) { rest = null; return; }
+    const t = performance.now(); if (!rest || rest.low !== low || rest.id !== pad.id) rest = { low, id: pad.id, t }; else if (t - rest.t > 500) taer[pad.id] = low === 0;
+  }
   function readPad() {
-    let list = []; try { list = [...navigator.getGamepads()].filter(p => p && p.connected && p.axes.length > 1); } catch { } pad = list[0] || null; if (!pad) return null; const m = padMap(pad), o = { spring: m.spring }, db = m.spring ? .06 : .012;
+    choosePad(); if (!pad) return null; findOrder(); const m = padMap(pad), o = { spring: m.spring }, db = m.spring ? .06 : .012;
     for (const k of CH) { let v = (pad.axes[m[k][0]] || 0) * m[k][1]; if (Math.abs(v) < db && !(k === 'thr' && !m.spring)) v = 0; else if (m.spring) v = Math.sign(v) * (Math.abs(v) - db) / (1 - db); o[k] = clamp(v, -1, 1); }
-    if (learn) { pad.axes.forEach((v, i) => { const d = v - learn.base[i]; if (Math.abs(d) > .6) { const n = Object.assign({}, m, { [learn.k]: [i, Math.sign(d)] }); S.pads = Object.assign({}, S.pads, { [pad.id]: n }); learn = null; save(); drawCtl(); } }); }
+    if (learn) {
+      const d = pad.axes.map((v, i) => v - learn.base[i]), i = d.reduce((b, v, k) => Math.abs(v) > Math.abs(d[b]) ? k : b, 0);
+      if (Math.abs(d[i]) > .6) { const k = learn.k, n = Object.assign({}, m, { [k]: [i, Math.sign(d[i])] }), other = CH.find(q => q !== k && m[q][0] === i); if (other) n[other] = m[k]; S.pads = Object.assign({}, S.pads, { [pad.id]: n }); learn = null; save(); drawCtl(); }   // a stick does one job: swap if it was taken
+    }
     if (pad.mapping === 'standard' && state === 'fly') { const f = [reset, view, null, cycle]; pad.buttons.forEach((b, i) => { if (b.pressed && !btn[i]) { if (i === 9) menu(); else f[i] && f[i](); } btn[i] = b.pressed; }); }
     if (Math.max(Math.abs(o.yaw), Math.abs(o.pitch), Math.abs(o.roll)) > .12) src = 'pad'; return o;
   }
@@ -1200,13 +1220,16 @@ WORLD.MAPS.bench = {
   $('#t-tune').addEventListener('input', e => { const k = e.target.id.slice(2), el = e.target; if (!(k in S)) return; S[k] = el.type === 'checkbox' ? +el.checked : el.type === 'range' ? +el.value : el.value; if (k === 'max' || k === 'center') S.max = Math.max(S.max, S.center); if (k === 'fov' || k === 'tilt') peekT = performance.now() + 2500; apply(); vals(); if (k === 'quality') { flown = false; draw(); load(); } });
   function drawCtl() {
     const rows = a => '<table>' + a.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('') + '</table>';
-    $('#t-ctl').innerHTML = '<h2>Touch</h2><p class="mute">Left thumb: up and down is throttle, sideways turns. Right thumb: tilts the drone the way you push. Put your thumbs anywhere on their half of the screen. Outside Easy mode the throttle stays where you leave it.</p><h2>Keyboard</h2>' + rows([['Throttle', 'W  S'], ['Turn', 'A  D'], ['Tilt', 'Arrows'], ['Full stick', 'Shift'], ['Cut throttle', 'X'], ['Reset', 'R'], ['Camera', 'C'], ['Flight mode', 'M'], ['Menu', 'Esc']]) + '<h2>Gamepad or radio</h2><div id="padbox"></div>'; padBox();
+    const radio = '<h2>Gamepad or radio</h2><div id="padbox"></div>';
+    $('#t-ctl').innerHTML = (touch ? '' : radio) + '<h2>Touch</h2><p class="mute">Left thumb: up and down is throttle, sideways turns. Right thumb: tilts the drone the way you push. Put your thumbs anywhere on their half of the screen. Outside Easy mode the throttle stays where you leave it.</p><h2>Keyboard</h2>' + rows([['Throttle', 'W  S'], ['Turn', 'A  D'], ['Tilt', 'Arrows'], ['Full stick', 'Shift'], ['Cut throttle', 'X'], ['Reset', 'R'], ['Camera', 'C'], ['Flight mode', 'M'], ['Menu', 'Esc']]) + (touch ? radio : ''); padBox();
   }
-  let padId;
-  function padBox() { const el = $('#padbox'); if (!el) return; padId = pad && pad.id; if (!pad) { el.innerHTML = '<p class="mute">Plug it in and move a stick. Xbox and PlayStation pads work as they are. For a RadioMaster, Jumper or similar, plug in by USB and choose joystick mode.</p>'; return; }
+  let padId, padBlocked;
+  function padBox() { const el = $('#padbox'); if (!el) return; padId = pad && pad.id; padBlocked = blocked;
+    if (blocked) { el.innerHTML = '<p class="mute">This page isn\'t allowed to read controllers here. Open <a href="https://jaredmellinger.com/drone-sim" target="_blank" rel="noopener">jaredmellinger.com/drone-sim</a> in Chrome or Edge on a computer.</p>'; return; }
+    if (!pad) { el.innerHTML = '<p class="mute">Nothing connected yet. Xbox and PlayStation pads: plug in and press a button.</p><p class="mute">RadioMaster, Jumper and other EdgeTX radios, on a computer: turn the radio on, connect a USB data cable (on the Pocket, the top port; the bottom one only charges), choose <b>USB Joystick (HID)</b> on the radio, then move a stick.</p>'; return; }
     const N = { thr: 'Throttle', yaw: 'Turn', pitch: 'Pitch', roll: 'Roll' }; el.innerHTML = '<p class="mute"></p>' + CH.map(k => `<div class="ch"><span>${N[k]}</span><i id="b-${k}"></i><button data-k="${k}">${learn && learn.k === k ? 'Move it' : 'Assign'}</button></div>`).join('') + `<label class="row"><span>Throttle springs to the middle</span><input type="checkbox" id="spring" ${padMap(pad).spring ? 'checked' : ''}></label><p class="mute">Wrong stick or direction? Tap Assign, then push that stick fully up (throttle, pitch) or right (turn, roll).</p>`; el.querySelector('p').textContent = pad.id.slice(0, 50);
     el.onclick = e => { const k = e.target.dataset.k; if (k) { learn = { k, base: [...pad.axes] }; padBox(); } }; $('#spring').onchange = e => { S.pads = Object.assign({}, S.pads, { [pad.id]: Object.assign({}, padMap(pad), { spring: e.target.checked }) }); save(); }; }
-  function bars() { if ((pad && pad.id) !== padId) padBox(); if (!pad) return; const m = padMap(pad); for (const k of CH) { const e = $('#b-' + k); e && e.style.setProperty('--v', ((pad.axes[m[k][0]] || 0) * m[k][1] + 1) / 2); } }
+  function bars() { if ((pad && pad.id) !== padId || blocked !== padBlocked) padBox(); if (!pad) return; const m = padMap(pad); for (const k of CH) { const e = $('#b-' + k); e && e.style.setProperty('--v', ((pad.axes[m[k][0]] || 0) * m[k][1] + 1) / 2); } }
   $('nav').onclick = e => { const t = e.target.dataset.t; if (!t) return; for (const b of document.querySelectorAll('nav button')) b.setAttribute('aria-selected', b.dataset.t === t); for (const k of ['fly', 'tune', 'ctl', 'phy']) $('#t-' + k).hidden = k !== t; ctlOpen = t === 'ctl'; if (t === 'tune') vals(); };
   function show() { state = 'fly'; $('#menu').hidden = true; $('#bar').hidden = false; $('#bMode').textContent = MODES[S.mode][0]; audio(); document.activeElement && document.activeElement.blur(); sticks[0].id = sticks[1].id = null; }
   function resume() { show(); $('#tip').hidden = lesson < 0; }
