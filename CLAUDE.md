@@ -160,6 +160,7 @@ Thirty-nine static, browser-only pages added on 2026-12-20 in four batches (14, 
 - **Dirt brake:** on the dirt track only, the brake acts on the back axle only. Below 75% pedal (`DT.on`) it uses at most `DT.b` = 50% of the back tyres' grip and the kart stays nearly in line (Jared's request). At 75% or more the back wheels lock and it swings the tail out. Only the brake starts a drift (`k.dr`); after that the gas holds it at roughly 45-50° (`DT.f` less sliding grip, `DT.w` wheelspin, `DT.hold`/`DT.d` spin damping), further at low speed (`DT.slow`), about 55° at most in the two tight corners. Steering hard into the slide gives the back its grip again, so the driver can always get out. The other tracks brake on all four wheels.
 - **Dirt steering:** the dirt track has more steering lock than the others (`LK`: 40° max against 30°), to hold and catch slides.
 - **Karts:** `KARTS`; Jared's uses the figures on `/gokart` (8 kW, 0-30 mph in 2.5 s, 47 mph, 2 g) and assumes 160 kg with driver.
+- **Gas touch area:** bigger than the drawn button on purpose (`over()`): 80 px into the map sideways, 70 px down into it upright. Keep it invisible (Jared's request).
 - **Full screen:** button on the driving screen and in the menu (F key). iPhone browsers have no page full screen, so there it explains Add to Home Screen, which opens full screen thanks to the `apple-mobile-web-app` tags and `kart-media/icon.png`.
 - Best times and settings are saved in each visitor's browser (localStorage keys starting `kart.`).
 - The same game is also a private Claude artifact, "Kart time trial" (https://claude.ai/artifact/LgFeUztFG4bLNbHjDKrrpS). This copy differs only in the three.js path, the head tags, the default track and the "Back to the go-kart" link. When the game changes, update both.
@@ -295,6 +296,7 @@ Details that help:
 
 ## Change log
 
+- 2026-12-21: `/kart`: the gas button takes touches over part of the map (looks the same).
 - 2026-12-21: `/kart`: the tail slides out further in drifts, most of all in slow corners, and steering hard into the slide ends it.
 - 2026-12-21: Added `tools/kart/`: the go-kart game's source, build script and test.
 - 2026-12-21: `/kart`: the dirt brake only starts a drift from 75% pedal up.

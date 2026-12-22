@@ -712,7 +712,8 @@ addEventListener('keyup',e=>{const a=KM[e.code];if(a)key[a]=0});
 addEventListener('blur',()=>{for(const a in key)key[a]=0;clearT();pause()});document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();ac?.suspend()}else ac?.resume()});
 const ptr={};function clearT(){for(const i in ptr)delete ptr[i];tch.s=tch.gas=tch.brake=0;showT()}
 function showT(){$('knob').style.transform=`translateX(${tch.s*56}px)`;$('gas').classList.toggle('on',!!tch.gas);$('brake').style.setProperty('--f',Math.round(tch.brake*100)+'%')}
-const over=(id,e)=>{const r=$(id).getBoundingClientRect();return e.clientX>r.left-10&&e.clientX<r.right+10&&e.clientY>r.top-14&&e.clientY<r.bottom+20};
+/* The gas takes touches well outside its outline: over the map beside it (sideways) or below it (upright), and down to the screen edge */
+const over=(id,e)=>{const r=$(id).getBoundingClientRect(),g=id=='gas',up=innerHeight>innerWidth;return e.clientX>r.left-10&&e.clientX<r.right+(g?80:10)&&e.clientY>r.top-(g?30:14)&&e.clientY<r.bottom+(g?up?70:40:20)};
 function useTouch(){if(!touch||$('touch').hidden){touch=true;document.body.classList.add('tc');$('touch').hidden=false;mapSize();how()}}
 const pads=()=>{tch.gas=tch.brake=0;for(const i in ptr){if(ptr[i].t=='gas')tch.gas=1;if(ptr[i].t=='brake')tch.brake=press(ptr[i].y)}showT()};
 /* Brake pressure follows the finger: top of the pedal is full, bottom is a light drag */
