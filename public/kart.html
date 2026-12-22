@@ -153,10 +153,10 @@ const LK=[.7,.38];
    Power moves weight off the front (understeer), braking moves it on (turn-in, and a lighter rear).
    Driving and braking use up grip that would otherwise go to cornering. */
 const CGF=.6,CGR=.45,KZ=.3,SHIFT=.17,FRONT=CGR/WB;
-/* Dirt kart: the brake is on the back axle only (b = push at full pedal, m/s2). Past the grip it has, the back wheels lock and slide,
-   so they stop holding the tail in line and it swings out */
+/* Dirt kart: the brake is on the back axle only. Up to `on` of the pedal it slows the back wheels with at most b of their grip and the kart stays in line.
+   From there up they lock and slide, so they stop holding the tail and it swings out */
 /* Once the tail is out, loose dirt grips less (f) and the gas spins the back wheels (w), which holds the drift; past hold (rad) the spin is damped (d) */
-const DT={g:1.2,c:.6,b:11,f:.3,w:.3,hold:.6,d:9};
+const DT={g:1.2,c:.6,on:.75,b:.5,f:.3,w:.3,hold:.6,d:9};
 const tyre=(a,B)=>sin(1.4*atan(B*a));
 function step(k,c,dt){
   let fx=-sin(k.yaw),fz=-cos(k.yaw),v=k.vx*fx+k.vz*fz,l=-k.vx*fz+k.vz*fx,y=-k.w;
@@ -167,13 +167,13 @@ function step(k,c,dt){
   const h=dt/4;let af=0,ar=0;
   for(let n=0;n<4;n++){
     const ax=k.ax,nf=clamp(FRONT*9.81-SHIFT*ax,1,8.8),nr=9.81-nf,capF=mu*nf,capR=mu*(trk==2?DT.g:1.05)*nr;
-    const rb=trk==2,bf=rb?0:min(brk*nf/9.81,capF*.92),br=rb?min(brk*DT.b/13,capR*.96):min(brk*nr/9.81,capR*.92),sld=rb&&k.dr?clamp((abs(k.ar||0)-.12)/.2,0,1)*clamp((abs(v)-2)/2,0,1):0,dr=min(drv,capR*(rb?DT.c+DT.w*sld:.97));
+    const rb=trk==2,bf=rb?0:min(brk*nf/9.81,capF*.92),br=rb?(brk?capR*(c.brake<DT.on?DT.b*c.brake/DT.on:.96):0):min(brk*nr/9.81,capR*.92),sld=rb&&k.dr?clamp((abs(k.ar||0)-.12)/.2,0,1)*clamp((abs(v)-2)/2,0,1):0,dr=min(drv,capR*(rb?DT.c+DT.w*sld:.97));
     const vs=max(abs(v),1.2);af=d-atan((l+CGF*y)/vs);ar=-atan((l-CGR*y)/vs);
     const ff=capF*sqrt(1-(bf/capF)**2)*tyre(af,trk==2?10:15),u=sqrt(1-((dr-br)/capR)**2),fr=capR*(u*tyre(ar,rb?12:17)*(1-DT.f*sld)+(rb&&br?(1-u)*br/capR*sin(ar):0));
     const lng=dr-rev-br-bf-res-ff*sd*.6,axle=.035*G*Math.tanh(4*y/max(abs(v),2))*(.5+.5*c.gas);
     v+=(lng+l*y)*h;l+=(ff*cd+fr-v*y)*h;y+=(CGF*ff*cd-CGR*fr-axle)/KZ*h;k.ax+=((lng)-k.ax)*min(1,h*12);
     const s=clamp(((rb?hypot(v,l):abs(v))-1)/2.5,0,1);if(s<1){const e=min(1,h*20*(1-s));y+=(v*Math.tan(d)/WB-y)*e;l-=l*e}
-    if(rb){k.ar=ar;if(br>1&&abs(ar)>.1)k.dr=Math.sign(ar);else if(k.dr&&ar*k.dr<.07)k.dr=0;/* only the brake starts a drift, so straightening up doesn't throw the tail the other way */const e=abs(ar)-DT.hold;if(e>0&&y*ar>0)y-=y*min(1,DT.d*e*h*4)}
+    if(rb){k.ar=ar;if(brk&&c.brake>=DT.on&&abs(ar)>.1)k.dr=Math.sign(ar);else if(k.dr&&ar*k.dr<.07)k.dr=0;/* only the brake starts a drift, so straightening up doesn't throw the tail the other way */const e=abs(ar)-DT.hold;if(e>0&&y*ar>0)y-=y*min(1,DT.d*e*h*4)}
     k.yaw-=y*h}
   fx=-sin(k.yaw);fz=-cos(k.yaw);k.w=-y;k.v=v;k.steer=c.steer;k.gasIn=c.gas;k.brkIn=c.brake;k.push=abs(af)-abs(ar);
   k.slip=max(0,max(abs(af),abs(ar))-.09)*25*clamp(abs(v)/4,0,1);
@@ -776,7 +776,7 @@ function profile(){const e=$('prof'),w=e.clientWidth,h=e.clientHeight;if(!OPEN||
 function marks(){for(const i of[0,1,2]){$('track'+i).setAttribute('aria-pressed',i==trk);$('track'+i).disabled=state=='pause'}LOOKS.forEach((_,i)=>$('look'+i).setAttribute('aria-pressed',i==look));DIFF.forEach((d,i)=>{$('diff'+i).textContent=d[0]+' '+fmt(d[1],0);$('diff'+i).setAttribute('aria-pressed',i==diff)});KARTS.forEach((_,i)=>{$('kart'+i).setAttribute('aria-pressed',i==kt);$('kart'+i).disabled=state=='pause'});$('auto').textContent='Auto gas: '+(auto?'on':'off');$('auto').setAttribute('aria-pressed',auto);$('ghost').hidden=!trace;$('ghost').textContent='Ghost: '+(ghostOn?'on':'off');$('ghost').setAttribute('aria-pressed',ghostOn);$('snd').textContent='Sound: '+(snd?'on':'off');$('snd').setAttribute('aria-pressed',snd)}
 for(const i of[0,1,2])$('track'+i).onclick=()=>{if(i==trk)return;$('sub').textContent='Loading the track…';store.set('track',i);setTimeout(()=>{state='menu';useTrack(i)},30)};
 function pick(i){if(trk)return;setLook(i);store.set('look2',i);size();marks();dirty=1;if(!$('hud').hidden&&state!='pause')say(L.n,1.1)}
-function how(){$('how').textContent=touch?'Slide your left thumb to steer. Gas and brake are on the right: press higher on the brake to brake harder. Turn your phone sideways for a wider view.':'Arrow keys or WASD to drive, Space to brake (hold for more), R to restart, P to pause, F for full screen'+(trk?'.':', 1 to 5 to change the look.');if(trk==2)$('how').textContent+=' The brake only works the back wheels here: tap it in a corner to kick the tail out, then steer into the slide and stay on the gas to hold the drift.'}
+function how(){$('how').textContent=touch?'Slide your left thumb to steer. Gas and brake are on the right: press higher on the brake to brake harder. Turn your phone sideways for a wider view.':'Arrow keys or WASD to drive, Space to brake (hold for more), R to restart, P to pause, F for full screen'+(trk?'.':', 1 to 5 to change the look.');if(trk==2)$('how').textContent+=' The brake only works the back wheels here: press it past three quarters in a corner to kick the tail out, then steer into the slide and stay on the gas to hold the drift.'}
 LOOKS.forEach((_,i)=>$('look'+i).onclick=()=>pick(i));
 KARTS.forEach((_,i)=>$('kart'+i).onclick=()=>{setKart(i);DIFF=LIM[trk*2+i];store.set('kart',i);best=store.get(bk(),null);marks()});
 DN.forEach((_,i)=>$('diff'+i).onclick=()=>{diff=i;store.set('diff',i);marks()});
