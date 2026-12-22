@@ -74,5 +74,5 @@ vec3 bmp(vec3 p,vec3 n,float h){float fd=1./(1.+45.*(length(dFdx(p))+length(dFdy
         + 'float fo=1.-exp(-fd*fd*dot(e,e));c=mix(c,fc,fo);gl_FragColor=vec4(c,al);\n#include <tonemapping_fragment>\n#include <encodings_fragment>\n}' });
     m.extensions = { derivatives: true }; const q = new T.Mesh(geo, m); q.position.set(x, y, z); q.rotation.y = ry; w.scene.add(q); return q;
   }
-  return { mat, glow, lin, Leaves, halo, shaft, water, time };
+  return { noiseTex, mat, glow, lin, Leaves, halo, shaft, water, time };
 })();

@@ -41,7 +41,7 @@ public/
   onewheel.html     /onewheel   Custom Onewheel Pint battery pack (styles in onewheel.css)
   drones.html       /drones     FPV drones (5" and 2.5")
   drone-sim.html    /drone-sim  FPV drone simulator (noindex; linked ONLY from the last line of /drones)
-  drone-sim-media/              three.js r128, used by /drone-sim
+  drone-sim-media/              three.js r128, used by /drone-sim; `jungle/` holds the Jungle temple's scanned textures and models
   spline.html       /spline     7075 driveshaft spline torque test for UCLA Baja
   amradio.html      /amradio    Hand-built AM radio receiver
   metalwork.html    /metalwork  Metal and woodworking gallery (11 builds)
@@ -183,6 +183,7 @@ Thirty-nine static, browser-only pages added on 2026-12-20 in four batches (14, 
 - **Same thing as a private Claude artifact,** "FPV drone sim" (https://claude.ai/artifact/629ztaKzEpDSaLBNMCKhZm). When the sim changes, build that copy with `build.py out.html` and update both.
 - **Feel, set from Jared's feedback:** thrust starts at the bottom of the throttle and hovers at 35% (`hoverAt`); letting go in Easy or Angle brakes the climb and holds height (`letGo`); Acro is fully manual.
 - **Detailed maps:** `jungle` (Jungle temple) and `bench` (Giant workbench, a garage at true scale in metres; it switches the visitor to the 65 mm whoop). A new one goes in its own file as `WORLD.MAPS.<id>`, added to the list in `build.py`. Options on `w`: `exposure` (turns on film tone mapping), `unit` (scale for respawns), `cell` (collision grid size), `near`, `eye`, `sunAt`, `update(t, p)`. `lite` is true on phones: use fewer leaves and lights.
+- **Photo-real look (`real.js`):** Jared picked concept A, "dawn mist", for the Jungle temple. `real.js` has the scanned stone, bark, ground and leaves, blocks laid as masonry (collisions still use the plain boxes), low mist, flames, and the finishing passes (bloom, sun rays, film curve; `w.post = true`, skipped on phones and dropped if a computer stays slow). A map using it needs `pre: () => REAL.load()`. Its files in `public/drone-sim-media/jungle/` are made by `tools/drone-sim/assets.py` (Blender's `bpy`) from Poly Haven scans, which are CC0, so no credit is needed. If they fail to download, the sim falls back to the meadow. Other looks not picked: monsoon, midday sun, torchlit dusk.
 - **Map votes (2026-12-21):** Jared saw eight concept pictures and picked jungle (first), workbench, steel mill, canyon village, ice cave wreck and broken cargo ship. **Still to build: steel mill, canyon, ice cave, cargo ship.** Not picked: neon city, launch pad. The concept scenes are in `tools/drone-sim/concepts/` (`SC.mill`, `SC.canyon`, `SC.ice`, `SC.ship`; pictures only, no collisions).
 - The 5-inch motors use published bench data. The two small drones, drag and propwash strength are estimates.
 - Settings and best runs are saved in each visitor's browser (localStorage keys starting `fpv.`).
@@ -318,6 +319,7 @@ Details that help:
 ## Change log
 
 - 2026-12-21: `/kart`: on a keyboard, S slows down and Space drifts.
+- 2026-12-22: `/drone-sim`: Jungle temple rebuilt with photo-scanned stone, bark and plants, dawn mist, sun rays and film-style finishing.
 - 2026-12-21: `/drone-sim`: Tuning tab is now Settings, with field of view first; the slider works on wide screens and previews the drone's view.
 - 2026-12-21: `/drone-sim`: added two detailed maps, Jungle temple and Giant workbench.
 - 2026-12-21: Added `/drone-sim` (FPV drone simulator, unlisted) and a line linking to it at the very end of `/drones`.

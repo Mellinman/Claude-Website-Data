@@ -40,12 +40,16 @@
   const opts = () => { const o = {}; for (const k in SIM.DEF) o[k] = S[k]; return o; };
   function spawnAt(x, z, yaw, y) { const s = SIM.QUADS[S.quad].arm * .5; drone.reset(x, (y ?? world.ground.at(x, z)) + s, z, yaw); prev = [...drone.p]; drone.recharge(); }
   function setDrone() { if (mesh) world.scene.remove(mesh); if (ghostMesh) world.scene.remove(ghostMesh); drone = new SIM.Drone(S.quad, opts(), world.query); mesh = buildQuad(S.quad); ghostMesh = buildQuad(S.quad, true); ghostMesh.visible = false; world.scene.add(mesh, ghostMesh); best = store.get('best.' + key(), null); }
+  const paint = () => world.post && !lite() ? REAL.post(R, world.scene, cam, world) : R.render(world.scene, cam);
+  let loads = 0;
   function load(cb) {
-    $('#wait').hidden = false; setTimeout(() => {
+    $('#wait').hidden = false; const id = ++loads; setTimeout(async () => {
+      const pre = WORLD.MAPS[S.map].pre; if (pre) { try { await pre(); } catch { S.map = 'meadow'; say('That map could not download, so here is the meadow', 5); } if (id !== loads) return; }
       if (world) world.scene.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { o.material.map && o.material.map.dispose(); o.material.dispose(); } });
       const L = lite(); world = WORLD.make(S.map, L); mesh = ghostMesh = null; R.toneMapping = world.exposure ? T.ACESFilmicToneMapping : T.NoToneMapping; R.toneMappingExposure = world.exposure || 1; shadowAt = null; cam.near = world.near || .02; R.shadowMap.autoUpdate = !L; R.shadowMap.enabled = world.light.castShadow = S.quality !== 'low'; if (L) world.light.shadow.mapSize.set(1024, 1024);
       halo = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ color: '#7dffd0', transparent: true, opacity: .2, side: T.DoubleSide, depthWrite: false })); world.scene.add(halo);
       world.beacon = new T.Mesh(new T.TorusGeometry(1.6, .14, 10, 40), new T.MeshBasicMaterial({ color: '#19ffb0' })); world.beacon.visible = false; world.scene.add(world.beacon);
+      if (world.post) ratio = Math.min(ratio, 1.5);   // the finishing passes cost more per pixel
       setDrone(); size(); restart(); if (state === 'menu') pose(); $('#wait').hidden = true; cb && cb();
     }, 30);
   }
@@ -186,9 +190,9 @@
     sound(); hud(); if (ctlOpen && ++frames % 3 === 0) bars();
   }
   function loop(t) {
-    requestAnimationFrame(loop); if (!world || !drone || !$('#wait').hidden) { tPrev = t; return; } const raw = (t - tPrev) / 1000, dt = clamp(raw, .001, .06); tPrev = t; tick(dt); R.render(world.scene, cam);
+    requestAnimationFrame(loop); if (!world || !drone || !$('#wait').hidden) { tPrev = t; return; } const raw = (t - tPrev) / 1000, dt = clamp(raw, .001, .06); tPrev = t; tick(dt); paint();
     // keep the frame rate up by trading resolution
-    if (raw > .021 && raw < .2) { slow++; fast = 0; } else { fast++; if (fast > 20) slow = Math.max(0, slow - 1); } if (slow > 45 && ratio > .7) { ratio *= .85; slow = 0; size(); }
+    if (raw > .021 && raw < .2) { slow++; fast = 0; } else { fast++; if (fast > 20) slow = Math.max(0, slow - 1); } if (slow > 45 && ratio > .7) { ratio *= .85; slow = 0; size(); } else if (slow > 90 && world.post) { world.post = false; R.shadowMap.autoUpdate = false; slow = 0; }   // still slow: drop the finishing passes and redraw shadows less often
   }
 
   // ---------- menu ----------
@@ -226,6 +230,6 @@
   $('#school').onclick = () => { const go = () => { S.quad = 'freestyle'; setDrone(); restart(); show(); flown = true; setLesson(0); respawn(); }; if (S.map !== 'meadow') { S.map = 'meadow'; load(go); } else go(); };
   $('#bMode').onclick = cycle; $('#bCam').onclick = view; $('#bReset').onclick = reset; $('#bMenu').onclick = menu;
   addEventListener('contextmenu', e => e.preventDefault()); document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'fly') menu(); if (document.hidden && ac) ac.suspend(); });
-  window.SIMDEV = { fov: () => cam.fov, info: () => Object.assign({}, R.info.render), get d() { return drone; }, get w() { return world; }, S, c, tick, render: () => R.render(world.scene, cam), get next() { return next; }, get lesson() { return lesson; }, get time() { return time; }, held: v => { held = v; }, K, get st() { return { state, needLow, crashT, found, best, last, lap }; } };
+  window.SIMDEV = { cam, R, fov: () => cam.fov, info: () => Object.assign({}, R.info.render), get d() { return drone; }, get w() { return world; }, S, c, tick, render: () => paint(), get next() { return next; }, get lesson() { return lesson; }, get time() { return time; }, held: v => { held = v; }, K, get st() { return { state, needLow, crashT, found, best, last, lap }; } };
   draw(); drawTune(); drawCtl(); load(); requestAnimationFrame(loop);
 }
