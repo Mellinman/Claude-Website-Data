@@ -148,8 +148,9 @@ const LK=[.7,.38];
 const CGF=.6,CGR=.45,KZ=.3,SHIFT=.17,FRONT=CGR/WB;
 /* Dirt kart: the brake is on the back axle only. Up to `on` of the pedal it slows the back wheels with at most b of their grip and the kart stays in line.
    From there up they lock and slide, so they stop holding the tail and it swings out */
-/* Once the tail is out, loose dirt grips less (f) and the gas spins the back wheels (w), which holds the drift; past hold (rad) the spin is damped (d) */
-const DT={g:1.2,c:.6,on:.75,b:.5,f:.3,w:.3,hold:.6,d:9};
+/* Once the tail is out, loose dirt grips less (f) and the gas spins the back wheels (w), which holds the drift; past hold (rad, plus up to `slow` more at low speed) the spin is damped (d).
+   Steering hard into the slide gives the back its grip again, so you can always get out */
+const DT={g:1.2,c:.6,on:.75,b:.5,f:.3,w:.3,hold:.78,slow:.2,d:9};
 const tyre=(a,B)=>sin(1.4*atan(B*a));
 function step(k,c,dt){
   let fx=-sin(k.yaw),fz=-cos(k.yaw),v=k.vx*fx+k.vz*fz,l=-k.vx*fz+k.vz*fx,y=-k.w;
@@ -160,13 +161,13 @@ function step(k,c,dt){
   const h=dt/4;let af=0,ar=0;
   for(let n=0;n<4;n++){
     const ax=k.ax,nf=clamp(FRONT*9.81-SHIFT*ax,1,8.8),nr=9.81-nf,capF=mu*nf,capR=mu*(trk==2?DT.g:1.05)*nr;
-    const rb=trk==2,bf=rb?0:min(brk*nf/9.81,capF*.92),br=rb?(brk?capR*(c.brake<DT.on?DT.b*c.brake/DT.on:.96):0):min(brk*nr/9.81,capR*.92),sld=rb&&k.dr?clamp((abs(k.ar||0)-.12)/.2,0,1)*clamp((abs(v)-2)/2,0,1):0,dr=min(drv,capR*(rb?DT.c+DT.w*sld:.97));
+    const rb=trk==2,bf=rb?0:min(brk*nf/9.81,capF*.92),br=rb?(brk?capR*(c.brake<DT.on?DT.b*c.brake/DT.on:.96):0):min(brk*nr/9.81,capR*.92),sld=rb&&k.dr?clamp((abs(k.ar||0)-.12)/.2,0,1)*clamp((hypot(v,l)-1.5)/1.5,0,1)*(1-clamp((-c.steer*k.dr-.55)/.35,0,1)):0,dr=min(drv,capR*(rb?DT.c+DT.w*sld:.97));
     const vs=max(abs(v),1.2);af=d-atan((l+CGF*y)/vs);ar=-atan((l-CGR*y)/vs);
     const ff=capF*sqrt(1-(bf/capF)**2)*tyre(af,trk==2?10:15),u=sqrt(1-((dr-br)/capR)**2),fr=capR*(u*tyre(ar,rb?12:17)*(1-DT.f*sld)+(rb&&br?(1-u)*br/capR*sin(ar):0));
     const lng=dr-rev-br-bf-res-ff*sd*.6,axle=.035*G*Math.tanh(4*y/max(abs(v),2))*(.5+.5*c.gas);
     v+=(lng+l*y)*h;l+=(ff*cd+fr-v*y)*h;y+=(CGF*ff*cd-CGR*fr-axle)/KZ*h;k.ax+=((lng)-k.ax)*min(1,h*12);
-    const s=clamp(((rb?hypot(v,l):abs(v))-1)/2.5,0,1);if(s<1){const e=min(1,h*20*(1-s));y+=(v*Math.tan(d)/WB-y)*e;l-=l*e}
-    if(rb){k.ar=ar;if(brk&&c.brake>=DT.on&&abs(ar)>.1)k.dr=Math.sign(ar);else if(k.dr&&ar*k.dr<.07)k.dr=0;/* only the brake starts a drift, so straightening up doesn't throw the tail the other way */const e=abs(ar)-DT.hold;if(e>0&&y*ar>0)y-=y*min(1,DT.d*e*h*4)}
+    const s=rb?clamp((hypot(v,l)-.8)/1.4,0,1):clamp((abs(v)-1)/2.5,0,1);if(s<1){const e=min(1,h*20*(1-s));y+=(v*Math.tan(d)/WB-y)*e;l-=l*e}
+    if(rb){k.ar=ar;if(brk&&c.brake>=DT.on&&abs(ar)>.1)k.dr=Math.sign(ar);else if(k.dr&&ar*k.dr<.07)k.dr=0;/* only the brake starts a drift, so straightening up doesn't throw the tail the other way */const e=abs(ar)-DT.hold-DT.slow*clamp((9-hypot(v,l))/4,0,1);if(e>0&&y*ar>0)y-=y*min(1,DT.d*e*h*4)}
     k.yaw-=y*h}
   fx=-sin(k.yaw);fz=-cos(k.yaw);k.w=-y;k.v=v;k.steer=c.steer;k.gasIn=c.gas;k.brkIn=c.brake;k.push=abs(af)-abs(ar);
   k.slip=max(0,max(abs(af),abs(ar))-.09)*25*clamp(abs(v)/4,0,1);
