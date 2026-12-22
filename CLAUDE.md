@@ -77,7 +77,7 @@ public/
   <project>-media/              Photos/videos for that project page
 tools/add_study_set.py          Adds a study set to public/study-data/sets.json (not served)
 tools/add_sheet.py              Adds an equation sheet to /sheets (not served)
-tools/kart/                     Source of the go-kart game (index.html), tosite.py (builds public/kart.html) and check.py (not served)
+tools/kart/                     Source of the go-kart game (index.html), tosite.py (builds public/kart.html) check.py and wheel-check.js (not served)
 tools/drone-sim/                Source of the drone simulator and build.py, which builds public/drone-sim.html (not served)
 workers/ucla-crowds/worker.js   Copy of the separate ucla-crowds Worker behind /api/crowds (not served, not auto-deployed)
 workers/ucla-rooms/worker.js    Copy of the separate ucla-rooms Worker behind /api/rooms (not served, not auto-deployed)
@@ -167,6 +167,9 @@ Thirty-nine static, browser-only pages added on 2026-12-20 in four batches (14, 
 - **Picture on `/gokart`:** `gokart-media/game.jpg` copies the freeze frame of `track-onboard.mp4` (15.0 s into it): dirt track sample 215, camera tilted and wider than in play, no on-screen boxes. It has a `?v=` in the page, so raise that number when the picture changes. The big tree on the right there was added to the game to match.
 - **Dirt steering:** the dirt track has more steering lock than the others (`LK`: 40° max against 30°), to hold and catch slides.
 - **Keyboard:** S or down arrow only slows the kart (`calm`: the brake eases and the kart is steadied before the tail can swing; about 6° at most on the grippy tracks, 15° on dirt). Space is the drift brake on every track (`hand`: locks the back wheels and cuts the gas while held). Phones keep the one variable brake pedal.
+- **Steering wheel and pedals (2026-12-22):** "Wheel and pedals" in the menu (hidden on phones until something is plugged in). Uses the browser's Gamepad API; each control is bound to one axis or button of one USB device, so separate pedals and handbrakes work. Setup asks for steering, gas, brake and a drift brake in turn; Restart and Pause can be assigned too. The kart's steering ratio is the same at every speed (`RIG`, `wheelSteer()`), 180° lock to lock by default, and a brake pedal behaves like the phone's (no `calm` help). Settings are in `kart.wheel`.
+  - **Force feedback** needs Chrome or Edge and an older-protocol Logitech wheel (`FFW`: G25, G27, G29, DFGT, DFP, PlayStation G923), sent as 7-byte commands over WebHID (from Linux's `hid-lg4ff`). The force comes from the front tyres (`k.ft` in `step`). Browsers can't drive other wheels' motors. **Tested only with emulated devices, not a real wheel.**
+  - `node tools/kart/wheel-check.js [picture folder]` tests all of it on made-up USB devices (about 20 s). The artifact copy may not be allowed to read wheels; the site can.
 - **Karts:** `KARTS`; Jared's uses the figures on `/gokart` (8 kW, 0-30 mph in 2.5 s, 47 mph, 2 g) and assumes 160 kg with driver.
 - **Phone layout:** on touch screens (`.tc`) the map is top left and the lap box (lap count, lap times, ghost gap) is bottom right; on desktop they are the other way round (Jared's request). The countdown clock is top centre on both.
 - **Gas touch area:** bigger than the drawn button on purpose (`over()`): 80 px to the right over the lap box when the phone is sideways, 70 px below the button when upright. Keep it invisible (Jared's request).
@@ -341,6 +344,7 @@ Details that help:
 
 ## Change log
 
+- 2026-12-22: `/kart`: sim racing wheels, pedals and handbrakes work, with setup, and force feedback on some Logitech wheels.
 - 2026-12-22: `/drone-sim`: added Boelter courtyard, UCLA's Boelter Hall built from lidar and photos.
 - 2026-12-22: `/drone-sim`: added Shipbreaking beach, a cut-open cargo ship on a mudflat.
 - 2026-12-22: `/drone-sim`: the 5-inch drone is now modelled on Jared's own freestyle quad.
