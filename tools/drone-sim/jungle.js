@@ -3,7 +3,7 @@ WORLD.MAPS.jungle = {
   name: 'Jungle temple', kind: 'race', text: 'Up the pyramid, through the lit room, under it by torchlight, then behind a waterfall.', start: [0, 16, 0], laps: true, pre: l => REAL.load(l),
   build(w, lite) {
     const T = THREE, { rnd, rr, fbm, step, sky, Ground, gate } = WORLD.H, R = RICH, k = w.kit, pick = a => a[Math.floor(rnd() * a.length)], FOG = '#9db886', DENS = .0068, PI = Math.PI;
-    w.exposure = lite ? .78 : 1.08; w.post = true; REAL.sky(w, { hi: .62, li: 2.75, lite });
+    w.exposure = lite ? .8 : 1.13; w.post = true; REAL.sky(w, { hi: .62, li: 2.75, lite });
     const Z = -130, pool = [-49, -37];
     w.ground = new Ground(520, 208, (x, z) => { const d = Math.max(Math.abs(x) - 74, Math.abs(z + 78) - 118); let h = (fbm(x * .06, z * .06, 4) - .5) * 2.4 * step(4, 16, Math.abs(x) + step(-90, -84, -z) * 0); h += step(0, 70, d) * (18 + fbm(x * .02, z * .02, 3) * 34); h -= 3.2 * (1 - step(6, 15, Math.hypot((x - pool[0]) * 1.1, (z - pool[1]) * .62))); if (Math.abs(x) < 48 && Math.abs(z - Z) < 44) h *= .15; return h; });
     w.scene.add(w.ground.mesh(REAL.scan({ lite, t: 'ground', kind: 1, s: .3, br: .85 }), (x, z, h, C) => { const p = Math.abs(x) < 4.5 && z > -92 && z < 24; C.set(p ? '#d8cbb0' : '#e8e4d8'); }));
