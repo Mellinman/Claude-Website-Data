@@ -22,6 +22,7 @@ Cloudflare Worker `claude-website-data` (static files only) serves jaredmellinge
 public/
   index.html        homepage (project cards)
   about.html        /about
+  simulators.html   /simulators
   gokart.html       /gokart
   onewheel.html     /onewheel  (+ onewheel.css)
   baja.html         /baja

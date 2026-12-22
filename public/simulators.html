@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulators · Jared Mellinger</title>
+<meta name="description" content="Browser simulators Jared Mellinger made: an FPV drone simulator and a go-kart driving game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#F7F7F4;color:#16181D;font-family:Inter,system-ui,-apple-system,sans-serif;font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%;overflow-x:clip}
+a{color:#B4410C}a:hover{color:#7C2D12}
+:focus-visible{outline:3px solid #B4410C;outline-offset:2px}
+.hd{border-bottom:1px solid #E2E0DA;background:#F7F7F4;position:sticky;top:0;z-index:10}
+.hd div{max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.hd .nm{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px;color:#16181D;text-decoration:none}
+.hd nav{display:flex;gap:24px;font-size:15px;flex-shrink:0}
+@media (max-width:440px){.hd div{gap:8px}.hd .nm{font-size:17px}.hd nav{gap:12px;font-size:14px}}@media (max-width:374px){.hd div{padding:14px 16px}}
+.hd nav a{color:#44464D;text-decoration:none;padding:10px 0}.hd nav a:hover{color:#16181D}
+.hd nav a.on{color:#16181D;font-weight:600}
+main{max-width:1080px;margin:0 auto;padding:24px 24px 96px}
+.eye{margin:0;font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
+h1{margin:8px 0 0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em}
+h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px;line-height:1.2}
+p{margin:0}
+.lede{margin-top:14px;max-width:640px;color:#33353B;font-size:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px;margin-top:28px}
+.card{display:flex;flex-direction:column;gap:10px;padding:24px;border-radius:12px;border:1px solid #E2E0DA;background:#fff;color:#16181D;text-decoration:none;transition:border-color .15s}
+.card:hover{border-color:#B4410C;color:#16181D}
+.card img{display:block;height:auto;width:calc(100% + 48px);max-width:none;margin:-24px -24px 6px;aspect-ratio:16/10;object-fit:cover;border-radius:11px 11px 0 0;background:#E2E0DA}
+.card p{font-size:16px;color:#44464D}
+.card .go{color:#B4410C;font-weight:500;font-size:15px;margin-top:4px}
+footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#5A5C63}
+</style>
+</head>
+<body>
+<header class="hd"><div>
+<a href="/" class="nm">Jared Mellinger</a>
+<nav aria-label="Site"><a href="/">Projects</a><a href="/tools">Tools</a><a href="/simulators" class="on" aria-current="page">Simulators</a></nav>
+</div></header>
+<main>
+<h1>Simulators</h1>
+<section class="grid" aria-label="Simulators">
+<a class="card" href="/drone-sim">
+<img src="/drone-sim-media/card.jpg" alt="The drone simulator's Jungle temple map: a race ring between stone columns, a waterfall and a pyramid in morning mist" width="1280" height="800">
+<h2>FPV drone sim</h2>
+<p>Fly an FPV drone through a jungle temple, foggy redwoods, a night carnival and a ruined power station.</p>
+<span class="go">Fly it →</span>
+</a>
+<a class="card" href="/kart">
+<img src="/gokart-media/game.jpg?v=2" alt="The go-kart game: hands on the wheel on a dirt track" width="1600" height="900">
+<h2>Go-kart sim</h2>
+<p>Drive my electric go-kart on my dirt track, a kart circuit, Bolinas-Fairfax Road at night or Sonoma Raceway.</p>
+<span class="go">Drive it →</span>
+</a>
+</section>
+</main>
+<footer>© 2026 Jared Mellinger</footer>
+</body></html>

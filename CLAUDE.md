@@ -33,14 +33,15 @@ Don't upload assets to the Worker by hand through the API or dashboard. The next
 ```
 public/
   index.html        /           Homepage: hero line + grid of project cards
-  about.html        /about      About page (has the LinkedIn link)
+  about.html        /about      About page (has the LinkedIn link; not linked from anywhere since 2026-12-22, when Simulators took its place in the nav)
+  simulators.html   /simulators Simulators: cards for the drone sim, then the go-kart game (in the nav)
   gokart.html       /gokart     Electric go-kart (Sur-Ron powertrain, drift videos)
-  kart.html         /kart       Go-kart driving game (noindex; linked ONLY from the end of the Track section on /gokart, never list it elsewhere)
+  kart.html         /kart       Go-kart driving game (noindex; linked from /simulators and the end of the Track section on /gokart)
   kart-media/                   three.js 0.160.0, used by /kart
   baja.html         /baja       Destructive gearbox testing rig for UCLA Baja
   onewheel.html     /onewheel   Custom Onewheel Pint battery pack (styles in onewheel.css)
   drones.html       /drones     FPV drones (5" and 2.5")
-  drone-sim.html    /drone-sim  FPV drone simulator (noindex; linked ONLY from the last line of /drones)
+  drone-sim.html    /drone-sim  FPV drone simulator (noindex; linked from /simulators and the last line of /drones)
   drone-sim-media/              three.js r128, used by /drone-sim; `jungle/` holds the Jungle temple's scanned textures and models, `redwood/` the extra ones for Redwoods in fog, `park/` the wet asphalt for Night carnival, `battersea/` the brick, plaster, steel and sky for Battersea ruins
   spline.html       /spline     7075 driveshaft spline torque test for UCLA Baja
   amradio.html      /amradio    Hand-built AM radio receiver
@@ -89,7 +90,7 @@ Pages are served without `.html` (`public/gokart.html` is `/gokart`, and `/gokar
 ### Where to find things
 
 - **Homepage project cards:** `public/index.html`, inside `<section aria-label="Projects" class="s11">`. Each card is one `<a class="card-link" href="/page">` holding a cover image (or the go-kart's autoplay video), a "Project" label, a title, a one-line summary, three stat chips (`<span class="s16">`) and "Read more →". Card order on the page follows the order in the HTML. The **last card is always the "Check out the tools" suggestion** (`class="card-link tools-next"`, links to `/tools`): Jared wants it to stay last, so put new project cards before it.
-- **Name, nav and footer:** repeated at the top and bottom of **every** page. The nav has three links, Projects (`/`), Tools (`/tools`) and About (`/about`). Changing them means editing every HTML file. On `index.html`, `about.html` and `onewheel.html` the current page's link uses the bold class (`.s4` or `.s5`, check the file); on the other pages it gets `class="on" aria-current="page"`. Study, Sheets, Dining and Rooms mark Tools as current.
+- **Name, nav and footer:** repeated at the top and bottom of **every** page. The nav has three links, Projects (`/`), Tools (`/tools`) and Simulators (`/simulators`). Changing them means editing every HTML file. On `index.html`, `about.html` and `onewheel.html` the current page's link uses the bold class (`.s4` or `.s5`, check the file); on the other pages it gets `class="on" aria-current="page"`. Study, Sheets, Dining and Rooms mark Tools as current.
 - **Contact / LinkedIn:** `public/about.html`.
 - **Images and video:** `public/<project>-media/`. Videos are `.mp4` with a `-poster.jpg` still beside them.
 - **Fonts:** Google Fonts (Inter for body text, Space Grotesk for headings, IBM Plex Mono for labels), linked in each page's `<head>`.
@@ -156,7 +157,7 @@ Thirty-nine static, browser-only pages added on 2026-12-20 in four batches (14, 
 
 ## Go-kart game (/kart)
 
-`/kart` (`public/kart.html`) is a first-person 3D driving game in one HTML file, browser-only, with three.js in `public/kart-media/`. **It is unlisted on purpose**: Jared asked for it to be linked only from the bottom of the Track section on `/gokart` (a sentence, a short description and the screenshot `gokart-media/game.jpg`; keep the numbers there matching the game). Don't add it to the homepage, nav or `/tools`.
+`/kart` (`public/kart.html`) is a first-person 3D driving game in one HTML file, browser-only, with three.js in `public/kart-media/`. It is linked from `/simulators` (Jared, 2026-12-22; before that it was unlisted) and from the bottom of the Track section on `/gokart` (a sentence, a short description and the screenshot `gokart-media/game.jpg`; keep the numbers there matching the game). Don't add it to the homepage or `/tools`.
 
 - **Tracks:** `TR` index 0 kart circuit, 1 Bolinas-Fairfax Road (USGS centreline and lidar in `ROAD`, night only), 2 Jared's Dirt Track (`LAP`: time, speed, heading read from the onboard video, with the bends made about 1.8x stronger at Jared's request), 3 Sonoma Raceway (below). First-time visitors open on track 2.
 - **Sonoma Raceway:** `SON` + `buildSonoma()`, the 2.52 mi course the GT3s race (Turn 6 carousel, 9A chicane, long Turn 11), at 42% (a 1.9 m kart over a 4.6 m GT3 car): 1.05 mi a lap, 20 m of climb, 2 laps. Shape joined from OpenStreetMap ways 12, 4 and 11 of the venue (ODbL: keep the credit in the menu text `how()`), heights from USGS 3DEP lidar. The road is 5.6 m wide, a bit wider than true scale. No corner is tighter than about 7 m. Walls, stands, buildings, trees and boards are invented. Checked: 2.51 mi full size against 2.52 official, 49 m of climb against 49 m; the test driver laps in about 1:31.
@@ -177,7 +178,7 @@ Thirty-nine static, browser-only pages added on 2026-12-20 in four batches (14, 
 
 ## Drone simulator (/drone-sim)
 
-`/drone-sim` is a browser-only 3D FPV drone simulator. Jared asked for one line linking to it at the very end of `/drones`; it isn't on the homepage, nav or `/tools`. Keep that line last on the page.
+`/drone-sim` is a browser-only 3D FPV drone simulator. Jared asked for one line linking to it at the very end of `/drones`; keep that line last on the page. Since 2026-12-22 it is also the first card on `/simulators` (picture: `drone-sim-media/card.jpg`). It isn't on the homepage or `/tools`.
 
 - **What's open right now (Jared, 2026-12-22):** the Jungle temple, Redwoods in fog, Night carnival and Battersea, starting in Acro. All but the carnival fly the 5-inch race drone. Night carnival switches to the 65 mm whoop by itself (`quad` on the map) and switches back when another map is picked. The other maps, drones and Flight school are hidden, not deleted: add their ids to `LIVE` near the top of `game.js` to bring them back (Flight school shows when `meadow` and `freestyle` are both in it). The table on the Physics tab covers the race drone and the whoop.
 - **How to change it:** edit the files in `tools/drone-sim/`, never `public/drone-sim.html`: `physics.js` (flight model and flight controller, no rendering), `world.js` (first 3 maps and collisions), `rich.js` (textured surfaces, leaves, water, glow for the detailed maps), `jungle.js`, `redwood.js`, `bench.js`, `park.js` and `battersea.js` (one map each), `night.js` (renderer for night maps), `game.js` (input, race, lessons, sound, menu), `shell.html` (page and CSS). Then run `python3 tools/drone-sim/build.py`, commit and push. `node tools/drone-sim/test.js` and `coast.js` print flight numbers to compare before and after a physics change.
@@ -329,6 +330,7 @@ Details that help:
 
 ## Change log
 
+- 2026-12-22: Added `/simulators` (drone sim, then go-kart sim) and put it in the nav on every page in place of About; phone header tightened (nav 14px, 12px gaps under 440px) so the longer word stays on one line. `/about` still works but nothing links to it.
 - 2026-12-22: `/drone-sim`: added Battersea, the ruined power station by the Thames, with a dive down one of its chimneys.
 - 2026-12-22: `/drone-sim`: added Night carnival, a night amusement park with moving rides, flown with the 65 mm whoop.
 - 2026-12-22: `/drone-sim`: audio-cable radio input hidden for now; USB radios still work.
