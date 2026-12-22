@@ -316,6 +316,7 @@ Details that help:
 
 ## Change log
 
+- 2026-12-21: `/drone-sim`: Tuning tab is now Settings, with field of view first; the slider works on wide screens and previews the drone's view.
 - 2026-12-21: `/drone-sim`: added two detailed maps, Jungle temple and Giant workbench.
 - 2026-12-21: Added `/drone-sim` (FPV drone simulator, unlisted) and a line linking to it at the very end of `/drones`.
 - 2026-12-21: Footer disclaimers: engineering and shop tools say "For reference only", UCLA tools say "Not affiliated with UCLA". New tools should get the matching line.
