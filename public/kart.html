@@ -147,7 +147,8 @@ const drive=(q,v)=>min(q.launch,q.p/max(v,.1))*clamp((q.v-v)/.25,0,1);
 const mk=()=>({x:0,z:0,yaw:0,vx:0,vz:0,w:0,i:0,prog:0,lat:0,v:0,slip:0,hit:0,ax:0,gasIn:0,brkIn:0,push:0,off:false,kerb:false,steer:0});
 function place(k,i,off=0){const p=at(i);Object.assign(k,mk(),{x:p.x+p.rx*off,z:p.z+p.rz*off,yaw:Math.atan2(-p.tx,-p.tz),i:((i%N)+N)%N,prog:i})}
 /* Steering lock shrinks with speed, but always reaches past the tyres' best slip angle, so you can ask for more than the front has */
-const dlim=v=>min(.52,atan(WB*G/max(v*v,1))+.24);
+const dlim=v=>min(trk==2?LK[0]:.52,atan(WB*G/max(v*v,1))+(trk==2?LK[1]:.24));/* the dirt track gets more lock, to hold and catch slides */
+const LK=[.7,.38];
 /* Tyre model. Each axle's grip = grip x the weight on it, peaks at about 8 degrees of slip, then fades.
    Power moves weight off the front (understeer), braking moves it on (turn-in, and a lighter rear).
    Driving and braking use up grip that would otherwise go to cornering. */
@@ -790,7 +791,7 @@ addEventListener('resize',()=>{size();profile();mapSize();dirty=1});
 function boot(){place(k,floor(N*.045));k.v=0;
  LOOKS.forEach((l,i)=>{setLook(i);size(400,225,1);k.steer=.12;pose(.016,1);draw();const c=document.createElement('canvas');c.width=400;c.height=225;c.getContext('2d').drawImage($('gl'),0,0,400,225);$('look'+i).firstChild.src=c.toDataURL('image/jpeg',.86)});
  useTrack(clamp(store.get('track',2),0,2));how();$('go').disabled=false;if(touch)document.body.classList.add('tc');requestAnimationFrame(t=>{last=t;frame(t)})}
-window.__k={k,cam,gGh,setG:g=>G=g,getG:()=>G,DT,useTrack,get P(){return P},get N(){return N},get LEN(){return LEN},get R(){return R},pilot,setCtl:f=>{controls=f},get left(){return left},place,pose,draw,size,setLook,start,pick,hud,DIFF,step,pilot,tick,setKart,KARTS,LIM,t30:window.__t30,man:v=>man=v,get state(){return state}};
+window.__k={k,LK,cam,gGh,setG:g=>G=g,getG:()=>G,DT,useTrack,get P(){return P},get N(){return N},get LEN(){return LEN},get R(){return R},pilot,setCtl:f=>{controls=f},get left(){return left},place,pose,draw,size,setLook,start,pick,hud,DIFF,step,pilot,tick,setKart,KARTS,LIM,t30:window.__t30,man:v=>man=v,get state(){return state}};
 setTimeout(boot,30);
 }
 </script></body></html>

@@ -157,6 +157,7 @@ Thirty-nine static, browser-only pages added on 2026-12-20 in four batches (14, 
 - **Tracks:** `TR` index 0 kart circuit, 1 Bolinas-Fairfax Road (USGS centreline and lidar in `ROAD`, night only), 2 Jared's Dirt Track (`LAP`: time, speed, heading read from the onboard video, with the bends made about 1.8x stronger at Jared's request). First-time visitors open on track 2.
 - **Ghost:** `GT` is the ghost's lap time in seconds on the dirt track (19, set by Jared). The ghost kart is modelled from his night photo of the kart.
 - **Dirt brake:** on the dirt track only, the brake acts on the back axle (`DT.b` = push at full pedal, m/s²). Pressing hard in a corner locks the back wheels and swings the tail out. The other tracks brake on all four wheels.
+- **Dirt steering:** the dirt track has more steering lock than the others (`LK`: 40° max against 30°), to hold and catch slides.
 - **Karts:** `KARTS`; Jared's uses the figures on `/gokart` (8 kW, 0-30 mph in 2.5 s, 47 mph, 2 g) and assumes 160 kg with driver.
 - **Full screen:** button on the driving screen and in the menu (F key). iPhone browsers have no page full screen, so there it explains Add to Home Screen, which opens full screen thanks to the `apple-mobile-web-app` tags and `kart-media/icon.png`.
 - Best times and settings are saved in each visitor's browser (localStorage keys starting `kart.`).
@@ -292,6 +293,7 @@ Details that help:
 
 ## Change log
 
+- 2026-12-21: `/kart`: more steering angle on the dirt track.
 - 2026-12-21: `/kart`: rear-only brake on the dirt track, so braking in corners makes the kart drift.
 - 2026-12-21: `/kart`: full screen button while driving, Home Screen icon and full-screen launch on iPhone.
 - 2026-12-21: `/gokart`: added a screenshot and short description of the game; `/kart`: stronger bends on the dirt track, ghost kart remodelled from a photo.
