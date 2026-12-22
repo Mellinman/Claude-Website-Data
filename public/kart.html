@@ -376,8 +376,8 @@ function buildRoad(){
 }
 /* ---------- Jared's dirt track, reconstructed from the 57 s onboard video ----------
    Two laps of 28.5 s each. Headings were read from the direction of the kart's own shadow and the landmarks passed;
-   speeds are estimated, so the shape and order of turns follow the video but the size is approximate. */
-const LAP=[[0,14.5,0],[1.3,13,2],[2.6,8.5,40],[4.6,10,46],[5.8,7,115],[7,8,190],[9.5,9.5,196],[11,9.5,180],[13.2,8.5,216],[14.3,9,197],[15,9,180],[16.2,9,208],[17,9,196],[18.5,9,212],[20.3,8.5,207],[21.4,7,270],[22.4,8.5,326],[23.4,11,350],[24.4,13.5,370],[25.6,14.5,363],[28.5,14.5,360]];/* seconds, m/s, degrees left of the main straight */
+   speeds are estimated and the bends were then made about 1.8x stronger at Jared's request, so the shape and order of turns follow the video but the size is approximate. */
+const LAP=[[0,14.5,-7],[1.3,13,4],[2.6,8.5,56],[4.6,10,38],[5.8,7,116],[7,8,196],[9.5,9.5,192],[11,9.5,164],[13.2,8.5,232],[14.3,9,197],[15,9,162],[16.2,9,220],[17,9,193],[18.5,9,224],[20.3,8.5,212],[21.4,7,272],[22.4,8.5,330],[23.4,11,354],[24.4,13.5,374],[25.6,14.5,367],[28.5,14.5,353]];/* seconds, m/s, degrees left of the main straight */
 const HD=(x,z)=>.55*sin(x*.041+1)+.75*cos(z*.024-.4)+.16*sin(z*.13+x*.07)+.1*sin(x*.17);
 function buildDirt(){
  const g=new T.Group();scene.add(g);const keep=root;root=g;const HW=2.3;
@@ -448,16 +448,49 @@ function buildDirt(){
 }
 /* ---------- Jared's ghost: his line and pacing from the onboard video, run at the 19 s lap he asked for ---------- */
 const GT=19;let ghostOn=store.get('ghost',true),trace=null;
-const mGh=new T.MeshStandardMaterial({vertexColors:true,transparent:true,opacity:.5,roughness:.6,emissive:'#7fb4d8',emissiveIntensity:.35}),gGh=new T.Group();scene.add(gGh);gGh.rotation.order='YXZ';
-{const l=[],F='#d6e2ea',B='#39444d',S='#e3b795';for(const q of[-1,1]){l.push([box(.035,.035,1.75),F,mx(q*.23,.09,-.1)],[cyl(.135,.135,.14,18),B,mx(q*.6,.135,-.74,0,0,PI/2)],[cyl(.14,.14,.2,18),B,mx(q*.56,.14,.36,0,0,PI/2)],[cyl(.06,.075,.42,10),S,mx(q*.17,.38,-.36,-1.05,0,0)],[cyl(.045,.055,.42,10),S,mx(q*.14,.33,-.72,.95,0,0)],[box(.09,.09,.24),'#f2f2f0',mx(q*.115,.2,-.94,.9)],[cyl(.045,.03,.42,10),S,mx(q*.185,.65,.01,1.24,0,q*.1)])}
- l.push([cyl(.02,.02,1.2,8),F,mx(0,.135,-.74,0,0,PI/2)],[cyl(.02,.02,1.1,8),F,mx(0,.14,.36,0,0,PI/2)],[box(.42,.02,.8),F,mx(0,.07,-.55)],[new T.TorusGeometry(.15,.018,8,24),B,mx(0,.56,-.2,-.72)],[box(.36,.4,.07),B,mx(0,.3,.42,.25)],[new T.CapsuleGeometry(.17,.3,6,14),'#c33a3a',mx(0,.55,.24,.12)],[new T.SphereGeometry(.125,18,14),'#f0f4f7',mx(0,.98,.18)],[box(.2,.2,.34),B,mx(-.42,.2,.16)]);
- const o=new T.Mesh(merge(l),mGh);gGh.add(o)}
+const mGh=new T.MeshStandardMaterial({vertexColors:true,transparent:true,opacity:.8,roughness:.55,side:T.DoubleSide,emissive:'#7fb4d8',emissiveIntensity:.13}),gGh=new T.Group();scene.add(gGh);gGh.rotation.order='YXZ';
+/* modelled from Jared's photo of the kart: front is -z, his left is -x */
+{const l=[],F='#c9ced1',AL='#e8ebec',K='#202225',S='#d9a981',R='#c2302c',Y='#f0cf1c';
+ const tu=(p,r,c,n=14)=>l.push([new T.TubeGeometry(new T.CatmullRomCurve3(p.map(q=>V3(...q)),false,'centripetal'),n,r,8),c]),bx=(x,y,z,c,...m)=>l.push([box(x,y,z),c,mx(...m)]),cy=(a,b,h,c,n,...m)=>l.push([cyl(a,b,h,n),c,mx(...m)]);
+ /* tyres: grooved wets in front, wide slicks behind, polished rims */
+ const lathe=(p,x,y,z,c)=>l.push([new T.LatheGeometry(p.map(q=>new T.Vector2(...q)),26),c,mx(x,y,z,0,0,PI/2)]);
+ for(const q of[-1,1]){lathe([[.066,-.066],[.112,-.074],[.13,-.06],[.135,0],[.13,.06],[.112,.074],[.066,.066]],q*.6,.135,-.74,K);
+  for(let i=0;i<20;i++){const a=i/20*2*PI;for(const e of[-1,1])l.push([box(.058,.006,.012),'#4d5054',new T.Matrix4().multiplyMatrices(mx(q*.6,.135,-.74,a,0,0),mx(e*.03,.1335,0,0,e*.55,0))])}
+  lathe([[.066,-.1],[.118,-.108],[.138,-.092],[.142,0],[.138,.092],[.118,.108],[.066,.1]],q*.57,.142,.34,'#26282b');
+  for(const[z,w,y]of[[-.74,.06,.135],[.34,.095,.142]]){cy(.066,.066,w*2-.03,AL,22,q*(z<0?.6:.57),y,z,0,0,PI/2);cy(.05,.05,w*2-.022,'#8d9498',18,q*(z<0?.6:.57),y,z,0,0,PI/2);cy(.021,.021,w*2+.012,AL,10,q*(z<0?.6:.57),y,z,0,0,PI/2)}
+  /* front rails splay out from the bumper to the wheels, with black foam on them */
+  tu([[q*.16,.125,-1.03],[q*.3,.125,-.9],[q*.455,.13,-.75]],.0165,F);tu([[q*.2,.128,-.995],[q*.36,.13,-.84]],.0235,K,6);tu([[q*.455,.13,-.75],[q*.33,.1,-.66],[q*.22,.075,-.55],[q*.225,.075,-.1],[q*.26,.08,.42]],.0165,F,22);
+  bx(.05,.1,.05,F,q*.48,.135,-.74);tu([[q*.03,.16,-.665],[q*.49,.16,-.65]],.0075,AL,4);
+  tu([[q*.14,.075,-.28],[q*.05,.3,-.3],[q*.012,.42,-.33]],.0105,F);tu([[q*.12,.06,-.7],[q*.12,.075,-.92],[q*.12,.2,-.97],[q*.06,.205,-.975]],.0075,K);
+  tu([[q*.075,.2,-1.1],[q*.075,.075,-1.17]],.009,F,3)}
+ /* bumper loop, light bar with yellow ends */
+ tu([[-.16,.125,-1.03],[-.175,.09,-1.12],[-.13,.068,-1.18],[0,.066,-1.19],[.13,.068,-1.18],[.175,.09,-1.12],[.16,.125,-1.03]],.016,F,30);tu([[-.16,.125,-1.03],[.16,.125,-1.03]],.013,F,3);
+ bx(.235,.05,.055,K,0,.225,-1.12);bx(.215,.034,.012,'#ffffff',0,.225,-1.15);for(const q of[-1,1])bx(.03,.062,.07,Y,q*.125,.225,-1.12);
+ /* floor pan, steering */
+ l.push([box(.34,.006,.62),'#80868a',mx(0,.06,-.62)],[box(.4,.006,.34),'#80868a',mx(0,.06,-.18)]);tu([[0,.12,-.72],[0,.34,-.47],[0,.57,-.2]],.0125,F,4);
+ l.push([new T.TorusGeometry(.15,.018,10,30),K,mx(0,.585,-.18,-.72)]);for(const a of[PI/6,PI*5/6,PI*1.5])l.push([box(.13,.036,.006),AL,new T.Matrix4().multiplyMatrices(mx(0,.585,-.18,-.72),mx(cos(a)*.075,sin(a)*.075,0,0,0,a))]);
+ /* fibreglass bucket seat */
+ {const P=[],U=[],I=[],m=12,n=16,pr=new T.CatmullRomCurve3([[0,.17,-.06],[0,.105,.06],[0,.1,.2],[0,.17,.33],[0,.36,.42],[0,.6,.5],[0,.68,.54]].map(q=>V3(...q)));for(let v=0;v<=n;v++){const t=v/n,p=pr.getPoint(t),d=pr.getTangent(t),w=.175+.045*sin(t*PI)-(t>.85?(t-.85)*.12:0);for(let u=0;u<=m;u++){const e=u/m*2-1,h=abs(e)**2.6*(.05+.12*sin(min(1,t*1.15)*PI));P.push(e*w,p.y+d.z*h,p.z-d.y*h);U.push(u/m,t);if(u<m&&v<n){const a=v*(m+1)+u;I.push(a,a+1,a+m+1,a+1,a+m+2,a+m+1)}}}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();l.push([g,'#6d6456'])}
+ tu([[-.17,.42,.42],[-.31,.4,.42],[-.35,.3,.4],[-.3,.09,.36]],.0125,F);tu([[.17,.4,.42],[.27,.3,.42],[.27,.09,.36]],.0125,F);tu([[-.26,.08,.42],[-.2,.13,.5],[.2,.13,.5],[.26,.08,.42]],.014,F);
+ /* battery on the left with its red cable; motor and finned controller on the right */
+ bx(.2,.2,.36,K,-.4,.2,.05,0,.05);bx(.17,.035,.3,'#34383c',-.4,.315,.05,0,.05);for(let i=0;i<4;i++)bx(.16,.012,.03,'#15171a',-.4,.337,-.05+i*.065,0,.05);bx(.075,.004,.035,Y,-.4,.336,-.115,0,.05);tu([[-.49,.27,-.1],[-.47,.36,-.02],[-.33,.36,-.02],[-.31,.27,-.1]],.008,K);
+ tu([[-.36,.24,-.14],[-.33,.13,-.24],[-.24,.1,-.3],[-.2,.18,-.24],[-.27,.24,-.14]],.0085,R,20);tu([[-.2,.16,-.2],[-.05,.1,-.16],[.12,.12,-.1],[.26,.18,-.02]],.007,R);tu([[-.22,.14,-.16],[-.03,.13,-.2],[.14,.1,-.14],[.27,.16,-.04]],.007,K);tu([[.03,.09,-.5],[.05,.12,-.3],[.12,.12,-.1]],.005,R);
+ bx(.13,.26,.045,'#8f9496',.36,.25,-.07,-.25);for(let i=0;i<9;i++)bx(.008,.25,.03,'#b9bec0',.304+i*.014,.25,-.1,-.25);
+ cy(.085,.085,.13,'#5b6064',20,.36,.18,.12,0,0,PI/2);cy(.088,.088,.02,AL,20,.36,.18,.12,0,0,PI/2);cy(.1,.1,.008,AL,24,.42,.142,.34,0,0,PI/2);cy(.0165,.0165,.98,F,10,0,.142,.34,0,0,PI/2);
+ /* driver */
+ for(const q of[-1,1]){const limb=(a,b,r1,r2,c)=>{const A=V3(...a),B=V3(...b),d=B.clone().sub(A);l.push([cyl(r2,r1,d.length(),12),c,new T.Matrix4().compose(A.addScaledVector(d,.5),new T.Quaternion().setFromUnitVectors(UP,d.clone().normalize()),V3(1,1,1))])};
+  limb([q*.11,.24,.2],[q*.2,.43,-.22],.08,.06,'#3d4248');limb([q*.2,.43,-.22],[q*.125,.19,-.8],.055,.034,S);l.push([new T.SphereGeometry(.06,12,10),S,mx(q*.2,.43,-.22)],[new T.SphereGeometry(.05,12,10),'#f1f1ee',mx(q*.12,.17,-.84,.95,0,0,.9,.85,2)]);
+  limb([q*.19,.66,.27],[q*.27,.5,.06],.055,.043,R);limb([q*.27,.5,.06],[q*.14,.6,-.17],.041,.03,S);l.push([new T.SphereGeometry(.036,10,8),S,mx(q*.14,.6,-.18)])}
+ l.push([new T.CapsuleGeometry(.15,.27,6,16),R,mx(0,.51,.27,.2,0,0,1.12,1,.82)],[cyl(.05,.055,.1,12),S,mx(0,.77,.31)],[new T.SphereGeometry(.12,20,16),'#f0f4f7',mx(0,.92,.29,0,0,0,1,1.08,1.1)],[new T.SphereGeometry(.113,18,12,PI*.62+PI*.38,PI*1.24,PI*.36,PI*.26),'#2a2f36',mx(0,.92,.275,0,PI/2,0,1.12,1.08,1.1)]);
+ const g=merge(l),pre=new T.Mesh(g,new T.MeshBasicMaterial({colorWrite:false})),o=new T.Mesh(g,mGh);/* depth first, so you see the outside of the ghost and not its insides */
+ pre.renderOrder=1;pre.material.transparent=true;o.renderOrder=1.5;gGh.add(pre,o)}
 const ghI=t=>{const q=clamp(t/.05,0,trace.length-1),i=min(floor(q),trace.length-2);return lerp(trace[i],trace[i+1],q-i)};
 /* when the ghost passed this point of the lap */
 const ghAt=p=>{let a=0,b=trace.length-1;while(b-a>1){const m=(a+b)>>1;trace[m]<p?a=m:b=m}return(a+clamp((p-trace[a])/(trace[b]-trace[a]||1),0,1))*GT/(trace.length-1)};
 const ghGap=()=>lapT-ghAt(clamp(k.prog-N*lap,0,N));
 function ghostPose(){const on=trace&&ghostOn&&(state=='race'||state=='count'||state=='pause');gGh.visible=!!on;if(!on)return;const f=ghI((state=='count'?0:lapT%GT)*(trace.length-1)*.05/GT),i=floor(f),a=at(i),b=at(i+1),u=f-i,x=lerp(a.x,b.x,u)+a.rx*a.line*.4,z=lerp(a.z,b.z,u)+a.rz*a.line*.4;
- gGh.position.set(x,HK(x,z,i)+.05,z);const yaw=Math.atan2(-a.tx,-a.tz)-a.k*2.2;gGh.rotation.set(atan((HK(x+a.tx*.6,z+a.tz*.6,i)-HK(x-a.tx*.6,z-a.tz*.6,i))/1.2),yaw,0);mGh.opacity=.66*clamp((gGh.position.distanceTo(cam.position)-1.4)/2.2,0,1)}
+ gGh.position.set(x,HK(x,z,i)+.05,z);const yaw=Math.atan2(-a.tx,-a.tz)-a.k*2.2;gGh.rotation.set(atan((HK(x+a.tx*.6,z+a.tz*.6,i)-HK(x-a.tx*.6,z-a.tz*.6,i))/1.2),yaw,0);{const f=clamp((gGh.position.distanceTo(cam.position)-1.4)/2.2,0,1);mGh.opacity=.8*f;gGh.children[0].visible=f>.6}}
 /* dust thrown up by the wheels on dirt */
 const DN2=touch?90:150,dp=new Float32Array(DN2*3),da=new Float32Array(DN2*2),dst=Array.from({length:DN2},()=>({l:0,m:1,x:0,y:-99,z:0,vx:0,vy:0,vz:0,s:1}));let dq=0,dacc=0;
 const dg0=new T.BufferGeometry();dg0.setAttribute('position',new T.BufferAttribute(dp,3));dg0.setAttribute('a',new T.BufferAttribute(da,2));
@@ -681,7 +714,7 @@ let controls=dt=>{const t=(key.r||0)-(key.l||0),rate=t==0?8:t*ks<0?11:4.2;ks+=cl
  kb=key.b?min(1,kb+dt*(kb?1.9:42)):0;const s=tch.s?Math.sign(tch.s)*abs(tch.s)**1.25:ks,brake=max(kb,tch.brake);return{steer:s,brake,gas:max(key.g||0,tch.gas,auto&&!brake?1:0)}}
 
 /* ---------- Race ---------- */
-const goal=l=>OPEN?FIN:N*(l+1),bk=()=>'best2'+['','r','d'][trk]+(kt||'');const LIM=[],DN=['Relaxed','Standard','Tight'];let DIFF;
+const goal=l=>OPEN?FIN:N*(l+1),bk=()=>'best2'+['','r','d2'][trk]+(kt||'');const LIM=[],DN=['Relaxed','Standard','Tight'];let DIFF;
 {/* limits come from the built-in driver's own lap time on this track */
  window.__sim=()=>KARTS.forEach((_,j)=>{setKart(j);const q=mk();place(q,S0);let t=0;while(q.prog<goal(LAPS-1)&&t<1500){step(q,pilot(q),1/120);t+=1/120}LIM[trk*2+j]=DN.map((n,i)=>[n,Math.round(t*[1.35,1.17,1.05][i])])})}
 let diff=clamp(store.get('diff',1),0,2),state='menu',left=0,el=0,lap=0,lapT=0,times=[],best=null,cd=0,wrong=0,prevCd=0,note=0;
@@ -742,7 +775,7 @@ addEventListener('resize',()=>{size();profile();mapSize();dirty=1});
 function boot(){place(k,floor(N*.045));k.v=0;
  LOOKS.forEach((l,i)=>{setLook(i);size(400,225,1);k.steer=.12;pose(.016,1);draw();const c=document.createElement('canvas');c.width=400;c.height=225;c.getContext('2d').drawImage($('gl'),0,0,400,225);$('look'+i).firstChild.src=c.toDataURL('image/jpeg',.86)});
  useTrack(clamp(store.get('track',2),0,2));how();$('go').disabled=false;if(touch)document.body.classList.add('tc');requestAnimationFrame(t=>{last=t;frame(t)})}
-window.__k={k,cam,DT,useTrack,get P(){return P},get N(){return N},get LEN(){return LEN},get R(){return R},pilot,setCtl:f=>{controls=f},get left(){return left},place,pose,draw,size,setLook,start,pick,hud,DIFF,step,pilot,tick,setKart,KARTS,LIM,t30:window.__t30,man:v=>man=v,get state(){return state}};
+window.__k={k,cam,gGh,setG:g=>G=g,getG:()=>G,DT,useTrack,get P(){return P},get N(){return N},get LEN(){return LEN},get R(){return R},pilot,setCtl:f=>{controls=f},get left(){return left},place,pose,draw,size,setLook,start,pick,hud,DIFF,step,pilot,tick,setKart,KARTS,LIM,t30:window.__t30,man:v=>man=v,get state(){return state}};
 setTimeout(boot,30);
 }
 </script></body></html>
