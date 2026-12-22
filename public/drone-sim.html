@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <title>FPV drone sim · Jared Mellinger</title>
 <meta name="robots" content="noindex">
-<meta name="description" content="Fly an FPV drone in your browser: a jungle temple, a giant workbench, a race circuit, an old cement works and a mountain dive, with real motor data, drag and propwash.">
+<meta name="description" content="Race a 5-inch FPV drone around a jungle temple in your browser, with real motor data, drag and propwash.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Drone sim">
@@ -57,6 +57,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}td{padding:7px 0;border
 <header><h1>FPV drone sim</h1><a href="/drones" style="color:#a8300a;font-size:15px;display:inline-block;padding:8px 0">Back to the drones</a></header>
 <nav role="tablist"><button data-t="fly" aria-selected="true">Fly</button><button data-t="tune">Settings</button><button data-t="ctl">Controls</button><button data-t="phy">Physics</button></nav>
 <div class="tab" id="t-fly">
+<p id="now" hidden></p><p id="nowq" hidden></p>
 <fieldset><legend>Where</legend><div class="pick" id="pMap"></div></fieldset>
 <fieldset><legend>How it flies</legend><div class="pick" id="pMode"></div></fieldset>
 <fieldset><legend>Drone</legend><div class="pick two" id="pQuad"></div></fieldset>
@@ -74,10 +75,10 @@ table{border-collapse:collapse;width:100%;font-size:15px}td{padding:7px 0;border
 <dt>Ground effect, translational lift, blade flapping</dt><dd>Extra lift within about 30 cm of a surface, a little more with forward speed, and a nose that wants to rise when you go fast.</dd>
 <dt>Flight controller</dt><dd>A rate loop with feedforward, airmode and the same Actual rates curve Betaflight uses. It has to work through the motor lag, as a real one does.</dd>
 </dl>
-<h2>What the 5-inch freestyle does here</h2>
-<table><tr><td>Thrust to weight</td><td>7.5 : 1</td></tr><tr><td>Speed after a 0.5 s full-throttle punch</td><td>48 mph</td></tr><tr><td>Fall speed after 1 s, throttle cut</td><td>19 mph</td></tr><tr><td>Top speed at 55° tilt</td><td>89 mph</td></tr><tr><td>Time to reach 63% of a 700°/s roll</td><td>44 ms</td></tr></table>
+<h2>What the 5-inch race drone does here</h2>
+<table><tr><td>Thrust to weight</td><td>13.9 : 1</td></tr><tr><td>Speed after a 0.5 s full-throttle punch</td><td>78 mph</td></tr><tr><td>Fall speed after 1 s, throttle cut</td><td>19 mph</td></tr><tr><td>Top speed at 55° tilt</td><td>101 mph</td></tr><tr><td>Time to reach 63% of a 700°/s roll</td><td>38 ms</td></tr></table>
 <h2>What's simplified</h2>
-<p class="mute">The 5-inch motor numbers come from published thrust-stand tests. The cinewhoop and whoop, all drag figures and the propwash strength are my estimates, tuned to plausible behaviour and not checked against flight logs. There is no video static or radio latency.</p>
+<p class="mute">The motor numbers come from published thrust-stand tests. The drag figures and the propwash strength are my estimates, tuned to plausible behaviour and not checked against flight logs. There is no video static or radio latency.</p>
 </div>
 <div class="go"><button id="go">Fly</button><button id="school">Flight school</button></div>
 </section>
@@ -929,9 +930,13 @@ WORLD.MAPS.bench = {
   const $ = s => document.querySelector(s), T = THREE, { clamp } = SIM, D2 = Math.PI / 180;
   const touch = matchMedia('(pointer:coarse)').matches;
   const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('fpv.' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('fpv.' + k, JSON.stringify(v)); } catch { } } };
-  const S = Object.assign({ map: 'meadow', quad: 'freestyle', mode: 'easy', cam: 0, tilt: 25, fov: 105, mph: 1, sound: 1, sticks: 1, arrows: 1, quality: 'auto', ghost: 1 }, SIM.DEF, store.get('set', {}));
+  // What visitors can pick right now. Add ids here to bring a map or drone back; Flight school needs meadow and freestyle.
+  const LIVE = { maps: ['jungle'], quads: ['race'] };
+  const S = Object.assign({ map: LIVE.maps[0], quad: LIVE.quads[0], mode: 'acro', cam: 0, tilt: 25, fov: 105, mph: 1, sound: 1, sticks: 1, arrows: 1, quality: 'auto', ghost: 1 }, SIM.DEF, store.get('set', {}));
+  if (!LIVE.maps.includes(S.map)) S.map = LIVE.maps[0]; if (!LIVE.quads.includes(S.quad)) S.quad = LIVE.quads[0]; if (!LIVE.quads.includes(S.wasQuad)) S.wasQuad = null;
+  if (S.v !== 2) { S.v = 2; S.mode = 'acro'; }   // once, for people who had saved another mode; their own choice sticks after that
   const save = () => store.set('set', S);
-  const MODES = { easy: ['Easy', 'Holds height and position. Let go and it stops.'], angle: ['Angle', 'Levels itself. You work the throttle; let go of it and it holds height.'], acro: ['Acro', 'Full manual. Flips, dives, no safety net.'] };
+  const MODES = { acro: ['Acro', 'Full manual. Flips, dives, no safety net.'], angle: ['Angle', 'Levels itself. You work the throttle; let go of it and it holds height.'], easy: ['Easy', 'Holds height and position. Let go and it stops.'] };
   const lite = () => S.quality === 'low' || (S.quality === 'auto' && touch);
 
   // ---------- renderer ----------
@@ -971,7 +976,7 @@ WORLD.MAPS.bench = {
   let loads = 0;
   function load(cb) {
     $('#wait').hidden = false; const id = ++loads; setTimeout(async () => {
-      const pre = WORLD.MAPS[S.map].pre; if (pre) { try { await pre(); } catch { S.map = 'meadow'; say('That map could not download, so here is the meadow', 5); } if (id !== loads) return; }
+      const pre = WORLD.MAPS[S.map].pre; if (pre) { try { await pre(); } catch { if (id !== loads) return; if (LIVE.maps.includes('meadow')) { S.map = 'meadow'; say('That map could not download, so here is the meadow', 5); } else { $('#wait').innerHTML = '<p>The map could not download. Check your connection.</p><p><button class="plain">Try again</button></p>'; $('#wait button').onclick = () => { $('#wait').textContent = 'Building the map…'; load(cb); }; return; } } if (id !== loads) return; }
       if (world) world.scene.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { o.material.map && o.material.map.dispose(); o.material.dispose(); } });
       const L = lite(); world = WORLD.make(S.map, L); mesh = ghostMesh = null; R.toneMapping = world.exposure ? T.ACESFilmicToneMapping : T.NoToneMapping; R.toneMappingExposure = world.exposure || 1; shadowAt = null; cam.near = world.near || .02; R.shadowMap.autoUpdate = !L; R.shadowMap.enabled = world.light.castShadow = S.quality !== 'low'; if (L) world.light.shadow.mapSize.set(1024, 1024);
       halo = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ color: '#7dffd0', transparent: true, opacity: .2, side: T.DoubleSide, depthWrite: false })); world.scene.add(halo);
@@ -1126,9 +1131,12 @@ WORLD.MAPS.bench = {
   let flown = false, ctlOpen = false;
   function pick(el, items, cur, fn) { el.innerHTML = items.map(([k, a, b]) => `<button data-k="${k}" aria-pressed="${k === cur}"><b>${a}</b><small>${b}</small></button>`).join(''); el.onclick = e => { const b = e.target.closest('button'); if (b) fn(b.dataset.k); }; }
   function draw() {
-    pick($('#pMap'), Object.entries(WORLD.MAPS).map(([k, m]) => [k, m.name, m.text]), S.map, k => { if (k === S.map) return; const q = WORLD.MAPS[k].quad; if (q && S.quad !== q) { S.wasQuad = S.quad; S.quad = q; } else if (!q && S.wasQuad) { S.quad = S.wasQuad; S.wasQuad = null; } S.map = k; flown = false; save(); draw(); load(); });
+    pick($('#pMap'), Object.entries(WORLD.MAPS).filter(([k]) => LIVE.maps.includes(k)).map(([k, m]) => [k, m.name, m.text]), S.map, k => { if (k === S.map) return; const q = WORLD.MAPS[k].quad; if (q && S.quad !== q) { S.wasQuad = S.quad; S.quad = q; } else if (!q && S.wasQuad) { S.quad = S.wasQuad; S.wasQuad = null; } S.map = k; flown = false; save(); draw(); load(); });
     pick($('#pMode'), Object.entries(MODES).map(([k, m]) => [k, ...m]), S.mode, k => setMode(k));
-    pick($('#pQuad'), Object.entries(SIM.QUADS).map(([k, q]) => [k, q.name, q.note]), S.quad, k => { if (k === S.quad) return; S.quad = k; S.wasQuad = null; flown = false; save(); draw(); setDrone(); restart(); pose(); }); $('#go').textContent = flown ? 'Resume' : 'Fly';
+    pick($('#pQuad'), Object.entries(SIM.QUADS).filter(([k]) => LIVE.quads.includes(k)).map(([k, q]) => [k, q.name, q.note]), S.quad, k => { if (k === S.quad) return; S.quad = k; S.wasQuad = null; flown = false; save(); draw(); setDrone(); restart(); pose(); }); $('#go').textContent = flown ? 'Resume' : 'Fly';
+    // with one choice there is nothing to pick, so say what it is instead
+    const m = WORLD.MAPS[S.map], q = SIM.QUADS[S.quad]; $('#pMap').parentNode.hidden = LIVE.maps.length < 2; $('#pQuad').parentNode.hidden = LIVE.quads.length < 2; $('#school').hidden = !(LIVE.maps.includes('meadow') && LIVE.quads.includes('freestyle'));
+    $('#now').hidden = LIVE.maps.length > 1 || LIVE.quads.length > 1; $('#now').innerHTML = `<b>${m.name}</b><br>${m.text}`; $('#nowq').hidden = $('#now').hidden; $('#nowq').innerHTML = `<b>${q.name}</b><br>${q.note}`;
   }
   const SL = [['Camera', 1], ['fov', 'Field of view (FOV)', 60, 150, 1, '°'], ['tilt', 'Camera tilt in Acro (less in the other modes)', 0, 60, 1, '°'], ['Stick feel (acro)', 1], ['center', 'Center sensitivity', 20, 400, 10, '°/s'], ['max', 'Max rate, roll and pitch', 200, 1200, 10, '°/s'], ['expo', 'Expo', 0, 1, .05, ''], ['yawMax', 'Max rate, yaw', 150, 900, 10, '°/s'], ['midHover', 'Shaped throttle (off = raw, like a radio)', 'b'], ['hoverAt', 'Throttle position that hovers', .2, .5, .01, ''], ['letGo', 'Angle: hold height when you let go of throttle', 'b'],
     ['The drone and the air', 1], ['massK', 'Weight', .6, 1.8, .05, '×'], ['dragK', 'Drag', .3, 2.5, .05, '×'], ['gravK', 'Gravity', .3, 1.5, .05, '×'], ['wind', 'Wind', 0, 10, .5, ' m/s'], ['propwash', 'Propwash', 0, 2, .1, '×'], ['damage', 'Prop damage from knocks', 'b'],

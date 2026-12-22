@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>FPV drone sim</title>
-<meta name="claude:search" content="A first-person FPV drone simulator that runs in the browser. Fly a racing quad, cinewhoop or tiny whoop around a meadow circuit, a jungle temple with a pyramid and waterfall, a full-size garage workbench, an abandoned cement works or down a mountain, with touch sticks, keyboard, gamepad or a USB radio. Has flight school lessons, lap times with a ghost, Betaflight-style rates and realistic propwash, battery sag and drag. Similar to Liftoff or Velocidrone.">
+<meta name="claude:search" content="A first-person FPV drone simulator that runs in the browser. Race a 5-inch quad around a misty jungle temple with a pyramid, a torch-lit tunnel and a waterfall, in acro, angle or an easy mode, with touch sticks, keyboard, gamepad or a USB radio. Has lap times with a ghost, Betaflight-style rates and realistic propwash, battery sag and drag. Similar to Liftoff or Velocidrone.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=B612+Mono:wght@400;700&family=B612:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -52,6 +52,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}td{padding:7px 0;border
 <header><h1>FPV drone sim</h1></header>
 <nav role="tablist"><button data-t="fly" aria-selected="true">Fly</button><button data-t="tune">Settings</button><button data-t="ctl">Controls</button><button data-t="phy">Physics</button></nav>
 <div class="tab" id="t-fly">
+<p id="now" hidden></p><p id="nowq" hidden></p>
 <fieldset><legend>Where</legend><div class="pick" id="pMap"></div></fieldset>
 <fieldset><legend>How it flies</legend><div class="pick" id="pMode"></div></fieldset>
 <fieldset><legend>Drone</legend><div class="pick two" id="pQuad"></div></fieldset>
@@ -69,10 +70,10 @@ table{border-collapse:collapse;width:100%;font-size:15px}td{padding:7px 0;border
 <dt>Ground effect, translational lift, blade flapping</dt><dd>Extra lift within about 30 cm of a surface, a little more with forward speed, and a nose that wants to rise when you go fast.</dd>
 <dt>Flight controller</dt><dd>A rate loop with feedforward, airmode and the same Actual rates curve Betaflight uses. It has to work through the motor lag, as a real one does.</dd>
 </dl>
-<h2>What the 5-inch freestyle does here</h2>
-<table><tr><td>Thrust to weight</td><td>7.5 : 1</td></tr><tr><td>Speed after a 0.5 s full-throttle punch</td><td>48 mph</td></tr><tr><td>Fall speed after 1 s, throttle cut</td><td>19 mph</td></tr><tr><td>Top speed at 55° tilt</td><td>89 mph</td></tr><tr><td>Time to reach 63% of a 700°/s roll</td><td>44 ms</td></tr></table>
+<h2>What the 5-inch race drone does here</h2>
+<table><tr><td>Thrust to weight</td><td>13.9 : 1</td></tr><tr><td>Speed after a 0.5 s full-throttle punch</td><td>78 mph</td></tr><tr><td>Fall speed after 1 s, throttle cut</td><td>19 mph</td></tr><tr><td>Top speed at 55° tilt</td><td>101 mph</td></tr><tr><td>Time to reach 63% of a 700°/s roll</td><td>38 ms</td></tr></table>
 <h2>What's simplified</h2>
-<p class="mute">The 5-inch motor numbers come from published thrust-stand tests. The cinewhoop and whoop, all drag figures and the propwash strength are my estimates, tuned to plausible behaviour and not checked against flight logs. There is no video static or radio latency.</p>
+<p class="mute">The motor numbers come from published thrust-stand tests. The drag figures and the propwash strength are my estimates, tuned to plausible behaviour and not checked against flight logs. There is no video static or radio latency.</p>
 </div>
 <div class="go"><button id="go">Fly</button><button id="school">Flight school</button></div>
 </section>
