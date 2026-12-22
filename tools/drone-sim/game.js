@@ -3,7 +3,7 @@
   const touch = matchMedia('(pointer:coarse)').matches;
   const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('fpv.' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('fpv.' + k, JSON.stringify(v)); } catch { } } };
   // What visitors can pick right now. Add ids here to bring a map or drone back; Flight school needs meadow and freestyle.
-  const LIVE = { maps: ['jungle', 'redwood', 'park'], quads: ['race'], audio: false };   // audio: radio by audio cable (ppm.js)
+  const LIVE = { maps: ['jungle', 'redwood', 'park', 'battersea'], quads: ['race'], audio: false };   // audio: radio by audio cable (ppm.js)
   const S = Object.assign({ map: LIVE.maps[0], quad: LIVE.quads[0], mode: 'acro', cam: 0, tilt: 25, fov: 135, mph: 1, sound: 1, sticks: 1, arrows: 1, quality: 'auto', ghost: 1 }, SIM.DEF, store.get('set', {}));
   if (!LIVE.maps.includes(S.map)) S.map = LIVE.maps[0]; if (WORLD.MAPS[S.map].quad) S.quad = WORLD.MAPS[S.map].quad; else if (!LIVE.quads.includes(S.quad)) S.quad = LIVE.quads[0]; if (!LIVE.quads.includes(S.wasQuad)) S.wasQuad = null;
   if (!(S.v >= 2)) S.mode = 'acro'; if (!(S.v >= 3)) { S.v = 3; if (S.fov === 105) S.fov = 135; }   // once, for people who had saved another mode; their own choice sticks after that
@@ -123,7 +123,7 @@
 
   // ---------- race, gaps ----------
   function through(q, a, b, oneWay) {
-    const s = Math.sin(q.yawR), k = Math.cos(q.yawR), L = p => { const x = p[0] - q.x, y = p[1] - q.cy, z = p[2] - q.z; return q.flat ? [x, z, y] : [x * k - z * s, y, -(x * s + z * k)]; }, A = L(a), B = L(b); if (A[2] * B[2] > 0 || A[2] === B[2] || (oneWay && B[2] < A[2])) return false;
+    const s = Math.sin(q.yawR), k = Math.cos(q.yawR), L = p => { const x = p[0] - q.x, y = p[1] - q.cy, z = p[2] - q.z; return q.flat ? [x, z, q.down ? -y : y] : [x * k - z * s, y, -(x * s + z * k)]; }, A = L(a), B = L(b); if (A[2] * B[2] > 0 || A[2] === B[2] || (oneWay && B[2] < A[2])) return false;
     const t = A[2] / (A[2] - B[2]), x = A[0] + (B[0] - A[0]) * t, y = A[1] + (B[1] - A[1]) * t; return q.ring ? Math.hypot(x, y) < q.w / 2 : Math.abs(x) < q.w / 2 && Math.abs(y) < q.h / 2;
   }
   const fmt = t => (t >= 60 ? Math.floor(t / 60) + ':' + (t % 60).toFixed(2).padStart(5, '0') : t.toFixed(2));
