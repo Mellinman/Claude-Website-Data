@@ -4,19 +4,42 @@
   const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('fpv.' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('fpv.' + k, JSON.stringify(v)); } catch { } } };
   // What visitors can pick right now. Add ids here to bring a map or drone back; Flight school needs meadow and freestyle.
   const LIVE = { maps: ['jungle', 'redwood', 'park', 'battersea', 'ship'], quads: ['race'], audio: false };   // audio: radio by audio cable (ppm.js)
-  const S = Object.assign({ map: LIVE.maps[0], quad: LIVE.quads[0], mode: 'acro', cam: 0, tilt: 25, fov: 135, mph: 1, sound: 1, sticks: 1, arrows: 1, quality: 'auto', ghost: 1 }, SIM.DEF, store.get('set', {}));
+  const S = Object.assign({ map: LIVE.maps[0], quad: LIVE.quads[0], mode: 'acro', cam: 0, tilt: 25, fov: 135, mph: 1, sound: 1, sticks: 1, arrows: 1, quality: 'auto', fps: 0, ghost: 1 }, SIM.DEF, store.get('set', {}));
   if (!LIVE.maps.includes(S.map)) S.map = LIVE.maps[0]; if (WORLD.MAPS[S.map].quad) S.quad = WORLD.MAPS[S.map].quad; else if (!LIVE.quads.includes(S.quad)) S.quad = LIVE.quads[0]; if (!LIVE.quads.includes(S.wasQuad)) S.wasQuad = null;
   if (!(S.v >= 2)) S.mode = 'acro'; if (!(S.v >= 3)) { S.v = 3; if (S.fov === 105) S.fov = 135; }   // once, for people who had saved another mode; their own choice sticks after that
   const save = () => store.set('set', S);
   const MODES = { acro: ['Acro', 'Full manual. Flips, dives, no safety net.'], angle: ['Angle', 'Levels itself. You work the throttle; let go of it and it holds height.'], easy: ['Easy', 'Holds height and position. Let go and it stops.'] };
-  const lite = () => S.quality === 'low' || (S.quality === 'auto' && touch);
+
+  // ---------- graphics levels ----------
+  // scene: how much is built (lite, full, super). shadow: 0 none, 1 redrawn every few metres, 2 every frame. post: finishing passes, 0 none,
+  // .5 only on maps with their own renderer (night), 1 glow and film colour, 2 adds sun shafts, contact shade and motion blur, 3 the same with more samples.
+  // px: pixels drawn per CSS pixel. dist: draw distance for plants and debris.
+  const GFX = {
+    ultra: { scene: 'lite', shadow: 0, post: 0, px: touch ? .9 : .7, dist: .6 },
+    low: { scene: 'lite', shadow: 0, post: 0, px: touch ? 1.25 : 1, dist: 1 },
+    medium: { scene: 'lite', shadow: 1, post: .5, px: touch ? 1.75 : 1.25, dist: 1 },
+    high: { scene: 'full', shadow: 2, post: 2, px: 1.5, dist: 1 },
+    super: { scene: 'super', shadow: 2, post: 3, px: 2, dist: 1.8 } };
+  const GTXT = [['auto', 'Auto', 'Adjusts detail as you fly to keep it smooth.'], ['ultra', 'Ultra frame rate', 'Fastest and softest. No shadows or effects.'], ['low', 'Low', 'Simple scenery, no shadows.'], ['medium', 'Medium', 'Simple scenery with shadows, drawn sharper.'], ['high', 'High', 'Full scenery, sun rays, glow and motion blur.'], ['super', 'Super detailed', 'Thicker plants, longer views, sharpest picture. Needs a strong graphics card.']];
+  // Auto walks up and down one of these while you fly. It never rebuilds the map in the air.
+  const A = (post, px, dist = 1) => ({ post, px, dist, shadow: post >= 2 ? 2 : 1 }), dpr = () => devicePixelRatio || 1;
+  const LADDER = { lite: [A(0, .7, .6), A(.5, .9, .8), A(.5, 1.15), A(.5, 1.4), A(.5, 1.75)], full: [A(0, .6, .6), A(0, .8, .8), A(.5, 1), A(1, .85), A(1, 1), A(2, 1), A(2, 1.25), A(2, 1.5)] };
+  const steps = sc => LADDER[sc].filter((l, i, a) => !i || a[i - 1].post !== l.post || a[i - 1].dist !== l.dist || Math.min(dpr(), a[i - 1].px) !== Math.min(dpr(), l.px));   // drop steps this screen can't tell apart
+  const auto = { at: 0, L: null, scene: null };
+  const sceneFor = () => S.quality !== 'auto' ? GFX[S.quality].scene : touch || store.get('auto.lite.' + S.map, 0) ? 'lite' : 'full';
+  const buildKey = () => sceneFor() + (S.quality !== 'auto' && !GFX[S.quality].shadow ? '0' : '1');
+  const gfx = () => S.quality !== 'auto' ? GFX[S.quality] : auto.L[auto.at];
+  function startAuto() { auto.scene = sceneFor(); auto.L = steps(auto.scene); auto.at = clamp(store.get('auto.at.' + S.map + auto.scene, 99), 0, auto.L.length - 1); auto.slow = auto.calm = auto.n = auto.n33 = auto.stuck = 0; auto.lim = .021; auto.wait = 8; auto.upT = -1e9; auto.skip = 60; }
+  if (!GFX[S.quality]) S.quality = 'auto'; if (S.quality === 'auto') startAuto();
 
   // ---------- renderer ----------
   let R; try { R = new T.WebGLRenderer({ canvas: $('#gl'), antialias: !touch, powerPreference: 'high-performance' }); } catch { $('#wait').textContent = 'This needs WebGL, which this browser has turned off.'; throw new Error('no webgl'); }
-  R.outputEncoding = T.sRGBEncoding; R.shadowMap.type = T.PCFSoftShadowMap; let ratio = Math.min(devicePixelRatio || 1, touch ? 1.75 : 2);
+  R.outputEncoding = T.sRGBEncoding; R.shadowMap.type = T.PCFSoftShadowMap;
+  const ratio = () => S.quality === 'super' ? clamp(dpr(), 1.5, 2) : Math.min(dpr(), gfx().px);
   const cam = new T.PerspectiveCamera(90, 1, .02, 3200), osd = $('#osd'), g = osd.getContext('2d'); let W = 1, H = 1;
-  function size() { W = innerWidth; H = innerHeight; const d = Math.min(devicePixelRatio || 1, 2); osd.width = W * d; osd.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); R.setPixelRatio(ratio); R.setSize(W, H, false); cam.aspect = W / H; }
+  function size() { W = innerWidth; H = innerHeight; const d = Math.min(devicePixelRatio || 1, 2); osd.width = W * d; osd.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); R.setPixelRatio(ratio()); R.setSize(W, H, false); cam.aspect = W / H; }
   addEventListener('resize', size);
+  function applyGfx() { REAL.U.dk.value = gfx().dist; R.shadowMap.autoUpdate = gfx().shadow === 2; size(); }
 
   // ---------- drone model ----------
   const thrustBars = G => { G.arrows = G.props.map(([p]) => { const r = G.a * .035, m = new T.Mesh(new T.CylinderGeometry(r, r, 1, 6), new T.MeshBasicMaterial({ color: new T.Color('#19b6e0').convertSRGBToLinear() })); m.position.copy(p.position); G.add(m); return m; }); return G; };
@@ -46,17 +69,20 @@
   const opts = () => { const o = {}; for (const k in SIM.DEF) o[k] = S[k]; return o; };
   function spawnAt(x, z, yaw, y) { const s = SIM.QUADS[S.quad].arm * .5; drone.reset(x, (y ?? world.ground.at(x, z)) + s, z, yaw); prev = [...drone.p]; drone.recharge(); }
   function setDrone() { if (mesh) world.scene.remove(mesh); if (ghostMesh) world.scene.remove(ghostMesh); drone = new SIM.Drone(S.quad, opts(), world.query); mesh = buildQuad(S.quad); ghostMesh = buildQuad(S.quad, true); ghostMesh.visible = false; world.scene.add(mesh, ghostMesh); best = store.get('best.' + key(), null); }
-  const paint = () => world.post && (!lite() || world.paint && S.quality !== 'low') ? (world.phone = lite(), world.paint || REAL.post)(R, world.scene, cam, world) : (world.post && (REAL.U.sg.value = 1), world.plain && world.plain(), R.render(world.scene, cam));
+  function paint() {
+    const p = gfx().post; if (world.post && p >= (world.paint ? .5 : 1)) { world.phone = p < 2; world.fx = p; return (world.paint || REAL.post)(R, world.scene, cam, world); }
+    if (world.post) REAL.U.sg.value = 1; if (world.exposure) R.toneMappingExposure = world.exposure; if (world.plain) world.plain(); R.render(world.scene, cam);
+  }
   let loads = 0;
   function load(cb) {
     $('#wait').hidden = false; const id = ++loads; setTimeout(async () => {
-      const pre = WORLD.MAPS[S.map].pre; if (pre) { try { await pre(lite()); } catch { if (id !== loads) return; if (LIVE.maps.includes('meadow')) { S.map = 'meadow'; say('That map could not download, so here is the meadow', 5); } else { $('#wait').innerHTML = '<p>The map could not download. Check your connection.</p><p><button class="plain">Try again</button></p>'; $('#wait button').onclick = () => { $('#wait').textContent = 'Building the map…'; load(cb); }; return; } } if (id !== loads) return; }
-      if (world) world.scene.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { o.material.map && o.material.map.dispose(); o.material.dispose(); } });
-      const L = lite(); world = WORLD.make(S.map, L); mesh = ghostMesh = null; R.toneMapping = world.exposure ? T.ACESFilmicToneMapping : T.NoToneMapping; R.toneMappingExposure = world.exposure || 1; shadowAt = null; cam.near = world.near || .02; cam.far = world.far || 3200; R.shadowMap.autoUpdate = !L; R.shadowMap.enabled = world.light.castShadow = S.quality !== 'low'; if (L) world.light.shadow.mapSize.set(1024, 1024);
+      if (S.quality === 'auto') startAuto(); const sc = sceneFor(), bk = buildKey(), L = sc === 'lite'; WORLD.extra = sc === 'super';
+      const pre = WORLD.MAPS[S.map].pre; if (pre) { try { await pre(L); } catch { if (id !== loads) return; if (LIVE.maps.includes('meadow')) { S.map = 'meadow'; say('That map could not download, so here is the meadow', 5); } else { $('#wait').innerHTML = '<p>The map could not download. Check your connection.</p><p><button class="plain">Try again</button></p>'; $('#wait button').onclick = () => { $('#wait').textContent = 'Building the map…'; load(cb); }; return; } } if (id !== loads) return; }
+      if (world) world.scene.traverse(o => { if (o.geometry) o.geometry.dispose(); for (const m of [].concat(o.material || [])) { if (m.map && m.map.isTexture) m.map.dispose(); m.dispose && m.dispose(); } });
+      WORLD.extra = sc === 'super'; world = WORLD.make(S.map, L); world.bk = bk; mesh = ghostMesh = null; R.toneMapping = world.exposure ? T.ACESFilmicToneMapping : T.NoToneMapping; R.toneMappingExposure = world.exposure || 1; shadowAt = null; cam.near = world.near || .02; cam.far = world.far || 3200; R.shadowMap.enabled = world.light.castShadow = bk.endsWith('1'); if (L) world.light.shadow.mapSize.set(1024, 1024); else if (sc === 'super' && world.post && !world.paint) world.light.shadow.mapSize.set(4096, 4096);
       halo = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ color: '#7dffd0', transparent: true, opacity: .2, side: T.DoubleSide, depthWrite: false })); world.scene.add(halo);
       world.beacon = new T.Mesh(new T.TorusGeometry(1.6, .14, 10, 40), new T.MeshBasicMaterial({ color: '#19ffb0' })); world.beacon.visible = false; world.scene.add(world.beacon);
-      if (world.post) ratio = Math.min(ratio, 1.5);   // the finishing passes cost more per pixel
-      setDrone(); size(); restart(); if (state === 'menu') pose(); $('#wait').hidden = true; cb && cb();
+      setDrone(); applyGfx(); restart(); if (state === 'menu') pose(); $('#wait').hidden = true; cb && cb();
     }, 30);
   }
   function pose() { const [x, z] = world.map.start; spawnAt(x, z, 0, (world.startY ?? world.ground.at(x, z)) + 1.5); drone.armed = true; drone.rot.fill(Math.sqrt(drone.m * SIM.G / 4 / drone.kT)); needLow = false; }
@@ -186,7 +212,7 @@
   }
 
   // ---------- frame ----------
-  const qt = new T.Quaternion(), tiltQ = new T.Quaternion(), XA = new T.Vector3(1, 0, 0), chase = new T.Vector3(), look = new T.Vector3(); let chaseOn = -1, acc = 0, tPrev = 0, slow = 0, fast = 0, orbit = 0, frames = 0;
+  const qt = new T.Quaternion(), tiltQ = new T.Quaternion(), XA = new T.Vector3(1, 0, 0), chase = new T.Vector3(), look = new T.Vector3(); let chaseOn = -1, acc = 0, tPrev = 0, orbit = 0, frames = 0;
   let peekT = 0;
   function camera(dt) {
     const p = mesh.position, tan = Math.tan(S.fov / 2 * D2), wide = Math.max(1, W / H), vf = v => 2 * Math.atan(v) / D2;
@@ -217,9 +243,7 @@
     sound(); hud(); if (ctlOpen && ++frames % 3 === 0) bars();
   }
   function loop(t) {
-    requestAnimationFrame(loop); if (!world || !drone || !$('#wait').hidden) { tPrev = t; return; } const raw = (t - tPrev) / 1000, dt = clamp(raw, .001, .06); tPrev = t; tick(dt); paint();
-    // keep the frame rate up by trading resolution
-    if (raw > .021 && raw < .2) { slow++; fast = 0; } else { fast++; if (fast > 20) slow = Math.max(0, slow - 1); } if (slow > 45 && ratio > .7) { ratio *= .85; slow = 0; size(); } else if (slow > 90 && world.post) { world.post = false; R.shadowMap.autoUpdate = false; slow = 0; }   // still slow: drop the finishing passes and redraw shadows less often
+    requestAnimationFrame(loop); if (!world || !drone || !$('#wait').hidden) { tPrev = t; return; } const raw = (t - tPrev) / 1000, dt = clamp(raw, .001, .06); tPrev = t; meter(t); govern(raw, t); tick(dt); paint();
   }
 
   // ---------- menu ----------
@@ -235,14 +259,39 @@
   }
   const SL = [['Camera', 1], ['fov', 'Field of view (FOV)', 60, 150, 1, '°'], ['tilt', 'Camera tilt in Acro (less in the other modes)', 0, 60, 1, '°'], ['Stick feel (acro)', 1], ['center', 'Center sensitivity', 20, 400, 10, '°/s'], ['max', 'Max rate, roll and pitch', 200, 1200, 10, '°/s'], ['expo', 'Expo', 0, 1, .05, ''], ['yawMax', 'Max rate, yaw', 150, 900, 10, '°/s'], ['midHover', 'Shaped throttle (off = raw, like a radio)', 'b'], ['hoverAt', 'Throttle position that hovers', .2, .5, .01, ''], ['letGo', 'Angle: hold height when you let go of throttle', 'b'],
     ['The drone and the air', 1], ['massK', 'Weight', .6, 1.8, .05, '×'], ['dragK', 'Drag', .3, 2.5, .05, '×'], ['gravK', 'Gravity', .3, 1.5, .05, '×'], ['wind', 'Wind', 0, 10, .5, ' m/s'], ['propwash', 'Propwash', 0, 2, .1, '×'], ['damage', 'Prop damage from knocks', 'b'],
-    ['Display and sound', 1], ['sound', 'Sound', 'b'], ['sticks', 'Show sticks', 'b'], ['arrows', 'Thrust arrows in chase view', 'b'], ['ghost', 'Ghost of best run', 'b'], ['mph', 'Miles and feet', 'b'], ['quality', 'Graphics', [['auto', 'Auto'], ['low', 'Low'], ['high', 'High']]]];
+    ['Display and sound', 1], ['sound', 'Sound', 'b'], ['sticks', 'Show sticks', 'b'], ['arrows', 'Thrust arrows in chase view', 'b'], ['ghost', 'Ghost of best run', 'b'], ['mph', 'Miles and feet', 'b']];
   function drawTune() {
     $('#t-tune').innerHTML = SL.map(([k, n, a, b, s, u]) => n === 1 ? `<h2>${k}</h2>` + (k[0] === 'S' ? '<canvas id="curve"></canvas>' : '') : a === 'b' ? `<label class="row"><span>${n}</span><input type="checkbox" id="s-${k}" ${S[k] ? 'checked' : ''}></label>` : Array.isArray(a) ? `<label class="row"><span>${n}</span><select id="s-${k}">${a.map(([v, t]) => `<option value="${v}" ${S[k] === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>` : `<label class="row"><span>${n}</span><output id="o-${k}"></output><input type="range" id="s-${k}" min="${a}" max="${b}" step="${s}" value="${S[k]}"></label>`).join('') + '<p style="margin-top:14px"><button class="plain" id="def">Back to defaults</button></p>'; vals();
     $('#def').onclick = () => { Object.assign(S, SIM.DEF, { tilt: 25, fov: 135 }); apply(); drawTune(); };
   }
   function vals() { for (const [k, n, a, b, s, u] of SL) if (typeof a === 'number') $('#o-' + k).textContent = +(+S[k]).toFixed(2) + u; const cv = $('#curve'), w = cv.clientWidth, d = 2; if (!w) return; cv.width = w * d; cv.height = 120 * d; const x = cv.getContext('2d'); x.scale(d, d); x.strokeStyle = '#c3cccd'; x.beginPath(); x.moveTo(0, 60); x.lineTo(w, 60); x.moveTo(w / 2, 0); x.lineTo(w / 2, 120); x.stroke(); x.strokeStyle = '#e8400f'; x.lineWidth = 3; x.beginPath(); for (let i = 0; i <= 80; i++) { const t = i / 40 - 1, y = SIM.rate(t, S.center, S.max, S.expo) / 1200; x.lineTo((t + 1) / 2 * w, 60 - y * 56); } x.stroke(); x.fillStyle = '#566063'; x.font = '13px B612,sans-serif'; x.fillText('Roll speed', 8, 18); x.textAlign = 'right'; x.fillText('Stick', w - 8, 78); }
   function apply() { save(); Object.assign(drone.o, opts()); const s = { soc: drone.soc }; drone.setQuad(S.quad); drone.soc = s.soc; }
-  $('#t-tune').addEventListener('input', e => { const k = e.target.id.slice(2), el = e.target; if (!(k in S)) return; S[k] = el.type === 'checkbox' ? +el.checked : el.type === 'range' ? +el.value : el.value; if (k === 'max' || k === 'center') S.max = Math.max(S.max, S.center); if (k === 'fov' || k === 'tilt') peekT = performance.now() + 2500; apply(); vals(); if (k === 'quality') { flown = false; draw(); load(); } });
+  $('#t-tune').addEventListener('input', e => { const k = e.target.id.slice(2), el = e.target; if (!(k in S)) return; S[k] = el.type === 'checkbox' ? +el.checked : el.type === 'range' ? +el.value : el.value; if (k === 'max' || k === 'center') S.max = Math.max(S.max, S.center); if (k === 'fov' || k === 'tilt') peekT = performance.now() + 2500; apply(); vals(); });
+  function drawGfx() {
+    pick($('#pGfx'), GTXT, S.quality, k => {
+      if (k === 'auto') for (const m of LIVE.maps) { store.set('auto.lite.' + m, 0); for (const s of ['lite', 'full']) store.set('auto.at.' + m + s, 99); } else if (k === S.quality) return;   // picking Auto again makes it start over
+      S.quality = k; save(); if (k === 'auto') startAuto(); drawGfx(); if (!world || world.bk !== buildKey()) { flown = false; draw(); load(); } else applyGfx();
+    });
+  }
+  $('#fpsOn').checked = !!S.fps; $('#fpsOn').onchange = e => { S.fps = +e.target.checked; save(); };
+  let fN = 0, fT = 0;
+  function meter(t) {
+    fN++; if (t - fT < 500) return; const f = Math.round(fN * 1000 / (t - fT)); fN = 0; fT = t; $('#fps').hidden = !(S.fps && state === 'fly'); if (S.fps) $('#fps').textContent = f + ' fps';
+    if (!$('#t-gfx').hidden) { const p = gfx().post, n = auto.scene === 'lite' ? auto.at ? 'medium' : 'low' : p >= 2 ? 'high' : p >= 1 ? 'high with fewer effects' : auto.at > 1 ? 'full scenery, no effects' : 'low'; $('#gfxNow').textContent = `Now: ${f} frames a second, picture ${R.domElement.width} × ${R.domElement.height}` + (S.quality === 'auto' ? `. Auto is at: ${n}.` : '.'); }
+  }
+  // Auto: step down when frames run late, and try a step up after a calm spell. Each try that fails makes the next wait longer.
+  function govern(raw, t) {
+    if (S.quality !== 'auto' || raw > .4) return; if (auto.skip > 0) { auto.skip--; return; }
+    const a = auto, late = raw > a.lim; a.n++; if (raw > .030 && raw < .037) a.n33++; a.calm += raw; if (late) { a.slow++; if (a.slow > 6) a.calm = 0; } else a.slow = Math.max(0, a.slow - .1);
+    const go = to => { a.at = to; a.slow = a.calm = a.n = a.n33 = 0; a.skip = 30; store.set('auto.at.' + S.map + a.scene, to); applyGfx(); };
+    if (a.slow > 45) {
+      // a phone saving power draws exactly 30 frames a second whatever we do: if two steps down change nothing, accept that rate and go back up
+      if (a.lim < .03 && a.n33 > a.n * .9) { if (a.stuck === 0) a.from = a.at; if (++a.stuck > 2 || !a.at) { a.lim = .040; a.stuck = 0; return go(a.from); } } else a.stuck = 0;
+      if (t - a.upT < 15000) a.wait = Math.min(a.wait * 3, 600);
+      if (a.at > 0) go(a.at - 1); else { if (a.scene === 'full') store.set('auto.lite.' + S.map, 1); a.slow = 0; }   // still slow at the bottom: build the simple scenery next time
+    } else if (a.calm > a.wait && a.at < a.L.length - 1) { if (state === 'fly' && a.L[a.at].post < 1 && a.L[a.at + 1].post >= 1) return; a.upT = t; go(a.at + 1); }   // turning the finishing passes on changes the colours, so only in the menu
+  }
+
   function drawCtl() {
     const rows = a => '<table>' + a.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('') + '</table>';
     const radio = '<h2>Gamepad or radio</h2><div id="padbox"></div>' + (!LIVE.audio ? '' : '<h2>Radio by audio cable (iPhone)</h2><p class="mute">An iPhone can\'t read a radio over USB, but it can listen to one. It needs a cable from the radio\'s trainer (DSC) jack to a headset adapter\'s mic input, with parts that cut the voltage down. Never connect the two directly. Set the model\'s trainer mode to Slave/Jack.</p><p><button class="plain" id="aud"></button></p><p id="audst" role="status"></p>');
@@ -262,7 +311,7 @@
       : PPM.pad() ? `Radio signal found: ${A.n} channels, ${A.hz} updates a second. The bars above should follow the sticks.` : A.level < .008 ? 'Listening, but it is silent. Check the cable, and that the trainer mode is Slave/Jack.' : 'Hearing sound, but not a radio signal. This may be the phone\'s own microphone, or the signal may be too strong or too weak.');
   }
   function bars() { audBox(); if ((pad && pad.id) !== padId || blocked !== padBlocked) padBox(); if (!pad) return; const m = padMap(pad); for (const k of CH) { const e = $('#b-' + k); e && e.style.setProperty('--v', ((pad.axes[m[k][0]] || 0) * m[k][1] + 1) / 2); } }
-  $('nav').onclick = e => { const t = e.target.dataset.t; if (!t) return; for (const b of document.querySelectorAll('nav button')) b.setAttribute('aria-selected', b.dataset.t === t); for (const k of ['fly', 'tune', 'ctl', 'phy']) $('#t-' + k).hidden = k !== t; ctlOpen = t === 'ctl'; if (t === 'tune') vals(); };
+  $('nav').onclick = e => { const t = e.target.dataset.t; if (!t) return; for (const b of document.querySelectorAll('nav button')) b.setAttribute('aria-selected', b.dataset.t === t); for (const k of ['fly', 'tune', 'gfx', 'ctl', 'phy']) $('#t-' + k).hidden = k !== t; ctlOpen = t === 'ctl'; if (t === 'tune') vals(); };
   function show() { state = 'fly'; $('#menu').hidden = true; $('#bar').hidden = false; $('#bMode').textContent = MODES[S.mode][0]; audio(); document.activeElement && document.activeElement.blur(); sticks[0].id = sticks[1].id = null; }
   function resume() { show(); $('#tip').hidden = lesson < 0; }
   function menu() { state = 'menu'; flown = true; $('#menu').hidden = false; $('#bar').hidden = true; $('#tip').hidden = true; for (const k in K) delete K[k]; draw(); }
@@ -270,6 +319,6 @@
   $('#school').onclick = () => { const go = () => { S.quad = 'freestyle'; setDrone(); restart(); show(); flown = true; setLesson(0); respawn(); }; if (S.map !== 'meadow') { S.map = 'meadow'; load(go); } else go(); };
   $('#bMode').onclick = cycle; $('#bCam').onclick = view; $('#bReset').onclick = reset; $('#bMenu').onclick = menu;
   addEventListener('contextmenu', e => e.preventDefault()); document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'fly') menu(); if (document.hidden && ac) ac.suspend(); });
-  window.SIMDEV = { cam, R, fov: () => cam.fov, info: () => Object.assign({}, R.info.render), get d() { return drone; }, get w() { return world; }, S, c, tick, render: () => paint(), get next() { return next; }, get lesson() { return lesson; }, get time() { return time; }, held: v => { held = v; }, K, get st() { return { state, needLow, crashT, found, best, last, lap }; } };
-  draw(); drawTune(); drawCtl(); load(); requestAnimationFrame(loop);
+  window.SIMDEV = { cam, R, gfx, auto_: auto, govern, fov: () => cam.fov, info: () => Object.assign({}, R.info.render), get d() { return drone; }, get w() { return world; }, S, c, tick, render: () => paint(), get next() { return next; }, get lesson() { return lesson; }, get time() { return time; }, held: v => { held = v; }, K, get st() { return { state, needLow, crashT, found, best, last, lap }; } };
+  draw(); drawTune(); drawGfx(); drawCtl(); load(); requestAnimationFrame(loop);
 }

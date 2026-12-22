@@ -128,6 +128,6 @@ WORLD.MAPS.redwood = {
 
     // eyes adjust when you break out of the fog; far tiles are skipped
     let eye = 0; w.update = (t, p, cam) => { R.time.value = t % 1000; const y = cam ? cam.position.y : p.y, to = step(TOP - 9, TOP + 7, y); eye += (to - eye) * .05; w.exposure = 1.2 - .3 * eye;
-      for (const I of w.tiles) { const d = I.userData.s.center.distanceTo(p) - I.userData.s.radius; if (I.userData.lo) I.geometry = d < 14 ? I.userData.hi : I.userData.lo; else if (I.userData.far < 1e8) I.visible = d < I.userData.far; } };
+      for (const I of w.tiles) { const d = I.userData.s.center.distanceTo(p) - I.userData.s.radius; if (I.userData.lo) I.geometry = d < 14 * REAL.U.dk.value ? I.userData.hi : I.userData.lo; else if (I.userData.far < 1e8) I.visible = d < I.userData.far * REAL.U.dk.value; } };
   },
 };

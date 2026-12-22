@@ -111,6 +111,6 @@ WORLD.MAPS.jungle = {
     k.box('st', 0, .1, 16, 4, .3, 4, 0, S3); k.box('gold', 0, .22, 16, 2.4, .12, 2.4, 0, '#fff', false); k.box('st', 0, .26, 16, 1.9, .12, 1.9, 0, S2, false); w.startY = .32;
 
     w.update = (t, p) => { R.time.value = t % 1000; for (const f of flames) f[0].position.y = f[4] + Math.sin(t * .6 + f[3]) * .7;
-      for (const I of w.tiles) if (I.userData.lo) I.geometry = I.userData.s.center.distanceTo(p) - I.userData.s.radius < 38 ? I.userData.hi : I.userData.lo; else if (I.userData.far < 1e8) I.visible = I.userData.s.center.distanceTo(p) - I.userData.s.radius < I.userData.far; };
+      for (const I of w.tiles) if (I.userData.lo) I.geometry = I.userData.s.center.distanceTo(p) - I.userData.s.radius < 38 * REAL.U.dk.value ? I.userData.hi : I.userData.lo; else if (I.userData.far < 1e8) I.visible = I.userData.s.center.distanceTo(p) - I.userData.s.radius < I.userData.far * REAL.U.dk.value; };
   },
 };
