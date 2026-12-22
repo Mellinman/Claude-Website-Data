@@ -74,6 +74,7 @@ h1{font:800 clamp(30px,5vw,46px)/1 Saira,"Arial Narrow",sans-serif;font-stretch:
 .seg [aria-pressed=true]{background:var(--ink);color:#fff}
 .tog{background:#ececec}a.tog{color:inherit;text-decoration:none;display:inline-flex;align-items:center}.seg button:disabled{opacity:.45;cursor:default}
 #go{margin-left:auto;background:var(--red);color:#fff;font:800 20px/1 Saira,"Arial Narrow",sans-serif;height:52px;padding:0 34px;border-radius:8px}
+#go:disabled{opacity:.4;cursor:default}
 #how{margin:12px 0 0;font-size:14px;color:var(--dim)}
 #again{display:flex;gap:10px;margin-left:auto}#again #go{margin:0}
 @media(max-width:620px){#styles{grid-template-columns:repeat(2,minmax(0,1fr))}#styles i{display:none}#styles button:last-child{grid-column:1/-1}#styles button:last-child img{aspect-ratio:32/9}.seg{width:100%}.seg button{flex:1;padding:0 6px}#again{width:100%;position:sticky;bottom:calc(-18px - var(--b));background:var(--board);padding:6px 0 18px}#go{flex:1}#top p{font-size:15px}}
@@ -183,7 +184,7 @@ function pilot(k,pace=1){
 }
 
 /* ---------- Renderer ---------- */
-const R=new T.WebGLRenderer({canvas:$('gl'),antialias:false,powerPreference:'high-performance'});
+const R=(()=>{try{return new T.WebGLRenderer({canvas:$('gl'),antialias:false,powerPreference:'high-performance'})}catch{$('sub').textContent='This browser can’t show 3D graphics. Try another browser or device, or turn on hardware acceleration in its settings.';for(const i of['row','track'])$(i).hidden=true;throw 0}})();
 R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.NoToneMapping;
 const scene=new T.Scene(),loopG=new T.Group();scene.add(loopG);let root=loopG;const cam=new T.PerspectiveCamera(66,1,.12,900);
 const C=(h,m=1)=>new T.Color(h).multiplyScalar(m),V3=(x,y,z)=>new T.Vector3(x,y,z);
