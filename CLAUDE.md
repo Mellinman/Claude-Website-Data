@@ -33,7 +33,7 @@ Don't upload assets to the Worker by hand through the API or dashboard. The next
 ```
 public/
   index.html        /           Homepage: hero line + grid of project cards
-  about.html        /about      About page (has the LinkedIn link; not linked from anywhere since 2026-12-22, when Simulators took its place in the nav)
+  about.html        /about      About page (has the LinkedIn link; opened by tapping Jared's name in the header of every page; not in the nav since 2026-12-22)
   simulators.html   /simulators Simulators: cards for the drone sim, then the go-kart game (in the nav)
   gokart.html       /gokart     Electric go-kart (Sur-Ron powertrain, drift videos)
   kart.html         /kart       Go-kart driving game (noindex; linked from /simulators and the end of the Track section on /gokart)
@@ -90,7 +90,7 @@ Pages are served without `.html` (`public/gokart.html` is `/gokart`, and `/gokar
 ### Where to find things
 
 - **Homepage project cards:** `public/index.html`, inside `<section aria-label="Projects" class="s11">`. Each card is one `<a class="card-link" href="/page">` holding a cover image (or the go-kart's autoplay video), a "Project" label, a title, a one-line summary, three stat chips (`<span class="s16">`) and "Read more →". Card order on the page follows the order in the HTML. The **last card is always the "Check out the tools" suggestion** (`class="card-link tools-next"`, links to `/tools`): Jared wants it to stay last, so put new project cards before it.
-- **Name, nav and footer:** repeated at the top and bottom of **every** page. The nav has three links, Projects (`/`), Tools (`/tools`) and Simulators (`/simulators`). Changing them means editing every HTML file. On `index.html`, `about.html` and `onewheel.html` the current page's link uses the bold class (`.s4` or `.s5`, check the file); on the other pages it gets `class="on" aria-current="page"`. Study, Sheets, Dining and Rooms mark Tools as current.
+- **Name, nav and footer:** repeated at the top and bottom of **every** page. The name links to `/about` (Jared, 2026-12-22), not the homepage; Projects is the way home. The nav has three links, Projects (`/`), Tools (`/tools`) and Simulators (`/simulators`). Changing them means editing every HTML file. On `index.html`, `about.html` and `onewheel.html` the current page's link uses the bold class (`.s4` or `.s5`, check the file); on the other pages it gets `class="on" aria-current="page"`. Study, Sheets, Dining and Rooms mark Tools as current.
 - **Contact / LinkedIn:** `public/about.html`.
 - **Images and video:** `public/<project>-media/`. Videos are `.mp4` with a `-poster.jpg` still beside them.
 - **Fonts:** Google Fonts (Inter for body text, Space Grotesk for headings, IBM Plex Mono for labels), linked in each page's `<head>`.
@@ -330,7 +330,7 @@ Details that help:
 
 ## Change log
 
-- 2026-12-22: Added `/simulators` (drone sim, then go-kart sim) and put it in the nav on every page in place of About; phone header tightened (nav 14px, 12px gaps under 440px) so the longer word stays on one line. `/about` still works but nothing links to it.
+- 2026-12-22: Added `/simulators` (drone sim, then go-kart sim) and put it in the nav on every page in place of About; phone header tightened (nav 14px, 12px gaps under 440px) so the longer word stays on one line. The name in the header now opens `/about` on every page.
 - 2026-12-22: `/drone-sim`: added Battersea, the ruined power station by the Thames, with a dive down one of its chimneys.
 - 2026-12-22: `/drone-sim`: added Night carnival, a night amusement park with moving rides, flown with the 65 mm whoop.
 - 2026-12-22: `/drone-sim`: audio-cable radio input hidden for now; USB radios still work.
