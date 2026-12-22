@@ -119,7 +119,7 @@ Pages are served without `.html` (`public/gokart.html` is `/gokart`, and `/gokar
 
 `/tools` lists the site's non-project pages (UCLA dining, Open classrooms, Course tracker, Study sets, Equation sheets) as cards, each with a label, a title, a one- or two-sentence purpose and "Open →". Each tool page ends with an "About <tool>" section (`<section class="about">`, after `</main>`) with a Features paragraph and a Design decisions paragraph; keep it accurate when the tool changes. To add a future tool: build its page, give it that section, then copy one `<div class="tool">` block in `public/tools.html` and set its link (`<h2><a href>`), label, title and description. Descriptions show as one line ending in "…" and expand when tapped; tapping anywhere else on the card opens the tool. In the new page's nav, mark Tools as current.
 
-**Main grid and "More tools" (since 2026-12-21):** `/tools` shows only Jared's picks in the first grid, in this order: Weld workmanship, Rod finder, Open classrooms, Fits and tolerances, GD&T symbols, UCLA dining, Course tracker, Study sets, Equation sheets, Metric prefixes, Meal swipes. The grid ends with a dashed "More tools" card (`<button id="moreBtn">`, its count is typed in the text, so update it) that shows or hides the second grid `<section id="moreTools">` holding every other card. Open state is saved in localStorage `tools.more`; `/tools#more` opens it. New tools go into `#moreTools` unless Jared asks for them on the main grid. `#moreTools[hidden]{display:none}` is needed because `.grid{display:grid}` would otherwise override `hidden`.
+**Main grid and "More tools" (since 2026-12-21):** `/tools` shows only Jared's picks in the first grid, in this order: Welder workmanship, Rod finder, Open classrooms, Fits and tolerances, GD&T symbols, UCLA dining, Course tracker, Study sets, Equation sheets, Metric prefixes, Meal swipes. The grid ends with a dashed "More tools" card (`<button id="moreBtn">`, its count is typed in the text, so update it) that shows or hides the second grid `<section id="moreTools">` holding every other card. Open state is saved in localStorage `tools.more`; `/tools#more` opens it. New tools go into `#moreTools` unless Jared asks for them on the main grid. `#moreTools[hidden]{display:none}` is needed because `.grid{display:grid}` would otherwise override `hidden`.
 
 ## Crunch weeks, Grade calculator and Meal swipes (/crunch, /grade, /swipes)
 
@@ -302,7 +302,7 @@ Thirty-nine static, browser-only pages added on 2026-12-20 in four batches (14, 
 - **Shop inventory:** the `INV` array (`{f, size, p, brand, qty}`), empty at launch. Jared sends photos of the rods; read the AWS classification, diameter, brand and amount off each label, add rows, push. A rod is "In stock" in the finder when its `f` matches an `INV` row (case-insensitive), so use the exact classification (e.g. `E7018`, `ER70S-6`).
 - Table cells carry `data-l` labels for the stacked phone layout.
 
-## Weld workmanship (/workmanship)
+## Welder workmanship (/workmanship)
 
 `/workmanship` (`public/workmanship.html`) is a static, browser-only visual weld inspection reference, linked from `/tools` (label Shop) and from the `/weld` header. `noindex`.
 
@@ -351,6 +351,7 @@ Details that help:
 
 ## Change log
 
+- 2026-12-22: `/workmanship` is now titled "Welder workmanship" (page, `/tools` card, homepage chip); the address is unchanged.
 - 2026-12-22: `/kart`: sim racing wheels, pedals and handbrakes work, with setup, and force feedback on some Logitech wheels.
 - 2026-12-22: `/drone-sim`: added UCLA south campus, the engineering and science side of campus around the Court of Sciences.
 - 2026-12-22: `/drone-sim`: added Boelter courtyard, UCLA's Boelter Hall built from lidar and photos.
