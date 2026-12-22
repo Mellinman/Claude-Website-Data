@@ -90,7 +90,7 @@ h1{font:800 clamp(30px,5vw,46px)/1 Saira,"Arial Narrow",sans-serif;font-stretch:
 </style>
 <section id="menu"><div>
   <div id="top"><h1 id="title">Kart time trial</h1><p id="sub">Loading the track…</p></div>
-  <div class="seg" id="track" role="group" aria-label="Track"><button type="button" id="track1">Bolinas-Fairfax Road</button><button type="button" id="track2">Jared’s Dirt Track</button><button type="button" id="track0">Kart circuit</button></div>
+  <div class="seg" id="track" role="group" aria-label="Track"><button type="button" id="track1">Bolinas-Fairfax Road</button><button type="button" id="track2">Jared’s Dirt Track</button><button type="button" id="track3">Sonoma Raceway</button><button type="button" id="track0">Kart circuit</button></div>
   <svg id="prof" role="img" aria-label="Elevation profile of the climb" hidden></svg>
   <div id="styles" role="group" aria-label="Art style"></div>
   <div id="row">
@@ -132,7 +132,7 @@ P.forEach((p,i)=>{let s=0;for(let j=-14;j<=14;j++)s+=at(i+j).k;p.line=clamp(s/29
 const nearest=(x,z)=>{let m=1e9,k=0;for(let i=0;i<N;i++){const d=(P[i].x-x)**2+(P[i].z-z)**2;if(d<m){m=d;k=i}}return[sqrt(m),k]};
 
 /* Ground height under a kart that is near sample i */
-let ground=H;function HK(x,z,i){if(!OPEN)return ground(x,z);let m=1e9,q;for(let j=-3;j<=3;j++){const p=at(i+j),d=(p.x-x)**2+(p.z-z)**2;if(d<m){m=d;q=p}}return q.y+((x-q.x)*q.tx+(z-q.z)*q.tz)*q.g}
+let ground=H;function HK(x,z,i){if(!OPEN)return ground(x,z,i);let m=1e9,q;for(let j=-3;j<=3;j++){const p=at(i+j),d=(p.x-x)**2+(p.z-z)**2;if(d<m){m=d;q=p}}return q.y+((x-q.x)*q.tx+(z-q.z)*q.tz)*q.g}
 /* ---------- Physics ---------- */
 const WB=1.05;let VMAX=25,G=16,kt=0;
 /* Kart 1 uses the owner's published figures: 8 kW peak, 0-30 mph in 2.5 s, 47 mph, 2 g. Not published, so assumed: 160 kg with driver, 90% driveline, CdA 0.7 m2.
@@ -178,13 +178,13 @@ function step(k,c,dt){
   let m=1e9,b=0;for(let j=-8;j<=8;j++){const p=at(k.i+j),q=(p.x-k.x)**2+(p.z-k.z)**2;if(q<m){m=q;b=j}}
   if(OPEN)b=clamp(k.i+b,0,N-1)-k.i;k.prog+=b;k.i=((k.i+b)%N+N)%N;
   const p=P[k.i];k.lat=(k.x-p.x)*p.rx+(k.z-p.z)*p.rz;
-  const al=abs(k.lat);k.kerb=trk==0&&al>W-.5&&al<W+1&&abs(p.k)>.022;k.off=al>W+OFF;
+  const al=abs(k.lat);k.kerb=trk%3==0&&al>W-.5&&al<W+1&&abs(p.k)>.022;k.off=al>W+OFF;
   const lim=WALL-.95;
   if(al>lim){const s=Math.sign(k.lat);k.x-=p.rx*s*(al-lim);k.z-=p.rz*s*(al-lim);
     const n=(k.vx*p.rx+k.vz*p.rz)*s;if(n>0){k.hit=max(k.hit,n);const e=1.3*n;k.vx-=p.rx*s*e;k.vz-=p.rz*s*e;const f=1-min(.35,n*.04);k.vx*=f;k.vz*=f}}
 }
 /* Driver used behind the menu; it also set the time limits */
-let VT;function setKart(i){kt=i;VMAX=KARTS[i].v;G=KARTS[i].g*[1,.68,.46][trk];/* smooth circuit; *//* old, cracked, cold road */VT=P.map(p=>min(VMAX-.3,sqrt(.66*G/max(abs(p.k),.002))));
+let VT;function setKart(i){kt=i;VMAX=KARTS[i].v;G=KARTS[i].g*[1,.68,.46,1][trk];/* smooth circuit; *//* old, cracked, cold road */VT=P.map(p=>min(VMAX-.3,sqrt(.66*G/max(abs(p.k),.002))));
 for(let r=0;r<2;r++)for(let i=N-1;i>=0;i--)VT[i]=min(VT[i],sqrt(VT[(i+1)%N]**2+2*.42*G*DS))}
 function pilot(k,pace=1){
   const v=max(k.v,1),n=Math.round((2.6+v*.2)/DS),p=at(k.i+n),o=p.line*.55;
@@ -384,6 +384,87 @@ function buildRoad(){
  root=keep;const far=[];g.traverse(o=>{if(!o.isMesh)return;if(!o.isInstancedMesh)o.geometry.computeBoundingSphere();const s=o.isInstancedMesh?o.boundingSphere:o.geometry.boundingSphere;if(o.parent==g)far.push([o,s.center.x+o.position.x,s.center.z+o.position.z,s.radius,o.material==mTuft?45:150])});
  return{P:p,N:n,DS:len/(n-1),LEN:len,W:HW,WALL:HW+2.15,OFF:.35,LAPS:1,open:true,fin:FIN,s0:10,group:g,far};
 }
+/* ---------- Sonoma Raceway, the 2.52 mile course the GT3 cars race, at 42% ----------
+   Scale: a 1.9 m kart over a 4.6 m GT3 car. Everything shrinks by it, hills included; the road is a little wider than that so karts can pass.
+   Shape: (c) OpenStreetMap contributors, ODbL. Elevations: USGS 3DEP 1 m lidar. Invented: walls, stands, buildings, trees and boards. */
+const SON={
+ /* Centreline in real metres east/south of the middle of the course, joined from three OpenStreetMap ways */
+ path:[[-391.3,-466.4],[-322.6,-410.6],[-275.3,-368.8],[-262.5,-360.6],[-239.2,-352.4],[-215.5,-347.8],[-203.6,-342.2],[-172.3,-314.9],[-148.8,-287.1],[-127.1,-272.9],[-99.7,-264.3],[-51.2,-265.2],[-32.4,-263.4],[-14.0,-256.6],[6.7,-243.2],[232.2,-55.8],[234.5,-52.1],[233.5,-42.7],[219.8,-21.3],[221.2,-12.0],[228.1,-3.4],[274.1,11.0],[341.4,21.3],[357.5,27.5],[381.5,44.1],[400.4,65.7],[422.5,111.3],[508.3,392.9],[510.1,414.0],[505.7,425.8],[499.0,432.2],[484.2,436.1],[467.8,430.4],[458.4,421.2],[395.7,230.4],[382.0,207.5],[367.5,192.9],[210.0,67.8],[183.5,50.8],[152.7,43.8],[51.1,43.3],[21.9,47.8],[-3.7,61.7],[-36.8,90.6],[-50.6,111.6],[-62.0,137.5],[-74.9,155.5],[-93.4,164.8],[-120.3,166.3],[-135.7,159.6],[-152.2,147.7],[-210.0,93.3],[-249.7,49.2],[-276.8,8.2],[-294.7,-7.7],[-303.5,-11.7],[-318.9,-13.8],[-384.9,-10.9],[-402.9,-20.8],[-418.8,-37.7],[-498.4,-159.6],[-500.8,-179.6],[-491.8,-193.1],[-480.1,-200.0],[-383.6,-224.7],[-351.2,-227.0],[-323.1,-221.1],[-301.6,-211.6],[-273.0,-192.0],[-256.9,-173.8],[-165.6,-35.5],[-139.2,-16.3],[-108.5,-9.9],[-80.9,-14.8],[-63.3,-23.5],[-47.8,-36.7],[-34.0,-58.3],[-26.2,-96.0],[-30.4,-120.8],[-44.6,-148.6],[-63.2,-169.5],[-181.4,-261.7],[-234.0,-290.9],[-439.9,-394.4],[-440.3,-396.7]],
+ /* Start/finish line */
+ gate:[377.2,202.4],
+ /* Ground elevation in metres at 100 evenly spaced points round the lap, from the line */
+ y:[5.37,5.56,5.89,6.25,6.54,6.82,7.17,7.51,8.47,11.0,13.79,18.71,25.07,31.4,37.34,40.46,41.92,43.1,43.12,42.4,41.06,41.43,45.82,50.99,53.96,53.34,49.32,46.27,43.69,39.78,34.2,30.84,29.18,27.46,25.77,25.65,27.67,30.05,30.12,27.85,24.33,20.21,16.31,12.19,9.67,10.57,11.93,13.67,15.74,17.7,19.71,21.43,23.27,25.41,27.73,29.99,31.58,32.6,32.09,32.16,30.95,29.72,28.37,26.94,25.12,23.48,22.27,21.08,19.52,17.71,17.02,16.94,15.8,13.25,11.15,10.02,9.12,8.46,7.87,7.76,7.04,6.35,5.75,5.45,5.36,5.22,5.08,5.01,4.95,4.62,5.15,5.53,5.59,5.58,5.53,5.46,5.1,5.07,5.16,5.21],
+ /* Hills round the course: east, south, elevation */
+ hills:[[-800,-650,64.4],[-450,-650,42.4],[-60,-650,8.1],[320,-650,3.3],[700,-650,3.5],[-800,-300,75.9],[-450,-300,28.2],[-60,-300,23.0],[320,-300,2.2],[700,-300,1.9],[-800,0,104.0],[-450,0,62.9],[-60,0,19.9],[320,0,6.1],[700,0,1.7],[-800,350,76.2],[-450,350,124.0],[-60,350,53.3],[320,350,8.1],[700,350,2.9],[-800,700,75.4],[-450,700,189.8],[-60,700,146.9],[320,700,38.1],[700,700,12.8]]};
+const HS=(()=>{let P,n,near;return{set:(p,f)=>{P=p;n=p.length;near=f},
+ h:(x,z,i)=>{if(i===undefined)i=near(x,z)[1];let m=1e9,b=i;for(let j=-3;j<=3;j++){const q=P[(i+j+n)%n],d=(q.x-x)**2+(q.z-z)**2;if(d<m){m=d;b=(i+j+n)%n}}const q=P[b];return q.y+((x-q.x)*q.tx+(z-q.z)*q.tz)*q.g}}})();
+function buildSonoma(){
+ const g=new T.Group();scene.add(g);const keep=root;root=g;const HW=2.8,WL=HW+3.2,K=.42;
+ /* closed resample to steps of d; the corners on the map are drawn with few points, so round them off and never tighter than a kart hairpin */
+ const loop=(p,d)=>{const[o]=resample([...p,p[0]],d);o.pop();return o},A0=(p,i)=>p[(i%p.length+p.length)%p.length];
+ let p=loop(SON.path.map(q=>[q[0]*K,q[1]*K]),.8);
+ const blur=(p,s,f)=>{const r=Math.ceil(s*3),w=[];for(let j=-r;j<=r;j++)w.push(Math.exp(-j*j/2/s/s));const W=w.reduce((a,b)=>a+b);return p.map((q,i)=>{const t=f?f[i]:1;if(t<.01)return q;let x=0,z=0;for(let j=-r;j<=r;j++){const c=A0(p,i+j);x+=c[0]*w[j+r];z+=c[1]*w[j+r]}return[lerp(q[0],x/W,t),lerp(q[1],z/W,t)]})};
+ const bend=p=>p.map((_,i)=>{const a=A0(p,i-4),b=A0(p,i),c=A0(p,i+4),X=hypot(b[0]-a[0],b[1]-a[1]),Y=hypot(c[0]-b[0],c[1]-b[1]),Z=hypot(c[0]-a[0],c[1]-a[1]);return 2*((b[0]-a[0])*(c[1]-b[1])-(b[1]-a[1])*(c[0]-b[0]))/(X*Y*Z)});
+ p=blur(p,5);for(let r=0;r<60;r++){const b=bend(p);if(!b.some(k=>abs(k)>1/7))break;const f=b.map((_,i)=>{let m=0;for(let j=-12;j<=12;j++)if(abs(A0(b,i+j))>1/7)m=max(m,1-abs(j)/13);return m});p=loop(blur(p,4,f),.8)}
+ {let m=1e9,k=0;p.forEach((q,i)=>{const d=(q[0]-SON.gate[0]*K)**2+(q[1]-SON.gate[1]*K)**2;if(d<m){m=d;k=i}});p=[...p.slice(k),...p.slice(0,k)]}
+ const n=p.length,len=p.reduce((a,q,i)=>a+hypot(A0(p,i+1)[0]-q[0],A0(p,i+1)[1]-q[1]),0),ds=len/n;
+ const P=p.map(q=>({x:q[0],z:q[1]})),A=i=>P[((i%n)+n)%n];
+ P.forEach((p,i)=>{const a=A(i-1),b=A(i+1),d=hypot(b.x-a.x,b.z-a.z);p.tx=(b.x-a.x)/d;p.tz=(b.z-a.z)/d;p.rx=-p.tz;p.rz=p.tx});
+ P.forEach((p,i)=>{const a=A(i-2),b=A(i+2);p.k0=((b.tx-a.tx)*p.rx+(b.tz-a.tz)*p.rz)/(4*ds)});
+ P.forEach((p,i)=>{let s=0;for(let j=-3;j<=3;j++)s+=A(i+j).k0;p.k=s/7});
+ P.forEach((p,i)=>{let s=0;for(let j=-13;j<=13;j++)s+=A(i+j).k;p.line=clamp(s/27*32,-1.5,1.5)});
+ {const y=P.map((_,i)=>{const t=i/n*100,j=floor(t);return lerp(SON.y[j],SON.y[(j+1)%100],t-j)*K}),r=26;P.forEach((p,i)=>{let s=0,w=0;for(let j=-r;j<=r;j++){const e=Math.exp(-j*j/170);s+=y[(i+j+n)%n]*e;w+=e}p.y=s/w})}
+ P.forEach((p,i)=>p.g=(A(i+1).y-A(i-1).y)/(2*ds));
+ /* nearest point on the lap, through a coarse grid */
+ const CS=14,bk=new Map(),key=(i,j)=>i*4096+j;P.forEach((q,i)=>{const k=key(floor(q.x/CS),floor(q.z/CS));bk.has(k)?bk.get(k).push(i):bk.set(k,[i])});
+ const near=(x,z,R=60)=>{const a=floor(x/CS),b=floor(z/CS),m=Math.ceil(R/CS);let d=1e9,k=0;for(let r=0;r<=m;r++){for(let i=-r;i<=r;i++)for(let j=-r;j<=r;j++){if(max(abs(i),abs(j))!=r)continue;const l=bk.get(key(a+i,b+j));if(l)for(const q of l){const e=(P[q].x-x)**2+(P[q].z-z)**2;if(e<d){d=e;k=q}}}if(d<(r*CS)**2)break}return[sqrt(d),k]};
+ HS.set(P,near);
+ /* hills: heights measured on and round the track, blended by distance; the verge next to the road stays level with it */
+ const src=[];for(let i=0;i<n;i+=8)src.push([P[i].x,P[i].z,P[i].y,1]);SON.hills.forEach(h=>src.push([h[0]*K,h[1]*K,h[2]*K,14]));
+ const far=(x,z)=>{let s=0,w=0;for(const q of src){const d=(q[0]-x)**2+(q[1]-z)**2+30,e=q[3]/(d*d);s+=q[2]*e;w+=e}return s/w+.5*sin(x*.07+1)*sin(z*.06)};
+ const land=(x,z)=>{const[d,i]=near(x,z,30),t=clamp((d-WL-.6)/9,0,1);if(d>WL+9.6)return far(x,z);return lerp(HS.h(x,z,i),far(x,z),t*t*(3-2*t))};
+ /* materials */
+ const tDry=tex(512,512,(c,w,h)=>{c.fillStyle='#b39a62';c.fillRect(0,0,w,h);for(let i=0;i<80;i++){c.fillStyle=`rgba(${rnd()>.5?'138,112,66':'212,188,126'},.18)`;c.beginPath();c.ellipse(rr(0,w),rr(0,h),rr(10,60),rr(8,40),rr(0,3),0,7);c.fill()}for(let i=0;i<14000;i++){c.strokeStyle=`hsl(${rr(38,52)} ${rr(30,52)}% ${rr(36,70)}%)`;c.lineWidth=rr(.7,1.8);const x=rr(0,w),y=rr(0,h);c.beginPath();c.moveTo(x,y);c.lineTo(x+rr(-5,5),y-rr(3,11));c.stroke()}});
+ const mDry=mat({map:tDry,roughness:1,vertexColors:true,side:T.DoubleSide},{GRD:'.045'});
+ /* the land, in tiles so what is far or behind is skipped */
+ {const S=5,TI=16,x0=-420,z0=-380,nx=TI*10,nz=TI*10,Y=new Float32Array((nx+1)*(nz+1)),D=new Float32Array(Y.length);for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){const x=x0+i*S,z=z0+j*S,d=near(x,z,30)[0],q=j*(nx+1)+i;D[q]=d;Y[q]=land(x,z)-(d<WL+4?.75:d<WL+8?.3:0)}
+  for(let a=0;a<nx;a+=TI)for(let b=0;b<nz;b+=TI){const V=[],U=[],C2=[],I=[];for(let j=0;j<=TI;j++)for(let i=0;i<=TI;i++){const x=x0+(a+i)*S,z=z0+(b+j)*S,q=(b+j)*(nx+1)+a+i,k=.94+.08*sin(x*.05)*cos(z*.043),gr=clamp(sin(x*.021+2)*cos(z*.026)*1.3-.5,0,.45);V.push(x,Y[q],z);U.push(x/5,z/5);C2.push(k*(1-gr*.5),k,k*(1-gr*.3));if(i<TI&&j<TI){const v=j*(TI+1)+i;I.push(v,v+TI+1,v+1,v+1,v+TI+1,v+TI+2)}}
+   const o=new T.BufferGeometry();o.setAttribute('position',new T.Float32BufferAttribute(V,3));o.setAttribute('uv',new T.Float32BufferAttribute(U,2));o.setAttribute('color',new T.Float32BufferAttribute(C2,3));o.setIndex(I);o.computeVertexNormals();add(o,mDry,false)}}
+ /* strips along the lap, cut into lengths */
+ const strip=(m,cols,us,vs,keep,cast=false)=>{const SEG=100;for(let s=0;s<n;s+=SEG){const V=[],U=[],C2=[],I=[],w=cols.length,e=min(n,s+SEG);for(let i=s;i<=e;i++){const q=A(i);cols.forEach((c,j)=>{const[o,y,k]=c(i%n,q);const x=q.x+q.rx*o,z=q.z+q.rz*o;V.push(x,typeof y=='function'?y(x,z):q.y+y,z);U.push(o/us+.5,i*ds/vs);C2.push(...k);if(i<e&&j<w-1&&(!keep||keep(i%n))){const v=(i-s)*w+j;I.push(v,v+1,v+w,v+1,v+w+1,v+w)}})}if(!I.length)continue;const b=new T.BufferGeometry();b.setAttribute('position',new T.Float32BufferAttribute(V,3));b.setAttribute('uv',new T.Float32BufferAttribute(U,2));b.setAttribute('color',new T.Float32BufferAttribute(C2,3));b.setIndex(I);b.computeVertexNormals();add(b,m,cast)}};
+ const g1=k=>[k,k,k];
+ strip(mRoad,Array.from({length:11},(_,j)=>(i,q)=>{const o=lerp(-HW,HW,j/10);return[o,.045,g1(1-.45*Math.exp(-((o-q.line)**2)/1.1))]}),HW*2,9);
+ for(const e of[-1,1])strip(mDry,[[-.1,.02],[1.4,.02],[3.4,.0],[4.6,-.02],[7,0],[10,0]].map(([o,y],j)=>(i,q)=>[e*(HW+o),j>3?(x,z)=>land(x,z)-(j==5?.35:.03):y,j<2?[.93,.9,.84]:g1(1)]),5,5);
+ /* red and white kerbs in the corners */
+ const kb=P.map((_,i)=>{for(let j=-6;j<=6;j++)if(abs(A(i+j).k)>.032)return 1;return 0});
+ for(const e of[-1,1]){const V=[],U=[],I=[];for(let i=0;i<=n;i++){const q=A(i);for(let j=0;j<4;j++){const t=j/3,o=e*(HW-.12+t*.85);V.push(q.x+q.rx*o,q.y+.05+.05*sin(t*PI*.9),q.z+q.rz*o);U.push(t,i*ds/2.6);if(i<n&&j<3&&kb[i]){const v=i*4+j;I.push(v,v+1,v+4,v+1,v+5,v+4)}}}const b=new T.BufferGeometry();b.setAttribute('position',new T.Float32BufferAttribute(V,3));b.setAttribute('uv',new T.Float32BufferAttribute(U,2));b.setIndex(I);b.computeVertexNormals();add(b,mKerb,false)}
+ /* concrete walls, with painted tyre stacks where you would hit them hardest */
+ const wall=[],wc=[],ty=[],tc=[];for(const s of[-1,1]){let lx=1e9,lz=1e9,c=0;for(let i=0;i<n*3;i++){const a=A(floor(i/3)),b=A(floor(i/3)+1),t=(i%3)/3,x=lerp(a.x+a.rx*s*WL,b.x+b.rx*s*WL,t),z=lerp(a.z+a.rz*s*WL,b.z+b.rz*s*WL,t),y=lerp(a.y,b.y,t),hit=a.k*s<-.05,need=hit?.62:2.3;if(hypot(x-lx,z-lz)<need||near(x,z)[0]<WL-.25)continue;lx=x;lz=z;c++;
+   if(hit){for(let j=0;j<3;j++){ty.push(mx(x,y+.1+j*.2,z,0,rr(0,6)));tc.push(j==1?C(floor(c/5)%2?'#d2cfc6':'#a32a22'):C('#26262a'))}}else{wall.push(mx(x,y+.3,z,atan(a.g),Math.atan2(-a.tx,-a.tz),0));wc.push(C('#ffffff',rr(.86,1.04)))}}}
+ cells(box(.24,.72,2.34),mat({color:'#c3c0b8',roughness:.95}),wall,true,wc);
+ cells(new T.TorusGeometry(.21,.1,7,12).rotateX(PI/2),mat({roughness:.95}),ty,false,tc);
+ /* oaks on the hills, dry grass along the fence */
+ const crown=(num,rx,ry,cy)=>{const L=[],Nn=[],V=[],K2=[],v=V3(0,0,0);for(let i=0;i<num;i++){const a=i*2.4,y=1-2*(i+.5)/num,r=sqrt(1-y*y),d=rr(.6,1.05),s=rr(.8,1.3),m=mx(cos(a)*r*d*rx,y*d*ry+cy,sin(a)*r*d*rx,rr(-1.2,1.2),rr(0,6.3),rr(0,6),s);for(const[a1,b1]of[[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]]){v.set(a1,b1,0).applyMatrix4(m);L.push(v.x,v.y,v.z);const w=V3(v.x,v.y-cy+ry*.35,v.z).normalize();Nn.push(w.x,w.y,w.z);V.push((a1+1)/2,(b1+1)/2);const k=clamp(.62+y*.3,.3,1);K2.push(k,k,k)}}const b=new T.BufferGeometry();[['position',L,3],['normal',Nn,3],['uv',V,2],['color',K2,3]].forEach(([k,a,c])=>b.setAttribute(k,new T.Float32BufferAttribute(a,c)));return b};
+ const oakL=crown(64,3,2,4.2),mO=mat({map:tLeaf,alphaTest:.42,side:T.DoubleSide,roughness:.85,vertexColors:true,color:'#dfe6ae'}),oak=[],oc=[];
+ for(let t=0;t<2600&&oak.length<(touch?240:420);t++){const x=rr(-400,370),z=rr(-360,400);if(near(x,z,30)[0]<WL+5)continue;if(sin(x*.03+4)*cos(z*.034+1)+rr(-.5,.5)<.35&&far(x,z)<34)continue;const s=rr(.6,1.25);oak.push(mx(x,land(x,z)-.15,z,0,rr(0,6.3),0,s,s*rr(.85,1.1),s));const k=rr(.7,1);oc.push(new T.Color(k*.72,k*.8,k*.55))}
+ cells(oakL,mO,oak,true,oc);cells(cyl(.16,.3,3.6,7),mBark,oak.map(m=>m.clone().multiply(mx(0,1.6,0))),true);
+ const tSt=tex(128,128,c=>{for(let i=0;i<60;i++){const x=rr(10,118),t=rr(-30,30),k=rr(40,116);c.strokeStyle=`hsl(${rr(40,52)} ${rr(34,56)}% ${rr(44,74)}%)`;c.lineWidth=rr(1.6,3.4);c.beginPath();c.moveTo(x,128);c.quadraticCurveTo(x+t*.2,128-k*.6,x+t,128-k);c.stroke()}},false);
+ {const q=new T.PlaneGeometry(.8,.42);q.translate(0,.18,0);const b=merge([[q],[q,'',mx(0,0,0,0,PI/2)]]),v=b.attributes.normal;for(let i=0;i<v.count;i++)v.setXYZ(i,0,1,0);const l=[],c=[];for(let i=0;i<(touch?6000:12000);i++){const p=P[floor(rnd()*n)],o=(WL+.3+rnd()**1.6*12)*(rnd()>.5?1:-1),x=p.x+p.rx*o+rr(-.5,.5),z=p.z+p.rz*o+rr(-.5,.5);if(near(x,z,20)[0]<WL+.2)continue;l.push(mx(x,land(x,z)-.05,z,0,rr(0,3),0,rr(.6,1.4),rr(.5,1.1),1));const k=rr(.7,1);c.push(new T.Color(k,k*.94,k*.78))}cells(b,mat({map:tSt,alphaTest:.38,side:T.DoubleSide,roughness:1}),l,false,c)}
+ /* things set beside the lap: i = place on it, o = metres right (+) or left (-) of the middle */
+ const place3=(i,o,l,m=mCol)=>{const q=A(i),G=new T.Group(),x=q.x+q.rx*o,z=q.z+q.rz*o;G.position.set(x,abs(o)<WL+1?q.y:land(x,z),z);G.rotation.y=Math.atan2(-q.tx,-q.tz);root.add(G);l&&add(merge(l),m,true,true,G);return G};
+ /* start/finish: chequered line, gantry, pit wall building and stands */
+ const chk=tex(256,64,c=>{for(let i=0;i<16;i++)for(let j=0;j<4;j++){c.fillStyle=(i+j)%2?'#151515':'#f2f0ea';c.fillRect(i*16,j*16,16,16)}},false);
+ {const G=place3(0,0),o=add(new T.PlaneGeometry(HW*2,1.1),mat({map:chk,roughness:.9}),false,true,G);o.rotation.x=-PI/2+atan(P[0].g);o.position.y=.062;const M2=[];for(const s of[-1,1])M2.push([box(.22,4.4,.22),'#d9d7d0',mx(s*(WL+.4),2.2,0)]);M2.push([box(2*WL+1.4,.9,.3),'#1c1c1f',mx(0,4.5,0)]);add(merge(M2),mCol,true,true,G);const b=add(new T.PlaneGeometry(9.6,.72),mat({map:sign(1024,76,'#1c1c1f','#fff','SONOMA RACEWAY',62),roughness:.6}),false,false,G);b.position.set(0,4.5,.17)}
+ {const L=[],pe=[],pc=[];const G=place3(24,-(WL+7.5));for(let i=0;i<7;i++){L.push([box(1,.4,46),'#8b8e90',mx(-i*1,.4+i*.45,0)]);for(let z=-22;z<22;z+=.75)if(rnd()<.6){pe.push([-i,.9+i*.45,z+rr(-.1,.1)]);pc.push(new T.Color().setHSL(rnd(),rr(.15,.6),rr(.2,.62)))}}add(merge(L),mCol,true,true,G);G.updateMatrixWorld(true);const ms=pe.map(e=>G.matrixWorld.clone().multiply(mx(...e,0,PI/2,0,rr(.9,1.05))));cells(new T.CapsuleGeometry(.19,.38,2,7),mat({roughness:.9}),ms,false,pc);cells(new T.SphereGeometry(.12,8,6),mat({color:'#b98a6c',roughness:.8}),ms.map(m=>{const k=m.clone();k.elements[13]+=.48;return k}),false)}
+ {const L=[[box(5,3.2,40),'#dedbd3',mx(0,1.6,0)],[box(5.6,.25,41),'#9e2320',mx(0,3.3,0)]];for(let z=-18;z<=18;z+=4)L.push([box(.1,2.1,3),'#4a4d52',mx(-2.52,1.15,z)]);place3(18,WL+8,L)}
+ /* number boards on the outside of each turn */
+ const num=(t,i,s)=>{const G=place3(i,s*(WL+.7),[[box(.1,1.9,.1),'#6b6e72',mx(0,.95,0)]]),o=add(box(1.15,1,.06),mat({map:sign(128,112,'#f1efe8','#17181a',t,84),roughness:.7}),true,true,G);o.position.set(0,2.2,0)};
+ /* the real turn numbers: metres round the full-size lap, and which way it turns */
+ for(const[t,d,w]of[['1',235,-1],['2',535,1],['3',835,-1],['3A',922,1],['4',1125,1],['5',1290,1],['6',1560,-1],['7',2262,1],['8',2510,-1],['8A',2782,1],['9',3115,1],['10',3290,1],['11',3725,1]])num(t,Math.round(d/4044.4*n),-w);
+ /* boards with invented names on the straights */
+ [['TORQUE & CO','#174a7c'],['APEX TYRES','#1b1b1d'],['LATE BRAKER','#c4342b'],['HAIRPIN OIL','#e8e4d8']].forEach(([t,c],j)=>{const m=mat({map:sign(512,96,c,j==3?'#174a7c':'#fff',t,66),roughness:.6});for(let q=0;q<5;q++){const i=floor(n*((j+q*4)/20)+31),p=P[i],s=p.k>0?-1:1,x=p.x+p.rx*s*(WL+1),z=p.z+p.rz*s*(WL+1);if(near(x,z)[0]<WL+.7)continue;const o=add(box(4.6,.9,.08),m);o.position.set(x,land(x,z)+1.05,z);o.rotation.y=Math.atan2(-p.rx*s,-p.rz*s)}});
+ root=keep;const fa=[];g.updateMatrixWorld(true);g.traverse(o=>{if(!o.isMesh)return;if(!o.isInstancedMesh)o.geometry.computeBoundingSphere();const s=(o.isInstancedMesh?o.boundingSphere:o.geometry.boundingSphere).clone();if(!o.isInstancedMesh)s.applyMatrix4(o.matrixWorld);if(o.material.map==tSt)fa.push([o,s.center.x,s.center.z,s.radius,45]);else if(o.geometry.type=='TorusGeometry'||o.geometry.type=='CapsuleGeometry')fa.push([o,s.center.x,s.center.z,s.radius,120]);else if(o.isInstancedMesh&&(o.geometry.type=='BoxGeometry'||o.geometry.type=='CylinderGeometry'))fa.push([o,s.center.x,s.center.z,s.radius,o.geometry.type=='BoxGeometry'?190:110])});
+ return{P,N:n,DS:ds,LEN:len,W:HW,WALL:WL+.35,OFF:.55,LAPS:2,open:false,fin:0,s0:-8,group:g,far:fa,h:HS.h}}
 /* ---------- Jared's dirt track, reconstructed from the 57 s onboard video ----------
    Two laps of 28.5 s each. Headings were read from the direction of the kart's own shadow and the landmarks passed;
    speeds are estimated and the bends were then made about 1.8x stronger at Jared's request, so the shape and order of turns follow the video but the size is approximate. */
@@ -609,7 +690,8 @@ const LOOKS=[
 {n:'70s film',d:'Faded stock, grain, hazy afternoon',el:32,az:150,sun:['#ffe2b0',3.9],hemi:['#d9d8c4','#77664a',1.05],env:.6,top:['#7fa3ad',.9],hor:['#efe0bb',1.05],sc:['#ffe6b0',.8],cl:['#fbf1da',1.05],cd:['#c3bda8',.95],cv:.46,fog:['#ddcfa9',.0058],hill:['#b5ae92','#8d8a62'],leaf:'#ffe89a',grass:'#ffe08e',road:'#d8cbb4',rough:.95,exp:.88,sat:.74,con:.95,bloom:.3,vig:.5,grain:.075,film:1,lo:[.045,.032,.04],hi:[1.03,.985,.86]},
 {n:'Headlights',d:'Clear night, lit only by your light bar',bar:1,el:38,az:215,sun:['#a9bfe8',.16],hemi:['#5d7099','#1a1c20',.3],env:.12,top:['#03060d',1],hor:['#0d1626',.8],sc:['#9fb4dc',.035],cl:['#141c2b',.7],cd:['#070b14',.8],cv:.3,fog:['#070b13',.006],hill:['#070b14','#04070c'],leaf:'#cfd6b8',grass:'#c9cfa4',road:'#c4c4c6',rough:.9,exp:1.25,sat:.95,con:1.05,bloom:.2,vig:.35,grain:.02,lo:[0,.003,.01],hi:[1,1,1]}];
 /* The dirt track always uses this one: the bright, dry afternoon in the video */
-const ALL=[...LOOKS,{n:'Dry field',el:33,az:350,sun:['#fff0d4',4.7],hemi:['#a9cdf4','#8a6a48',1.05],env:.55,top:['#0f58c8',1],hor:['#b4d6f2',1],sc:['#fff0cc',.7],cl:['#ffffff',1.05],cd:['#c4d4e4',.95],cv:.2,fog:['#cbd9de',.0026],hill:['#7f93a2','#6d7459'],leaf:'#e4ff9e',grass:'#ffe9a0',road:'#c9beb2',rough:.95,exp:.9,sat:1.12,con:1.05,bloom:.14,vig:.2,grain:.012,lo:[0,.002,.008],hi:[1.02,1,.97]}];
+const ALL=[...LOOKS,{n:'Dry field',el:33,az:350,sun:['#fff0d4',4.7],hemi:['#a9cdf4','#8a6a48',1.05],env:.55,top:['#0f58c8',1],hor:['#b4d6f2',1],sc:['#fff0cc',.7],cl:['#ffffff',1.05],cd:['#c4d4e4',.95],cv:.2,fog:['#cbd9de',.0026],hill:['#7f93a2','#6d7459'],leaf:'#e4ff9e',grass:'#ffe9a0',road:'#c9beb2',rough:.95,exp:.9,sat:1.12,con:1.05,bloom:.14,vig:.2,grain:.012,lo:[0,.002,.008],hi:[1.02,1,.97]},
+{n:'Sonoma',el:40,az:215,sun:['#ffeccb',4.6],hemi:['#a9cdf4','#8a7448',1.05],env:.55,top:['#1c62c0',1],hor:['#c3dcef',1],sc:['#fff0cc',.7],cl:['#ffffff',1.05],cd:['#c4d4e4',.95],cv:.24,fog:['#cfdce0',.0019],hill:['#8a99a2','#a08f5c'],leaf:'#e4ff9e',grass:'#ffe9a0',road:'#b9b9bd',rough:.93,exp:.9,sat:1.1,con:1.05,bloom:.14,vig:.2,grain:.012,lo:[0,.002,.008],hi:[1.02,1,.97]}];
 let look=0,L=LOOKS[0],envs=[];const sd=V3(0,1,0);
 function setLook(i){look=i;L=ALL[i];const u=skyM.uniforms,e=L.el*PI/180,a=L.az*PI/180;sd.set(cos(e)*cos(a),sin(e),cos(e)*sin(a));u.sd.value.copy(sd);
  for(const k of['top','hor','sc','cl','cd'])u[k].value.copy(C(...L[k]));u.cv.value=L.cv;u.st.value=L.wet?.3:L.bar?1.6:0;beam.visible=spill.visible=!!L.bar;sun.castShadow=!L.bar;
@@ -671,8 +753,8 @@ if(mine)sw.position.set(0,.545,-.165),sw.rotation.x=-.72;else sw.position.set(0,
  cam.rotation.order='YXZ';cam.rotation.set(kart.rotation.x*.85-(mine?.285:.105),k.yaw+(calm?0:k.w*.07),kart.rotation.z*.5+(calm?0:lean*.025));
  fv=lerp(fv,calm?0:max(0,k.v)/VMAX*7,.1);fov();
  const cx=k.x+fx*20,cz=k.z+fz*20,q=68/sz;sun.target.position.set(Math.round(cx/q)*q,y,Math.round(cz/q)*q);sun.position.copy(sun.target.position).addScaledVector(sd,90);
- dustStep(dt);ghostPose();cloudStep(dt);sky.position.copy(cam.position);hills.forEach(o=>OPEN?o.position.set(cam.position.x,cam.position.y-24,cam.position.z):o.position.set(0,0,0));
- if(OPEN&&(cull-=dt)<=0){cull=.25;for(const[o,x,z,r,d]of far)o.visible=hypot(x-k.x,z-k.z)<d+r}
+ dustStep(dt);ghostPose();cloudStep(dt);sky.position.copy(cam.position);hills.forEach(o=>OPEN||trk==3?o.position.set(cam.position.x,cam.position.y-24,cam.position.z):o.position.set(0,0,0));
+ if(far.length&&(cull-=dt)<=0){cull=.25;for(const[o,x,z,r,d]of far)o.visible=hypot(x-k.x,z-k.z)<d+r}
 U.uT.value=time;post.uniforms.tm.value=time;
  if(rain.visible){const vy=9*dt,sp=k.v*dt;for(let i=0;i<RN;i++){const o=ro[i];o[1]-=vy;o[2]+=sp;if(o[1]<-1.5)o[1]+=9;if(o[2]>2)o[2]-=16;const a=i*6;rp[a]=o[0];rp[a+1]=o[1];rp[a+2]=o[2];rp[a+3]=o[0];rp[a+4]=o[1]+.24;rp[a+5]=o[2]-.03-k.v*.012}rg.attributes.position.needsUpdate=true;rain.position.copy(cam.position);rain.rotation.y=k.yaw}
 }
@@ -725,7 +807,7 @@ let controls=dt=>{const t=(key.r||0)-(key.l||0),rate=t==0?8:t*ks<0?11:4.2;ks+=cl
  kb=key.b?min(1,kb+dt*(kb?1.9:42)):0;const s=tch.s?Math.sign(tch.s)*abs(tch.s)**1.25:ks,brake=max(kb,tch.brake);return{steer:s,brake,gas:max(key.g||0,tch.gas,auto&&!brake?1:0)}}
 
 /* ---------- Race ---------- */
-const goal=l=>OPEN?FIN:N*(l+1),bk=()=>'best2'+['','r','d2'][trk]+(kt||'');const LIM=[],DN=['Relaxed','Standard','Tight'];let DIFF;
+const goal=l=>OPEN?FIN:N*(l+1),bk=()=>'best2'+['','r','d2','s'][trk]+(kt||'');const LIM=[],DN=['Relaxed','Standard','Tight'];let DIFF;
 {/* limits come from the built-in driver's own lap time on this track */
  window.__sim=()=>KARTS.forEach((_,j)=>{setKart(j);const q=mk();place(q,S0);let t=0;while(q.prog<goal(LAPS-1)&&t<1500){step(q,pilot(q),1/120);t+=1/120}LIM[trk*2+j]=DN.map((n,i)=>[n,Math.round(t*[1.35,1.17,1.05][i])])})}
 let diff=clamp(store.get('diff',1),0,2),state='menu',left=0,el=0,lap=0,lapT=0,times=[],best=null,cd=0,wrong=0,prevCd=0,note=0;
@@ -768,15 +850,15 @@ $('styles').innerHTML=LOOKS.map((l,i)=>`<button type="button" id="look${i}" aria
 $('kart').innerHTML=KARTS.map((q,i)=>`<button type="button" id="kart${i}">${q.n}</button>`).join('');
 $('diff').innerHTML=DN.map((d,i)=>`<button type="button" id="diff${i}"></button>`).join('');
 const TR=[{P,N,DS,LEN,W,WALL,OFF,LAPS,open:false,fin:0,s0:-6,group:loopG,far:[]}];
-function useTrack(t){const q=TR[t]??=t==2?buildDirt():buildRoad();trk=t;ground=q.h||H;({P,N,DS,LEN,W,WALL,OFF,LAPS}=q);OPEN=q.open;FIN=q.fin;S0=q.s0;far=q.far;trace=q.trace||null;cull=0;TR.forEach((o,i)=>o.group.visible=i==t);
- const kk=clamp(store.get('kart',1),0,1);if(!LIM[t*2])window.__sim();setKart(kk);DIFF=LIM[t*2+kk];best=store.get(bk(),null);setLook(t==1?4:t==2?5:clamp(store.get('look2',4),0,4));size();
+function useTrack(t){const q=TR[t]??=[0,buildRoad,buildDirt,buildSonoma][t]();trk=t;ground=q.h||H;({P,N,DS,LEN,W,WALL,OFF,LAPS}=q);OPEN=q.open;FIN=q.fin;S0=q.s0;far=q.far;trace=q.trace||null;cull=0;TR.forEach((o,i)=>o.group.visible=i==t);
+ const kk=clamp(store.get('kart',1),0,1);if(!LIM[t*2])window.__sim();setKart(kk);DIFF=LIM[t*2+kk];best=store.get(bk(),null);setLook(t==1?4:t==2?5:t==3?6:clamp(store.get('look2',4),0,4));size();
  $('styles').hidden=$('look').hidden=!!t;$('prof').toggleAttribute('hidden',t!=1);if(t!=1){mapOf(P);mapSize()}place(k,t==1?S0+300:-30);dirty=1;intro();marks();how();if(t==1)profile()}
-function intro(){$('title').textContent='Kart time trial';$('go').textContent='Drive';$('sub').textContent=OPEN?`One run up from Highway 1 to Ridgecrest Blvd: ${(LEN/1609.34).toFixed(1)} mi, at night, to scale.`:trk==2?`${LAPS} laps of ${Math.round(LEN)} m on loose dirt. Beat Jared’s ghost: ${fmt(GT,1)} a lap.`:`${LAPS} laps of ${Math.round(LEN)} m before the clock runs out. Pick a look:`}
+function intro(){$('title').textContent='Kart time trial';$('go').textContent='Drive';$('sub').textContent=OPEN?`One run up from Highway 1 to Ridgecrest Blvd: ${(LEN/1609.34).toFixed(1)} mi, at night, to scale.`:trk==2?`${LAPS} laps of ${Math.round(LEN)} m on loose dirt. Beat Jared’s ghost: ${fmt(GT,1)} a lap.`:trk==3?`${LAPS} laps of ${(LEN/1609.34).toFixed(2)} mi: the full GT3 course, shrunk to kart size.`:`${LAPS} laps of ${Math.round(LEN)} m before the clock runs out. Pick a look:`}
 function profile(){const e=$('prof'),w=e.clientWidth,h=e.clientHeight;if(!OPEN||!w)return;const y=v=>h-6-v/480*(h-30);let d=`M0 ${h}`;for(let i=0;i<=120;i++)d+=`L${(i/120*w).toFixed(1)} ${y(P[floor(i/120*(N-1))].y).toFixed(1)}`;e.innerHTML=`<path d="${d}L${w} ${h}Z" fill="#121212"/><text x="12" y="24">Highway 1, ${Math.round(P[0].y*3.281)} ft</text><text x="${w-12}" y="18" text-anchor="end">Ridgecrest, ${Math.round(P[N-1].y*3.281).toLocaleString('en-US')} ft</text>`}
-function marks(){for(const i of[0,1,2]){$('track'+i).setAttribute('aria-pressed',i==trk);$('track'+i).disabled=state=='pause'}LOOKS.forEach((_,i)=>$('look'+i).setAttribute('aria-pressed',i==look));DIFF.forEach((d,i)=>{$('diff'+i).textContent=d[0]+' '+fmt(d[1],0);$('diff'+i).setAttribute('aria-pressed',i==diff)});KARTS.forEach((_,i)=>{$('kart'+i).setAttribute('aria-pressed',i==kt);$('kart'+i).disabled=state=='pause'});$('auto').textContent='Auto gas: '+(auto?'on':'off');$('auto').setAttribute('aria-pressed',auto);$('ghost').hidden=!trace;$('ghost').textContent='Ghost: '+(ghostOn?'on':'off');$('ghost').setAttribute('aria-pressed',ghostOn);$('snd').textContent='Sound: '+(snd?'on':'off');$('snd').setAttribute('aria-pressed',snd)}
-for(const i of[0,1,2])$('track'+i).onclick=()=>{if(i==trk)return;$('sub').textContent='Loading the track…';store.set('track',i);setTimeout(()=>{state='menu';useTrack(i)},30)};
+function marks(){for(const i of[0,1,2,3]){$('track'+i).setAttribute('aria-pressed',i==trk);$('track'+i).disabled=state=='pause'}LOOKS.forEach((_,i)=>$('look'+i).setAttribute('aria-pressed',i==look));DIFF.forEach((d,i)=>{$('diff'+i).textContent=d[0]+' '+fmt(d[1],0);$('diff'+i).setAttribute('aria-pressed',i==diff)});KARTS.forEach((_,i)=>{$('kart'+i).setAttribute('aria-pressed',i==kt);$('kart'+i).disabled=state=='pause'});$('auto').textContent='Auto gas: '+(auto?'on':'off');$('auto').setAttribute('aria-pressed',auto);$('ghost').hidden=!trace;$('ghost').textContent='Ghost: '+(ghostOn?'on':'off');$('ghost').setAttribute('aria-pressed',ghostOn);$('snd').textContent='Sound: '+(snd?'on':'off');$('snd').setAttribute('aria-pressed',snd)}
+for(const i of[0,1,2,3])$('track'+i).onclick=()=>{if(i==trk)return;$('sub').textContent='Loading the track…';store.set('track',i);setTimeout(()=>{state='menu';useTrack(i)},30)};
 function pick(i){if(trk)return;setLook(i);store.set('look2',i);size();marks();dirty=1;if(!$('hud').hidden&&state!='pause')say(L.n,1.1)}
-function how(){$('how').textContent=touch?'Slide your left thumb to steer. Gas and brake are on the right: press higher on the brake to brake harder. Turn your phone sideways for a wider view.':'Arrow keys or WASD to drive, Space to brake (hold for more), R to restart, P to pause, F for full screen'+(trk?'.':', 1 to 5 to change the look.');if(trk==2)$('how').textContent+=' The brake only works the back wheels here: press it past three quarters in a corner to kick the tail out, then steer into the slide and stay on the gas to hold the drift.'}
+function how(){$('how').textContent=touch?'Slide your left thumb to steer. Gas and brake are on the right: press higher on the brake to brake harder. Turn your phone sideways for a wider view.':'Arrow keys or WASD to drive, Space to brake (hold for more), R to restart, P to pause, F for full screen'+(trk?'.':', 1 to 5 to change the look.');if(trk==2)$('how').textContent+=' The brake only works the back wheels here: press it past three quarters in a corner to kick the tail out, then steer into the slide and stay on the gas to hold the drift.';if(trk==3)$('how').textContent+=' Track shape © OpenStreetMap contributors, heights from USGS lidar.'}
 LOOKS.forEach((_,i)=>$('look'+i).onclick=()=>pick(i));
 KARTS.forEach((_,i)=>$('kart'+i).onclick=()=>{setKart(i);DIFF=LIM[trk*2+i];store.set('kart',i);best=store.get(bk(),null);marks()});
 DN.forEach((_,i)=>$('diff'+i).onclick=()=>{diff=i;store.set('diff',i);marks()});
@@ -792,8 +874,8 @@ $('go').onclick=start;$('resume').onclick=resume;$('quit').onclick=quit;$('pause
 addEventListener('resize',()=>{size();profile();mapSize();dirty=1});
 function boot(){place(k,floor(N*.045));k.v=0;
  LOOKS.forEach((l,i)=>{setLook(i);size(400,225,1);k.steer=.12;pose(.016,1);draw();const c=document.createElement('canvas');c.width=400;c.height=225;c.getContext('2d').drawImage($('gl'),0,0,400,225);$('look'+i).firstChild.src=c.toDataURL('image/jpeg',.86)});
- useTrack(clamp(store.get('track',1),0,2));how();$('go').disabled=false;if(touch)document.body.classList.add('tc');requestAnimationFrame(t=>{last=t;frame(t)})}
-window.__k={k,LK,cam,gGh,setG:g=>G=g,getG:()=>G,DT,useTrack,get P(){return P},get N(){return N},get LEN(){return LEN},get R(){return R},pilot,setCtl:f=>{controls=f},get left(){return left},place,pose,draw,size,setLook,start,pick,hud,DIFF,step,pilot,tick,setKart,KARTS,LIM,t30:window.__t30,man:v=>man=v,get state(){return state}};
+ useTrack(clamp(store.get('track',1),0,3));how();$('go').disabled=false;if(touch)document.body.classList.add('tc');requestAnimationFrame(t=>{last=t;frame(t)})}
+window.__k={T,scene,TR,k,LK,cam,gGh,setG:g=>G=g,getG:()=>G,DT,useTrack,get P(){return P},get N(){return N},get LEN(){return LEN},get R(){return R},pilot,setCtl:f=>{controls=f},get left(){return left},place,pose,draw,size,setLook,start,pick,hud,DIFF,step,pilot,tick,setKart,KARTS,LIM,t30:window.__t30,man:v=>man=v,get state(){return state}};
 setTimeout(boot,30);
 }
 </script></body></html>

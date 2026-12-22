@@ -155,7 +155,8 @@ Thirty-nine static, browser-only pages added on 2026-12-20 in four batches (14, 
 
 `/kart` (`public/kart.html`) is a first-person 3D driving game in one HTML file, browser-only, with three.js in `public/kart-media/`. **It is unlisted on purpose**: Jared asked for it to be linked only from the bottom of the Track section on `/gokart` (a sentence, a short description and the screenshot `gokart-media/game.jpg`; keep the numbers there matching the game). Don't add it to the homepage, nav or `/tools`.
 
-- **Tracks:** `TR` index 0 kart circuit, 1 Bolinas-Fairfax Road (USGS centreline and lidar in `ROAD`, night only), 2 Jared's Dirt Track (`LAP`: time, speed, heading read from the onboard video, with the bends made about 1.8x stronger at Jared's request). First-time visitors open on track 2.
+- **Tracks:** `TR` index 0 kart circuit, 1 Bolinas-Fairfax Road (USGS centreline and lidar in `ROAD`, night only), 2 Jared's Dirt Track (`LAP`: time, speed, heading read from the onboard video, with the bends made about 1.8x stronger at Jared's request), 3 Sonoma Raceway (below). First-time visitors open on track 2.
+- **Sonoma Raceway:** `SON` + `buildSonoma()`, the 2.52 mi course the GT3s race (Turn 6 carousel, 9A chicane, long Turn 11), at 42% (a 1.9 m kart over a 4.6 m GT3 car): 1.05 mi a lap, 20 m of climb, 2 laps. Shape joined from OpenStreetMap ways 12, 4 and 11 of the venue (ODbL: keep the credit in the menu text `how()`), heights from USGS 3DEP lidar. The road is 5.6 m wide, a bit wider than true scale. No corner is tighter than about 7 m. Walls, stands, buildings, trees and boards are invented. Checked: 2.51 mi full size against 2.52 official, 49 m of climb against 49 m; the test driver laps in about 1:31.
 - **Ghost:** `GT` is the ghost's lap time in seconds on the dirt track (19, set by Jared). The ghost kart is modelled from his night photo of the kart.
 - **Dirt brake:** on the dirt track only, the brake acts on the back axle only. Below 75% pedal (`DT.on`) it uses at most `DT.b` = 50% of the back tyres' grip and the kart stays nearly in line (Jared's request). At 75% or more the back wheels lock and it swings the tail out. Only the brake starts a drift (`k.dr`); after that the gas holds it at roughly 45-50° (`DT.f` less sliding grip, `DT.w` wheelspin, `DT.hold`/`DT.d` spin damping), further at low speed (`DT.slow`), about 55° at most in the two tight corners. Steering hard into the slide gives the back its grip again, so the driver can always get out. The other tracks brake on all four wheels.
 - **Dirt steering:** the dirt track has more steering lock than the others (`LK`: 40° max against 30°), to hold and catch slides.
@@ -298,6 +299,7 @@ Details that help:
 
 ## Change log
 
+- 2026-12-21: `/kart`: added Sonoma Raceway, the GT3 course at 42% scale.
 - 2026-12-21: `/kart`: Quit button in the Pause menu, back to choosing a track.
 - 2026-12-21: `/kart`: on phones the map and the lap box swapped places.
 - 2026-12-21: `/kart`: the gas button takes touches over part of the map (looks the same).
