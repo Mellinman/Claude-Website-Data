@@ -159,6 +159,8 @@ Thirty-nine static, browser-only pages added on 2026-12-20 in four batches (14, 
 - **Sonoma Raceway:** `SON` + `buildSonoma()`, the 2.52 mi course the GT3s race (Turn 6 carousel, 9A chicane, long Turn 11), at 42% (a 1.9 m kart over a 4.6 m GT3 car): 1.05 mi a lap, 20 m of climb, 2 laps. Shape joined from OpenStreetMap ways 12, 4 and 11 of the venue (ODbL: keep the credit in the menu text `how()`), heights from USGS 3DEP lidar. The road is 5.6 m wide, a bit wider than true scale. No corner is tighter than about 7 m. Walls, stands, buildings, trees and boards are invented. Checked: 2.51 mi full size against 2.52 official, 49 m of climb against 49 m; the test driver laps in about 1:31.
 - **Ghost:** `GT` is the ghost's lap time in seconds on the dirt track (19, set by Jared). The ghost kart is modelled from his night photo of the kart.
 - **Dirt brake:** on the dirt track only, the brake acts on the back axle only. Below 75% pedal (`DT.on`) it uses at most `DT.b` = 50% of the back tyres' grip and the kart stays nearly in line (Jared's request). At 75% or more the back wheels lock and it swings the tail out. Only the brake starts a drift (`k.dr`); after that the gas holds it at roughly 45-50° (`DT.f` less sliding grip, `DT.w` wheelspin, `DT.hold`/`DT.d` spin damping), further at low speed (`DT.slow`), about 55° at most in the two tight corners. Steering hard into the slide gives the back its grip again, so the driver can always get out. The other tracks brake on all four wheels.
+- **Dirt mounds:** hitting the mounds beside the dirt track slows the kart (`k.mound`, `MD`): about 27 to 16 mph in a second on the gas. The grass past them slows it only a little.
+- **Picture on `/gokart`:** `gokart-media/game.jpg` copies the freeze frame of `track-onboard.mp4` (15.0 s into it): dirt track sample 215, camera tilted and wider than in play, no on-screen boxes. It has a `?v=` in the page, so raise that number when the picture changes. The big tree on the right there was added to the game to match.
 - **Dirt steering:** the dirt track has more steering lock than the others (`LK`: 40° max against 30°), to hold and catch slides.
 - **Karts:** `KARTS`; Jared's uses the figures on `/gokart` (8 kW, 0-30 mph in 2.5 s, 47 mph, 2 g) and assumes 160 kg with driver.
 - **Phone layout:** on touch screens (`.tc`) the map is top left and the lap box (lap count, lap times, ghost gap) is bottom right; on desktop they are the other way round (Jared's request). The countdown clock is top centre on both.
@@ -299,6 +301,7 @@ Details that help:
 
 ## Change log
 
+- 2026-12-21: `/gokart`: game picture now matches the onboard video's freeze frame. `/kart`: the dirt mounds slow you down; big tree added where the video has one.
 - 2026-12-21: `/kart`: added Sonoma Raceway, the GT3 course at 42% scale.
 - 2026-12-21: `/kart`: Quit button in the Pause menu, back to choosing a track.
 - 2026-12-21: `/kart`: on phones the map and the lap box swapped places.

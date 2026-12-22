@@ -140,7 +140,7 @@ const WB=1.05;let VMAX=25,G=16,kt=0;
 const KARTS=[{n:'Rental kart',v:25,g:16},{n:'Jared’s Electric Go Kart',v:21.01,g:19.6,p:8000*.9/160,aero:.5*1.2*.7/160,roll:.2,launch:0}];
 const drive=(q,v)=>min(q.launch,q.p/max(v,.1))*clamp((q.v-v)/.25,0,1);
 {const q=KARTS[1],t30=()=>{let v=0,t=0;while(v<13.41&&t<9){v+=(drive(q,v)-q.aero*v*v-q.roll)*.001;t+=.001}return t};let a=4,b=20;for(let i=0;i<30;i++){q.launch=(a+b)/2;t30()>2.5?a=q.launch:b=q.launch}window.__t30=t30()}
-const mk=()=>({x:0,z:0,yaw:0,vx:0,vz:0,w:0,i:0,prog:0,lat:0,v:0,slip:0,hit:0,ax:0,gasIn:0,brkIn:0,push:0,off:false,kerb:false,steer:0,ar:0,dr:0});
+const mk=()=>({x:0,z:0,yaw:0,vx:0,vz:0,w:0,i:0,prog:0,lat:0,v:0,slip:0,hit:0,ax:0,gasIn:0,brkIn:0,push:0,off:false,mound:0,kerb:false,steer:0,ar:0,dr:0});
 function place(k,i,off=0){const p=at(i);Object.assign(k,mk(),{x:p.x+p.rx*off,z:p.z+p.rz*off,yaw:Math.atan2(-p.tx,-p.tz),i:((i%N)+N)%N,prog:i})}
 /* Steering lock shrinks with speed, but always reaches past the tyres' best slip angle, so you can ask for more than the front has */
 const dlim=v=>min(trk==2?LK[0]:.52,atan(WB*G/max(v*v,1))+(trk==2?LK[1]:.24));/* the dirt track gets more lock, to hold and catch slides */
@@ -155,11 +155,13 @@ const CGF=.6,CGR=.45,KZ=.3,SHIFT=.17,FRONT=CGR/WB;
    Steering hard into the slide gives the back its grip again, so you can always get out */
 const DT={g:1.2,c:.6,on:.75,b:.5,f:.3,w:.3,hold:.78,slow:.2,d:9};
 const tyre=(a,B)=>sin(1.4*atan(B*a));
+const MD=.95;
 function step(k,c,dt){
   let fx=-sin(k.yaw),fz=-cos(k.yaw),v=k.vx*fx+k.vz*fz,l=-k.vx*fz+k.vz*fx,y=-k.w;
   const q=KARTS[kt],mu=(k.off?trk==2?.85:.45:1)*G/9.81,d=c.steer*dlim(abs(v)),sd=sin(d),cd=cos(d);
   let res=0;if(q.p)res=q.aero*v*abs(v)+q.roll*clamp(v,-1,1)+(c.gas?0:.5*clamp(v,-1,1))+9.81*(HK(k.x+fx*.5,k.z+fz*.5,k.i)-HK(k.x-fx*.5,k.z-fz*.5,k.i));else res=.0063*v*abs(v)+(c.gas?0:.9*clamp(v,-1,1));
   if(k.off)res+=(trk==2?.12:.52)*v;
+  if(k.mound)res+=k.mound*clamp(MD*v,-7.5,7.5);/* ploughing through the dirt mounds: the faster you hit them, the harder they slow you */
   const drv=c.gas*(q.p?drive(q,max(v,0)):7.2*(1-(max(v,0)/VMAX)**2)),brk=c.brake?(v>.4?13*c.brake:0):0,rev=c.brake&&v<=.4&&v>-4?4*c.brake:0;
   const h=dt/4;let af=0,ar=0;
   for(let n=0;n<4;n++){
@@ -178,7 +180,7 @@ function step(k,c,dt){
   let m=1e9,b=0;for(let j=-8;j<=8;j++){const p=at(k.i+j),q=(p.x-k.x)**2+(p.z-k.z)**2;if(q<m){m=q;b=j}}
   if(OPEN)b=clamp(k.i+b,0,N-1)-k.i;k.prog+=b;k.i=((k.i+b)%N+N)%N;
   const p=P[k.i];k.lat=(k.x-p.x)*p.rx+(k.z-p.z)*p.rz;
-  const al=abs(k.lat);k.kerb=trk%3==0&&al>W-.5&&al<W+1&&abs(p.k)>.022;k.off=al>W+OFF;
+  const al=abs(k.lat);k.kerb=trk%3==0&&al>W-.5&&al<W+1&&abs(p.k)>.022;k.off=al>W+OFF;k.mound=trk==2?clamp((al-W+.4)/.5,0,1)*clamp((W+2.2-al)/.5,0,1):0;
   const lim=WALL-.95;
   if(al>lim){const s=Math.sign(k.lat);k.x-=p.rx*s*(al-lim);k.z-=p.rz*s*(al-lim);
     const n=(k.vx*p.rx+k.vz*p.rz)*s;if(n>0){k.hit=max(k.hit,n);const e=1.3*n;k.vx-=p.rx*s*e;k.vz-=p.rz*s*e;const f=1-min(.35,n*.04);k.vx*=f;k.vz*=f}}
@@ -507,6 +509,8 @@ function buildDirt(){
  for(const[t,o,s]of[[7.6,8.5,.62],[8.4,9.5,.8],[8.9,9,.72],[9.3,10.5,.9]])by(oak,c1,t,o,s,DU);for(let t=6.6;t<11;t+=.35)by(bush,c3,t,rr(9,13),rr(.8,1.5),DU);
  for(const[t,o,s]of[[12.9,10,1.9],[13.1,13,2.1],[13.3,9,1.6]])by(bush,c3,t,o,s,OK);                                /* dark bush past the fence */
  for(const[t,o,s]of[[13.7,8.5,1.15],[14.2,9.5,1.25],[14.7,9,1.2],[15.1,11,1.1],[14.4,15,1.3]])by(oak,c1,t,o,s,OK);       /* oaks on the right */
+ /* the big dark tree on the right in the video's opening picture, its leaves hanging almost to the grass */
+ {const q=A(when(13.6)),big=(l,c,f,o,s,t)=>{const x=q.x+q.tx*f+q.rx*o,z=q.z+q.tz*f+q.rz*o;if(near(x,z)[0]>HW+1.4+(l==bush?1.7*s:0))pt(l,c,x,z,s,t,1)},DK=[.42,.52,.36];for(const[f,o,s]of[[21,7,2.4],[22,10.5,3],[20,14.5,2.9],[26,8.5,2.9],[27,13,3.2],[18,18.5,2.7]])big(bush,c3,f,o,s,DK);big(oak,c1,22.5,11,1.3,DK);big(oak,c1,20,16,1.25,DK)}
  for(let t=15.6;t<19.8;t+=.28)by(bush,c3,t,rr(7.5,10.5),rr(1,1.9),t>18?OK:DU);
  for(let t=20;t<23;t+=.25)by(oak,c1,t,rr(13,20),rr(.6,.95),DU);
  /* tree line round the field */
@@ -739,7 +743,7 @@ const k=mk();let far=[],cull=0;let roll=0,pitch=0,shake=0,lean=0,wheelA=0,bob=0,
 function pose(dt,time){
  const fx=-sin(k.yaw),fz=-cos(k.yaw),y=HK(k.x,k.z,k.i)+(OPEN?.03:.045);
  const hf=HK(k.x+fx*.6,k.z+fz*.6,k.i),hb=HK(k.x-fx*.6,k.z-fz*.6,k.i),hr=HK(k.x-fz*.6,k.z+fx*.6,k.i),hl=HK(k.x+fz*.6,k.z-fx*.6,k.i);
- const rough=calm?0:(k.off?.014:k.kerb?.011:trk==2?.0075:.0016)*min(1,abs(k.v)/9);bob=lerp(bob,(Math.random()-.5)*2*rough,.5);
+ const rough=calm?0:(k.mound>.3?.03:k.off?.014:k.kerb?.011:trk==2?.0075:.0016)*min(1,abs(k.v)/9);bob=lerp(bob,(Math.random()-.5)*2*rough,.5);
  kart.position.set(k.x,y+bob,k.z);kart.rotation.set(atan((hf-hb)/1.2)+bob*.8,k.yaw,atan((hr-hl)/1.2)+bob*1.1);
  const s=k.steer;showKart();const mine=kt==1;
  /* feet pivot at the heel and push the pedals, the brake foot exactly as far as the brake is pressed */
@@ -875,7 +879,7 @@ addEventListener('resize',()=>{size();profile();mapSize();dirty=1});
 function boot(){place(k,floor(N*.045));k.v=0;
  LOOKS.forEach((l,i)=>{setLook(i);size(400,225,1);k.steer=.12;pose(.016,1);draw();const c=document.createElement('canvas');c.width=400;c.height=225;c.getContext('2d').drawImage($('gl'),0,0,400,225);$('look'+i).firstChild.src=c.toDataURL('image/jpeg',.86)});
  useTrack(clamp(store.get('track',1),0,3));how();$('go').disabled=false;if(touch)document.body.classList.add('tc');requestAnimationFrame(t=>{last=t;frame(t)})}
-window.__k={T,scene,TR,k,LK,cam,gGh,setG:g=>G=g,getG:()=>G,DT,useTrack,get P(){return P},get N(){return N},get LEN(){return LEN},get R(){return R},pilot,setCtl:f=>{controls=f},get left(){return left},place,pose,draw,size,setLook,start,pick,hud,DIFF,step,pilot,tick,setKart,KARTS,LIM,t30:window.__t30,man:v=>man=v,get state(){return state}};
+window.__k={T,scene,TR,kart,k,LK,cam,gGh,setG:g=>G=g,getG:()=>G,DT,useTrack,get P(){return P},get N(){return N},get LEN(){return LEN},get R(){return R},pilot,setCtl:f=>{controls=f},get left(){return left},place,pose,draw,size,setLook,start,pick,hud,DIFF,step,pilot,tick,setKart,KARTS,LIM,t30:window.__t30,man:v=>man=v,get state(){return state}};
 setTimeout(boot,30);
 }
 </script></body></html>
