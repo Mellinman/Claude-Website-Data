@@ -1,18 +1,21 @@
-# Traces sun, sky and two bounces through the Battersea map (exported by light-battersea.js) into the 3D grid the game samples.
+# Traces sun, sky and two bounces through the Battersea or ship map (exported by light-battersea.js) into the 3D grid the game samples.
+# For the ship: python3 light-battersea.py <export dir> <sky.npy from assets-ship.py> ../../public/drone-sim-media/ship/light.bin ship
 # python3 light-battersea.py <export dir> <sky.npy from assets-battersea.py> ../../public/drone-sim-media/battersea/light.bin   (needs embreex trimesh scipy, about 2 min)
-# The grid's corner, size and cell count are repeated in battersea.js (BATT.G0, GS, N): change both.
+# The grid's corner, size and cell count are repeated in battersea.js and ship.js (G0, GS, N): change both.
 import sys,glob,os,gzip,time,numpy as np,trimesh
 from trimesh.ray.ray_pyembree import RayMeshIntersector
 from multiprocessing import Pool
 from scipy.ndimage import convolve,gaussian_filter
-G,SK,OUT=sys.argv[1:4];t0=time.time();O=np.array([-130.,-3.,-82.]);N=np.array([136,56,120]);D=np.array([216.,112.,190.])/N
+G,SK,OUT=sys.argv[1:4];MAP=(sys.argv+['battersea'])[4];t0=time.time()
+O,N,GS,az,el,SUN,PR0={'battersea':((-130,-3,-82),(136,56,120),(216,112,190),.4366,.307,(3.325,2.494,1.596),.6152),'ship':((-66,-2,-150),(120,46,220),(108,48,264),-.9,.24,(3.42,2.46,1.54),.6072)}[MAP]
+O=np.array(O,float);N=np.array(N);D=np.array(GS,float)/N;SUN=np.array(SUN)
 V=[];C=[];LF=[]
 for f in sorted(glob.glob(G+'/*.f32')):
     q=os.path.basename(f)[:-4].split('_');v=np.fromfile(f,'<f4').reshape(-1,3,3);V.append(v);C.append(np.tile([float(x) for x in q[:3]],(len(v),1)));LF.append(np.full(len(v),'leaf' in q))
 V=np.concatenate(V).astype(float);C=np.concatenate(C);LF=np.concatenate(LF);NR=np.cross(V[:,1]-V[:,0],V[:,2]-V[:,0]);ln=np.linalg.norm(NR,axis=1);ok=np.isfinite(V).all((1,2))&(ln>1e-9);V,C,LF=V[ok],C[ok],LF[ok];NR=NR[ok]/ln[ok,None]
 R=RayMeshIntersector(trimesh.Trimesh(V.reshape(-1,3),np.arange(len(V)*3).reshape(-1,3),process=False))
-az,el=.4366,.307;S=np.array([np.cos(el)*np.cos(az),np.sin(el),np.cos(el)*np.sin(az)]);SUN=3.5*np.array([1.,.75,.48])*.95
-sk=np.load(SK);sk=np.minimum(sk,5.);PR=.6152-az/(2*np.pi)
+S=np.array([np.cos(el)*np.cos(az),np.sin(el),np.cos(el)*np.sin(az)])
+sk=np.load(SK);sk=np.minimum(sk,5.);PR=PR0-az/(2*np.pi)
 def sky(d):
     u=np.mod(np.arctan2(d[:,2],d[:,0])/(2*np.pi)+PR,1);y=np.clip(d[:,1],0,1);v=1-np.arcsin(y)/(np.pi/2);c=sk[np.minimum(63,(v*64).astype(int)),np.minimum(255,(u*256).astype(int))].astype(float);return np.where(d[:,1:2]<-.02,c*.16,c*.95)
 run=lambda o,d:R._scene.run(o.astype('f4'),d.astype('f4'),query='INTERSECT',output=1)
