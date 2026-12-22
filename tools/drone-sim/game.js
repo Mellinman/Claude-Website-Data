@@ -3,7 +3,7 @@
   const touch = matchMedia('(pointer:coarse)').matches;
   const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('fpv.' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('fpv.' + k, JSON.stringify(v)); } catch { } } };
   // What visitors can pick right now. Add ids here to bring a map or drone back; Flight school needs meadow and freestyle.
-  const LIVE = { maps: ['jungle', 'redwood', 'park', 'battersea', 'ship', 'boelter'], quads: ['race'], audio: false };   // audio: radio by audio cable (ppm.js)
+  const LIVE = { maps: ['jungle', 'redwood', 'park', 'battersea', 'ship', 'boelter', 'campus'], quads: ['race'], audio: false };   // audio: radio by audio cable (ppm.js)
   const S = Object.assign({ map: LIVE.maps[0], quad: LIVE.quads[0], mode: 'acro', cam: 0, tilt: 25, fov: 135, mph: 1, sound: 1, sticks: 1, arrows: 1, quality: 'auto', fps: 0, ghost: 1 }, SIM.DEF, store.get('set', {}));
   if (!LIVE.maps.includes(S.map)) S.map = LIVE.maps[0]; if (WORLD.MAPS[S.map].quad) S.quad = WORLD.MAPS[S.map].quad; else if (!LIVE.quads.includes(S.quad)) S.quad = LIVE.quads[0]; if (!LIVE.quads.includes(S.wasQuad)) S.wasQuad = null;
   if (!(S.v >= 2)) S.mode = 'acro'; if (!(S.v >= 3)) { S.v = 3; if (S.fov === 105) S.fov = 135; }   // once, for people who had saved another mode; their own choice sticks after that
@@ -230,7 +230,7 @@
     if (state === 'fly') {
       if (drone.impact > drone.q.tough) crash(); else if (drone.impact > 1.2) thud(Math.min(.8, drone.impact / 12));
       if (drone.armed && drone.ground && drone.M[4] < -.3 && speed() < 1) crash(); if (drone.soc <= .005 && drone.armed) { drone.armed = false; say('Battery empty. Reset for a fresh one', 4); }
-      if (crashT > 0) { crashT -= dt; if (crashT <= 0) { crashT = 0; respawn(); } } else progress(dt); if (Math.hypot(drone.p[0], drone.p[2]) > world.ground.s * .49 || drone.p[1] < -40) { say('Out of range', 2); respawn(); } msgT -= dt;
+      if (crashT > 0) { crashT -= dt; if (crashT <= 0) { crashT = 0; respawn(); } } else progress(dt); if (Math.hypot(drone.p[0] - (world.ground.cx || 0), drone.p[2] - (world.ground.cz || 0)) > (world.range || world.ground.s * .49) || drone.p[1] < -40) { say('Out of range', 2); respawn(); } msgT -= dt;
     }
     mesh.position.set(...drone.p); mesh.quaternion.set(...drone.quat); const run = drone.rot;
     const parked = state === 'menu' && !flown;   // show still blades until the first take-off

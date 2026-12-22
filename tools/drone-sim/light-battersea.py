@@ -1,14 +1,15 @@
 # Traces sun, sky and two bounces through the Battersea or ship map (exported by light-battersea.js) into the 3D grid the game samples.
 # For the ship: python3 light-battersea.py <export dir> <sky.npy from assets-ship.py> ../../public/drone-sim-media/ship/light.bin ship
 # For the Boelter courtyard: the same with ../../public/drone-sim-media/boelter/light.bin boelter
+# For the south campus: ../../public/drone-sim-media/campus/light.bin campus (about 3 min)
 # python3 light-battersea.py <export dir> <sky.npy from assets-battersea.py> ../../public/drone-sim-media/battersea/light.bin   (needs embreex trimesh scipy, about 2 min)
-# The grid's corner, size and cell count are repeated in battersea.js and ship.js (G0, GS, N), and in boelter.js: change both.
+# The grid's corner, size and cell count are repeated in battersea.js and ship.js (G0, GS, N), in boelter.js and in campus.js: change both.
 import sys,glob,os,gzip,time,numpy as np,trimesh
 from trimesh.ray.ray_pyembree import RayMeshIntersector
 from multiprocessing import Pool
 from scipy.ndimage import convolve,gaussian_filter
 G,SK,OUT=sys.argv[1:4];MAP=(sys.argv+['battersea'])[4];t0=time.time()
-O,N,GS,az,el,SUN,PR0={'battersea':((-130,-3,-82),(136,56,120),(216,112,190),.4366,.307,(3.325,2.494,1.596),.6152),'ship':((-66,-2,-150),(120,46,220),(108,48,264),-.9,.24,(3.42,2.46,1.54),.6072),'boelter':((-50,-5,-46),(110,50,146),(110,50,146),2.0,1.012,(3.7,3.44,2.96),.595)}[MAP]
+O,N,GS,az,el,SUN,PR0={'battersea':((-130,-3,-82),(136,56,120),(216,112,190),.4366,.307,(3.325,2.494,1.596),.6152),'ship':((-66,-2,-150),(120,46,220),(108,48,264),-.9,.24,(3.42,2.46,1.54),.6072),'boelter':((-50,-5,-46),(110,50,146),(110,50,146),2.0,1.012,(3.7,3.44,2.96),.595),'campus':((-168,-12,-200),(184,28,184),(496,76,496),2.0,1.012,(3.7,3.44,2.96),.595)}[MAP]
 O=np.array(O,float);N=np.array(N);D=np.array(GS,float)/N;SUN=np.array(SUN)
 V=[];C=[];LF=[]
 for f in sorted(glob.glob(G+'/*.f32')):
