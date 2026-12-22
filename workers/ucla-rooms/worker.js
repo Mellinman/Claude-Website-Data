@@ -7,7 +7,7 @@
 //   every subject area -> every course page -> every course's section list (GetCourseSummary),
 //   and every lecture's discussion list. Each section row gives days, time and room.
 //   Cloudflare caps how many fetches one run may make, so the crawl is a queue in KV that a
-//   cron run every minute works through, BATCH fetches at a time. A full crawl takes a few hours.
+//   cron run every 4 minutes works through, BATCH fetches at a time. A full crawl takes about 2.5 days.
 //   It crawls once per quarter: every night it checks which quarter is next (TERMS below) and starts a
 //   crawl only if that quarter hasn't been built yet, about a week before instruction begins.
 //   The last finished crawl is what /api/rooms serves.
@@ -296,7 +296,7 @@ export default {
       : json({ error: 'not built yet' }, { 'cache-control': 'no-store' });
   },
   async scheduled(ev, env) {
-    // 09:13 UTC (1:13 am Pacific): start a crawl if a new quarter needs one; every minute: work the queue
+    // 09:13 UTC (1:13 am Pacific): start a crawl if a new quarter needs one; every 4 minutes: work the queue
     if (ev.cron === '13 9 * * *') {
       const want = targetTerm(laDate());
       const crawl = JSON.parse(await env.ROOMS.get('crawl') || 'null');
