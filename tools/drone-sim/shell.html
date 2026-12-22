@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>FPV drone sim</title>
-<meta name="claude:search" content="A first-person FPV drone simulator that runs in the browser. Race a 5-inch quad around a misty jungle temple with a pyramid, a torch-lit tunnel and a waterfall, or through a foggy redwood forest and up into the sun above it, in acro, angle or an easy mode, with touch sticks, keyboard, gamepad or a USB radio. Has lap times with a ghost, Betaflight-style rates and realistic propwash, battery sag and drag. Similar to Liftoff or Velocidrone.">
+<meta name="claude:search" content="A first-person FPV drone simulator that runs in the browser. Race a 5-inch quad around a misty jungle temple with a pyramid, a torch-lit tunnel and a waterfall, or through a foggy redwood forest and up into the sun above it, or fly a tinywhoop through a neon night carnival of moving rides, in acro, angle or an easy mode, with touch sticks, keyboard, gamepad or a USB radio. Has lap times with a ghost, Betaflight-style rates and realistic propwash, battery sag and drag. Similar to Liftoff or Velocidrone.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=B612+Mono:wght@400;700&family=B612:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -40,7 +40,7 @@ fieldset{border:0;margin:0 0 16px;padding:0}legend{font-weight:700;padding:0;mar
 .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;padding:7px 0;align-items:center}.row output{font:700 15px "B612 Mono",monospace}.row input[type=range]{grid-column:1/-1;width:100%;height:34px;accent-color:var(--hot);margin:0}.row input[type=checkbox]{width:26px;height:26px;accent-color:var(--hot)}.row select{height:44px;border:2px solid var(--line);border-radius:8px;background:#fff;padding:0 8px}
 h2{font-size:18px;margin:20px 0 4px}h2:first-child{margin-top:0}p{margin:0 0 10px}.mute{color:var(--mute);font-size:15px}
 dl{margin:0}dt{font-weight:700;margin-top:12px}dd{margin:0;color:var(--mute);font-size:15px}
-table{border-collapse:collapse;width:100%;font-size:15px}td{padding:7px 0;border-bottom:1px solid var(--line);vertical-align:top}td:last-child{text-align:right;font-family:"B612 Mono",monospace;font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:15px}td{padding:7px 0;border-bottom:1px solid var(--line);vertical-align:top}td:nth-child(n+2){text-align:right;padding-left:12px;white-space:nowrap;font-family:"B612 Mono",monospace;font-size:14px}
 .ch{display:grid;grid-template-columns:74px minmax(0,1fr) 84px;gap:10px;align-items:center;padding:5px 0}.ch i{height:12px;background:var(--soft);border-radius:6px;position:relative;overflow:hidden}.ch i::after{content:"";position:absolute;top:0;bottom:0;width:12px;border-radius:6px;background:var(--hot);left:calc((100% - 12px)*var(--v,.5))}.ch button,.plain{height:44px;border:2px solid var(--ink);background:#fff;border-radius:8px;font-size:15px;padding:0 12px}
 #curve{position:static;width:100%;height:120px;background:var(--soft);border-radius:8px;margin:4px 0 8px}
 @media(min-width:760px),(orientation:landscape){#menu{inset:0 auto 0 0;width:min(430px,56%);max-height:none;border-radius:0;padding-left:var(--sl);padding-top:var(--st)}}
@@ -70,10 +70,10 @@ table{border-collapse:collapse;width:100%;font-size:15px}td{padding:7px 0;border
 <dt>Ground effect, translational lift, blade flapping</dt><dd>Extra lift within about 30 cm of a surface, a little more with forward speed, and a nose that wants to rise when you go fast.</dd>
 <dt>Flight controller</dt><dd>A rate loop with feedforward, airmode and the same Actual rates curve Betaflight uses. It has to work through the motor lag, as a real one does.</dd>
 </dl>
-<h2>What the 5-inch race drone does here</h2>
-<table><tr><td>Thrust to weight</td><td>13.9 : 1</td></tr><tr><td>Speed after a 0.5 s full-throttle punch</td><td>78 mph</td></tr><tr><td>Fall speed after 1 s, throttle cut</td><td>19 mph</td></tr><tr><td>Top speed at 55° tilt</td><td>101 mph</td></tr><tr><td>Time to reach 63% of a 700°/s roll</td><td>38 ms</td></tr></table>
+<h2>What the two drones do here</h2>
+<table><tr><td></td><td>5-inch</td><td>Whoop</td></tr><tr><td>Thrust to weight</td><td>13.9 : 1</td><td>4.1 : 1</td></tr><tr><td>Speed after a 0.5 s full-throttle punch</td><td>78 mph</td><td>21 mph</td></tr><tr><td>Fall speed after 1 s, throttle cut</td><td>19 mph</td><td>17 mph</td></tr><tr><td>Top speed at 55° tilt</td><td>101 mph</td><td>27 mph</td></tr><tr><td>Time to reach 63% of a 700°/s roll</td><td>38 ms</td><td>36 ms</td></tr></table>
 <h2>What's simplified</h2>
-<p class="mute">The motor numbers come from published thrust-stand tests. The drag figures and the propwash strength are my estimates, tuned to plausible behaviour and not checked against flight logs. There is no video static or radio latency.</p>
+<p class="mute">The 5-inch motor numbers come from published thrust-stand tests; the whoop's are my estimates. The drag figures and the propwash strength are my estimates, tuned to plausible behaviour and not checked against flight logs. There is no video static or radio latency.</p>
 </div>
 <div class="go"><button id="go">Fly</button><button id="school">Flight school</button></div>
 </section>

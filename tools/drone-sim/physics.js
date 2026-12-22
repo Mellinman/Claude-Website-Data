@@ -217,7 +217,7 @@ const SIM = (() => {
       for (const b of this.pts) {
         const r = this.toWorld(b[0], b[1], b[2]); this.query(p[0] + r[0], p[1] + r[1], p[2] + r[2], Q); if (Q.d >= 0) continue;
         const nx = Q.x, ny = Q.y, nz = Q.z, ww = this.toWorld(w[0], w[1], w[2]);
-        const ux = v[0] + ww[1] * r[2] - ww[2] * r[1], uy = v[1] + ww[2] * r[0] - ww[0] * r[2], uz = v[2] + ww[0] * r[1] - ww[1] * r[0], vn = ux * nx + uy * ny + uz * nz;
+        const ux = v[0] + ww[1] * r[2] - ww[2] * r[1] - (Q.vx || 0), uy = v[1] + ww[2] * r[0] - ww[0] * r[2] - (Q.vy || 0), uz = v[2] + ww[0] * r[1] - ww[1] * r[0] - (Q.vz || 0), vn = ux * nx + uy * ny + uz * nz;
         if (-Q.d > push) { push = -Q.d; px = nx; py = ny; pz = nz; }
         if (ny > .6) this.ground = true;
         if (vn >= 0) continue;

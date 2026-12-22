@@ -172,20 +172,26 @@ const WORLD = (() => {
     },
   };
 
+  // distance from a point to one shape. t: 0 box, 1 cylinder, 2 ball, 4 rod with round ends (half length l along u)
+  function hit(c, x, y, z, o) {
+    let dx = x - c.x, dy = y - c.y, dz = z - c.z; if (dy > c.r + 3 || dy < -c.r - 3) return;
+    if (c.t === 0) { const a = dx * c.c - dz * c.s, b = dx * c.s + dz * c.c, qx = Math.abs(a) - c.w, qy = Math.abs(dy) - c.h, qz = Math.abs(b) - c.d; let d, nx = 0, ny = 0, nz = 0; if (qx > 0 || qy > 0 || qz > 0) { const u = Math.max(qx, 0), v = Math.max(qy, 0), t = Math.max(qz, 0); d = Math.hypot(u, v, t); if (d >= o.d) return; nx = u / d * Math.sign(a); ny = v / d * Math.sign(dy); nz = t / d * Math.sign(b); } else { d = Math.max(qx, qy, qz); if (d >= o.d) return; if (d === qx) nx = Math.sign(a) || 1; else if (d === qy) ny = Math.sign(dy) || 1; else nz = Math.sign(b) || 1; } o.d = d; o.x = nx * c.c + nz * c.s; o.y = ny; o.z = -nx * c.s + nz * c.c; }
+    else if (c.t === 1) { const l = Math.hypot(dx, dz) || 1e-6, q = l - c.w, v = Math.abs(dy) - c.h; const d = q > 0 && v > 0 ? Math.hypot(q, v) : Math.max(q, v); if (d >= o.d) return; o.d = d; if (q > v) { o.x = dx / l; o.y = 0; o.z = dz / l; } else { o.x = 0; o.y = Math.sign(dy) || 1; o.z = 0; } }
+    else { if (c.t === 4) { const f = Math.min(1, Math.max(-1, (dx * c.ux + dy * c.uy + dz * c.uz) / c.l)) * c.l; dx -= f * c.ux; dy -= f * c.uy; dz -= f * c.uz; } const l = Math.hypot(dx, dy, dz) || 1e-6, d = l - c.w; if (d >= o.d) return; o.d = d; o.x = dx / l; o.y = dy / l; o.z = dz / l; }
+  }
+
   function make(name, lite) {
     seed = 4242; const w = { name, map: MAPS[name], scene: new T.Scene() }; w.kit = new Kit(w.scene); w.map.build(w, lite); const col = w.kit.col; w.kit.done(); w.gates = w.gates || [];
     // coarse grid so only nearby shapes are tested
-    const S = w.cell || 10, pad = S / 10, grid = new Map(), key = (i, j) => i * 4096 + j; for (const c of col) { const r = c.t === 0 ? Math.hypot(c.w, c.d) : c.w; for (let i = Math.floor((c.x - r - pad) / S); i <= Math.floor((c.x + r + pad) / S); i++) for (let j = Math.floor((c.z - r - pad) / S); j <= Math.floor((c.z + r + pad) / S); j++) { const q = key(i, j); grid.has(q) ? grid.get(q).push(c) : grid.set(q, [c]); } }
+    const S = w.cell || 10, pad = S / 10, grid = new Map(), key = (i, j) => i * 4096 + j; for (const c of col) { const r = c.t === 0 ? Math.hypot(c.w, c.d) : c.t === 4 ? c.r : c.w; for (let i = Math.floor((c.x - r - pad) / S); i <= Math.floor((c.x + r + pad) / S); i++) for (let j = Math.floor((c.z - r - pad) / S); j <= Math.floor((c.z + r + pad) / S); j++) { const q = key(i, j); grid.has(q) ? grid.get(q).push(c) : grid.set(q, [c]); } }
     const none = []; w.query = (x, y, z, o) => {
       const G = w.ground, h = G.at(x, z); o.d = y - h; o.x = 0; o.y = 1; o.z = 0; if (o.d < 3) { const e = .4, a = h - G.at(x + e, z), b = h - G.at(x, z + e), l = 1 / Math.hypot(a / e, 1, b / e); o.x = a / e * l; o.y = l; o.z = b / e * l; o.d *= l; }
       for (const c of grid.get(key(Math.floor(x / S), Math.floor(z / S))) || none) {
-        let dx = x - c.x, dy = y - c.y, dz = z - c.z; if (dy > c.r + 3 || dy < -c.r - 3) continue;
-        if (c.t === 0) { const a = dx * c.c - dz * c.s, b = dx * c.s + dz * c.c, qx = Math.abs(a) - c.w, qy = Math.abs(dy) - c.h, qz = Math.abs(b) - c.d; let d, nx = 0, ny = 0, nz = 0; if (qx > 0 || qy > 0 || qz > 0) { const u = Math.max(qx, 0), v = Math.max(qy, 0), t = Math.max(qz, 0); d = Math.hypot(u, v, t); if (d >= o.d) continue; nx = u / d * Math.sign(a); ny = v / d * Math.sign(dy); nz = t / d * Math.sign(b); } else { d = Math.max(qx, qy, qz); if (d >= o.d) continue; if (d === qx) nx = Math.sign(a) || 1; else if (d === qy) ny = Math.sign(dy) || 1; else nz = Math.sign(b) || 1; } o.d = d; o.x = nx * c.c + nz * c.s; o.y = ny; o.z = -nx * c.s + nz * c.c; }
-        else if (c.t === 1) { const l = Math.hypot(dx, dz) || 1e-6, q = l - c.w, v = Math.abs(dy) - c.h; const d = q > 0 && v > 0 ? Math.hypot(q, v) : Math.max(q, v); if (d >= o.d) continue; o.d = d; if (q > v) { o.x = dx / l; o.y = 0; o.z = dz / l; } else { o.x = 0; o.y = Math.sign(dy) || 1; o.z = 0; } }
-        else { const l = Math.hypot(dx, dy, dz) || 1e-6, d = l - c.w; if (d >= o.d) continue; o.d = d; o.x = dx / l; o.y = dy / l; o.z = dz / l; }
+        hit(c, x, y, z, o);
       }
     };
+    if (w.moving) { const still = w.query; w.query = (x, y, z, o) => { still(x, y, z, o); w.moving(x, y, z, o); }; }   // rides
     return w;
   }
-  return { make, MAPS, H: { rnd, rr, noise, fbm, step, sky, Ground, tex, gate } };
+  return { make, hit, MAPS, H: { rnd, rr, noise, fbm, step, sky, Ground, tex, gate } };
 })();
