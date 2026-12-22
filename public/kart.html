@@ -107,7 +107,7 @@ h1{font:800 clamp(30px,5vw,46px)/1 Saira,"Arial Narrow",sans-serif;font-stretch:
     <button class="tog" id="ghost" type="button" hidden>Ghost: on</button>
     <button class="tog" id="full" type="button">Full screen</button>
     <a class="tog" href="/gokart">Back to the go-kart</a>
-    <div id="again"><button class="tog" id="resume" type="button" hidden>Resume</button><button id="go" type="button" disabled>Drive</button></div>
+    <div id="again"><button class="tog" id="quit" type="button" hidden>Quit</button><button class="tog" id="resume" type="button" hidden>Resume</button><button id="go" type="button" disabled>Drive</button></div>
   </div>
   <p id="how"></p>
 </div></section>
@@ -743,7 +743,9 @@ let lapN=0;const lapSay=s=>{$('lapmsg').textContent=s;$('lapmsg').hidden=!s;lapN
 function start(){lapSay('');clearDust();audio();place(k,S0);cull=0;left=DIFF[diff][1];el=0;lap=0;lapT=0;times=[];cd=3.4;prevCd=4;state='count';ks=0;clearT();say('');$('menu').hidden=true;$('hud').hidden=false;if(touch)useTouch();mapSize();hud(true);document.activeElement?.blur()}
 function pause(){if(state!='race'&&state!='count')return;was=state;state='pause';panel('Paused',OPEN?`${fmt(left)} left, ${miles()} mi to go`:`${fmt(left)} left, lap ${lap+1} of ${LAPS}`,'Restart',true)}let was='race';
 function resume(){if(state!='pause')return;state=was;$('menu').hidden=true;last=performance.now();ac?.resume();document.activeElement?.blur()}
-function panel(t,s,g,r){$('title').textContent=t;$('sub').textContent=s;$('go').textContent=g;$('resume').hidden=!r;$('menu').hidden=false;$('menu').scrollTop=0;marks();how()}
+/* Quit: drop the run and go back to choosing a track */
+function quit(){if(state!='pause')return;state='menu';$('hud').hidden=true;lapSay('');say('');clearDust();clearT();lap=0;lapT=0;times=[];place(k,trk==1?S0+300:-30);cull=0;panel('','','');intro();dirty=1;$('track'+trk).focus({preventScroll:true})}
+function panel(t,s,g,r){$('title').textContent=t;$('sub').textContent=s;$('go').textContent=g;$('resume').hidden=$('quit').hidden=!r;$('menu').hidden=false;$('menu').scrollTop=0;marks();how()}
 const ghostLine=()=>{if(!trace||!ghostOn||!times.length)return'';const b=GT-min(...times);return b>0?` Your best lap beat Jared’s by ${b.toFixed(2)} s.`:` Jared’s lap is still ${(-b).toFixed(2)} s quicker.`};
 function end(win){state='over';$('hud').hidden=true;if(win){beep(1040,.5);panel('You beat the clock',OPEN?`Highway 1 to Ridgecrest in ${fmt(el,2)}, ${fmt(left)} to spare.`:`${fmt(el,2)} for ${LAPS} laps, ${fmt(left)} to spare. Laps: ${times.map(t=>fmt(t,2)).join(', ')}.${ghostLine()}`,'Drive again')}
  else{beep(180,.6);const m=Math.round((goal(LAPS-1)-k.prog)*DS);panel('Out of time',OPEN?`You were ${miles()} miles from Ridgecrest.`:`You were ${m} m from the finish, on lap ${min(LAPS,lap+1)} of ${LAPS}.${ghostLine()}`,'Try again')}}
@@ -793,7 +795,7 @@ const tipFS=!canFS&&self===top&&/iPhone|iPod/.test(navigator.userAgent)&&!naviga
 function fullScreen(){if(tipFS){pause();$('tip').hidden=false;$('tipOk').focus();return}try{const p=isFS()?(document.exitFullscreen||document.webkitExitFullscreen).call(document):(root0.requestFullscreen||root0.webkitRequestFullscreen).call(root0);p?.catch?.(()=>{})}catch{}}
 $('full').onclick=$('fs').onclick=e=>{fullScreen();if(!tipFS)e.currentTarget.blur()};$('tipOk').onclick=()=>$('tip').hidden=true;
 for(const n of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(n,()=>{const f=isFS();$('full').textContent=f?'Exit full screen':'Full screen';$('fs').setAttribute('aria-label',f?'Exit full screen':'Full screen');$('fsi').setAttribute('d',f?'M7 2v5H2M18 7h-5V2M13 18v-5h5M2 13h5v5':'M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5')});
-$('go').onclick=start;$('resume').onclick=resume;$('pause').onclick=pause;$('look').onclick=()=>pick((look+1)%LOOKS.length);
+$('go').onclick=start;$('resume').onclick=resume;$('quit').onclick=quit;$('pause').onclick=pause;$('look').onclick=()=>pick((look+1)%LOOKS.length);
 addEventListener('resize',()=>{size();profile();mapSize();dirty=1});
 function boot(){place(k,floor(N*.045));k.v=0;
  LOOKS.forEach((l,i)=>{setLook(i);size(400,225,1);k.steer=.12;pose(.016,1);draw();const c=document.createElement('canvas');c.width=400;c.height=225;c.getContext('2d').drawImage($('gl'),0,0,400,225);$('look'+i).firstChild.src=c.toDataURL('image/jpeg',.86)});

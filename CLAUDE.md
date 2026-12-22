@@ -162,6 +162,7 @@ Thirty-nine static, browser-only pages added on 2026-12-20 in four batches (14, 
 - **Karts:** `KARTS`; Jared's uses the figures on `/gokart` (8 kW, 0-30 mph in 2.5 s, 47 mph, 2 g) and assumes 160 kg with driver.
 - **Phone layout:** on touch screens (`.tc`) the map is top left and the lap box (lap count, lap times, ghost gap) is bottom right; on desktop they are the other way round (Jared's request). The countdown clock is top centre on both.
 - **Gas touch area:** bigger than the drawn button on purpose (`over()`): 80 px to the right over the lap box when the phone is sideways, 70 px below the button when upright. Keep it invisible (Jared's request).
+- **Quit:** the Pause menu has Quit, Resume and Restart. Quit (`quit()`) drops the run and goes back to the track menu; track and kart buttons are locked while paused.
 - **Full screen:** button on the driving screen and in the menu (F key). iPhone browsers have no page full screen, so there it explains Add to Home Screen, which opens full screen thanks to the `apple-mobile-web-app` tags and `kart-media/icon.png`.
 - Best times and settings are saved in each visitor's browser (localStorage keys starting `kart.`).
 - The same game is also a private Claude artifact, "Kart time trial" (https://claude.ai/artifact/LgFeUztFG4bLNbHjDKrrpS). This copy differs only in the three.js path, the head tags, the default track and the "Back to the go-kart" link. When the game changes, update both.
@@ -297,6 +298,7 @@ Details that help:
 
 ## Change log
 
+- 2026-12-21: `/kart`: Quit button in the Pause menu, back to choosing a track.
 - 2026-12-21: `/kart`: on phones the map and the lap box swapped places.
 - 2026-12-21: `/kart`: the gas button takes touches over part of the map (looks the same).
 - 2026-12-21: `/kart`: the tail slides out further in drifts, most of all in slow corners, and steering hard into the slide ends it.
