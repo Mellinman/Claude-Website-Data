@@ -19,7 +19,9 @@
   addEventListener('resize', size);
 
   // ---------- drone model ----------
+  const thrustBars = G => { G.arrows = G.props.map(([p]) => { const r = G.a * .035, m = new T.Mesh(new T.CylinderGeometry(r, r, 1, 6), new T.MeshBasicMaterial({ color: new T.Color('#19b6e0').convertSRGBToLinear() })); m.position.copy(p.position); G.add(m); return m; }); return G; };
   function buildQuad(key, ghost) {
+    if (key === 'race' || key === 'freestyle') { const G = MARIO.build(SIM.QUADS[key], ghost); G.a = SIM.QUADS[key].arm; return ghost ? G : thrustBars(G); }   // both 5-inch drones wear Jared's own build
     const q = SIM.QUADS[key], G = new T.Group(), a = q.arm, col = c => new T.Color(c).convertSRGBToLinear(), M = (c, o) => ghost ? new T.MeshBasicMaterial({ color: col('#bff4ff'), transparent: true, opacity: .3, depthWrite: false }) : new T.MeshLambertMaterial(Object.assign({ color: col(c) }, o)), add = (geo, m, x, y, z, ry = 0) => { const e = new T.Mesh(geo, m); e.position.set(x, y, z); e.rotation.y = ry; e.castShadow = !ghost; G.add(e); return e; };
     const carbon = M('#23272a'), hot = M('#ff4b1f'), alu = M('#a9b2b6'), dark = M('#111416'), L = a * 1.42;
     for (const s of [1, -1]) add(new T.BoxGeometry(a * .22, a * .06, L * 2), carbon, 0, 0, 0, s * Math.PI / 4);
@@ -32,7 +34,7 @@
       const disc = new T.Mesh(new T.CircleGeometry(q.prop, 28), new T.MeshBasicMaterial({ color: col('#ff9a78'), transparent: true, opacity: .2, side: T.DoubleSide, depthWrite: false })); disc.rotation.x = -Math.PI / 2; disc.position.copy(p.position); G.add(disc); G.props.push([p, disc]);
       if (key === 'cine' || key === 'whoop') { const d = new T.Mesh(new T.CylinderGeometry(q.prop * 1.12, q.prop * 1.06, a * .42, 24, 1, true), M('#30363a', { side: T.DoubleSide })); d.position.set(x * a, a * .22, z * a); G.add(d); }
     }
-    if (!ghost) { G.arrows = [0, 1, 2, 3].map(i => { const m = new T.Mesh(new T.CylinderGeometry(a * .035, a * .035, 1, 6), new T.MeshBasicMaterial({ color: col('#19b6e0') })); m.position.copy(G.props[i][0].position); G.add(m); return m; }); }
+    G.a = a; if (!ghost) thrustBars(G);
     return G;
   }
 
@@ -205,7 +207,8 @@
       if (crashT > 0) { crashT -= dt; if (crashT <= 0) { crashT = 0; respawn(); } } else progress(dt); if (Math.hypot(drone.p[0], drone.p[2]) > world.ground.s * .49 || drone.p[1] < -40) { say('Out of range', 2); respawn(); } msgT -= dt;
     }
     mesh.position.set(...drone.p); mesh.quaternion.set(...drone.quat); const run = drone.rot;
-    mesh.props.forEach(([a, b], i) => { a.rotation.y += Math.min(run[i] * dt, 1.1) * [-1, 1, 1, -1][i]; a.visible = run[i] < 500; b.visible = run[i] > 200; mesh.arrows[i].visible = S.arrows && S.cam === 1 && state === 'fly' && drone.T[i] > drone.q.T * .01; const l = Math.max(.001, drone.T[i] / drone.q.T * drone.a * 9); mesh.arrows[i].scale.y = l; mesh.arrows[i].position.y = drone.a * .3 + l / 2; });
+    const parked = state === 'menu' && !flown;   // show still blades until the first take-off
+    mesh.props.forEach(([a, b], i) => { if (!parked) a.rotation.y += Math.min(run[i] * dt, 1.1) * [-1, 1, 1, -1][i]; a.visible = parked || run[i] < 500; b.visible = !parked && run[i] > 200; mesh.arrows[i].visible = S.arrows && S.cam === 1 && state === 'fly' && drone.T[i] > drone.q.T * .01; const l = Math.max(.001, drone.T[i] / drone.q.T * drone.a * 9); mesh.arrows[i].scale.y = l; mesh.arrows[i].position.y = drone.a * .3 + l / 2; });
     ghostMesh.visible = false; if (S.ghost && best && best.r && timing && state === 'fly' && lesson < 0) { const f = time / .05 - 1, i = Math.floor(f), A = best.r[i], B = best.r[i + 1]; if (A && B) { const u = f - i; ghostMesh.visible = true; ghostMesh.position.set(A[0] + (B[0] - A[0]) * u, A[1] + (B[1] - A[1]) * u, A[2] + (B[2] - A[2]) * u); ghostMesh.quaternion.set(A[3], A[4], A[5], A[6]).slerp(qt.set(B[3], B[4], B[5], B[6]), u); } }
     const q = state === 'fly' && lesson < 0 && world.map.kind === 'race' && world.gates[next]; halo.visible = !!q; if (q) { halo.position.set(q.x, q.cy, q.z); halo.rotation.set(q.flat ? Math.PI / 2 : 0, q.flat ? 0 : q.yawR, 0); halo.scale.set(q.w * (q.ring ? .7 : 1), q.h * (q.ring ? .7 : 1), 1); halo.material.opacity = .16 + .08 * Math.sin(performance.now() / 180); }
     camera(dt); const L = world.light, sn = v => Math.round(v * 2) / 2; world.sky.position.copy(cam.position); if (world.update) world.update(performance.now() / 1000, mesh.position, cam);
