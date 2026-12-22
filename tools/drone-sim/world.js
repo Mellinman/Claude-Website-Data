@@ -40,8 +40,8 @@ const WORLD = (() => {
       if (solid) { const n = Math.max(1, Math.ceil(l / .6)); for (let i = 0; i < n; i++) { const p = A.clone().lerp(Bv, (i + .5) / n); this.col.push({ t: 2, x: p.x, y: p.y, z: p.z, w: Math.max(t * .7, .12), r: Math.max(t * .7, .12) }); } }
     }
     cyl(m, x, y0, z, r0, r1, h, color = '#fff', solid = true, seg = 14) { const g = new T.CylinderGeometry(r1, r0, h, seg); g.translate(x, y0 + h / 2, z); this.geo(m, g, color); if (solid) this.col.push({ t: 1, x, y: y0 + h / 2, z, w: Math.max(r0, r1), h: h / 2, r: Math.hypot(Math.max(r0, r1), h / 2) }); }
-    geo(m, g, color) { const B = this.b[m], k = B.p.length / 3, C = new T.Color(color).convertSRGBToLinear(), P = g.attributes.position; B.p.push(...P.array); B.n.push(...g.attributes.normal.array); B.u.push(...g.attributes.uv.array); for (let i = 0; i < P.count; i++) B.c.push(C.r, C.g, C.b); for (const i of g.index.array) B.i.push(i + k); }
-    done() { for (const n in this.b) { const B = this.b[n]; if (!B.i.length) continue; const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(B.p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(B.n, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(B.u, 2)); g.setAttribute('color', new T.Float32BufferAttribute(B.c, 3)); g.setIndex(B.i); const M = new T.Mesh(g, this.mats[n]); M.castShadow = M.receiveShadow = true; this.scene.add(M); } this.b = {}; }
+    geo(m, g, color) { const B = this.b[m], k = B.p.length / 3, C = new T.Color(color).convertSRGBToLinear(), P = g.attributes.position; if (!g.index) g.setIndex([...Array(P.count).keys()]); B.p.push(...P.array); B.n.push(...g.attributes.normal.array); B.u.push(...g.attributes.uv.array); for (let i = 0; i < P.count; i++) B.c.push(C.r, C.g, C.b); for (const i of g.index.array) B.i.push(i + k); }
+    done() { for (const n in this.b) { const B = this.b[n]; if (!B.i.length) continue; const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(B.p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(B.n, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(B.u, 2)); g.setAttribute('color', new T.Float32BufferAttribute(B.c, 3)); g.setIndex(B.i); const M = new T.Mesh(g, this.mats[n]); M.castShadow = !this.mats[n].noCast; M.receiveShadow = true; this.scene.add(M); } this.b = {}; }
   }
 
   // Terrain on a grid. Collisions read the same triangles you see.
@@ -93,10 +93,10 @@ const WORLD = (() => {
   const lam = (map, o) => new T.MeshLambertMaterial(Object.assign({ map: map(), vertexColors: true }, o));
   const GATE = ['#ff4b1f', '#f7f3e8'];
   function gate(w, g, i) {
-    const k = w.kit, y = g.y, r = g.yaw * D, c = Math.cos(r), s = Math.sin(r), W = g.w || 2.4, H = g.h || 2.4, t = .22, col = g.col || GATE[0], gy = w.ground.at(g.x, g.z); g.yawR = r; g.w = W; g.h = H; g.cy = gy + y;
-    const at = (a, b) => [g.x + a * c, gy + y + b, g.z - a * s];
+    const k = w.kit, y = g.y, r = g.yaw * D, c = Math.cos(r), s = Math.sin(r), W = g.w || 2.4, H = g.h || 2.4, t = .22, col = g.col || GATE[0], gy = w.ground.at(g.x, g.z); g.yawR = r; g.w = W; g.h = H; g.cy = g.abs ? y : gy + y;
+    const at = (a, b) => [g.x + a * c, g.cy + b, g.z - a * s];
     if (g.open) return;
-    if (g.ring) { const m = new T.Mesh(new T.TorusGeometry(W / 2 + .35, .35, 10, 40), new T.MeshLambertMaterial({ color: new T.Color(col).convertSRGBToLinear() })); m.position.set(g.x, g.cy, g.z); m.rotation.y = r; m.castShadow = true; w.scene.add(m); for (let a = 0; a < 26; a++) { const q = a / 26 * 6.283, p = at(Math.cos(q) * (W / 2 + .35), Math.sin(q) * (W / 2 + .35)); k.col.push({ t: 2, x: p[0], y: p[1], z: p[2], w: .45, r: .45 }); } return; }
+    if (g.ring) { const m = new T.Mesh(new T.TorusGeometry(W / 2 + .35, .35, 10, 40), new (g.lit ? T.MeshBasicMaterial : T.MeshLambertMaterial)({ color: new T.Color(col).convertSRGBToLinear() })); m.position.set(g.x, g.cy, g.z); m.rotation.y = r; m.castShadow = true; w.scene.add(m); for (let a = 0; a < 26; a++) { const q = a / 26 * 6.283, p = at(Math.cos(q) * (W / 2 + .35), Math.sin(q) * (W / 2 + .35)); k.col.push({ t: 2, x: p[0], y: p[1], z: p[2], w: .45, r: .45 }); } return; }
     const seg = 4; for (const e of [-1, 1]) for (let j = 0; j < seg; j++) { const b = -H / 2 + (j + .5) * H / seg, p = at(e * (W / 2 + t / 2), b); k.box('plain', ...p, t, H / seg, t, r, j % 2 ? GATE[1] : col); }
     let p = at(0, H / 2 + .3); k.box('plain', ...p, W + t * 2, .6, t, r, col); p = at(0, H / 2 + .3); for (let j = -1; j <= 1; j++) { const q = at(j * W * .3, H / 2 + .3); k.box('plain', ...q, .34, .34, t + .03, r, GATE[1], false); }
     if (y - H / 2 > .5) { p = at(0, -H / 2 - .11); k.box('plain', ...p, W + t * 2, t, t, r, GATE[1]); for (const e of [-1, 1]) { const q = at(e * (W / 2 + t / 2), 0); if (!g.nolegs) k.box('plain', q[0], (gy + g.cy - H / 2) / 2, q[2], t * .7, g.cy - H / 2 - gy, t * .7, r, '#6d7680'); } }
@@ -175,7 +175,7 @@ const WORLD = (() => {
   function make(name, lite) {
     seed = 4242; const w = { name, map: MAPS[name], scene: new T.Scene() }; w.kit = new Kit(w.scene); w.map.build(w, lite); const col = w.kit.col; w.kit.done(); w.gates = w.gates || [];
     // coarse grid so only nearby shapes are tested
-    const S = 10, grid = new Map(), key = (i, j) => i * 4096 + j; for (const c of col) { const r = c.t === 0 ? Math.hypot(c.w, c.d) : c.w; for (let i = Math.floor((c.x - r - 1) / S); i <= Math.floor((c.x + r + 1) / S); i++) for (let j = Math.floor((c.z - r - 1) / S); j <= Math.floor((c.z + r + 1) / S); j++) { const q = key(i, j); grid.has(q) ? grid.get(q).push(c) : grid.set(q, [c]); } }
+    const S = w.cell || 10, pad = S / 10, grid = new Map(), key = (i, j) => i * 4096 + j; for (const c of col) { const r = c.t === 0 ? Math.hypot(c.w, c.d) : c.w; for (let i = Math.floor((c.x - r - pad) / S); i <= Math.floor((c.x + r + pad) / S); i++) for (let j = Math.floor((c.z - r - pad) / S); j <= Math.floor((c.z + r + pad) / S); j++) { const q = key(i, j); grid.has(q) ? grid.get(q).push(c) : grid.set(q, [c]); } }
     const none = []; w.query = (x, y, z, o) => {
       const G = w.ground, h = G.at(x, z); o.d = y - h; o.x = 0; o.y = 1; o.z = 0; if (o.d < 3) { const e = .4, a = h - G.at(x + e, z), b = h - G.at(x, z + e), l = 1 / Math.hypot(a / e, 1, b / e); o.x = a / e * l; o.y = l; o.z = b / e * l; o.d *= l; }
       for (const c of grid.get(key(Math.floor(x / S), Math.floor(z / S))) || none) {
@@ -187,5 +187,5 @@ const WORLD = (() => {
     };
     return w;
   }
-  return { make, MAPS };
+  return { make, MAPS, H: { rnd, rr, noise, fbm, step, sky, Ground, tex, gate } };
 })();

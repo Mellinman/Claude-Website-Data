@@ -178,9 +178,11 @@ Thirty-nine static, browser-only pages added on 2026-12-20 in four batches (14, 
 
 `/drone-sim` is a browser-only 3D FPV drone simulator. Jared asked for one line linking to it at the very end of `/drones`; it isn't on the homepage, nav or `/tools`. Keep that line last on the page.
 
-- **How to change it:** edit the files in `tools/drone-sim/`, never `public/drone-sim.html`: `physics.js` (flight model and flight controller, no rendering), `world.js` (3 maps and collisions), `game.js` (input, race, lessons, sound, menu), `shell.html` (page and CSS). Then run `python3 tools/drone-sim/build.py`, commit and push. `node tools/drone-sim/test.js` and `coast.js` print flight numbers to compare before and after a physics change.
+- **How to change it:** edit the files in `tools/drone-sim/`, never `public/drone-sim.html`: `physics.js` (flight model and flight controller, no rendering), `world.js` (first 3 maps and collisions), `rich.js` (textured surfaces, leaves, water, glow for the detailed maps), `jungle.js` and `bench.js` (one map each), `game.js` (input, race, lessons, sound, menu), `shell.html` (page and CSS). Then run `python3 tools/drone-sim/build.py`, commit and push. `node tools/drone-sim/test.js` and `coast.js` print flight numbers to compare before and after a physics change.
 - **Same thing as a private Claude artifact,** "FPV drone sim" (https://claude.ai/artifact/629ztaKzEpDSaLBNMCKhZm). When the sim changes, build that copy with `build.py out.html` and update both.
 - **Feel, set from Jared's feedback:** thrust starts at the bottom of the throttle and hovers at 35% (`hoverAt`); letting go in Easy or Angle brakes the climb and holds height (`letGo`); Acro is fully manual.
+- **Detailed maps:** `jungle` (Jungle temple) and `bench` (Giant workbench, a garage at true scale in metres; it switches the visitor to the 65 mm whoop). A new one goes in its own file as `WORLD.MAPS.<id>`, added to the list in `build.py`. Options on `w`: `exposure` (turns on film tone mapping), `unit` (scale for respawns), `cell` (collision grid size), `near`, `eye`, `sunAt`, `update(t, p)`. `lite` is true on phones: use fewer leaves and lights.
+- **Map votes (2026-12-21):** Jared saw eight concept pictures and picked jungle (first), workbench, steel mill, canyon village, ice cave wreck and broken cargo ship. **Still to build: steel mill, canyon, ice cave, cargo ship.** Not picked: neon city, launch pad. The concept scenes are in `tools/drone-sim/concepts/` (`SC.mill`, `SC.canyon`, `SC.ice`, `SC.ship`; pictures only, no collisions).
 - The 5-inch motors use published bench data. The two small drones, drag and propwash strength are estimates.
 - Settings and best runs are saved in each visitor's browser (localStorage keys starting `fpv.`).
 
@@ -314,6 +316,7 @@ Details that help:
 
 ## Change log
 
+- 2026-12-21: `/drone-sim`: added two detailed maps, Jungle temple and Giant workbench.
 - 2026-12-21: Added `/drone-sim` (FPV drone simulator, unlisted) and a line linking to it at the very end of `/drones`.
 - 2026-12-21: Footer disclaimers: engineering and shop tools say "For reference only", UCLA tools say "Not affiliated with UCLA". New tools should get the matching line.
 - 2026-12-21: `/gokart`: game picture now matches the onboard video's freeze frame. `/kart`: the dirt mounds slow you down; big tree added where the video has one.
