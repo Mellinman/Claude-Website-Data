@@ -1,0 +1,20 @@
+"""Join the drone sim's source files into one page.
+python3 tools/drone-sim/build.py            -> public/drone-sim.html (the site copy)
+python3 tools/drone-sim/build.py out.html   -> the Claude artifact copy (three.js from cdnjs)"""
+import os,sys
+D=os.path.dirname(os.path.abspath(__file__))
+rd=lambda f:open(os.path.join(D,f),encoding='utf-8').read()
+s=rd('shell.html')+'<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>\n'
+for f in ('physics','world','game'): s+=f'<script id="{f}">\n'+rd(f+'.js')+'</script>\n'
+s+='</body></html>\n'
+if len(sys.argv)>1: out=sys.argv[1]
+else:
+    out=os.path.join(D,'..','..','public','drone-sim.html')
+    def r(a,b):
+        global s
+        assert s.count(a)==1,(s.count(a),a); s=s.replace(a,b)
+    r('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js','/drone-sim-media/three-r128.min.js')
+    i=s.index('<meta name="claude:search"');j=s.index('\n',i);s=s[:i]+s[j+1:]
+    r('<title>FPV drone sim</title>','<title>FPV drone sim · Jared Mellinger</title>\n<meta name="robots" content="noindex">\n<meta name="description" content="Fly an FPV drone in your browser: a race circuit, an old cement works and a mountain dive, with real motor data, drag and propwash.">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-title" content="Drone sim">\n<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">')
+    r('<h1>FPV drone sim</h1></header>','<h1>FPV drone sim</h1><a href="/drones" style="color:#a8300a;font-size:15px;display:inline-block;padding:8px 0">Back to the drones</a></header>')
+open(out,'w',encoding='utf-8').write(s)

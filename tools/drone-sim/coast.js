@@ -1,0 +1,3 @@
+const S=require(process.argv[2]||'./physics.js'),C=(t,m='acro')=>({roll:0,pitch:0,yaw:0,thr:t,mode:m});
+function go(k,v0,thr,mode='acro',ct){const d=new S.Drone(k);d.reset(0,100,0,0);d.armed=true;d.rot.fill(d.wMax*.75);d.v=[0,v0,0];let t=0,y=100,lift=0;for(;t<12;t+=.001){d.step(Object.assign(C(thr,mode),{catch:ct}),.001);if(t<.15)lift+=d.T.reduce((a,b)=>a+b)/d.m/9.81/150;y=Math.max(y,d.p[1]);if(d.v[1]<=0.05)break}return `${t.toFixed(2)}s ${(y-100).toFixed(1)}m`}
+for(const k of ['freestyle','race','cine','whoop'])for(const v of [5,10,20])console.log(k,'v0',v,'| vacuum',(v/9.81).toFixed(2)+'s',(v*v/19.62).toFixed(1)+'m','| cut',go(k,v,0),'| left at hover',go(k,v,.35),'| angle let go',go(k,v,.35,'angle',true),'| easy',go(k,Math.min(v,5),.5,'easy'));

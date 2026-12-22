@@ -40,6 +40,8 @@ public/
   baja.html         /baja       Destructive gearbox testing rig for UCLA Baja
   onewheel.html     /onewheel   Custom Onewheel Pint battery pack (styles in onewheel.css)
   drones.html       /drones     FPV drones (5" and 2.5")
+  drone-sim.html    /drone-sim  FPV drone simulator (noindex; linked ONLY from the last line of /drones)
+  drone-sim-media/              three.js r128, used by /drone-sim
   spline.html       /spline     7075 driveshaft spline torque test for UCLA Baja
   amradio.html      /amradio    Hand-built AM radio receiver
   metalwork.html    /metalwork  Metal and woodworking gallery (11 builds)
@@ -75,6 +77,7 @@ public/
 tools/add_study_set.py          Adds a study set to public/study-data/sets.json (not served)
 tools/add_sheet.py              Adds an equation sheet to /sheets (not served)
 tools/kart/                     Source of the go-kart game (index.html), tosite.py (builds public/kart.html) and check.py (not served)
+tools/drone-sim/                Source of the drone simulator and build.py, which builds public/drone-sim.html (not served)
 workers/ucla-crowds/worker.js   Copy of the separate ucla-crowds Worker behind /api/crowds (not served, not auto-deployed)
 workers/ucla-rooms/worker.js    Copy of the separate ucla-rooms Worker behind /api/rooms (not served, not auto-deployed)
 wrangler.jsonc                  Cloudflare deploy settings (read its comments)
@@ -170,6 +173,16 @@ Thirty-nine static, browser-only pages added on 2026-12-20 in four batches (14, 
 - Best times and settings are saved in each visitor's browser (localStorage keys starting `kart.`).
 - The same game is also a private Claude artifact, "Kart time trial" (https://claude.ai/artifact/LgFeUztFG4bLNbHjDKrrpS). This copy differs only in the three.js path, the head tags, the default track and the "Back to the go-kart" link. When the game changes, update both.
 - **How to change the game:** the source is `tools/kart/index.html` (not served). Edit that, never `public/kart.html`. Then run `python3 tools/kart/check.py` (laps, slides, screenshots), run `python3 tools/kart/tosite.py` to rebuild `public/kart.html`, commit and push, and update the artifact with the same `tools/kart/index.html`. Tests can use the `window.__k` hook in the page.
+
+## Drone simulator (/drone-sim)
+
+`/drone-sim` is a browser-only 3D FPV drone simulator. Jared asked for one line linking to it at the very end of `/drones`; it isn't on the homepage, nav or `/tools`. Keep that line last on the page.
+
+- **How to change it:** edit the files in `tools/drone-sim/`, never `public/drone-sim.html`: `physics.js` (flight model and flight controller, no rendering), `world.js` (3 maps and collisions), `game.js` (input, race, lessons, sound, menu), `shell.html` (page and CSS). Then run `python3 tools/drone-sim/build.py`, commit and push. `node tools/drone-sim/test.js` and `coast.js` print flight numbers to compare before and after a physics change.
+- **Same thing as a private Claude artifact,** "FPV drone sim" (https://claude.ai/artifact/629ztaKzEpDSaLBNMCKhZm). When the sim changes, build that copy with `build.py out.html` and update both.
+- **Feel, set from Jared's feedback:** thrust starts at the bottom of the throttle and hovers at 35% (`hoverAt`); letting go in Easy or Angle brakes the climb and holds height (`letGo`); Acro is fully manual.
+- The 5-inch motors use published bench data. The two small drones, drag and propwash strength are estimates.
+- Settings and best runs are saved in each visitor's browser (localStorage keys starting `fpv.`).
 
 ## Study sets (/study)
 
@@ -301,6 +314,7 @@ Details that help:
 
 ## Change log
 
+- 2026-12-21: Added `/drone-sim` (FPV drone simulator, unlisted) and a line linking to it at the very end of `/drones`.
 - 2026-12-21: Footer disclaimers: engineering and shop tools say "For reference only", UCLA tools say "Not affiliated with UCLA". New tools should get the matching line.
 - 2026-12-21: `/gokart`: game picture now matches the onboard video's freeze frame. `/kart`: the dirt mounds slow you down; big tree added where the video has one.
 - 2026-12-21: `/kart`: added Sonoma Raceway, the GT3 course at 42% scale.
