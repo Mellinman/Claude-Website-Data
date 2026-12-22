@@ -1,7 +1,7 @@
 // Photo-scanned surfaces, plants, mist and film-style finishing for the realistic maps. Files: public/drone-sim-media/jungle/ (made by assets.py).
 const REAL = (() => {
   const T = THREE, { rnd, rr } = WORLD.H, V3 = (...a) => new T.Vector3(...a), BASE = window.SIM_ASSETS || '/drone-sim-media/jungle/';
-  const tx = {}, kit = {}, U = { tm: RICH.time, sunD: { value: V3(-.39, .515, -.76).normalize() }, hz: { value: new T.Color(.47, .49, .47) }, sc: { value: new T.Color(1.25, .84, .46) }, fd: { value: .0048 } };
+  const tx = {}, kit = {}, U = { tm: RICH.time, sunD: { value: V3(-.39, .515, -.76).normalize() }, hz: { value: new T.Color(.47, .49, .47) }, sc: { value: new T.Color(1.35, .86, .43) }, fd: { value: .0048 } };
   let wait; function load() {
     return wait = wait || (async () => {
       const img = (n, c) => new Promise((ok, no) => new T.TextureLoader().load(BASE + n, t => { t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; if (c) t.encoding = T.sRGBEncoding; ok(t); }, undefined, () => no(new Error(n))));
@@ -106,7 +106,7 @@ ${o.kind === 1 ? ' gM=0.;float g=dot(c,vec3(.3,.6,.1));c=mix(vec3(g),c,.62)*vec3
           bl: M('uniform vec2 px;void main(){vec3 c=texture2D(a,u).rgb*.2;float s=.2;for(int i=1;i<7;i++){float f=float(i),w=.2*exp(-f*f*.075);c+=(texture2D(a,u+px*f*1.5).rgb+texture2D(a,u-px*f*1.5).rgb)*w;s+=2.*w;}gl_FragColor=vec4(c/s,1.);}', { a: { value: null }, px: { value: new T.Vector2() } }),
           ry: M('uniform vec2 sp;uniform float g;void main(){vec2 d=(sp-u)*g/20.;vec3 c=vec3(0.);float k=1.,s=0.;vec2 q=u;for(int i=0;i<20;i++){c+=texture2D(a,clamp(q,.001,.999)).rgb*k;s+=k;k*=.95;q+=d;}gl_FragColor=vec4(c/s,1.);}', { a: { value: null }, sp: { value: new T.Vector2() }, g: { value: .5 } }),
           fi: M(`uniform sampler2D b,c,r;uniform float ex,ra,tm;uniform vec3 sc;vec3 aces(vec3 v){v*=ex/.6;v=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777)*v;v=(v*(v+.0245786)-.000090537)/(v*(.983729*v+.432951)+.238081);return clamp(mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*v,0.,1.);}
-void main(){vec3 k=texture2D(a,u).rgb+texture2D(b,u).rgb*.13+texture2D(c,u).rgb*.12;k+=texture2D(r,u).rgb*ra*sc*.42;k=aces(k);vec2 q=u*2.-1.;k*=1.-.2*pow(dot(q,q)*.5,1.4);k=mix(k,k*k*(3.-2.*k),.2);k=pow(k,vec3(1./2.2));k+=(fract(sin(dot(u+fract(tm),vec2(12.98,78.23)))*43758.5)-.5)*.016;gl_FragColor=vec4(k,1.);}`, { a: { value: null }, b: { value: null }, c: { value: null }, r: { value: null }, ex: { value: 1 }, ra: { value: 0 }, tm: U.tm, sc: U.sc }) };
+void main(){vec3 k=texture2D(a,u).rgb+texture2D(b,u).rgb*.13+texture2D(c,u).rgb*.12;k+=texture2D(r,u).rgb*ra*sc*.42;k=aces(k);vec2 q=u*2.-1.;k*=1.-.2*pow(dot(q,q)*.5,1.4);k=mix(k,k*k*(3.-2.*k),.38);k*=vec3(1.03,1.,.95);k=pow(k,vec3(1./2.2));k+=(fract(sin(dot(u+fract(tm),vec2(12.98,78.23)))*43758.5)-.5)*.016;gl_FragColor=vec4(k,1.);}`, { a: { value: null }, b: { value: null }, c: { value: null }, r: { value: null }, ex: { value: 1 }, ra: { value: 0 }, tm: U.tm, sc: U.sc }) };
       }
     }
     if (P.off) return R.render(scene, cam);
