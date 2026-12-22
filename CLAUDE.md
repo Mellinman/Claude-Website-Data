@@ -189,7 +189,8 @@ Thirty-nine static, browser-only pages added on 2026-12-20 in four batches (14, 
 - **Jungle extras:** `assets2.py` makes the ground-cover pictures (`cover.webp`) and the 2048 px surfaces (`*2.jpg`, computers only; phones load the smaller ones).
 - **Map votes (2026-12-21):** Jared saw eight concept pictures and picked jungle (first), workbench, steel mill, canyon village, ice cave wreck and broken cargo ship. **Still to build: steel mill, canyon, ice cave, cargo ship.** Not picked: neon city, launch pad. The concept scenes are in `tools/drone-sim/concepts/` (`SC.mill`, `SC.canyon`, `SC.ice`, `SC.ship`; pictures only, no collisions).
 - The 5-inch motors use published bench data. The two small drones, drag and propwash strength are estimates.
-- **USB radio (Jared flies a RadioMaster Pocket):** read through the browser's Gamepad API in `game.js`, on a computer only. EdgeTX sends channels 1-8 as axes 0-7. Default order is AETR; TAER is recognised from where the throttle rests; anything else is set with Assign on the Controls tab. With several devices, the one that moved last flies. Unplugging pauses the sim. Safari hides a controller until a button is pressed (sticks don't count), so the Controls tab tells Safari users to use Chrome or Edge. Tested with emulated radios, not yet with the real one.
+- **USB radio (Jared flies a RadioMaster Pocket):** read through the browser's Gamepad API in `game.js`, on a computer only. EdgeTX sends channels 1-8 as axes 0-7. Default order is AETR; TAER is recognised from where the throttle rests; anything else is set with Assign on the Controls tab. With several devices, the one that moved last flies. Unplugging pauses the sim. Safari hides a controller until a button is pressed (sticks don't count), so the Controls tab tells Safari users to use Chrome or Edge. Tested with emulated radios; Jared's Pocket was seen by the sim in the Claude window.
+- **Radio on an iPhone by audio cable (`ppm.js`, experimental):** iOS hides USB and Bluetooth radios from web pages, so the sim can read the PPM signal from the radio's trainer (DSC) jack through the microphone input. It acts as one more gamepad in `choosePad()`. The cable needs an attenuator (suggested, unmeasured: radio signal through 100k and 1 µF in series to the mic contact, 2.2k from mic contact to ground). `node tools/drone-sim/ppm-test.js` checks the decoder on made-up signals. Not yet tried with a real cable. The artifact copy can't use the microphone; only the site can.
 - Settings and best runs are saved in each visitor's browser (localStorage keys starting `fpv.`).
 
 ## Study sets (/study)
@@ -322,6 +323,7 @@ Details that help:
 
 ## Change log
 
+- 2026-12-22: `/drone-sim`: experimental radio input through the iPhone's microphone (audio cable from the trainer jack), on the Controls tab.
 - 2026-12-22: `/drone-sim`: USB radios such as the RadioMaster Pocket work when plugged in, with setup steps on the Controls tab.
 - 2026-12-21: `/drone-sim`: default field of view is now 135°.
 - 2026-12-21: `/drone-sim`: only the Jungle temple and the 5-inch race drone are open for now, and it starts in Acro.

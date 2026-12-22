@@ -975,6 +975,62 @@ WORLD.MAPS.bench = {
   },
 };
 </script>
+<script id="ppm">
+// Radio by audio cable: reads the PPM pulse train from a radio's trainer (DSC) jack through the microphone input.
+// iPhones hide USB and Bluetooth radios from web pages, but do let them listen.
+// PPM: a short pulse starts each channel, and the time to the next pulse (about 1.0-2.0 ms) is the stick position.
+// A gap longer than any channel starts a new frame. EdgeTX sends 8 channels every 22.5 ms.
+const PPM = (() => {
+  // Pure code, no browser needed, so it can be tested on its own. push(samples) calls emit([ch1..chN in -1..1]).
+  function decoder(rate, emit) {
+    const ms = rate / 1000, st = { level: 0, edges: 0 };
+    let a = 0, b = 0, d0 = 0, d1 = 0, env = 0, n = 0, last = -1e9, start = -1e9, gap = 0, ok = false, dead = true, ch = [], want = 0, steady = 0;
+    const fall = Math.exp(-1 / (rate * .25));
+    function edge(t) {
+      const w = (t - last) / ms; last = t; st.edges++;
+      if (w > 2.5) {                                            // new frame; trust it only if frames keep arriving evenly
+        const g = (t - start) / ms; ok = g > 12 && g < 45 && Math.abs(g - gap) < .03 * g; gap = g; start = t; steady = ok ? steady + 1 : 0;
+        want = dead ? 0 : ch.length; ch = []; dead = false; return;
+      }
+      if (dead) return; if (w < .65 || ch.length > 15) { dead = true; ch = []; return; }
+      ch.push(Math.max(-1, Math.min(1, (w - 1.5) / .512)));
+      if (ok && steady > 2 && want >= 4 && ch.length === want) emit(ch.slice());
+    }
+    st.push = x => {
+      for (let i = 0; i < x.length; i++) {
+        // Steps in the signal, not its height, so a drifting level or an upside-down signal doesn't matter
+        const v = x[i], d = v - b; b = a; a = v; n++; const m = Math.abs(d); env = m > env ? m : env * fall;
+        if (d1 > .4 * env && d1 > .008 && d1 >= d0 && d1 > d) { const t = n - 1 + .5 * (d0 - d) / (d0 - 2 * d1 + d); if (t - last > .2 * ms) edge(t); }
+        d0 = d1; d1 = d;
+      }
+      st.level = env;
+    };
+    return st;
+  }
+
+  const S = { on: false, state: 'off', axes: [], at: -1e9, level: 0, n: 0, hz: 0 }; let ctx, stream, node, count = 0, tick = 0;
+  async function start() {
+    stop(); S.state = 'asking';
+    try {
+      if (!navigator.mediaDevices || !window.AudioWorkletNode) throw Object.assign(new Error(), { name: 'Unsupported' });
+      const got = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); stream = got;
+      ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
+      const code = decoder.toString() + `;registerProcessor('ppm',class extends AudioWorkletProcessor{constructor(){super();this.k=0;this.d=decoder(sampleRate,a=>this.port.postMessage(a))}process(i){const x=i[0][0];if(x)this.d.push(x);if(++this.k%40===0)this.port.postMessage(this.d.level);return true}})`;
+      const url = URL.createObjectURL(new Blob([code], { type: 'text/javascript' })); await ctx.audioWorklet.addModule(url); URL.revokeObjectURL(url);
+      node = new AudioWorkletNode(ctx, 'ppm'); const mute = ctx.createGain(); mute.gain.value = 0;
+      node.port.onmessage = e => { if (typeof e.data === 'number') { S.level = e.data; return; } S.axes = e.data; S.n = e.data.length; S.at = performance.now(); count++; };
+      ctx.createMediaStreamSource(stream).connect(node); node.connect(mute); mute.connect(ctx.destination); await ctx.resume();
+      stream.getAudioTracks()[0].onended = stop; S.on = true; S.state = 'on'; tick = setInterval(() => { S.hz = count; count = 0; }, 1000);
+    } catch (e) { stop(); S.state = e.name === 'NotAllowedError' || e.name === 'SecurityError' || e.name === 'Unsupported' ? 'denied' : e.name === 'NotFoundError' ? 'none' : 'failed'; }
+  }
+  function stop() { clearInterval(tick); if (stream) stream.getTracks().forEach(t => { t.onended = null; t.stop(); }); if (ctx) ctx.close().catch(() => { }); stream = ctx = node = null; count = 0; Object.assign(S, { on: false, state: 'off', at: -1e9, level: 0, hz: 0 }); }
+  if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (!document.hidden && ctx) ctx.resume().catch(() => { }); });
+  // Looks like a gamepad to the rest of the sim
+  const pad = () => S.on && performance.now() - S.at < 400 ? { index: 99, id: 'Radio by audio cable', mapping: '', connected: true, axes: S.axes, buttons: [] } : null;
+  return { decoder, start, stop, pad, S };
+})();
+if (typeof module !== 'undefined') module.exports = PPM;
+</script>
 <script id="game">
 {
   const $ = s => document.querySelector(s), T = THREE, { clamp } = SIM, D2 = Math.PI / 180;
@@ -1056,7 +1112,7 @@ WORLD.MAPS.bench = {
   // Several devices can show up as gamepads. Fly with whichever one moved last; before anything moves, prefer an EdgeTX/OpenTX radio (USB id 1209:4f54).
   const isRadio = p => /radiomaster|edgetx|opentx|jumper|1209.{1,12}4f54/i.test(p.id);
   function choosePad() {
-    let list = []; try { list = [...navigator.getGamepads()].filter(p => p && p.connected && p.axes.length > 1); blocked = false; } catch { blocked = true; }
+    let list = []; try { list = [...navigator.getGamepads()].filter(p => p && p.connected && p.axes.length > 1); blocked = false; } catch { blocked = true; } const wired = PPM.pad(); if (wired) list.push(wired);
     let now = list.find(p => pad && p.index === pad.index && p.id === pad.id), moved = null; for (const i in seen) if (!list.some(p => p.index === +i)) delete seen[i];
     for (const p of list) { const a = seen[p.index]; if (!a) seen[p.index] = [...p.axes]; else if (p.axes.some((v, i) => Math.abs(v - a[i]) > .3)) { seen[p.index] = [...p.axes]; if (!moved || p === now) moved = p; } }
     if (moved && !(learn && now)) { now = moved; src = 'pad'; }
@@ -1220,16 +1276,23 @@ WORLD.MAPS.bench = {
   $('#t-tune').addEventListener('input', e => { const k = e.target.id.slice(2), el = e.target; if (!(k in S)) return; S[k] = el.type === 'checkbox' ? +el.checked : el.type === 'range' ? +el.value : el.value; if (k === 'max' || k === 'center') S.max = Math.max(S.max, S.center); if (k === 'fov' || k === 'tilt') peekT = performance.now() + 2500; apply(); vals(); if (k === 'quality') { flown = false; draw(); load(); } });
   function drawCtl() {
     const rows = a => '<table>' + a.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('') + '</table>';
-    const radio = '<h2>Gamepad or radio</h2><div id="padbox"></div>';
-    $('#t-ctl').innerHTML = (touch ? '' : radio) + '<h2>Touch</h2><p class="mute">Left thumb: up and down is throttle, sideways turns. Right thumb: tilts the drone the way you push. Put your thumbs anywhere on their half of the screen. Outside Easy mode the throttle stays where you leave it.</p><h2>Keyboard</h2>' + rows([['Throttle', 'W  S'], ['Turn', 'A  D'], ['Tilt', 'Arrows'], ['Full stick', 'Shift'], ['Cut throttle', 'X'], ['Reset', 'R'], ['Camera', 'C'], ['Flight mode', 'M'], ['Menu', 'Esc']]) + (touch ? radio : ''); padBox();
+    const radio = '<h2>Gamepad or radio</h2><div id="padbox"></div><h2>Radio by audio cable (iPhone)</h2><p class="mute">An iPhone can\'t read a radio over USB, but it can listen to one. It needs a cable from the radio\'s trainer (DSC) jack to a headset adapter\'s mic input, with parts that cut the voltage down. Never connect the two directly. Set the model\'s trainer mode to Slave/Jack.</p><p><button class="plain" id="aud"></button></p><p id="audst" role="status"></p>';
+    $('#t-ctl').innerHTML = (touch ? '' : radio) + '<h2>Touch</h2><p class="mute">Left thumb: up and down is throttle, sideways turns. Right thumb: tilts the drone the way you push. Put your thumbs anywhere on their half of the screen. Outside Easy mode the throttle stays where you leave it.</p><h2>Keyboard</h2>' + rows([['Throttle', 'W  S'], ['Turn', 'A  D'], ['Tilt', 'Arrows'], ['Full stick', 'Shift'], ['Cut throttle', 'X'], ['Reset', 'R'], ['Camera', 'C'], ['Flight mode', 'M'], ['Menu', 'Esc']]) + (touch ? radio : ''); padBox(); $('#aud').onclick = () => { PPM.S.on ? PPM.stop() : PPM.start(); audBox(); }; audBox();
   }
   let padId, padBlocked; const safari = !touch && /safari/i.test(navigator.userAgent) && !/chrom|edg|android/i.test(navigator.userAgent);   // Safari hides a controller until a button is pressed; moving a stick doesn't count
   function padBox() { const el = $('#padbox'); if (!el) return; padId = pad && pad.id; padBlocked = blocked;
     if (blocked) { el.innerHTML = '<p class="mute">This page isn\'t allowed to read controllers here. Open <a href="https://jaredmellinger.com/drone-sim" target="_blank" rel="noopener">jaredmellinger.com/drone-sim</a> in Chrome or Edge on a computer.</p>'; return; }
+    if (!pad && touch) { el.innerHTML = '<p class="mute">Nothing connected yet. Xbox and PlayStation pads: connect by Bluetooth and press a button. USB radios work on a computer, in Chrome or Edge.</p>'; return; }
     if (!pad) { el.innerHTML = (safari ? '<p><b>Using a radio? Open this page in Chrome or Edge.</b> Safari hides controllers until you press a button, and radio sticks don\'t count. To stay in Safari, unplug the radio and plug it back in with this page open.</p>' : '') + '<p class="mute">Nothing connected yet. Xbox and PlayStation pads: plug in and press a button.</p><p class="mute">RadioMaster, Jumper and other EdgeTX radios, on a computer: turn the radio on, connect a USB data cable (on the Pocket, the top port; the bottom one only charges), choose <b>USB Joystick (HID)</b> on the radio, then move a stick.</p>'; return; }
     const N = { thr: 'Throttle', yaw: 'Turn', pitch: 'Pitch', roll: 'Roll' }; el.innerHTML = '<p class="mute"></p>' + CH.map(k => `<div class="ch"><span>${N[k]}</span><i id="b-${k}"></i><button data-k="${k}">${learn && learn.k === k ? 'Move it' : 'Assign'}</button></div>`).join('') + `<label class="row"><span>Throttle springs to the middle</span><input type="checkbox" id="spring" ${padMap(pad).spring ? 'checked' : ''}></label><p class="mute">Wrong stick or direction? Tap Assign, then push that stick fully up (throttle, pitch) or right (turn, roll).</p>`; el.querySelector('p').textContent = pad.id.slice(0, 50);
     el.onclick = e => { const k = e.target.dataset.k; if (k) { learn = { k, base: [...pad.axes] }; padBox(); } }; $('#spring').onchange = e => { S.pads = Object.assign({}, S.pads, { [pad.id]: Object.assign({}, padMap(pad), { spring: e.target.checked }) }); save(); }; }
-  function bars() { if ((pad && pad.id) !== padId || blocked !== padBlocked) padBox(); if (!pad) return; const m = padMap(pad); for (const k of CH) { const e = $('#b-' + k); e && e.style.setProperty('--v', ((pad.axes[m[k][0]] || 0) * m[k][1] + 1) / 2); } }
+  function audBox() {
+    const A = PPM.S, b = $('#aud'), p = $('#audst'); if (!b) return; const say = (e, t) => { if (e.textContent !== t) e.textContent = t; };
+    say(b, A.on ? 'Stop listening' : 'Listen for a radio'); b.disabled = A.state === 'asking';
+    say(p, A.state === 'off' ? 'Your browser will ask to use the microphone. The sound stays on your device.' : A.state === 'asking' ? 'Waiting for permission…' : A.state === 'denied' ? 'The microphone is blocked here. Open jaredmellinger.com/drone-sim in Safari and allow the microphone.' : A.state === 'none' ? 'No microphone input found.' : A.state === 'failed' ? 'Could not start the microphone. Try again.'
+      : PPM.pad() ? `Radio signal found: ${A.n} channels, ${A.hz} updates a second. The bars above should follow the sticks.` : A.level < .008 ? 'Listening, but it is silent. Check the cable, and that the trainer mode is Slave/Jack.' : 'Hearing sound, but not a radio signal. This may be the phone\'s own microphone, or the signal may be too strong or too weak.');
+  }
+  function bars() { audBox(); if ((pad && pad.id) !== padId || blocked !== padBlocked) padBox(); if (!pad) return; const m = padMap(pad); for (const k of CH) { const e = $('#b-' + k); e && e.style.setProperty('--v', ((pad.axes[m[k][0]] || 0) * m[k][1] + 1) / 2); } }
   $('nav').onclick = e => { const t = e.target.dataset.t; if (!t) return; for (const b of document.querySelectorAll('nav button')) b.setAttribute('aria-selected', b.dataset.t === t); for (const k of ['fly', 'tune', 'ctl', 'phy']) $('#t-' + k).hidden = k !== t; ctlOpen = t === 'ctl'; if (t === 'tune') vals(); };
   function show() { state = 'fly'; $('#menu').hidden = true; $('#bar').hidden = false; $('#bMode').textContent = MODES[S.mode][0]; audio(); document.activeElement && document.activeElement.blur(); sticks[0].id = sticks[1].id = null; }
   function resume() { show(); $('#tip').hidden = lesson < 0; }
