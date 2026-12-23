@@ -3,7 +3,7 @@
   const touch = matchMedia('(pointer:coarse)').matches;
   const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('fpv.' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('fpv.' + k, JSON.stringify(v)); } catch { } } };
   // What visitors can pick right now. Add ids here to bring a map or drone back; Flight school needs meadow and freestyle.
-  const LIVE = { maps: ['jungle', 'redwood', 'park', 'battersea', 'ship', 'boelter', 'campus', 'alcatraz', 'taj', 'wall', 'machu', 'rio', 'chichen'], quads: ['race'], audio: false };   // audio: radio by audio cable (ppm.js)
+  const LIVE = { maps: ['jungle', 'redwood', 'park', 'battersea', 'ship', 'boelter', 'campus', 'alcatraz', 'taj', 'wall', 'machu', 'rio', 'chichen', 'petra'], quads: ['race'], audio: false };   // audio: radio by audio cable (ppm.js)
   const S = Object.assign({ map: LIVE.maps[0], quad: LIVE.quads[0], mode: 'acro', cam: 0, tilt: 25, fov: 135, mph: 1, sound: 1, sticks: 1, arrows: 1, quality: 'auto', res: 0, fps: 0, ghost: 1 }, SIM.DEF, store.get('set', {}));
   if (!LIVE.maps.includes(S.map)) S.map = LIVE.maps[0]; if (WORLD.MAPS[S.map].quad) S.quad = WORLD.MAPS[S.map].quad; else if (!LIVE.quads.includes(S.quad)) S.quad = LIVE.quads[0]; if (!LIVE.quads.includes(S.wasQuad)) S.wasQuad = null;
   if (!(S.v >= 2)) S.mode = 'acro'; if (!(S.v >= 3)) { S.v = 3; if (S.fov === 105) S.fov = 135; }   // once, for people who had saved another mode; their own choice sticks after that
