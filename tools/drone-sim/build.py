@@ -5,7 +5,7 @@ import os,sys
 D=os.path.dirname(os.path.abspath(__file__))
 rd=lambda f:open(os.path.join(D,f),encoding='utf-8').read()
 s=rd('shell.html')+'<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>\n'
-for f in ('physics','world','rich','real','jungle','redwood','bench','night','park','battersea','ship','boelter-data','boelter','campus','alcatraz','taj','wonder','wall','machu','rio','ppm','mario','game'): s+=f'<script id="{f}">\n'+rd(f+'.js')+'</script>\n'
+for f in ('physics','world','rich','real','jungle','redwood','bench','night','park','battersea','ship','boelter-data','boelter','campus','alcatraz','taj','wonder','wall','machu','rio','chichen','ppm','mario','game'): s+=f'<script id="{f}">\n'+rd(f+'.js')+'</script>\n'
 s+='</body></html>\n'
 if len(sys.argv)>1:
     out=sys.argv[1]; s=s.replace('<script id="physics">','<script>window.SIM_ASSETS="jungle/"</script>\n<script id="physics">')   # its scans sit beside it as jungle/*
