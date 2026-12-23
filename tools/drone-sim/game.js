@@ -125,14 +125,34 @@
     const a = pad.axes.slice(0, 4), low = a.findIndex(v => v < -.95); if ((low !== 0 && low !== 2) || a.some((v, i) => i !== low && Math.abs(v) > .15)) { rest = null; return; }
     const t = performance.now(); if (!rest || rest.low !== low || rest.id !== pad.id) rest = { low, id: pad.id, t }; else if (t - rest.t > 500) taer[pad.id] = low === 0;
   }
+  // Reset can sit on any button or switch of the pad. Radios start on channel 5 (axis 4), where the arm switch normally is; gamepads on A.
+  const PADB = ['A / ✕', 'B / ○', 'X / □', 'Y / △', 'L1', 'R1', 'L2', 'R2', 'Select', 'Start', 'L3', 'R3', 'D-pad up', 'D-pad down', 'D-pad left', 'D-pad right'];
+  function resetBind(p) {
+    const m = padMap(p), r = S.resets && S.resets[p.id] || (p.mapping === 'standard' ? { b: 0 } : isRadio(p) || p.id in taer ? { a: 4 } : null);
+    return r && (r.a === undefined ? r.b < p.buttons.length : r.a < p.axes.length && !CH.some(k => m[k][0] === r.a)) ? r : null;
+  }
+  function resetName(p) { const r = resetBind(p); return !r ? 'Not set' : r.a !== undefined ? (isRadio(p) || p.id in taer ? 'Channel ' + (r.a + 1) + (r.a === 4 ? ' (arm)' : '') : 'Axis ' + (r.a + 1)) : p.mapping === 'standard' && PADB[r.b] || 'Button ' + (r.b + 1); }
+  const sw = { key: '', at: 0, t: -1e9 };
+  // A radio's switch stays where it is put, so a flip either way resets. The pause makes a spring-loaded one count once.
+  function resetFlip() {
+    const r = resetBind(pad), key = r && pad.id + JSON.stringify(r); if (!r) { sw.key = ''; return; }
+    const v = r.a !== undefined ? pad.axes[r.a] : pad.buttons[r.b].pressed ? 1 : -1, was = sw.at; if (sw.key !== key) { sw.key = key; sw.at = v; sw.live = sw.set; sw.set = false; return; }
+    if (Math.abs(v - was) < .6) return; sw.at = v; if (was === 0 && r.a !== undefined && !sw.live) { sw.live = true; return; }   // axes read 0 until the radio's first message
+    sw.live = true; if (r.a === undefined && v < 0 && !isRadio(pad)) return;
+    const t = performance.now(); if (t - sw.t < 600 && (r.a !== undefined || v < 0)) return; sw.t = t; if (state === 'fly') { src = 'pad'; reset(); }
+  }
   function readPad() {
     choosePad(); if (!pad) return null; findOrder(); const m = padMap(pad), o = { spring: m.spring }, db = m.spring ? .06 : .012;
     for (const k of CH) { let v = (pad.axes[m[k][0]] || 0) * m[k][1]; if (Math.abs(v) < db && !(k === 'thr' && !m.spring)) v = 0; else if (m.spring) v = Math.sign(v) * (Math.abs(v) - db) / (1 - db); o[k] = clamp(v, -1, 1); }
-    if (learn) {
+    if (learn && learn.k === 'reset') {
+      const b = pad.buttons.findIndex((b, i) => b.pressed !== !!learn.btns[i] && !(pad.mapping === 'standard' && i === 9)), a = pad.axes.findIndex((v, i) => Math.abs(v - learn.base[i]) > .6 && !CH.some(k => m[k][0] === i));   // Start stays the menu button; sticks don't count
+      if (b >= 0 || a >= 0) { S.resets = Object.assign({}, S.resets, { [pad.id]: b >= 0 ? { b } : { a } }); learn = null; sw.key = ''; sw.set = true; save(); drawCtl(); }
+    } else if (learn) {
       const d = pad.axes.map((v, i) => v - learn.base[i]), i = d.reduce((b, v, k) => Math.abs(v) > Math.abs(d[b]) ? k : b, 0);
       if (Math.abs(d[i]) > .6) { const k = learn.k, n = Object.assign({}, m, { [k]: [i, Math.sign(d[i])] }), other = CH.find(q => q !== k && m[q][0] === i); if (other) n[other] = m[k]; S.pads = Object.assign({}, S.pads, { [pad.id]: n }); learn = null; save(); drawCtl(); }   // a stick does one job: swap if it was taken
     }
-    if (pad.mapping === 'standard' && state === 'fly') { const f = [reset, view, null, cycle]; pad.buttons.forEach((b, i) => { if (b.pressed && !btn[i]) { if (i === 9) menu(); else f[i] && f[i](); } btn[i] = b.pressed; }); }
+    resetFlip();
+    if (pad.mapping === 'standard' && state === 'fly') { const f = [null, view, null, cycle], rb = resetBind(pad); pad.buttons.forEach((b, i) => { if (b.pressed && !btn[i]) { if (i === 9) menu(); else if (!(rb && rb.b === i)) f[i] && f[i](); } btn[i] = b.pressed; }); }
     if (Math.max(Math.abs(o.yaw), Math.abs(o.pitch), Math.abs(o.roll)) > .12) src = 'pad'; return o;
   }
   function input(dt) {
@@ -309,15 +329,15 @@
     if (blocked) { el.innerHTML = '<p class="mute">This page isn\'t allowed to read controllers here. Open <a href="https://jaredmellinger.com/drone-sim" target="_blank" rel="noopener">jaredmellinger.com/drone-sim</a> in Chrome or Edge on a computer.</p>'; return; }
     if (!pad && touch) { el.innerHTML = '<p class="mute">Nothing connected yet. Xbox and PlayStation pads: connect by Bluetooth and press a button. USB radios work on a computer, in Chrome or Edge.</p>'; return; }
     if (!pad) { el.innerHTML = (safari ? '<p><b>Using a radio? Open this page in Chrome or Edge.</b> Safari hides controllers until you press a button, and radio sticks don\'t count. To stay in Safari, unplug the radio and plug it back in with this page open.</p>' : '') + '<p class="mute">Nothing connected yet. Xbox and PlayStation pads: plug in and press a button.</p><p class="mute">RadioMaster, Jumper and other EdgeTX radios, on a computer: turn the radio on, connect a USB data cable (on the Pocket, the top port; the bottom one only charges), choose <b>USB Joystick (HID)</b> on the radio, then move a stick.</p>'; return; }
-    const N = { thr: 'Throttle', yaw: 'Turn', pitch: 'Pitch', roll: 'Roll' }; el.innerHTML = '<p class="mute"></p>' + CH.map(k => `<div class="ch"><span>${N[k]}</span><i id="b-${k}"></i><button data-k="${k}">${learn && learn.k === k ? 'Move it' : 'Assign'}</button></div>`).join('') + `<label class="row"><span>Throttle springs to the middle</span><input type="checkbox" id="spring" ${padMap(pad).spring ? 'checked' : ''}></label><p class="mute">Wrong stick or direction? Tap Assign, then push that stick fully up (throttle, pitch) or right (turn, roll).</p>`; el.querySelector('p').textContent = pad.id.slice(0, 50);
-    el.onclick = e => { const k = e.target.dataset.k; if (k) { learn = { k, base: [...pad.axes] }; padBox(); } }; $('#spring').onchange = e => { S.pads = Object.assign({}, S.pads, { [pad.id]: Object.assign({}, padMap(pad), { spring: e.target.checked }) }); save(); }; }
+    const N = { thr: 'Throttle', yaw: 'Turn', pitch: 'Pitch', roll: 'Roll' }; el.innerHTML = '<p class="mute"></p>' + CH.map(k => `<div class="ch"><span>${N[k]}</span><i id="b-${k}"></i><button data-k="${k}">${learn && learn.k === k ? 'Move it' : 'Assign'}</button></div>`).join('') + `<div class="ch"><span>Reset</span><b id="rsName"></b><button data-k="reset">${learn && learn.k === 'reset' ? 'Press it' : 'Assign'}</button></div><label class="row"><span>Throttle springs to the middle</span><input type="checkbox" id="spring" ${padMap(pad).spring ? 'checked' : ''}></label><p class="mute">Wrong stick or direction? Tap Assign, then push that stick fully up (throttle, pitch) or right (turn, roll).</p><p class="mute">${pad.mapping === 'standard' ? 'To move Reset, tap Assign, then press the button you want.' : 'Reset starts on channel 5, the usual arm switch, and flipping it either way resets. It should say "pressed" above when you flip it. If it doesn\'t, add the switch to channel 5 on the radio\'s Mixes page, or tap Assign and flip another switch.'}</p>`; el.querySelector('p').textContent = pad.id.slice(0, 50);
+    el.onclick = e => { const k = e.target.dataset.k; if (k) { learn = { k, base: [...pad.axes], btns: pad.buttons.map(b => b.pressed) }; padBox(); } }; $('#spring').onchange = e => { S.pads = Object.assign({}, S.pads, { [pad.id]: Object.assign({}, padMap(pad), { spring: e.target.checked }) }); save(); }; }
   function audBox() {
     const A = PPM.S, b = $('#aud'), p = $('#audst'); if (!b) return; const say = (e, t) => { if (e.textContent !== t) e.textContent = t; };
     say(b, A.on ? 'Stop listening' : 'Listen for a radio'); b.disabled = A.state === 'asking';
     say(p, A.state === 'off' ? 'Your browser will ask to use the microphone. The sound stays on your device.' : A.state === 'asking' ? 'Waiting for permission…' : A.state === 'denied' ? 'The microphone is blocked here. Open jaredmellinger.com/drone-sim in Safari and allow the microphone.' : A.state === 'none' ? 'No microphone input found.' : A.state === 'failed' ? 'Could not start the microphone. Try again.'
       : PPM.pad() ? `Radio signal found: ${A.n} channels, ${A.hz} updates a second. The bars above should follow the sticks.` : A.level < .008 ? 'Listening, but it is silent. Check the cable, and that the trainer mode is Slave/Jack.' : 'Hearing sound, but not a radio signal. This may be the phone\'s own microphone, or the signal may be too strong or too weak.');
   }
-  function bars() { audBox(); if ((pad && pad.id) !== padId || blocked !== padBlocked) padBox(); if (!pad) return; const m = padMap(pad); for (const k of CH) { const e = $('#b-' + k); e && e.style.setProperty('--v', ((pad.axes[m[k][0]] || 0) * m[k][1] + 1) / 2); } }
+  function bars() { audBox(); if ((pad && pad.id) !== padId || blocked !== padBlocked) padBox(); if (!pad) return; const m = padMap(pad), n = $('#rsName'), nt = resetName(pad) + (performance.now() - sw.t < 700 ? ': pressed' : ''); if (n && n.textContent !== nt) n.textContent = nt; for (const k of CH) { const e = $('#b-' + k); e && e.style.setProperty('--v', ((pad.axes[m[k][0]] || 0) * m[k][1] + 1) / 2); } }
   $('nav').onclick = e => { const t = e.target.dataset.t; if (!t) return; for (const b of document.querySelectorAll('nav button')) b.setAttribute('aria-selected', b.dataset.t === t); for (const k of ['fly', 'tune', 'gfx', 'ctl', 'phy']) $('#t-' + k).hidden = k !== t; ctlOpen = t === 'ctl'; if (t === 'tune') vals(); };
   function show() { state = 'fly'; $('#menu').hidden = true; $('#bar').hidden = false; $('#bMode').textContent = MODES[S.mode][0]; audio(); document.activeElement && document.activeElement.blur(); sticks[0].id = sticks[1].id = null; }
   function resume() { show(); $('#tip').hidden = lesson < 0; }
