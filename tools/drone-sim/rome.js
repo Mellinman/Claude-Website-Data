@@ -100,7 +100,7 @@ WORLD.MAPS.rome = (() => ({
       tufa: K.stone({ scan: 'block', tint: '#c3a37c', scale: .35, luma: .6, gain: 1.6, vary: .4 }), marble: K.stone({ scan: 'block', tint: '#eee2cc', scale: .22, luma: .8, gain: 1.7, flat: .25, vary: .3, side: T.DoubleSide }),
       column: K.stone({ scan: 'trav', tint: '#d8c6ae', scale: .5, luma: .8, gain: 1.5, flat: .3, vary: .5 }), dark: K.plain('#4a3426'), wood: K.plain('#a57a4e'), wood2: K.plain('#946b42'),
     };
-    const tm = K.terrainMat({ a: 'grass', b: 'rock', c: 'dirt', tintA: '#86963c', tintA2: '#b0a050', lumaA: .9, gainA: 3, tintB: '#b09478', gainB: 1.6, lumaB: .5, tintC: '#c4b49c', gainC: 1.5, lumaC: .75, sa: .13, sb: .05, sc: .22, steep: [.5, .7] });
+    const tm = K.terrainMat({ a: 'grass', b: 'rock', c: 'dirt', tintA: '#86963c', tintA2: '#b0a050', lumaA: .9, gainA: 4.2, tintB: '#b09478', gainB: 1.6, lumaB: .5, tintC: '#c4b49c', gainC: 1.5, lumaC: .75, sa: .13, sb: .05, sc: .22, steep: [.5, .7] });
     const paint = (x, z) => { if (arena(x, z, 1)) return .75; const e = Math.hypot(x / (A + 24), z / (B + 24)), road = Math.min(Math.abs(z + 8) / (x < -90 ? 1 : 1e-3), Math.abs(x + 118), Math.abs(Math.hypot(x / (A + 34), z / (B + 34)) - 1) * 100); return Math.max(1 - sstep(.93, 1.02, e), 1 - sstep(5, 8, road)); };
     w.scene.add(K.sheet(tm, at, 640, lite ? 320 : 640, sun, { paint }));
     w.scene.add(K.sheet(tm, (x, z) => at(x, z) - .5, 5000, lite ? 100 : 160, sun, { hole: 318, paint }));
