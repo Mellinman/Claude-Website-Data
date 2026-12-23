@@ -4,7 +4,7 @@
   const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('fpv.' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('fpv.' + k, JSON.stringify(v)); } catch { } } };
   // What visitors can pick right now. Add ids here to bring a map or drone back; Flight school needs meadow and freestyle.
   const LIVE = { maps: ['jungle', 'redwood', 'park', 'battersea', 'ship', 'boelter', 'campus'], quads: ['race'], audio: false };   // audio: radio by audio cable (ppm.js)
-  const S = Object.assign({ map: LIVE.maps[0], quad: LIVE.quads[0], mode: 'acro', cam: 0, tilt: 25, fov: 135, mph: 1, sound: 1, sticks: 1, arrows: 1, quality: 'auto', fps: 0, ghost: 1 }, SIM.DEF, store.get('set', {}));
+  const S = Object.assign({ map: LIVE.maps[0], quad: LIVE.quads[0], mode: 'acro', cam: 0, tilt: 25, fov: 135, mph: 1, sound: 1, sticks: 1, arrows: 1, quality: 'auto', res: 0, fps: 0, ghost: 1 }, SIM.DEF, store.get('set', {}));
   if (!LIVE.maps.includes(S.map)) S.map = LIVE.maps[0]; if (WORLD.MAPS[S.map].quad) S.quad = WORLD.MAPS[S.map].quad; else if (!LIVE.quads.includes(S.quad)) S.quad = LIVE.quads[0]; if (!LIVE.quads.includes(S.wasQuad)) S.wasQuad = null;
   if (!(S.v >= 2)) S.mode = 'acro'; if (!(S.v >= 3)) { S.v = 3; if (S.fov === 105) S.fov = 135; }   // once, for people who had saved another mode; their own choice sticks after that
   const save = () => store.set('set', S);
@@ -21,15 +21,20 @@
     high: { scene: 'full', shadow: 2, post: 2, px: 1.5, dist: 1 },
     super: { scene: 'super', shadow: 2, post: 3, px: 2, dist: 1.8 } };
   const GTXT = [['auto', 'Auto', 'Adjusts detail as you fly to keep it smooth.'], ['ultra', 'Ultra frame rate', 'Fastest and softest. No shadows or effects.'], ['low', 'Low', 'Simple scenery, no shadows.'], ['medium', 'Medium', 'Simple scenery with shadows, drawn sharper.'], ['high', 'High', 'Full scenery, sun rays, glow and motion blur.'], ['super', 'Super detailed', 'Thicker plants, longer views, sharpest picture. Needs a strong graphics card.']];
+  // Resolution (S.res): 0 lets the graphics level choose. Otherwise the picture has as many pixels as this 16:9 size, fitted to the window's shape, so a level costs the same in any window.
+  const RES = [[960, 540], [1280, 720], [1600, 900], [1920, 1080], [2560, 1440], [3840, 2160]].filter(r => !touch || r[1] < 2000);   // 4K can run a phone out of memory
+  if (!RES.some(r => r[1] === S.res)) S.res = 0;
+  const resAt = h => { const w = h * 16 / 9, a = innerWidth / innerHeight; return [Math.round(Math.sqrt(w * h * a)), Math.round(Math.sqrt(w * h / a))]; };
+  const rk = (h = S.res) => h ? '@' + h : '';   // Auto remembers its step separately for each resolution
   // Auto walks up and down one of these while you fly. It never rebuilds the map in the air.
   const A = (post, px, dist = 1) => ({ post, px, dist, shadow: post >= 2 ? 2 : 1 }), dpr = () => devicePixelRatio || 1;
   const LADDER = { lite: [A(0, .7, .6), A(.5, .9, .8), A(.5, 1.15), A(.5, 1.4), A(.5, 1.75)], full: [A(0, .6, .6), A(0, .8, .8), A(.5, 1), A(1, .85), A(1, 1), A(2, 1), A(2, 1.25), A(2, 1.5)] };
-  const steps = sc => LADDER[sc].filter((l, i, a) => !i || a[i - 1].post !== l.post || a[i - 1].dist !== l.dist || Math.min(dpr(), a[i - 1].px) !== Math.min(dpr(), l.px));   // drop steps this screen can't tell apart
+  const steps = sc => LADDER[sc].filter((l, i, a) => !i || a[i - 1].post !== l.post || a[i - 1].dist !== l.dist || !S.res && Math.min(dpr(), a[i - 1].px) !== Math.min(dpr(), l.px));   // drop steps this screen can't tell apart
   const auto = { at: 0, L: null, scene: null };
-  const sceneFor = () => S.quality !== 'auto' ? GFX[S.quality].scene : touch || store.get('auto.lite.' + S.map, 0) ? 'lite' : 'full';
+  const sceneFor = () => S.quality !== 'auto' ? GFX[S.quality].scene : touch || store.get('auto.lite.' + S.map + rk(), 0) ? 'lite' : 'full';
   const buildKey = () => sceneFor() + (S.quality !== 'auto' && !GFX[S.quality].shadow ? '0' : '1');
   const gfx = () => S.quality !== 'auto' ? GFX[S.quality] : auto.L[auto.at];
-  function startAuto() { auto.scene = sceneFor(); auto.L = steps(auto.scene); auto.at = clamp(store.get('auto.at.' + S.map + auto.scene, 99), 0, auto.L.length - 1); auto.slow = auto.calm = auto.n = auto.n33 = auto.stuck = 0; auto.lim = .021; auto.wait = 8; auto.upT = -1e9; auto.skip = 60; }
+  function startAuto() { auto.scene = sceneFor(); auto.L = steps(auto.scene); auto.at = clamp(store.get('auto.at.' + S.map + auto.scene + rk(), 99), 0, auto.L.length - 1); auto.slow = auto.calm = auto.n = auto.n33 = auto.stuck = 0; auto.lim = .021; auto.wait = 8; auto.upT = -1e9; auto.skip = 60; }
   if (!GFX[S.quality]) S.quality = 'auto'; if (S.quality === 'auto') startAuto();
 
   // ---------- renderer ----------
@@ -37,7 +42,7 @@
   R.outputEncoding = T.sRGBEncoding; R.shadowMap.type = T.PCFSoftShadowMap;
   const ratio = () => S.quality === 'super' ? clamp(dpr(), 1.5, 2) : Math.min(dpr(), gfx().px);
   const cam = new T.PerspectiveCamera(90, 1, .02, 3200), osd = $('#osd'), g = osd.getContext('2d'); let W = 1, H = 1;
-  function size() { W = innerWidth; H = innerHeight; const d = Math.min(devicePixelRatio || 1, 2); osd.width = W * d; osd.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); R.setPixelRatio(ratio()); R.setSize(W, H, false); cam.aspect = W / H; }
+  function size() { W = innerWidth; H = innerHeight; const d = Math.min(devicePixelRatio || 1, 2); osd.width = W * d; osd.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); if (S.res) { R.setPixelRatio(1); R.setSize(...resAt(S.res), false); } else { R.setPixelRatio(ratio()); R.setSize(W, H, false); } cam.aspect = W / H; }
   addEventListener('resize', size);
   function applyGfx() { REAL.U.dk.value = gfx().dist; R.shadowMap.autoUpdate = gfx().shadow === 2; size(); }
 
@@ -267,11 +272,13 @@
   function vals() { for (const [k, n, a, b, s, u] of SL) if (typeof a === 'number') $('#o-' + k).textContent = +(+S[k]).toFixed(2) + u; const cv = $('#curve'), w = cv.clientWidth, d = 2; if (!w) return; cv.width = w * d; cv.height = 120 * d; const x = cv.getContext('2d'); x.scale(d, d); x.strokeStyle = '#c3cccd'; x.beginPath(); x.moveTo(0, 60); x.lineTo(w, 60); x.moveTo(w / 2, 0); x.lineTo(w / 2, 120); x.stroke(); x.strokeStyle = '#e8400f'; x.lineWidth = 3; x.beginPath(); for (let i = 0; i <= 80; i++) { const t = i / 40 - 1, y = SIM.rate(t, S.center, S.max, S.expo) / 1200; x.lineTo((t + 1) / 2 * w, 60 - y * 56); } x.stroke(); x.fillStyle = '#566063'; x.font = '13px B612,sans-serif'; x.fillText('Roll speed', 8, 18); x.textAlign = 'right'; x.fillText('Stick', w - 8, 78); }
   function apply() { save(); Object.assign(drone.o, opts()); const s = { soc: drone.soc }; drone.setQuad(S.quad); drone.soc = s.soc; }
   $('#t-tune').addEventListener('input', e => { const k = e.target.id.slice(2), el = e.target; if (!(k in S)) return; S[k] = el.type === 'checkbox' ? +el.checked : el.type === 'range' ? +el.value : el.value; if (k === 'max' || k === 'center') S.max = Math.max(S.max, S.center); if (k === 'fov' || k === 'tilt') peekT = performance.now() + 2500; apply(); vals(); });
+  function regfx() { save(); if (S.quality === 'auto') startAuto(); drawGfx(); if (!world || world.bk !== buildKey()) { flown = false; draw(); load(); } else applyGfx(); }
   function drawGfx() {
     pick($('#pGfx'), GTXT, S.quality, k => {
-      if (k === 'auto') for (const m of LIVE.maps) { store.set('auto.lite.' + m, 0); for (const s of ['lite', 'full']) store.set('auto.at.' + m + s, 99); } else if (k === S.quality) return;   // picking Auto again makes it start over
-      S.quality = k; save(); if (k === 'auto') startAuto(); drawGfx(); if (!world || world.bk !== buildKey()) { flown = false; draw(); load(); } else applyGfx();
+      if (k === 'auto') for (const m of LIVE.maps) for (const h of [0, ...RES.map(r => r[1])]) { store.set('auto.lite.' + m + rk(h), 0); for (const s of ['lite', 'full']) store.set('auto.at.' + m + s + rk(h), 99); } else if (k === S.quality) return;   // picking Auto again makes it start over
+      S.quality = k; regfx();
     });
+    pick($('#pRes'), [[0, 'Auto', 'Set by the detail level above.'], ...RES.map(([w, h]) => [h, `${w} × ${h}`, `${(w * h / 1e6).toFixed(1)} million pixels`])], S.res, k => { if (+k === S.res) return; S.res = +k; regfx(); });
   }
   $('#fpsOn').checked = !!S.fps; $('#fpsOn').onchange = e => { S.fps = +e.target.checked; save(); };
   let fN = 0, fT = 0;
@@ -283,12 +290,12 @@
   function govern(raw, t) {
     if (S.quality !== 'auto' || raw > .4) return; if (auto.skip > 0) { auto.skip--; return; }
     const a = auto, late = raw > a.lim; a.n++; if (raw > .030 && raw < .037) a.n33++; a.calm += raw; if (late) { a.slow++; if (a.slow > 6) a.calm = 0; } else a.slow = Math.max(0, a.slow - .1);
-    const go = to => { a.at = to; a.slow = a.calm = a.n = a.n33 = 0; a.skip = 30; store.set('auto.at.' + S.map + a.scene, to); applyGfx(); };
+    const go = to => { a.at = to; a.slow = a.calm = a.n = a.n33 = 0; a.skip = 30; store.set('auto.at.' + S.map + a.scene + rk(), to); applyGfx(); };
     if (a.slow > 45) {
       // a phone saving power draws exactly 30 frames a second whatever we do: if two steps down change nothing, accept that rate and go back up
       if (a.lim < .03 && a.n33 > a.n * .9) { if (a.stuck === 0) a.from = a.at; if (++a.stuck > 2 || !a.at) { a.lim = .040; a.stuck = 0; return go(a.from); } } else a.stuck = 0;
       if (t - a.upT < 15000) a.wait = Math.min(a.wait * 3, 600);
-      if (a.at > 0) go(a.at - 1); else { if (a.scene === 'full') store.set('auto.lite.' + S.map, 1); a.slow = 0; }   // still slow at the bottom: build the simple scenery next time
+      if (a.at > 0) go(a.at - 1); else { if (a.scene === 'full') store.set('auto.lite.' + S.map + rk(), 1); a.slow = 0; }   // still slow at the bottom: build the simple scenery next time
     } else if (a.calm > a.wait && a.at < a.L.length - 1) { if (state === 'fly' && a.L[a.at].post < 1 && a.L[a.at + 1].post >= 1) return; a.upT = t; go(a.at + 1); }   // turning the finishing passes on changes the colours, so only in the menu
   }
 

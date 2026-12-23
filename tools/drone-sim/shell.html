@@ -36,7 +36,7 @@ nav button[aria-selected=true]{color:var(--ink);font-weight:700;border-color:var
 fieldset{border:0;margin:0 0 16px;padding:0}legend{font-weight:700;padding:0;margin-bottom:6px}
 .pick{display:grid;gap:6px}.pick.three{grid-template-columns:repeat(3,minmax(0,1fr))}.pick.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .pick button{border:2px solid var(--line);background:#fff;border-radius:8px;padding:9px 11px;text-align:left;min-height:46px;line-height:1.3}
-.pick button b{display:block}.pick button small{font-size:14px;color:var(--mute)}
+#pRes button:first-child{grid-column:1/-1}.pick button b{display:block}.pick button small{font-size:14px;color:var(--mute)}
 .pick button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:#fff}.pick button[aria-pressed=true] small{color:#c9d3d5}
 .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;padding:7px 0;align-items:center}.row output{font:700 15px "B612 Mono",monospace}.row input[type=range]{grid-column:1/-1;width:100%;height:34px;accent-color:var(--hot);margin:0}.row input[type=checkbox]{width:26px;height:26px;accent-color:var(--hot)}.row select{height:44px;border:2px solid var(--line);border-radius:8px;background:#fff;padding:0 8px}
 h2{font-size:18px;margin:20px 0 4px}h2:first-child{margin-top:0}p{margin:0 0 10px}.mute{color:var(--mute);font-size:15px}
@@ -61,7 +61,11 @@ table{border-collapse:collapse;width:100%;font-size:15px}td{padding:7px 0;border
 </div>
 <div class="tab" id="t-tune" hidden></div>
 <div class="tab" id="t-gfx" hidden>
+<h2>Detail</h2>
 <div class="pick" id="pGfx" role="group" aria-label="Graphics quality"></div>
+<h2>Resolution</h2>
+<p class="mute">Fewer pixels run faster, more look sharper. The picture is fitted to your window, so it is exactly this size when the window is 16:9.</p>
+<div class="pick two" id="pRes" role="group" aria-label="Resolution"></div>
 <p class="mute" id="gfxNow" style="margin:12px 0 4px"></p>
 <label class="row"><span>Show frame rate while flying</span><input type="checkbox" id="fpsOn"></label>
 </div>
