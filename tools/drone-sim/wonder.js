@@ -95,7 +95,7 @@ const WK = (() => {
   // grid of n x n heights over `size` metres, centred on 0,0
   const sample = (H, n, size) => (x, z) => { let u = (x / size + .5) * (n - 1), v = (z / size + .5) * (n - 1); u = u < 0 ? 0 : u > n - 1.001 ? n - 1.001 : u; v = v < 0 ? 0 : v > n - 1.001 ? n - 1.001 : v; const i = u | 0, j = v | 0, f = u - i, g = v - j, k = j * n + i; return (H[k] * (1 - f) + H[k + 1] * f) * (1 - g) + (H[k + n] * (1 - f) + H[k + n + 1] * f) * g; };
   // ground made of grass/forest floor on the flat, rock on the steep, dirt where paint(x,z) says so
-  function terrainMat({ a = 'grass', b = 'rock', c = 'dirt', tintA = '#ffffff', tintB = '#ffffff', tintC = '#ffffff', sa = .12, sb = .05, sc = .2, gainA = 1, gainB = 1, gainC = 1, lumaA = 0, lumaB = 0, steep = [.62, .8], tintA2 }) {
+  function terrainMat({ a = 'grass', b = 'rock', c = 'dirt', tintA = '#ffffff', tintB = '#ffffff', tintC = '#ffffff', sa = .12, sb = .05, sc = .2, gainA = 1, gainB = 1, gainC = 1, lumaA = 0, lumaB = 0, lumaC = 0, steep = [.62, .8], tintA2 }) {
     const m = new T.MeshStandardMaterial({ roughness: .97, envMapIntensity: .9 });
     const U = { tA: { value: tex(a + '_d.jpg', true) }, tB: { value: tex(b + '_d.jpg', true) }, tC: { value: tex(c + '_d.jpg', true) }, nB: { value: tex(b + '_n.jpg') }, nA: { value: tex(a + '_n.jpg') }, cA: { value: hex(tintA) }, cA2: { value: hex(tintA2 || tintA) }, cB: { value: hex(tintB) }, cC: { value: hex(tintC) } };
     m.onBeforeCompile = s => { fix(s); Object.assign(s.uniforms, U);
@@ -108,7 +108,7 @@ const WK = (() => {
         vec3 wt=pow(abs(n0),vec3(4.));wt/=wt.x+wt.y+wt.z;
         vec3 B=pow(texture2D(tB,vW.zy*${sb.toFixed(4)}).rgb,vec3(2.2))*wt.x+pow(texture2D(tB,vW.xz*${sb.toFixed(4)}).rgb,vec3(2.2))*wt.y+pow(texture2D(tB,vW.xy*${sb.toFixed(4)}).rgb,vec3(2.2))*wt.z;
         B=mix(B,vec3(dot(B,vec3(.3,.6,.1))),${lumaB.toFixed(2)})*cB*${gainB.toFixed(2)}*(.75+.5*fbm(vec2(vW.x+vW.z,vW.y*2.5)*.05));
-        vec3 C=pow(texture2D(tC,vW.xz*${sc.toFixed(4)}).rgb,vec3(2.2))*cC*${gainC.toFixed(2)};
+        vec3 C=pow(texture2D(tC,vW.xz*${sc.toFixed(4)}).rgb,vec3(2.2));C=mix(C,vec3(dot(C,vec3(.3,.6,.1))),${lumaC.toFixed(2)})*cC*${gainC.toFixed(2)};
         float rk=1.-smoothstep(${steep[0].toFixed(2)},${steep[1].toFixed(2)},n0.y+(mid-.5)*.35);
         vec3 col=mix(A,B,rk);col=mix(col,C,clamp(vD*1.3+(fine-.5)*.6*step(.02,vD),0.,1.));
         col*=(.75+.5*big)*(.85+.3*fine);
@@ -118,7 +118,7 @@ const WK = (() => {
         vec2 nm=(mix(texture2D(nA,vW.xz*${sa.toFixed(4)}).xy,texture2D(nB,q*${sb.toFixed(4)}).xy,rk2)*2.-1.)*1.1;
         normal=normalize((viewMatrix*vec4(normalize(n0+vec3(nm.x,0.,nm.y)),0.)).xyz);`);
     };
-    m.customProgramCacheKey = () => ['terr', sa, sb, sc, gainA, gainB, gainC, lumaA, lumaB, steep].join();
+    m.customProgramCacheKey = () => ['terr', sa, sb, sc, gainA, gainB, gainC, lumaA, lumaB, lumaC, steep].join();
     return m;
   }
   // one square sheet of ground. hole: half-size of the middle left out (the finer sheet covers it)
