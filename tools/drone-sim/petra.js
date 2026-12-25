@@ -2,9 +2,9 @@
 WORLD.MAPS.petra = (() => ({
   name: 'Petra', kind: 'race', text: 'Flat out down the Siq, behind the columns of the Treasury, past the tombs, up the gorge to the Monastery and back over the cliffs. Built by eye from memory of the site: distances are shortened and the carvings simplified.',
   start: [428, 40, 85], laps: true, gates: [],
-  pre: () => WK.load(['sandst', 'sand', 'dirt', 'rock'], 'sky_petra'),
+  pre: l => WK.load(['sandst+', 'sand', 'dirt', 'rock+', 'cliff+'], 'sky_petra', [], l),
   build(w, lite) {
-    const T = THREE, K = WK, { rn, rr, vn, fbm, sstep } = K, PI = Math.PI;
+    const T = THREE, K = WK, X = LUX, { rn, rr, vn, fbm, sstep } = K, PI = Math.PI;
     // ---- where the valleys are: chains of [x, z, half width] ----
     const chains = [
       [[474, 44, 30], [446, 44, 14], [420, 38, 5], [390, 24, 4], [358, 44, 4.5], [322, 40, 3.6], [290, 6, 4], [255, -4, 3.6], [224, 24, 5], [190, 34, 3.6], [160, 6, 4.5], [126, -12, 3.6], [95, 6, 4], [64, 12, 3.6], [40, 2, 4.5], [12, 0, 5]],
@@ -24,7 +24,7 @@ WORLD.MAPS.petra = (() => ({
       return f + (top(x, z) - f) * sstep(2.4, 5.5, d) + sstep(9, 45, d) * (r * r * 26 * vn(x * .006 + 9, z * .006) + (fbm(x * .08, z * .08, 2) - .4) * 5);
     };
     w.ground = { s: 1150, cx: 0, cz: -80, at }; w.range = 560;
-    const sun = K.begin(w, lite, { sky: 'sky_petra', src: .5996, az: -.28, el: 60, sunColor: '#ffdfb2', sun: 4.8, haze: '#d9c3ad', fog: .0006, exposure: 1.08, hemi: 2.4, nbias: .5, hs: '#cbdcff', hg: '#c4805a', shadow: [430, 240, 30, 20, -80] });
+    const sun = K.begin(w, lite, { sky: 'sky_petra', src: .5996, az: -.28, el: 60, sunColor: '#ffdfb2', sun: 4.8, haze: '#d6c4b2', fog: .0008, exposure: 1.12, hemi: 1, air: .0026, base: 0, fall: .012, glow: .3, rays: [.7, .52, .36], grade: [.96, .4], nbias: .5, hs: '#cbdcff', hg: '#c4805a', fill: '#c8a890', fillK: .6, shadow: [430, 240, 30, 20, -80] });
     const tri = (m, P) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.computeVertexNormals(); K.add(m, g); };
     const quad = (m, a, b, c, d) => tri(m, [...a, ...b, ...c, ...a, ...c, ...d]);
     // ---- cliffs: a ragged wall standing on the edge of every valley ----
@@ -115,20 +115,21 @@ WORLD.MAPS.petra = (() => ({
     for (const [x, z, a] of [[12, 13, .6], [14, 7, -.4], [-30, -92, 1.4], [-34, -88, 1.6]]) { const y = floor(x, z), F = K.frame(x, y, z, a); K.box('camel', F, -.9, .9, 1.25, 2.05, -.35, .35, false); K.box('camel', F, -.35, .25, 1.95, 2.45, -.25, .25, false); for (const u of [-.7, .7]) for (const d of [-.22, .22]) K.box('camel', F, u - .08, u + .08, 0, 1.35, d - .08, d + .08, false); K.box('camel', F, .8, 1.05, 1.7, 2.8, -.13, .13, false); K.box('camel', F, .85, 1.45, 2.6, 2.95, -.14, .14, false); K.box('cloth', F, -.45, .35, 2.02, 2.52, -.3, .3, false); }
     for (const [x, z] of [[-70, -185], [-120, -215]]) { const F = K.frame(x, 0, z, rr(-.4, .4)); quad('cloth', F.p(-3, 1.6, 1.8), F.p(3, 1.6, 1.8), F.p(3, 2.8, 0), F.p(-3, 2.8, 0)); quad('cloth', F.p(-3, 2.8, 0), F.p(3, 2.8, 0), F.p(3, 1.4, -2.2), F.p(-3, 1.4, -2.2)); for (const u of [-2.9, 2.9]) for (const d of [-2.1, 1.7]) K.cyl('dark', ...F.p(u, 0, d), .06, .06, 1.6, 6); }
     const mats = {
-      cliff: K.stone({ scan: 'sandst', tint: '#d08062', scale: .075, luma: .7, gain: 2, vary: .35, bump: 1.2, bands: ['#bd8078', '#f3d4ac'], side: T.DoubleSide }),
-      carve: K.stone({ scan: 'sandst', tint: '#e0946a', scale: .16, luma: .85, gain: 1.7, flat: .4, vary: .22, bands: ['#c98088', '#f7d9b0'], side: T.DoubleSide }),
-      dark: K.plain('#3a1f18'), floor: K.stone({ scan: 'sandst', tint: '#c99a7c', scale: .3, luma: .7, gain: 1.6 }), boulder: K.stone({ scan: 'rock', tint: '#c78a6c', scale: .25, luma: .7, gain: 1.8 }),
-      camel: K.plain('#b48a58'), cloth: K.plain('#7d2a2a', { side: T.DoubleSide }),
+      cliff: K.stone({ scan: 'cliff', tint: '#dcbfa8', scale: .062, luma: .93, gain: 2.3, vary: .35, bump: 1.3, bands: ['#dfbcae', '#f4e6d2'], stain: .45, side: T.DoubleSide }),
+      carve: K.stone({ scan: 'sandst', tint: '#dfb89c', scale: .16, luma: .92, gain: 1.9, flat: .3, vary: .3, bands: ['#dcb4a4', '#f2e0c8'], deep: 0, stain: .9, side: T.DoubleSide }),
+      dark: K.plain('#2c1a15'), floor: K.stone({ scan: 'sandst', tint: '#c0a690', scale: .3, luma: .7, gain: 1.5, deep: .03 }), boulder: K.stone({ scan: 'rock', tint: '#ceb09a', scale: .25, luma: .75, gain: 2 }),
+      camel: K.plain('#a07c52'), cloth: K.plain('#6d2626', { side: T.DoubleSide }),
     };
-    const tm = K.terrainMat({ a: 'sand', b: 'sandst', c: 'dirt', tintA: '#e4a67c', tintA2: '#d8986c', lumaA: .65, gainA: 1.7, tintB: '#cf8466', gainB: 1.9, lumaB: .7, tintC: '#c99474', gainC: 1.4, lumaC: .6, sa: .12, sb: .035, sc: .1, steep: [.6, .82] });
+    const tm = K.terrainMat({ a: 'sand', b: 'cliff', c: 'dirt', tintA: '#d8bca2', tintA2: '#ccac92', lumaA: .85, gainA: 1.6, tintB: '#d8b8a0', gainB: 2.3, lumaB: .9, tintC: '#c8a68c', gainC: 1.4, lumaC: .6, sa: .12, sb: .05, sc: .1, steep: [.6, .82] });
     const paint = (x, z) => sdf(x, z) < 0 ? .55 * sstep(.45, .7, fbm(x * .09, z * .09)) : 0;
-    w.scene.add(K.sheet(tm, at, 1150, lite ? 420 : 760, sun, { paint, cz: -80 }));
+    const land = K.sheet(tm, at, 1150, lite ? 420 : 760, sun, { paint, cz: -80 }); w.scene.add(land);
     w.scene.add(K.sheet(tm, (x, z) => at(x, z) - 2, 9000, lite ? 130 : 220, sun, { hole: 570, cz: -80 }));
-    const bush = [], tufts = [];
-    for (let i = 0; i < 9000 && bush.length < 500; i++) { const x = rr(-380, 500), z = rr(-280, 100), d = sdf(x, z); if (!((d < -1.5 && d > -6 && x < 0) || d > 9)) continue; const h = rr(.8, 2.4); bush.push([x, at(x, z) + h * .3, z, h * 1.3, h, rr(.75, 1.1)]); }
-    for (let i = 0; i < (lite ? 2000 : 6000); i++) { const x = rr(-380, 446), z = rr(-240, 56), d = sdf(x, z); if (d > -.3 || (d < -4 && rn() < .9)) continue; const h = rr(.2, .7); tufts.push([x, floor(x, z), z, h * 1.6, h, rr(.85, 1.15)]); }
-    K.plants(w.scene, bush, K.leafTex('#5c6636', '#7e8048'), '#d8d8b0', { cast: !lite });
-    K.plants(w.scene, tufts, K.leafTex('#a08c50', '#b8a468', 'grass'), '#ecdcb0', { tuft: true, tile: 160, glow: .24 });
+    const bush = [];
+    for (let i = 0; i < 9000 && bush.length < 500; i++) { const x = rr(-380, 500), z = rr(-280, 100), d = sdf(x, z); if (!((d < -1.5 && d > -6 && x < 0) || d > 9)) continue; const h = rr(.8, 2.4); bush.push([x, at(x, z), z, h * 1.2, rn() < .6 ? '#565c3a' : '#6c6a4c', rr(1, 1.4)]); }
+    X.forest(w, bush, 'bush', { tile: 90 });
+    // oleander and old junipers where the valley opens out
+    const trees = []; for (let i = 0; i < 3000 && trees.length < 46; i++) { const x = rr(-360, 0), z = rr(-230, 10), d = sdf(x, z); if (d > -2.5 || d < -9 || x > -236 && x < -136 && z > -182 && z < -158 || Math.hypot(x + 14, z) < 20) continue; trees.push([x, floor(x, z), z, rr(3.2, 5.5), '#4b5336', rr(1, 1.3)]); }
+    X.forest(w, trees, 'broad', { tile: 90 });
     // ---- gates and the racing line ----
     const G = [], line = [];
     const gate = (x, z, y, to, o = { ring: 1 }, s = 4) => { const l = Math.hypot(...to); G.push({ x, z, y, abs: 1, to: [to[0] / l, to[1] / l], w: s, h: s, ...o }); line.push([x, y, z]); };
@@ -164,6 +165,8 @@ WORLD.MAPS.petra = (() => ({
     line.push(...line.slice(0, 3));
     this.gates = G; w.line = line; w.startY = 0;
     w.eye = [14, 14, 9];
-    K.finish(w, mats, this, { birds: 20, birdsAt: [-60, 100, -80] });
+    const allow = (x, z) => { const d = sdf(x, z); return d > 5 ? .55 : d > -.4 ? 0 : d > -4 ? .8 : x > -230 && x < -136 && z > -177 && z < -164 ? 0 : .16; };
+    K.finish(w, mats, this, { birdsAt: [-60, 100, -80], bake: { box: [-398, 470, -4, 96, -232, 66], cell: 3.6, ground: '#c8a88e', wall: '#caa68e', bounce: 1.7 }, meadow: [land, [-460, 500, -300, 120], allow, [
+      { q: 0, n: 11000, r: 42, h: [.15, .55], w: 1.6, tint: ['#8a7a48', '#a08c58'], patch: .7 }, { q: 1, n: 800, r: 55, h: [.25, .8], w: 1.5, tint: ['#5a6236', '#77734a'], patch: 1 }]] });
   },
 }))();

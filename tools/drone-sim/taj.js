@@ -3,47 +3,22 @@
 const TAJ = (() => {
   const T = THREE, DIR = window.SIM_ASSETS ? 'taj/' : '/drone-sim-media/taj/', got = {};
   let wait = null, col, lite = false, buf, mats;
-  const load = () => wait = wait || Promise.all(['marble_d', 'marble_n', 'rwall_d', 'rwall_n', 'rpave_d', 'rpave_n', 'grass_d', 'grass_n', 'sky'].map(n => new Promise((ok, no) => { const i = new Image(); i.onload = () => { got[n] = i; ok(); }; i.onerror = () => no(new Error(n)); i.src = DIR + n + '.jpg'; }))).catch(e => { wait = null; throw e; });
+  const load = l => wait = wait || (() => { const hi = LUX.hiRes(l); return Promise.all([LUX.load(), ...['marble', 'rwall', 'rpave', 'grass'].flatMap(n => ['_d', '_n'].map(k => [n + k, n + k + (hi && n !== 'grass' ? '2' : '')])), ['sky', 'sky']].map(q => q.then ? q : new Promise((ok, no) => { const i = new Image(); i.onload = () => { got[q[0]] = i; ok(); }; i.onerror = () => no(new Error(q[1])); i.src = DIR + q[1] + '.jpg'; }))); })().catch(e => { wait = null; throw e; });
   const hex = h => new T.Color(h).convertSRGBToLinear(), PI = Math.PI;
   let seed = 3; const rn = () => (seed = (seed * 16807) % 2147483647) / 2147483647, rr = (a, b) => a + rn() * (b - a);
   // sunrise: the sun a little south of east, lighting the faces seen from the garden
   const EL = 17 * PI / 180, AZ = .62, SRC = .6025, sun = new T.Vector3(Math.cos(AZ) * Math.cos(EL), Math.sin(EL), Math.sin(AZ) * Math.cos(EL));
 
   // ---------- materials ----------
-  const LIT = T.ShaderChunk.lights_fragment_begin.replace(/#if \( NUM_HEMI_LIGHTS > 0 \)[\s\S]*?#pragma unroll_loop_end\s*#endif/, '');
-  const fix = s => { s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_begin>', () => LIT).replace('#include <fog_fragment>', '').replace('#include <tonemapping_fragment>', '#ifdef USE_FOG\ngl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,(1.-exp(-fogDensity*fogDensity*fogDepth*fogDepth))*.92);\n#endif\n#include <tonemapping_fragment>'); };
-  const tex = (n, srgb) => { const t = new T.Texture(got[n]); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; if (srgb) t.encoding = T.sRGBEncoding; t.needsUpdate = true; return t; };
+  const fix = LUX.fix, cache = {};
+  const tex = (n, srgb) => { if (cache[n]) return cache[n]; const t = cache[n] = new T.Texture(got[n]); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; if (srgb) t.encoding = T.sRGBEncoding; t.needsUpdate = true; return t; };
   const NOISE = `
   float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
   float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
   float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p=p*2.03+17.1;a*=.5;}return s;}`;
-  // scanned stone laid on from three sides in world metres. luma: how much of the scan's own colour is dropped
-  function stone({ d, n, tint, scale, luma = 0, gain = 1, flat = 0, rough = .8, bump = .8, vary = .12, env = 1 }) {
-    const m = new T.MeshStandardMaterial({ roughness: rough, envMapIntensity: env });
-    const U = { tA: { value: tex(d, true) }, tB: { value: tex(n) }, tint: { value: hex(tint) } };
-    m.onBeforeCompile = s => { fix(s); Object.assign(s.uniforms, U);
-      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW,vN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=position;vN=normal;');
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vW,vN;uniform sampler2D tA,tB;uniform vec3 tint;' + NOISE)
-        .replace('#include <map_fragment>', `
-        vec3 an=abs(normalize(vN));vec2 q=an.y>.6?vW.xz:an.x>an.z?vW.zy:vW.xy;
-        vec3 a=pow(texture2D(tA,q*${scale.toFixed(4)}).rgb,vec3(2.2));
-        a=mix(a,vec3(dot(a,vec3(.3,.6,.1))),${luma.toFixed(2)});a=mix(a,vec3(.42),${flat.toFixed(2)})*${gain.toFixed(2)};
-        float big=fbm(q*.11),fine=fbm(q*1.7);
-        diffuseColor.rgb=tint*a*(1.+(big-.5)*${(vary * 2).toFixed(3)}+(fine-.5)*${vary.toFixed(3)});
-        float run=smoothstep(.45,.8,fbm(vec2(q.x*1.9,q.y*.12)))*(1.-step(.6,an.y));
-        diffuseColor.rgb*=mix(vec3(1.),vec3(.9,.87,.8),run*.55);
-        diffuseColor.rgb*=mix(.86,1.,smoothstep(0.,1.4,vW.y+big));`)
-        .replace('#include <normal_fragment_maps>', `
-        vec2 nm=(texture2D(tB,q*${scale.toFixed(4)}).xy*2.-1.)*${bump.toFixed(2)};
-        vec3 wn=normalize(vN),tu=an.y>.6?vec3(1,0,0):an.x>an.z?vec3(0,0,1):vec3(1,0,0),tv=an.y>.6?vec3(0,0,1):vec3(0,1,0);
-        if(!gl_FrontFacing)wn=-wn;
-        normal=normalize((viewMatrix*vec4(normalize(wn+tu*nm.x+tv*nm.y),0.)).xyz);`);
-    };
-    m.customProgramCacheKey = () => ['st', scale, luma, gain, flat, bump, vary].join();
-    return m;
-  }
+  const stone = ({ d, n, ...o }) => WK.stone({ imgs: [tex(d, true), tex(n)], ...o });
   const canvas = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = 8; t.wrapS = t.wrapT = T.RepeatWrapping; return t; };
-  const decal = (map, o = {}) => { const m = new T.MeshStandardMaterial(Object.assign({ map, transparent: !!o.alpha, alphaTest: o.alpha ? .25 : 0, roughness: .55, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: T.DoubleSide }, o.p)); m.onBeforeCompile = fix; return m; };
+  const decal = (map, o = {}) => { const m = new T.MeshStandardMaterial(Object.assign({ map, transparent: !!o.alpha, alphaTest: o.alpha ? .25 : 0, roughness: .55, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: T.DoubleSide }, o.p)); m.onBeforeCompile = s => fix(s); m.customProgramCacheKey = () => 'tajdecal' + !!o.alpha; m.userData.flat = true; return m; };
   // inscription-like band: black inlay strokes on white marble
   const script = () => canvas(1024, 128, (g, w, h) => {
     g.fillStyle = '#e9e2d2'; g.fillRect(0, 0, w, h); g.strokeStyle = g.fillStyle = '#23211f'; g.lineCap = 'round';
@@ -71,14 +46,17 @@ const TAJ = (() => {
 
   // ---------- geometry: everything is merged per material ----------
   function add(m, g, M) {
-    if (M) g.applyMatrix4(M); const n = g.index ? g.toNonIndexed() : g; const B = buf[m] || (buf[m] = { p: [], n: [], u: [] });
-    const P = n.attributes.position.array, N = n.attributes.normal.array, U = n.attributes.uv.array;
+    const G = g.parameters, cyl = g.type === 'CylinderGeometry', lat = g.type === 'LatheGeometry', R = cyl ? Math.max(G.radiusTop, G.radiusBottom) : lat ? Math.max(...G.points.map(p => p.x)) : 0;
+    if (M) g.applyMatrix4(M); const n = g.index ? g.toNonIndexed() : g; const B = buf[m] || (buf[m] = { p: [], n: [], u: [], w: [] });
+    const P = n.attributes.position.array, N = n.attributes.normal.array, U = n.attributes.uv ? n.attributes.uv.array : new Float32Array(P.length / 3 * 2);
     for (let i = 0; i < P.length; i++) B.p.push(P[i]); for (let i = 0; i < N.length; i++) B.n.push(N[i]); for (let i = 0; i < U.length; i++) B.u.push(U[i]);
+    // round shapes carry the stone round them, flat ones along the wall
+    const turn = R * 2 * PI; WK.lay(P, B.w, cyl || lat ? 2 : 0, cyl || lat ? i => [U[i * 2] * turn, P[i * 3 + 1]] : null);
   }
   // a local frame: x along the wall, y up, z out of it
   const frame = (x, y, z, yaw) => ({ x, y, z, yaw, c: Math.cos(yaw), s: Math.sin(yaw), M: new T.Matrix4().makeRotationY(yaw).setPosition(x, y, z), p(u, v, d = 0) { return [this.x + u * this.c + d * this.s, this.y + v, this.z - u * this.s + d * this.c]; } });
   const solid = (F, u0, u1, v0, v1, d0, d1) => { if (u1 - u0 < .02 || v1 - v0 < .02) return; const [x, y, z] = F.p((u0 + u1) / 2, (v0 + v1) / 2, (d0 + d1) / 2), w = (u1 - u0) / 2, h = (v1 - v0) / 2, d = Math.abs(d1 - d0) / 2; col.push({ t: 0, x, y, z, w, h, d, c: F.c, s: F.s, r: Math.hypot(w, h, d) }); };
-  function box(m, F, u0, u1, v0, v1, d0, d1, hard = true) { const g = new T.BoxGeometry(u1 - u0, v1 - v0, d1 - d0); g.translate((u0 + u1) / 2, (v0 + v1) / 2, (d0 + d1) / 2); add(m, g, F.M); if (hard) solid(F, u0, u1, v0, v1, d0, d1); }
+  function box(m, F, u0, u1, v0, v1, d0, d1, hard = true) { const g = !lite && Math.min(u1 - u0, v1 - v0, d1 - d0) > .22 ? WK.bevel(u1 - u0, v1 - v0, d1 - d0) : new T.BoxGeometry(u1 - u0, v1 - v0, d1 - d0); g.translate((u0 + u1) / 2, (v0 + v1) / 2, (d0 + d1) / 2); add(m, g, F.M); if (hard) solid(F, u0, u1, v0, v1, d0, d1); }
   const WORLDF = frame(0, 0, 0, 0);
   const cube = (m, x0, x1, y0, y1, z0, z1, hard) => box(m, WORLDF, x0, x1, y0, y1, z0, z1, hard);
   // the four-centred pointed arch of the period: height of the soffit at distance u from the middle
@@ -271,7 +249,7 @@ const TAJ = (() => {
   }
   // ---------- ground, garden, walls, river ----------
   const PW = .2;   // pool surface
-  const pools = [[-3, 3, 66, 194], [-3, 3, 218, 345], [-13, 13, 194, 218], [-120, -13, 203, 209], [13, 120, 203, 209]];
+  const walks = [], pools = [[-3, 3, 66, 194], [-3, 3, 218, 345], [-13, 13, 194, 218], [-120, -13, 203, 209], [13, 120, 203, 209]];
   function grounds() {
     // the river terrace with its red retaining wall, and the flags on top
     cube('pave', -152, 152, -9, 1.2, -62, 56);
@@ -280,7 +258,7 @@ const TAJ = (() => {
     // steps up from the garden
     for (let i = 0; i < 4; i++) cube('pave', -14, 14, 0, 1.2 - i * .3, 56 + i * .5, 56.5 + i * .5);
     // walks: red stone beside every channel and round the four lawns
-    const walk = (x0, x1, z0, z1) => cube('pave', x0, x1, -.2, .06, z0, z1, false);
+    const walk = (x0, x1, z0, z1) => { walks.push([x0, x1, z0, z1]); cube('pave', x0, x1, -.2, .06, z0, z1, false); }; walk(-21, 21, 358, 392.5); cube('pave', -70, 70, -1.3, -.94, 392, 470, false);
     for (const e of [-1, 1]) { walk(e > 0 ? 3.5 : -13, e > 0 ? 13 : -3.5, 58, 193); walk(e > 0 ? 3.5 : -13, e > 0 ? 13 : -3.5, 219, 358); walk(e > 0 ? 141 : -149, e > 0 ? 149 : -141, 58, 358); }
     walk(-149, 149, 196, 202.5); walk(-149, 149, 209.5, 216); walk(-149, 149, 57.6, 65); walk(-149, 149, 346, 362);
     // lawn beds edged in stone
@@ -295,30 +273,29 @@ const TAJ = (() => {
     for (const e of [-1, 1]) { cube('red', e * 152 - .8, e * 152 + .8, -1, 6.5, 56, 392); const F = frame(e * 151.2, 0, 224, -e * PI / 2); for (let u = -162; u <= 162; u += 4.6) wall('red', F, u - 1.9, u + 1.9, .4, 5.4, .14, .14, [{ u, v: 1, w: 2.4, sp: 2.4, ap: 3.8 }], { nocol: true }); for (let u = -167; u < 167; u += 1.5) box('red', F, u - .35, u + .35, 6.5, 7.4, -.9, -.3, false); for (const z of [58, 209, 390]) { cyl('red', e * 152, 0, z, 4.2, 4, 9, 8); chhatri(e * 152, 9, z, 3.6, 4.4, { m: 'red', d: 'dome' }); } cube('red', e > 0 ? 21 : -152, e > 0 ? 152 : -21, -1, 6.5, 389, 391); }
   }
   // ---------- planting ----------
-  function leafTex(a, b, blade) { return canvas(128, 128, g => { g.clearRect(0, 0, 128, 128); for (let i = 0; i < 420; i++) { const r = Math.sqrt(rn()) * 58, q = rn() * 7, x = 64 + Math.cos(q) * r, y = 64 + Math.sin(q) * r; g.save(); g.translate(x, y); g.rotate(blade ? -PI / 2 + rr(-.4, .4) : rn() * 7); g.fillStyle = rn() < .5 ? a : b; g.beginPath(); g.ellipse(0, 0, rr(3.5, 7), rr(1.3, 2.8), 0, 0, 7); g.fill(); g.restore(); } }); }
-  function planting(scene) {
-    const C = [], B = [], F = [], o = new T.Object3D(), col3 = new T.Color();
-    const push = (L, x, y, z, s, h, shade) => L.push([x, y, z, s, h, shade]);
-    const cypress = (x, z, H) => { const n = lite ? 34 : 110; for (let i = 0; i < n; i++) { const t = i / n, a = i * 2.4, r = H * .11 * Math.sin(Math.min(1, t * 1.15 + .08) * PI * .93) + .1; push(C, x + Math.sin(a) * r * .55, .5 + t * H, z + Math.cos(a) * r * .55, r * 2.1 + .25, 1.5, .55 + t * .5 + rr(-.1, .1)); } cylCol(x, 0, z, H * .09, H * .95); };
-    const tree = (x, z, H, L, ground = 0) => { const n = lite ? 26 : 90; for (let i = 0; i < n; i++) { const u = rn() * 2 - 1, a = rn() * 7, q = Math.cbrt(rn()), k = Math.sqrt(1 - u * u) * q; push(L, x + Math.cos(a) * k * H * .42, ground + H * .68 + u * q * H * .3, z + Math.sin(a) * k * H * .42, H * rr(.16, .26), 1, .6 + u * .3 + rr(-.12, .12)); } cyl('bark', x, ground, z, H * .035, H * .02, H * .55, 7); col.push({ t: 2, x, y: ground + H * .68, z, w: H * .27, r: H * .27 }); };
+  function planting(w) {
+    const C = [], B = [], O = [], H = [], X = LUX;
+    const cypress = (x, z, h) => { C.push([x, 0, z, h, rn() < .5 ? '#33472a' : '#3c5030', rr(.9, 1.15)]); cylCol(x, 0, z, h * .09, h * .95); };
+    const tree = (L, x, z, h, g = 0) => { L.push([x, g, z, h, ['#46602a', '#56702e', '#3c5526', '#667634'][rn() * 4 | 0], rr(.95, 1.3)]); if (Math.abs(x) < 300) { cylCol(x, g, z, .25, h * .5); col.push({ t: 2, x, y: g + h * .64, z, w: h * .27, r: h * .27 }); } };
     for (const x of [-9.5, 9.5]) for (let z = 74; z < 345; z += 9.5) if (z < 188 || z > 224) cypress(x, z, rr(5.5, 7));
-    for (const x of [-138, -16.5, 16.5, 138]) for (let z = 78; z < 342; z += 14) if (Math.abs(z - 206) > 18 && Math.abs(x) > 100) cypress(x, z, rr(5, 8));
-    for (const x of [-77, 77]) for (const z of [130.5, 281]) for (let i = 0; i < (lite ? 16 : 30); i++) { const px = x + rr(-56, 56), pz = z + rr(-56, 56); if (Math.abs(px - x) < 7 || Math.abs(pz - z) < 7 || Math.abs(px) < 30) continue; tree(px, pz, rr(5, 9.5), B); }
-    // flower beds along the walks
-    for (const x of [-15, 15]) for (let z = 68; z < 343; z += lite ? 2.4 : .9) if (Math.abs(z - 206) > 16) push(F, x + rr(-1, 1), rr(.15, .35), z + rr(-.4, .4), rr(.6, 1), 1, rr(.7, 1.1));
+    for (const x of [-138, 138]) for (let z = 78; z < 342; z += 14) if (Math.abs(z - 206) > 18) cypress(x, z, rr(5, 8));
+    for (const x of [-77, 77]) for (const z of [130.5, 281]) for (let i = 0; i < (lite ? 20 : 40); i++) { const px = x + rr(-56, 56), pz = z + rr(-56, 56); if (Math.abs(px - x) < 7 || Math.abs(pz - z) < 7 || Math.abs(px) < 30) continue; tree(B, px, pz, rr(5.5, 10.5)); }
+    // clipped hedges along the walks, and round the lawns
+    const hedge = (x, z, k = 1) => H.push([x, 0, z, rr(.6, .85) * k, rn() < .5 ? '#3f5a26' : '#4d6a2c', rr(1.1, 1.5)]), st = lite ? 1.6 : .75;
+    for (const x of [-13.8, 13.8]) for (let z = 68; z < 343; z += st) if (Math.abs(z - 206) > 16) hedge(x, z + rr(-.1, .1));
+    for (const x of [-77, 77]) for (const z of [130.5, 281]) for (const s of [-1, 1]) for (let q = 3; q < 62; q += st * 1.3) for (const e of [-1, 1]) { hedge(x + e * q, z + s * 2.7, .8); hedge(x + s * 2.7, z + e * q, .8); }
     // outside the walls and across the river
-    for (let i = 0; i < (lite ? 120 : 360); i++) { const e = rn() < .5 ? -1 : 1; tree(e * rr(162, 290), rr(-30, 440), rr(8, 14), B, -1); }
-    for (let i = 0; i < (lite ? 120 : 420); i++) { const x = rr(-420, 420), z = rr(-330, -225) - Math.abs(x) * .03; tree(x, z, rr(7, 13), B, -7.4); }
-    const make = (L, map, tint, cast) => {
-      const g = new T.PlaneGeometry(1, 1), g2 = g.clone().rotateY(PI / 2), g3 = g.clone().rotateX(-PI / 2), G = new T.BufferGeometry();
-      for (const k of ['position', 'normal', 'uv']) G.setAttribute(k, new T.Float32BufferAttribute([g, g2, g3].flatMap(q => [...q.toNonIndexed().attributes[k].array]), g.attributes[k].itemSize));
-      const N = G.attributes.normal; for (let i = 0; i < N.count; i++) N.setXYZ(i, 0, 1, 0);
-      const m = new T.MeshLambertMaterial({ map, alphaTest: .45, side: T.DoubleSide, color: hex(tint) });
-      m.onBeforeCompile = s => { fix(s); s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=diffuseColor.rgb*vec3(.20,.20,.10);'); };
-      const I = new T.InstancedMesh(G, m, L.length); L.forEach(([x, y, z, s, h, sh], i) => { o.position.set(x, y, z); o.scale.set(s, s * h, s); o.rotation.set(rr(-.15, .15), rn() * 7, rr(-.15, .15)); o.updateMatrix(); I.setMatrixAt(i, o.matrix); col3.setRGB(sh, sh, sh); I.setColorAt(i, col3); });
-      I.castShadow = cast; I.receiveShadow = true; I.frustumCulled = false; if (cast) I.customDepthMaterial = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, map, alphaTest: .45, side: T.DoubleSide }); scene.add(I);
-    };
-    make(C, leafTex('#2d4a27', '#41602f', true), '#c8d8b8', true); make(B, leafTex('#45672c', '#6a8a3c'), '#dfe8cc', true); make(F, leafTex('#b5472f', '#4f7032'), '#ffffff', false);
+    for (let i = 0; i < (lite ? 260 : 1100); i++) { const e = rn() < .5 ? -1 : 1, d = rn(); tree(O, e * (160 + 330 * d * d), rr(-40, 560), rr(8, 15), -1); }
+    for (let i = 0; i < (lite ? 400 : 2200); i++) { const x = rr(-900, 900), z = -226 - 420 * rn() * rn() - Math.abs(x) * .03; tree(O, x, z, rr(7, 14), -7.4); }
+    for (let i = 0; i < (lite ? 100 : 420); i++) { const x = rr(-880, 880), z = rr(440, 690); if (Math.abs(x) < 75 && z < 480) continue; tree(O, x, z, rr(7, 13), -1); }
+    X.forest(w, C, 'cypress', { tile: 60 }); X.forest(w, B, 'broad', { tile: 70 }); X.forest(w, O, 'broad', { tile: 200 }); X.forest(w, H, 'bush', { tile: 50 });
+  }
+  function lawns(w) {
+    const n = 235, size = 940, S = new Float32Array(n * n), at = w.ground.at; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) S[j * n + i] = at(-size / 2 + size * i / (n - 1), 100 - size / 2 + size * j / (n - 1));
+    const sheet = { H: S, n, size, cx: 0, cz: 100 }, inR = (L, x, z, p) => L.some(q => x > q[0] - p && x < q[1] + p && z > q[2] - p && z < q[3] + p), bed = (x, z) => { const a = Math.abs(x); return a > 14.4 && a < 16.6 && z > 67 && z < 344 && Math.abs(z - 206) > 15; };
+    const lawn = (x, z) => Math.abs(x) > 150 || z < 58 || z > 388 || inR(walks, x, z, .5) || inR(pools, x, z, 1) ? 0 : 1;
+    LUX.meadow(w, sheet, [-152, 152, 56, 392], lawn, [{ q: 0, n: 52000, r: 40, h: [.09, .24], w: 1.7, tint: ['#47682a', '#64803a'] }]);
+    LUX.meadow(w, sheet, [-20, 20, 60, 350], (x, z) => bed(x, z) ? 1 : 0, [{ q: 2, n: 26000, r: 44, h: [.28, .6], w: 1.4, tint: ['#8a6a4c', '#a8705a'], own: 1.1 }]);
   }
   // ---------- water ----------
   const uTime = { value: 0 };
@@ -388,7 +365,7 @@ const TAJ = (() => {
     cube('grass', -152, 152, -3, 0, 56, 392, false); cube('earth', -900, -152, -12, -1, -62, 700, false); cube('earth', 152, 900, -12, -1, -62, 700, false); cube('earth', -152, 152, -12, -1, 392, 700, false);
     cube('earth', -900, 900, -14, -9, -212, -62, false); cube('earth', -900, 900, -14, -7.4, -700, -212, false);
     // the town round the south gate
-    for (let i = 0; i < 420; i++) { let x = rr(-430, 430), z = rr(60, 640); if (Math.abs(x) < 300 && z < 440) continue; const h = rr(3, 11), a = rr(4, 9); cube(['town1', 'town2', 'town3'][i % 3], x - a, x + a, -1, h, z - a * .7, z + a * .7, false); cube('earth', x - a * .3, x + a * .3, h, h + 1.2, z - 1, z + 1, false); }
+    const T0 = []; for (let i = 0; i < 700; i++) { const x = rr(-560, 560), z = rr(60, 690); if (Math.abs(x) < 300 && z < 452) continue; T0.push([x, -1.2, z, rr(8, 19), rr(4, 13), rr(7, 14), ['#d8b99c', '#cbb8a4', '#b98a70', '#e0cdb0', '#a9b0a8', '#d0a07c'][rn() * 6 | 0], (rn() * 4 | 0) * .06]); } LUX.town(w, T0, 'rio', { plaster: tex('rwall_d', true) });
     const n = 46, G = new T.BufferGeometry(); G.setAttribute('position', new T.Float32BufferAttribute([0, 0, 0, -.9, .28, -.2, -.1, 0, -.35, 0, 0, 0, .1, 0, -.35, .9, .28, -.2], 3)); G.computeVertexNormals();
     const birds = new T.InstancedMesh(G, new T.MeshBasicMaterial({ color: hex('#2a2a30'), side: T.DoubleSide }), n), o = new T.Object3D(); birds.frustumCulled = false; w.scene.add(birds);
     const B = [...Array(n)].map(() => [rr(25, 150), rr(32, 85), rr(0, 6.28), rr(.05, .11) * (rn() < .5 ? -1 : 1), rr(.5, .9)]);
@@ -396,32 +373,28 @@ const TAJ = (() => {
   }
 
   function make(w, l) {
-    lite = l; col = []; buf = {}; seed = 3; const s = w.scene; sky(w);
-    const MAR = { d: 'marble_d', n: 'marble_n', luma: .93, gain: 1.7, flat: .5, rough: .4, bump: .45, vary: .06 };
+    lite = l; col = []; buf = {}; seed = 3; walks.length = 0;
+    const MAR = { d: 'marble_d', n: 'marble_n', luma: .93, gain: 2.1, flat: .45, rough: .36, bump: .5, vary: .12, stain: .28, deep: 0, even: 1 };
     mats = {
-      marble: stone({ ...MAR, tint: '#f6f1e8', scale: .42 }), dome: stone({ ...MAR, tint: '#f6f1e8', scale: .3, rough: .34, bump: .35 }), minaret: stone({ ...MAR, tint: '#f1ebdd', scale: .7, bump: 1.2 }), inlaid: stone({ ...MAR, tint: '#e0d5c2', scale: .5 }),
-      red: stone({ d: 'rwall_d', n: 'rwall_n', tint: '#cf8a6e', scale: .36, luma: .75, gain: 2.1, flat: .2, vary: .14 }), pave: stone({ d: 'rpave_d', n: 'rpave_n', tint: '#d8a890', scale: .34, luma: .65, gain: 3.8, flat: .25, vary: .16 }),
-      grass: stone({ d: 'grass_d', n: 'grass_n', tint: '#8fbf62', scale: .2, luma: .35, gain: 1.15, rough: .95, vary: .3 }), earth: stone({ d: 'grass_d', n: 'grass_n', tint: '#b9a584', scale: .07, luma: .8, gain: 1.6, rough: 1, vary: .35 }),
-      town1: stone({ d: 'rwall_d', n: 'rwall_n', tint: '#d8b9a0', scale: .2, luma: .85, gain: 2, vary: .25 }), town2: stone({ d: 'rwall_d', n: 'rwall_n', tint: '#cbb8a8', scale: .2, luma: .85, gain: 2.2, vary: .25 }), town3: stone({ d: 'rwall_d', n: 'rwall_n', tint: '#a86a55', scale: .2, luma: .7, gain: 2, vary: .25 }),
+      marble: stone({ ...MAR, tint: '#f6f0e4', scale: .42 }), dome: stone({ ...MAR, tint: '#f7f1e6', scale: .3, rough: .3, bump: .4 }), minaret: stone({ ...MAR, tint: '#f3ecdd', scale: .7, bump: .9 }), inlaid: stone({ ...MAR, tint: '#c9b89c', scale: .5 }),
+      red: stone({ d: 'rwall_d', n: 'rwall_n', tint: '#c98d74', scale: .36, luma: .88, gain: 2.1, flat: .3, vary: .3, stain: .7, bump: .7, deep: 0, even: 1 }), pave: stone({ d: 'rpave_d', n: 'rpave_n', tint: '#cfa892', scale: .34, luma: .85, gain: 3.6, flat: .2, vary: .35, deep: .02 }),
+      grass: stone({ d: 'grass_d', n: 'grass_n', tint: '#6b8e40', scale: .2, luma: .8, gain: 5.6, rough: .95, vary: .35, deep: 0, stain: 0 }), earth: stone({ d: 'grass_d', n: 'grass_n', tint: '#a89a6e', scale: .07, luma: .85, gain: 4, rough: 1, vary: .5, deep: 0, stain: 0 }),
       bark: new T.MeshStandardMaterial({ color: hex('#5b4a38'), roughness: 1 }), dark: new T.MeshStandardMaterial({ color: hex('#26221d'), roughness: .9 }), gold: new T.MeshStandardMaterial({ color: hex('#d8a94a'), roughness: .25, metalness: .9 }),
       script: decal(script()), vine: decal(flowers(512, 512, 34), { alpha: true }), jali: decal(jali(), { p: { roughness: .7 } }),
     };
-    for (const k of ['bark', 'dark', 'gold']) mats[k].onBeforeCompile = fix;
-    const birds = land(w); grounds(); plinth(); tomb(); minarets(); hall(-118); hall(118); gateway(); planting(s);
-    for (const [k, b] of Object.entries(buf)) {
-      const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(b.p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(b.n, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(b.u, 2));
-      const me = new T.Mesh(g, mats[k]); me.castShadow = !['grass', 'earth', 'script', 'vine', 'jali'].includes(k); me.receiveShadow = true; me.name = k; s.add(me);
-    }
-    buf = null;
+    for (const k of ['bark', 'dark', 'gold']) { mats[k].onBeforeCompile = s => fix(s); mats[k].customProgramCacheKey = () => 'tajp'; } mats.grass.userData.flat = mats.earth.userData.flat = true;
+    const birds = land(w); grounds(); plinth(); tomb(); minarets(); hall(-118); hall(118); gateway(); planting(w);
+    WK.meshes(w, buf, mats, 70); buf = null;
     const mirror = water(w);
     for (const c of col) w.kit.col.push(c);
+    LUX.bake(w, [-158, 158, -10, 80, -70, 398], { cell: 3, ground: '#7d8250', wall: '#e0cdb4', bounce: 1.4, sky: '#b8c4e0' }); lawns(w);
     return { mirror, birds };
   }
-  return { load, make, uTime, sun, hex };
+  return { load, make, sky, uTime, sun, hex };
 })();
 
 WORLD.MAPS.taj = {
-  name: 'Taj Mahal', kind: 'race', text: 'The Taj Mahal at sunrise, from published dimensions. In through the great gate, down the reflecting pools, through the mosque, over the dome, then straight through the tomb (its far door is opened for the lap). Inlay patterns are decoration, not real script.', start: [0, 424, 0], laps: true, pre: () => TAJ.load(),
+  name: 'Taj Mahal', kind: 'race', text: 'The Taj Mahal at sunrise, from published dimensions. In through the great gate, down the reflecting pools, through the mosque, over the dome, then straight through the tomb (its far door is opened for the lap). Inlay patterns are decoration, not real script.', start: [0, 424, 0], laps: true, pre: l => TAJ.load(l),
   // `to` is the way you fly through [x, z]; y is the middle of the gate above the garden
   gates: [
     { x: 0, z: 376, y: 6, to: [0, -1], w: 9, h: 9, open: 1 },                                                            // through the great gate
@@ -443,17 +416,15 @@ WORLD.MAPS.taj = {
     w.post = true; w.nogi = true; w.grade = [1.06, .34]; w.exposure = EX; w.near = .06; w.far = 6000; w.cell = 6; w.sunAt = [0, 0, 120]; w.sunDist = 600; w.ownShadow = true; w.range = 440; w.startY = 0; w.eye = [34, 9, 318];
     const U = REAL.U; U.sunD.value.copy(A.sun); U.sc.value.setRGB(.55, .4, .28); U.du.value.set(1, 0, 0, 0); U.ly.value.set(0, 1, 0, 0);
     w.ground = { s: 940, cx: 0, cz: 100, at: (x, z) => z < -62 ? (z < -212 ? -7.4 : -8) : Math.abs(x) <= 152 && z > 56 && z < 392 ? 0 : z <= 56 && Math.abs(x) <= 152 ? 0 : -1 };
+    w.scene.fog = new T.FogExp2(A.hex('#d9c3b4'), .00115); WORLD.rooms = false; U.fd.value = .0056; A.sky(w);
+    const L = new T.DirectionalLight(A.hex('#ffcb92'), 4.4 / Math.PI); L.castShadow = true; L.shadow.mapSize.setScalar(lite ? 2048 : 4096); Object.assign(L.shadow.camera, { left: -310, right: 310, top: 190, bottom: -190, near: 100, far: 1200 }); L.shadow.bias = -.0004; L.shadow.normalBias = .1; L.shadow.autoUpdate = false; L.shadow.needsUpdate = true; w.scene.add(L, L.target); w.light = L; w.sun = A.sun.clone();
+    w.scene.add(new T.HemisphereLight(A.hex('#cfd6f0'), A.hex('#8a6f55'), .8));
+    LUX.light(w, lite, A.sun, { air: .0034, base: 0, fall: .03, glow: .34, fill: '#c8b4a0', fillK: .16 });
     const { mirror, birds } = A.make(w, lite);
-    w.scene.fog = new T.FogExp2(A.hex('#d9c3b4'), .00115);
-    const L = new T.DirectionalLight(A.hex('#ffd3a0'), 3.4 / Math.PI); L.castShadow = true; L.shadow.mapSize.setScalar(lite ? 2048 : 4096); Object.assign(L.shadow.camera, { left: -310, right: 310, top: 190, bottom: -190, near: 100, far: 1200 }); L.shadow.bias = -.0004; L.shadow.normalBias = .1; L.shadow.autoUpdate = false; L.shadow.needsUpdate = true; w.scene.add(L, L.target); w.light = L; w.sun = A.sun.clone();
-    w.scene.add(new T.HemisphereLight(A.hex('#cfd6f0'), A.hex('#8a6f55'), .7));
-    w.scene.traverse(o => { const m = o.material; if (m && m.isMeshStandardMaterial) m.envMapIntensity = 1.05; });
     const deg = (dx, dz) => Math.atan2(-dx, -dz) * D;
-    w.gates = this.gates.map(q => ({ ...q })); for (const q of w.gates) { q.yaw = deg(...q.to); q.abs = 1; } w.gates.forEach((q, i) => gate(w, q, i));
-    let inside = 0, t0 = 0; w.update = (t, p, cam) => {
-      const s = w.clock ?? t, dt = Math.min(.05, Math.max(0, t - t0)); t0 = t; A.uTime.value = s % 3600; U.tm.value = s % 3600;
-      const c = cam.position, on = Math.abs(c.x) < 10 && Math.abs(c.z) < 23 && c.y > 7.8 && c.y < 25 ? 1 : 0;
-      inside = w.clock == null ? inside + (on - inside) * Math.min(1, dt * 3) : on; w.exposure = EX * (1 + inside * .9);   // eyes adjust indoors
+    w.gates = this.gates.map(q => ({ ...q })); for (const q of w.gates) { q.yaw = deg(...q.to); q.abs = 1; } { const br = LUX.bronze(w); w.gates.forEach((q, i) => { gate(w, q, i); br(q); }); }
+    w.update = (t, p, cam) => {
+      const s = w.clock ?? t; A.uTime.value = s % 3600; U.tm.value = s % 3600; LUX.tick(w, cam);
       birds(s); mirror(cam);
     };
   },

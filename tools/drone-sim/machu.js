@@ -2,14 +2,15 @@
 WORLD.MAPS.machu = (() => ({
   name: 'Machu Picchu', kind: 'race', text: 'The lost city on real Andean terrain: terraces, the plaza, a shot through the Temple of the Three Windows, up Huayna Picchu and down over the river. Buildings and terraces are placed by eye, not surveyed. Terrain: AWS terrain tiles.',
   start: [-6, 287, 0], laps: true, gates: [],
-  pre: () => WK.load(['grass', 'forest', 'dirt', 'cliff', 'rubble', 'block'], 'sky_machu', ['machu_near', 'machu_far']),
+  pre: l => WK.load(['grass', 'forest', 'dirt', 'cliff+', 'rubble+', 'block+', 'thatch'], 'sky_machu', ['machu_near', 'machu_far'], l),
   build(w, lite) {
-    const T = THREE, K = WK, { rn, rr, fbm, sstep } = K, PI = Math.PI, base = 1750;
+    const T = THREE, K = WK, X = LUX, { rn, rr, fbm, sstep } = K, PI = Math.PI, base = 1750;
     const near = K.sample(K.heights('machu_near', base), 513, 2400), far = K.sample(K.heights('machu_far', base), 257, 12000);
     const at = (x, z) => { const e = Math.max(Math.abs(x), Math.abs(z)); const town = x > -200 && x < 210 && z > -340 && z < 345; return (e < 1190 ? near(x, z) : far(x, z)) + (town ? 0 : (fbm(x * .03, z * .03, 3) - .45) * 3); };
     w.ground = { s: 2400, cx: 0, cz: 0, at };
-    const sun = K.begin(w, lite, { sky: 'sky_machu', src: .5977, az: .45, el: 34, sunColor: '#ffe6c0', sun: 4.4, haze: '#c3ccd2', fog: .00034, exposure: 1, hemi: 1.2, hs: '#d0ddf0', hg: '#6e6a50', shadow: [330, 450, -40, 660, -20] });
+    const sun = K.begin(w, lite, { sky: 'sky_machu', src: .5977, az: .45, el: 34, sunColor: '#ffe6c0', sun: 4.4, haze: '#bcc6cc', fog: .00036, exposure: 1.06, hemi: 1, air: .002, base: 520, fall: .006, low: .0006, glow: .3, rays: [.62, .56, .46], grade: [1.02, .42], hs: '#d0ddf0', hg: '#6e6a50', shadow: [330, 450, -40, 660, -20] });
     const quad = (m, a, b, c, d) => { if ((b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]) < 0) [b, d] = [d, b]; const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute([...a, ...b, ...c, ...a, ...c, ...d], 3)); g.computeVertexNormals(); K.add(m, g); };
+    const blades = [], sow = (x0, x1, z0, z1, y, d = 1) => { const n = Math.abs(x1 - x0) * Math.abs(z1 - z0) * d * (lite ? .35 : 1); for (let i = 0; i < n; i++) blades.push([x0 + (x1 - x0) * rn(), y, z0 + (z1 - z0) * rn(), rr(.16, .42), rn() < .7 ? '#50681f' : '#74752f']); };
     const keep = [];   // places leaves and boulders stay out of: [x0, x1, z0, z1]
     // ---- terraces: a stone wall along each contour with a grass ledge behind it ----
     const flank = (sign, x0, z0, z1, L0, L1, step, reach) => {
@@ -26,7 +27,7 @@ WORLD.MAPS.machu = (() => ({
           const z = z0 + i * DZ, a = o[i], b = o[i + 1], ia = n[i] ?? a - sign * 6, ib = n[i + 1] ?? b - sign * 6;
           quad('wall', [a, L - 1.2, z], [b, L - 1.2, z + DZ], [b, top + .25, z + DZ], [a, top + .25, z]);
           quad('cap', [a, top + .25, z], [b, top + .25, z + DZ], [b - sign * .5, top + .25, z + DZ], [a - sign * .5, top + .25, z]);
-          quad('lawn', [a - sign * .4, top, z], [b - sign * .4, top, z + DZ], [ib, top, z + DZ], [ia, top, z]);
+          quad('lawn', [a - sign * .4, top, z], [b - sign * .4, top, z + DZ], [ib, top, z + DZ], [ia, top, z]); if (Math.abs(a - ia) > .8) sow(Math.min(a, b) - (sign > 0 ? .6 : -.6), sign > 0 ? Math.max(ia, ib) : Math.min(ia, ib), z, z + DZ, top, .8);
           const xo = (a + b) / 2, xi = (ia + ib) / 2; 
           K.solid(K.frame((xo + xi) / 2, 0, z + DZ / 2, 0), -Math.abs(xo - xi) / 2, Math.abs(xo - xi) / 2, L - 1, top, -DZ / 2, DZ / 2);
         }
@@ -58,7 +59,7 @@ WORLD.MAPS.machu = (() => ({
     for (const [x, z0, z1] of [[-87, -255, -165], [-87, -125, -60], [-27.5, -275, -175], [-27.5, -140, 15], [-105, -185, -60], [1, -200, -100]]) for (let z = z0; z < z1; z += 6) { const y = Math.max(at(x, z), at(x, z + 6)); K.cube('wall', x - .45, x + .45, y - 3, y + 1.7, z, z + 5.2 + (rn() < .8 ? .8 : 0)); }
     // ---- the plaza ----
     const PY = 697;
-    K.cube('wall', -76, -34, 668, PY - .05, -244, -66); K.cube('lawn', -75.5, -34.5, PY - .05, PY + .05, -243.5, -66.5, false); keep.push([-80, -30, -250, -60]);
+    K.cube('wall', -76, -34, 668, PY - .05, -244, -66); K.cube('lawn', -75.5, -34.5, PY - .05, PY + .05, -243.5, -66.5, false); sow(-75, -35, -243, -67, PY + .05, 2.2); keep.push([-80, -30, -250, -60]);
     for (let s = 0; s < 6; s++) K.cube('cap', -34 + s * .7, -33.3 + s * .7, PY - 1.4 - s * .5, PY - .5 * s, -210, -100);
     // ---- Temple of the Three Windows ----
     { const F = K.frame(-80, PY, -150, PI / 2); K.box('wall', F, -10, 10, -30, -.02, -5, 2); const win = u => ({ u, v: 1.1, w: 3, sp: 3, ap: 3 });
@@ -89,30 +90,27 @@ WORLD.MAPS.machu = (() => ({
       for (let i = 0; i < P.length - 1; i++) { const a = P[i], b = P[i + 1]; quad('water', [a[0] - 13, a[1] + 3.5, a[2]], [b[0] - 13, b[1] + 3.5, b[2]], [b[0] + 13, b[1] + 3.5, b[2]], [a[0] + 13, a[1] + 3.5, a[2]]); }
     }
     const mats = {
-      wall: K.stone({ scan: 'rubble', tint: '#aaa598', scale: .34, luma: .8, gain: 2, vary: .3, bump: 1, side: T.DoubleSide }), cap: K.stone({ scan: 'block', tint: '#bdb8aa', scale: .5, luma: .75, gain: 1.5, vary: .25, side: T.DoubleSide }),
-      lawn: K.stone({ scan: 'grass', tint: '#b6da5c', scale: .16, luma: .4, gain: 2.7, vary: .45, bump: .5, side: T.DoubleSide }), boulder: K.stone({ scan: 'cliff', tint: '#c2beb2', scale: .18, luma: .7, gain: 1.8 }),
-      thatch: K.stone({ scan: 'forest', tint: '#c9a86a', scale: .5, luma: .8, gain: 2.3, vary: .35, side: T.DoubleSide }), llama: K.plain('#d9cbb0'), water: K.plain('#5d7268', { roughness: .18, side: T.DoubleSide }),
+      wall: K.stone({ scan: 'rubble', tint: '#a8a496', scale: .3, luma: .65, gain: 1.8, vary: .45, bump: 1.2, deep: .09, stain: .9, moss: [.12, '#5b6830'], side: T.DoubleSide }), cap: K.stone({ scan: 'block', tint: '#b5b0a2', scale: .5, luma: .7, gain: 1.45, vary: .35, deep: .05, moss: [.2, '#66703a'], side: T.DoubleSide }),
+      lawn: K.stone({ scan: 'grass', tint: '#7d9440', scale: .16, luma: .6, gain: 4, vary: .5, bump: .8, deep: 0, stain: 0, side: T.DoubleSide }), boulder: K.stone({ scan: 'cliff', tint: '#b9b5a8', scale: .18, luma: .7, gain: 1.7, moss: [.3, '#5a6834'] }),
+      thatch: K.stone({ scan: 'thatch', tint: '#b89a68', scale: .3, luma: .6, gain: 1.9, vary: .4, deep: .05, side: T.DoubleSide }), llama: K.plain('#d9cbb0'), water: X.water({ deep: '#4c6257', foam: .06, wave: .2, scale: .06 }),
     };
-    mats.water.userData.flat = mats.lawn.userData.flat = true;
-    const tm = K.terrainMat({ a: 'forest', b: 'cliff', c: 'dirt', tintA: '#5f7a3c', tintA2: '#8f9a50', lumaA: .7, gainA: 2.2, tintB: '#959c94', gainB: 1.8, lumaB: .95, tintC: '#b8ab8a', gainC: 1.1, sa: .09, sb: .022, steep: [.42, .6] });
+    mats.lawn.userData.flat = true;
+    const tm = K.terrainMat({ a: 'forest', b: 'cliff', c: 'dirt', canopy: '#3f5a28', tintA: '#5f7c36', tintA2: '#7d8a42', lumaA: .75, gainA: 4.6, tintB: '#a2a89e', gainB: 2.5, lumaB: .95, tintC: '#b8ab8a', gainC: 1.1, sa: .09, sb: .03, steep: [.42, .6] });
     const paint = (x, z) => .5 * sstep(.6, .75, fbm(x * .05, z * .05)) * (x > -130 && x < 50 && z > -320 && z < 80 ? 1 : 0);
-    w.scene.add(K.sheet(tm, at, 2400, lite ? 260 : 480, sun, { paint }));
+    const land = K.sheet(tm, at, 2400, lite ? 260 : 480, sun, { paint }); w.scene.add(land);
     w.scene.add(K.sheet(tm, (x, z) => at(x, z) - 1, 12000, lite ? 180 : 300, sun, { hole: 1195 }));
     // cloud forest
     const clear = (x, z) => (x > -135 && x < 45 && z > -325 && z < 75) || (x > -75 && x < 175 && z > -115 && z < 325) || (x > -190 && x <= -75 && z > -270 && z < 65) || keep.some(k => x > k[0] && x < k[1] && z > k[2] && z < k[3]);
-    const dark = [], light = [], far3 = [], N = lite ? 16000 : 55000;
+    const dark = [], light = [], far3 = [], N = lite ? 18000 : 72000;
     for (let i = 0; i < N * 3 && dark.length + light.length < N; i++) {
       const x = rr(-1100, 1100), z = rr(-1150, 1150); if (clear(x, z)) continue;
       const y = at(x, z), steep = Math.hypot(at(x + 4, z) - y, at(x, z + 4) - y) / 4; if (steep > 1.35 && rn() < .85) continue;
-      const h = rr(4.5, 9.5) * (steep > .9 ? .65 : 1), it = [x, y + h * .36, z, h * rr(.85, 1.2), h * .85, rr(.7, 1.12)];
-      (fbm(x * .014 + 3, z * .014, 3) > .5 ? light : dark).push(it); if (Math.hypot(x + 20, z + 300) < 800 && i % 4 === 0) K.ball(x, y + h * .5, z, h * .25);
+      const h = rr(4.5, 9.5) * (steep > .9 ? .65 : 1), it = [x, y, z, h * 1.1, fbm(x * .014 + 3, z * .014, 3) > .5 ? rn() < .6 ? '#516a28' : '#6a7632' : rn() < .6 ? '#34501f' : '#435e26', rr(1, 1.4)]; dark.push(it); if (Math.hypot(x + 20, z + 300) < 800 && i % 4 === 0) K.ball(x, y + h * .5, z, h * .25);
     }
-    for (let i = 0; i < (lite ? 5000 : 16000); i++) { const x = rr(-2800, 2800), z = rr(-2800, 2800); if (Math.max(Math.abs(x), Math.abs(z)) < 1100) continue; const h = rr(10, 17); far3.push([x, at(x, z) + h * .25, z, h * 1.3, h * .8, rr(.7, 1.1)]); }
-    K.plants(w.scene, dark, K.leafTex('#35502a', '#4f6b33'), '#d0dcc0', { cast: !lite });
-    K.plants(w.scene, light, K.leafTex('#5d7a34', '#809044'), '#e2e6c4', { cast: !lite });
-    K.plants(w.scene, far3, K.leafTex('#3c5630', '#627238'), '#c8d0b8', { tile: 700 });
-    const tufts = []; for (let i = 0; i < (lite ? 3000 : 11000); i++) { const x = rr(-220, 190), z = rr(-340, 340); if (x > -120 && x < 30 && z > -300 && z < 60) continue; const h = rr(.35, 1.1); tufts.push([x, at(x, z), z, h * 1.5, h, rr(.8, 1.15)]); }
-    K.plants(w.scene, tufts, K.leafTex('#6d8436', '#93a04c', 'grass'), '#dfe6b0', { tuft: true, tile: 160, glow: .22 });
+    for (let i = 0; i < (lite ? 5000 : 16000); i++) { const x = rr(-2800, 2800), z = rr(-2800, 2800); if (Math.max(Math.abs(x), Math.abs(z)) < 1100) continue; const h = rr(10, 17); far3.push([x, at(x, z), z, h, rn() < .5 ? '#36502a' : '#4c6230', 1.5]); }
+    X.forest(w, dark, 'broad', { tile: 120 }); X.forest(w, far3, 'broad', { tile: 700, cast: false });
+    const scrub = []; for (let i = 0; i < (lite ? 2200 : 11000); i++) { const x = rr(-220, 190), z = rr(-345, 340), e = keep.some(k => x > k[0] && x < k[1] && z > k[2] && z < k[3]); if (e || x > -112 && x < 20 && z > -290 && z < 50 && rn() < .85) continue; const cl = fbm(x * .035, z * .035, 3); if (cl < .47 && rn() < .93) continue; scrub.push([x, at(x, z), z, rr(.6, 2) + (cl > .56 ? rr(0, 2.2) : 0), rn() < .5 ? '#4a6224' : '#647030', rr(1, 1.5)]); }
+    X.forest(w, scrub, 'bush', { tile: 60 }); X.tufts(w, blades, 60);
     // banks of cloud lying in the valleys
     const puff = K.canvas(256, 128, g => { for (let i = 0; i < 150; i++) { const q = rn() * 7, d = Math.sqrt(rn()), x = 128 + Math.cos(q) * d * 100 + rr(-8, 8), y = 68 + Math.sin(q) * d * 34 + rr(-6, 6), r = rr(8, 30), gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(255,255,255,.06)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); } });
     const clouds = [];
@@ -155,6 +153,8 @@ WORLD.MAPS.machu = (() => ({
     line.push(...line.slice(0, 3));
     this.gates = G; w.line = line; w.startY = at(-6, 287);
     w.eye = [45, at(45, 300) + 40, 310];
-    K.finish(w, mats, this, { birdsAt: [-60, 760, -150], tick: s => { for (const [c, x, v] of clouds) c.position.x = x + Math.sin(s * .02 * v + x) * 40; } });
+    const allow = (x, z) => .95 - paint(x, z);
+    K.finish(w, mats, this, { birdsAt: [-60, 760, -150], tick: s => { for (const [c, x, v] of clouds) c.position.x = x + Math.sin(s * .02 * v + x) * 40; } , bake: { box: [-152, 64, 612, 748, -336, 84], cell: 3, ground: '#6d7c44', wall: '#a9a492', bounce: 1.3 }, meadow: [land, [-520, 520, -1120, 460], allow, [
+      { q: 0, n: 44000, r: 44, h: [.25, .8], w: 1.6, tint: ['#4a6a24', '#7a823a'] }, { q: 1, n: 2200, r: 62, h: [.35, 1.1], w: 1.5, tint: ['#3e5820', '#5c6c2a'], patch: 1 }, { q: 3, n: 1800, r: 55, h: [.3, .9], w: 2, tint: ['#3a5420', '#53662a'], patch: 1 }, { q: 2, n: 700, r: 45, h: [.3, .6], w: 1.3, tint: ['#7a7a44', '#8a7050'], own: .9, patch: 1 }]] });
   },
 }))();

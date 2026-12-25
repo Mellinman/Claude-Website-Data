@@ -4,13 +4,13 @@ WORLD.MAPS.wall = (() => {
   return {
     name: 'Great Wall', kind: 'race', text: 'Mutianyu in autumn, on real mountain terrain. Run the wall and through its watchtowers, then dive off and come home over the forest. The wall follows the real ridge but its line is not surveyed. Terrain: AWS terrain tiles.',
     start: [ROUTE[1][0], ROUTE[1][1], 0], laps: true, gates: [],
-    pre: () => WK.load(['grass', 'forest', 'dirt', 'rock', 'brick', 'rubble', 'block'], 'sky_wall', ['wall_near', 'wall_far']),
+    pre: l => WK.load(['forest', 'dirt', 'rock', 'brick+', 'rubble+', 'block', 'roof'], 'sky_wall', ['wall_near', 'wall_far'], l),
     build(w, lite) {
-      const T = THREE, K = WK, { rn, rr, fbm, sstep } = K, PI = Math.PI, base = 250;
+      const T = THREE, K = WK, X = LUX, { rn, rr, fbm, sstep } = K, PI = Math.PI, base = 250;
       const near = K.sample(K.heights('wall_near', base), 513, 2400), far = K.sample(K.heights('wall_far', base), 257, 12000);
       const at = (x, z) => { const e = Math.max(Math.abs(x), Math.abs(z)), a = e < 1190 ? near(x, z) : far(x, z); return a + (fbm(x * .022, z * .022, 3) - .45) * 5; };
       w.ground = { s: 2400, cx: 0, cz: 0, at };
-      const sun = K.begin(w, lite, { sky: 'sky_wall', src: .5996, az: 2.75, el: 21, sunColor: '#ffcf94', sun: 4.6, haze: '#cfc6b6', fog: .00024, exposure: 1.02, hemi: 1.15, hs: '#c4d0ee', hg: '#7a6248', shadow: [760, 940, 0, 250, 190] });
+      const sun = K.begin(w, lite, { sky: 'sky_wall', src: .5996, az: 2.75, el: 21, sunColor: '#ffcf94', sun: 4.6, haze: '#cbbfae', fog: .00028, exposure: 1.08, hemi: .85, rooms: true, air: .0016, base: 200, fall: .006, low: .00025, glow: .28, rays: [.75, .54, .32], grade: [1.02, .42], hs: '#c4d0ee', hg: '#7a6248', shadow: [760, 940, 0, 250, 190] });
       // the wall: walkway height smoothed along the route
       const n = ROUTE.length, P = ROUTE, top = P.map(([x, z]) => at(x, z) + 6.5);
       for (let k = 0; k < 6; k++) for (let i = 1; i < n - 1; i++) top[i] = Math.max(at(...P[i]) + 5, (top[i - 1] + 2 * top[i] + top[i + 1]) / 4);
@@ -63,34 +63,32 @@ WORLD.MAPS.wall = (() => {
       // loose blocks and boulders along the foot
       for (let i = 0; i < 260; i++) { const k = 2 + (rn() * (n - 4) | 0), s = rn() < .5 ? -1 : 1, x = P[k][0] - dir[k][1] * s * rr(4.5, 10) + rr(-5, 5), z = P[k][1] + dir[k][0] * s * rr(4.5, 10) + rr(-5, 5); K.rock('boulder', x, at(x, z), z, rr(.4, 1.8), .7, false); }
       const mats = {
-        wall: K.stone({ scan: 'brick', tint: '#d6cbb6', scale: .3, luma: .75, gain: 2.1, vary: .25, bump: 1, side: T.DoubleSide }), cap: K.stone({ scan: 'block', tint: '#c7beac', scale: .4, luma: .6, gain: 1.5, vary: .2, side: T.DoubleSide }),
-        walk: K.stone({ scan: 'rubble', tint: '#c3b8a4', scale: .22, luma: .6, gain: 2, vary: .25, side: T.DoubleSide }), block: K.stone({ scan: 'block', tint: '#c9bfad', scale: .3, luma: .7, gain: 1.6 }),
-        boulder: K.stone({ scan: 'rock', tint: '#c4bcae', scale: .2, luma: .5, gain: 1.7 }), red: K.plain('#7c2b20', { roughness: .8 }), roof: K.plain('#3d4042', { roughness: .65, side: T.DoubleSide }),
+        wall: K.stone({ scan: 'brick', tint: '#cdc4b2', scale: .3, luma: .84, gain: 2.5, vary: .4, bump: 1.1, deep: .05, stain: 1, moss: [.04, '#6b6a3c'], side: T.DoubleSide }), cap: K.stone({ scan: 'block', tint: '#b8ae9a', scale: .4, luma: .55, gain: 1.4, vary: .35, moss: [.12, '#6f6e44'], side: T.DoubleSide }),
+        walk: K.stone({ scan: 'rubble', tint: '#bfb5a0', scale: .22, luma: .7, gain: 2.1, vary: .35, deep: .06, moss: [.1, '#6a6a3a'], side: T.DoubleSide }), block: K.stone({ scan: 'block', tint: '#bdb29c', scale: .3, luma: .6, gain: 1.6, stain: .9 }),
+        boulder: K.stone({ scan: 'rock', tint: '#c4bcae', scale: .2, luma: .5, gain: 1.7 }), red: K.plain('#7c2b20', { roughness: .8 }), roof: K.stone({ scan: 'roof', tint: '#8d9290', scale: .3, luma: .95, gain: 1.4, side: T.DoubleSide }),
       };
       // how far from the wall's centre line
       const cells = new Map(); P.forEach(([x, z]) => { const k = (x / 60 | 0) + ',' + (z / 60 | 0); (cells.get(k) || cells.set(k, []).get(k)).push([x, z]); });
       const off = (x, z) => { let d = 1e9; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const p of cells.get(((x / 60 | 0) + i) + ',' + ((z / 60 | 0) + j)) || []) d = Math.min(d, Math.hypot(p[0] - x, p[1] - z)); return d; };
-      const tm = K.terrainMat({ a: 'forest', b: 'rock', c: 'dirt', tintA: '#7f8c4c', tintA2: '#b09558', lumaA: .7, gainA: 2.3, tintB: '#b7ae9e', gainB: 1.6, lumaB: .5, tintC: '#b9b08c', gainC: 1.1, sa: .09, sb: .035, steep: [.5, .66] });
+      const tm = K.terrainMat({ a: 'forest', b: 'rock', c: 'dirt', canopy: '#54592a', tintA: '#80803c', tintA2: '#a5884c', lumaA: .7, gainA: 4.2, tintB: '#b7ae9e', gainB: 1.6, lumaB: .5, tintC: '#b9b08c', gainC: 1.1, sa: .09, sb: .035, steep: [.5, .66] });
       const paint = (x, z) => .55 * (1 - sstep(4, 12, off(x, z)));
-      w.scene.add(K.sheet(tm, at, 2400, lite ? 260 : 480, sun, { paint }));
+      const land = K.sheet(tm, at, 2400, lite ? 260 : 480, sun, { paint }); w.scene.add(land);
       w.scene.add(K.sheet(tm, (x, z) => at(x, z) - 1, 12000, lite ? 180 : 300, sun, { hole: 1195 }));
       // the return leg, below and beside the wall
       const back = [[-300, -520], [-370, -360], [-330, -180], [-250, -40], [-190, 130], [-120, 330], [-90, 520], [-40, 700], [-60, 850], [-30, 940]];
       // forest
-      const near3 = [], far3 = [], red = [], gold = [], N = lite ? 18000 : 60000;
-      for (let i = 0; i < N * 1.6 && near3.length + red.length + gold.length < N; i++) {
+      const near3 = [], far3 = [], conif = [], N = lite ? 18000 : 60000, HUE = ['#7d3a20', '#985a26', '#a67c30', '#94702f', '#70692e', '#ab8a36'];
+      for (let i = 0; i < N * 1.6 && near3.length + conif.length < N; i++) {
         const x = rr(-1100, 1100), z = rr(-1100, 1150), o = off(x, z); if (o < 9 || (o > 260 && rn() < .45)) continue;
         const y = at(x, z), cl = fbm(x * .012 + 5, z * .012, 3); if (fbm(x * .03, z * .03 + 9, 2) < .3 && rn() < .8) continue;
-        const h = rr(5.5, 10) * (o < 16 ? .65 : 1), it = [x, y + h * .42, z, h * rr(.8, 1.05), h * .85, rr(.7, 1.12)];
-        (cl > .57 ? (rn() < .35 ? red : gold) : near3).push(it); if (o < 35) K.ball(x, y + h * .55, z, h * .28);
+        const h = rr(5.5, 10) * (o < 16 ? .65 : 1), green = rn() < .5 ? '#4f5a28' : rn() < .5 ? '#667030' : '#3f4e26', it = [x, y, z, h * 1.1, cl > .53 ? HUE[Math.min(5, rn() * rn() * 7 + (cl > .6 ? 0 : 1.6) | 0)] : rn() < .16 ? HUE[2 + rn() * 4 | 0] : green, rr(.9, 1.25)];
+        if (cl < .42 && rn() < .3) { it[4] = '#33431f'; conif.push(it); } else near3.push(it); if (o < 35) K.ball(x, y + h * .55, z, h * .28);
       }
-      for (let i = 0; i < (lite ? 5000 : 16000); i++) { const x = rr(-2600, 2600), z = rr(-2600, 2600); if (Math.max(Math.abs(x), Math.abs(z)) < 1100) continue; const h = rr(9, 15); far3.push([x, at(x, z) + h * .3, z, h * 1.2, h * .8, rr(.7, 1.1)]); }
-      K.plants(w.scene, near3, K.leafTex('#4c5b2a', '#6d7a35'), '#d9dcc0', { cast: !lite });
-      K.plants(w.scene, gold, K.leafTex('#a8842c', '#8c7a2e'), '#f0e2b8', { cast: !lite });
-      K.plants(w.scene, red, K.leafTex('#9a4a22', '#b4702a'), '#f0d8c0', { cast: !lite });
-      K.plants(w.scene, far3, K.leafTex('#4a5a2c', '#77702f'), '#cfd0b4', { tile: 700 });
-      const tufts = []; for (let i = 0; i < (lite ? 4000 : 14000); i++) { const k = rn() * (n - 1) | 0, s = rn() < .5 ? -1 : 1, d = rr(3.7, 14), x = P[k][0] - dir[k][1] * s * d + rr(-6, 6), z = P[k][1] + dir[k][0] * s * d + rr(-6, 6); if (off(x, z) < 3.8) continue; const h = rr(.5, 1.5); tufts.push([x, at(x, z) - .1, z, h * 1.5, h, rr(.8, 1.15)]); }
-      K.plants(w.scene, tufts, K.leafTex('#8c8146', '#a8955a', 'grass'), '#e8dcb0', { tuft: true, tile: 160, glow: .22 });
+      for (let i = 0; i < (lite ? 5000 : 16000); i++) { const x = rr(-2600, 2600), z = rr(-2600, 2600); if (Math.max(Math.abs(x), Math.abs(z)) < 1100) continue; const h = rr(9, 15); far3.push([x, at(x, z), z, h, rn() < .3 ? HUE[rn() * 6 | 0] : '#525a2a', 1.4]); }
+      X.forest(w, near3, 'broad', { tile: 120 }); X.forest(w, conif, 'cypress', { tile: 160 }); X.forest(w, far3, 'broad', { tile: 700, cast: false });
+      const shrubs = []; for (let i = 0; i < (lite ? 1200 : 6000); i++) { const k = rn() * (n - 1) | 0, s = rn() < .5 ? -1 : 1, d = 4.6 + 22 * rn() * rn(), x = P[k][0] - dir[k][1] * s * d + rr(-6, 6), z = P[k][1] + dir[k][0] * s * d + rr(-6, 6); if (off(x, z) < 5) continue; shrubs.push([x, at(x, z), z, rr(.8, 2.6), rn() < .3 ? HUE[rn() * 6 | 0] : rn() < .5 ? '#5a6230' : '#7a6e38', rr(1, 1.5)]); }
+      X.forest(w, shrubs, 'bush', { tile: 60 });
+      towers.forEach((i, t) => { if (t < 14) X.U.rooms.value[t].set(P[i][0], top[i] + 3, P[i][1], Math.atan2(dir[i][0], dir[i][1])); }); X.U.rHalf.value.set(4.9, 3.02, 4.5);
       // gates: along the wall through the towers, then home through the valley
       const G = [], yw = i => dir[i], line = [];
       for (const i of [6, 15, 26, 40, 48, 59, 70, 81, 92, 103, 114, 125, 136]) { if (i >= n) continue; const inT = towers.includes(i); G.push({ x: P[i][0], z: P[i][1], y: top[i] + (inT ? 2.3 : 3.2), abs: 1, to: yw(i), w: inT ? 4 : 5, h: inT ? 4 : 5, ...(inT ? { open: 1 } : { ring: 1 }) }); }
@@ -100,7 +98,9 @@ WORLD.MAPS.wall = (() => {
       line.push(...bk, [ROUTE[0][0] - 30, top[0] + 14, ROUTE[0][1] + 2], [ROUTE[0][0] - 8, top[0] + 4, ROUTE[0][1]], ...line.slice(0, 10));
       this.gates = G; w.line = line; w.startY = top[1];
       w.eye = [P[14][0] - dir[14][1] * 45, top[14] + 14, P[14][1] + dir[14][0] * 45];
-      K.finish(w, mats, this, { birdsAt: [P[60][0], top[60] + 40, P[60][1]] });
+      const allow = (x, z) => sstep(3.7, 5, off(x, z)) * .95;
+      K.finish(w, mats, this, { birdsAt: [P[60][0], top[60] + 40, P[60][1]], tile: 120, meadow: [land, [-560, 420, -780, 1150], allow, [
+        { q: 0, n: 38000, r: 44, h: [.3, 1.0], w: 1.5, tint: ['#6e6630', '#a08a48'] }, { q: 1, n: 2200, r: 62, h: [.4, 1.2], w: 1.5, tint: ['#56602c', '#8a6a30'], patch: 1 }, { q: 3, n: 1300, r: 55, h: [.35, .8], w: 2, tint: ['#5a5a2c', '#86602c'], patch: 1 }]] });
     },
   };
 })();

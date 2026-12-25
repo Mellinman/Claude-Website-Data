@@ -2,13 +2,13 @@
 WORLD.MAPS.chichen = (() => ({
   name: 'Chichén Itzá', kind: 'race', text: 'Through the temple on top of El Castillo, down into the Sacred Cenote, both hoops of the Great Ball Court, the observatory and the Thousand Columns. Sizes follow published figures; the layout is by eye and the carvings are simplified.',
   start: [0, 92, 0], laps: true, gates: [],
-  pre: () => WK.load(['grass', 'forest', 'dirt', 'block', 'trav', 'rubble', 'rock', 'sand'], 'sky_maya'),
+  pre: l => WK.load(['grass', 'forest', 'block+', 'trav', 'rubble+', 'rock', 'cliff+', 'sand'], 'sky_maya', [], l),
   build(w, lite) {
-    const T = THREE, K = WK, { rn, rr, fbm, sstep } = K, PI = Math.PI;
+    const T = THREE, K = WK, X = LUX, { rn, rr, fbm, sstep } = K, PI = Math.PI;
     const CX = 10, CZ = -330, CR = 31;
     const at = (x, z) => { const d = Math.hypot(x - CX, z - CZ); if (d < CR - 1) return -26; return Math.max(Math.abs(x), Math.abs(z)) > 260 && d > 60 ? (fbm(x * .006, z * .006, 3) - .47) * 5 * sstep(260, 400, Math.max(Math.abs(x), Math.abs(z))) : 0; };
     w.ground = { s: 1800, cx: 0, cz: 0, at };
-    const sun = K.begin(w, lite, { sky: 'sky_maya', src: .5938, az: .75, el: 37, sunColor: '#ffe4b8', sun: 4.6, haze: '#c5d3de', fog: .00055, exposure: .98, hemi: 1.1, hs: '#cfe0ff', hg: '#7c7458', shadow: [330, 390, 0, 0, -20] });
+    const sun = K.begin(w, lite, { sky: 'sky_maya', src: .5938, az: .75, el: 37, sunColor: '#ffe4b8', sun: 4.6, haze: '#c2ccd2', fog: .0007, exposure: 1.0, hemi: .8, air: .0014, base: 0, fall: .02, glow: .25, rays: [.6, .5, .36], skySat: .68, grade: [1, .42], hs: '#cfe0ff', hg: '#7c7458', shadow: [330, 390, 0, 0, -20] });
     const quad = (m, a, b, c, d) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute([...a, ...b, ...c, ...a, ...c, ...d], 3)); g.computeVertexNormals(); K.add(m, g); };
     const cube = (m, x0, x1, y0, y1, z0, z1, hard) => K.cube(m, x0, x1, y0, y1, z0, z1, hard);
     // a stepped tier with sloping faces, a cornice and raised panels
@@ -23,7 +23,7 @@ WORLD.MAPS.chichen = (() => ({
     // a flight of steps with flat balustrades. F's +d points out from the building
     function stair(F, width, steps, y0, y1, dTop, dBot) {
       const rise = (y1 - y0) / steps, run = (dBot - dTop) / steps, hw = width / 2;
-      for (let i = 0; i < steps; i++) K.box('paving', F, -hw, hw, y0 + i * rise - .1, y0 + (i + 1) * rise, dBot - (i + 1) * run - .2, dBot - i * run, false);
+      for (let i = 0; i < steps; i++) { const y = y0 + (i + 1) * rise, d = dBot - i * run; K.box('riser', F, -hw, hw, y - rise - .1, y - .06, d - run - .2, d - .09, false); K.box('lime', F, -hw, hw, y - .09, y, d - run - .1, d, false); }
       for (const s of [-1, 1]) { const a = s * hw, b = s * (hw + 1.2), P = (u, y, d) => F.p(u, y, d); quad('lime', P(a, y0 + .7, dBot), P(b, y0 + .7, dBot), P(b, y1 + .7, dTop), P(a, y1 + .7, dTop)); for (const u of [a, b]) quad('lime', P(u, y0, dBot), P(u, y0 + .7, dBot), P(u, y1 + .7, dTop), P(u, y0, dTop)); quad('lime', P(a, y0, dBot), P(b, y0, dBot), P(b, y0 + .7, dBot), P(a, y0 + .7, dBot)); }
       for (let i = 0; i < 16; i++) K.solid(F, -hw - 1.2, hw + 1.2, y0, y0 + (i + 1) * (y1 - y0) / 16, dBot - (i + 1) * (dBot - dTop) / 16, dBot - i * (dBot - dTop) / 16);
     }
@@ -82,31 +82,28 @@ WORLD.MAPS.chichen = (() => ({
     // fallen and stacked stones about the site
     for (let i = 0; i < 700; i++) { const x = rr(-190, 230), z = rr(-230, 300); if (Math.abs(x) < 34 && Math.abs(z) < 34) continue; if (x > 130 && x < 220 && z > -65 && z < 70) continue; const r = rr(.2, .75); if (i % 5) K.rock('paving', x, r * .3, z, r, .7, false, 0); else cube('lime', x - r, x + r, 0, r, z - r * .7, z + r * .7, false); }
     const mats = {
-      lime: K.stone({ scan: 'block', tint: '#d8ccb0', scale: .34, luma: .65, gain: 1.7, vary: .45, bump: 1, side: T.DoubleSide }), paving: K.stone({ scan: 'rubble', tint: '#c9bea4', scale: .3, luma: .65, gain: 1.9, vary: .35, side: T.DoubleSide }),
-      dark: K.stone({ scan: 'trav', tint: '#a89c84', scale: .5, luma: .6, gain: 1.3, vary: .4 }), cliff: K.stone({ scan: 'rock', tint: '#c3b79a', scale: .14, luma: .55, gain: 1.7, vary: .45 }),
-      red: K.plain('#8a3524'), water: K.plain('#2e5a3c', { roughness: .1 }),
+      lime: K.stone({ scan: 'block', tint: '#d2c6aa', scale: .3, luma: .6, gain: 1.65, vary: .5, bump: 1.1, deep: .08, stain: 1, moss: [.02, '#77774a'], side: T.DoubleSide }), paving: K.stone({ scan: 'rubble', tint: '#bfb396', scale: .3, luma: .6, gain: 1.9, vary: .4, deep: .05, stain: .8, moss: [.1, '#7a7a48'], side: T.DoubleSide }),
+      riser: K.stone({ scan: 'block', tint: '#a3967c', scale: .4, luma: .7, gain: 1.2, vary: .5, deep: 0, side: T.DoubleSide }), dark: K.stone({ scan: 'trav', tint: '#a0947c', scale: .5, luma: .55, gain: 1.3, vary: .4, stain: .9 }), cliff: K.stone({ scan: 'cliff', tint: '#c2b69a', scale: .1, luma: .5, gain: 1.7, vary: .5, stain: 1, moss: [.35, '#4d6428'] }),
+      red: K.plain('#8a3524'), water: X.water({ deep: '#24502f', wave: .05, scale: .09, calm: .01 }),
     };
-    mats.water.userData.flat = true;
-    const tm = K.terrainMat({ a: 'grass', b: 'rock', c: 'sand', tintA: '#86b040', tintA2: '#b5b85c', lumaA: .95, gainA: 3, tintB: '#b4aa90', gainB: 1.6, lumaB: .5, tintC: '#e6dcc2', gainC: 1.5, lumaC: .6, sa: .14, sb: .05, sc: .12, steep: [.45, .65] });
+    const tm = K.terrainMat({ a: 'grass', b: 'rock', c: 'sand', canopy: '#33481f', tintA: '#6a943a', tintA2: '#8aa04a', lumaA: .88, gainA: 8, tintB: '#b4aa90', gainB: 1.6, lumaB: .5, tintC: '#e6dcc2', gainC: 1.5, lumaC: .6, sa: .14, sb: .05, sc: .12, steep: [.45, .65] });
     const seg = (x, z, x0, z0, x1, z1) => { const dx = x1 - x0, dz = z1 - z0, t = Math.max(0, Math.min(1, ((x - x0) * dx + (z - z0) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - x0 - dx * t, z - z0 - dz * t); };
     const paint = (x, z) => { const road = Math.min(seg(x, z, 2, -36, 5, -82), seg(x, z, 5, -108, CX, CZ + CR + 2)), path = Math.min(seg(x, z, 0, 36, -55, 220), seg(x, z, -30, -10, -130, -55), seg(x, z, 34, 4, 130, -30), seg(x, z, -140, -40, -140, -215)); return Math.max(1 - sstep(3.5, 5, road), .75 * (1 - sstep(1.5, 5, path)), .35 * sstep(.66, .8, fbm(x * .03, z * .03))); };
-    w.scene.add(K.sheet(tm, at, 900, lite ? 300 : 600, sun, { paint }));
+    const land = K.sheet(tm, at, 900, lite ? 300 : 600, sun, { paint }); w.scene.add(land);
     w.scene.add(K.sheet(tm, (x, z) => at(x, z) - .4, 14000, lite ? 120 : 200, sun, { hole: 448 }));
     // ---- jungle all round ----
     const clear = (x, z) => (Math.abs(x - 15) < 235 && z > -240 && z < 320 && ((x - 15) / 235) ** 4 + ((z - 35) / 290) ** 4 < 1) || (x > -14 && x < 26 && z > -300 && z < -220) || Math.hypot(x - CX, z - CZ) < CR + 4 || (Math.hypot(x - OX, z - OZ) < 48);
     const a = [], b = [], far3 = [], N = lite ? 18000 : 62000;
     for (let i = 0; i < N * 2.5 && a.length + b.length < N; i++) {
       const x = rr(-850, 850), z = rr(-900, 850); if (clear(x, z)) continue;
-      const y = at(x, z), edge = Math.hypot(x - CX, z - CZ) < CR + 14, h = edge ? rr(4, 8) : rr(7, 13), it = [x, y + h * .5, z, h * rr(.8, 1.1), h * .85, rr(.7, 1.15)];
-      (fbm(x * .02 + 3, z * .02, 3) > .5 ? b : a).push(it); if (Math.abs(x) < 300 && z > -420 && z < 340 && i % 3 === 0) K.ball(x, y + h * .6, z, h * .26);
+      const y = at(x, z), edge = Math.hypot(x - CX, z - CZ) < CR + 14, h = edge ? rr(4, 8) : rr(7, 13), it = [x, y, z, h * 1.15, fbm(x * .02 + 3, z * .02, 3) > .5 ? rn() < .7 ? '#5d6c2a' : '#74742f' : rn() < .7 ? '#3f5722' : '#4d6428', rr(.95, 1.35)]; a.push(it); if (Math.abs(x) < 300 && z > -420 && z < 340 && i % 3 === 0) K.ball(x, y + h * .6, z, h * .26);
     }
-    for (let i = 0; i < (lite ? 6000 : 22000); i++) { const x = rr(-3200, 3200), z = rr(-3200, 3200); if (Math.max(Math.abs(x), Math.abs(z)) < 850) continue; const h = rr(11, 18); far3.push([x, h * .3, z, h * 1.5, h * .75, rr(.7, 1.1)]); }
-    for (let i = 0; i < 40; i++) { const x = rr(-170, 210), z = rr(-200, 270); if (Math.abs(x) < 70 && Math.abs(z) < 130) continue; if (x > -190 && x < -90 && z > -215 && z < -45) continue; if (x > 120 && z > -70 && z < 80) continue; if (Math.hypot(x - OX, z - OZ) < 45) continue; const h = rr(5, 9); b.push([x, h * .6, z, h, h * .8, rr(.8, 1.1)]); K.cyl('dark', x, 0, z, .25, .18, h * .55, 7); }
-    K.plants(w.scene, a, K.leafTex('#365a22', '#54782c'), '#d6e4c0', { cast: !lite });
-    K.plants(w.scene, b, K.leafTex('#647c2c', '#8f9a40'), '#e6ecc4', { cast: !lite });
-    K.plants(w.scene, far3, K.leafTex('#3a5826', '#5c7430'), '#c8d4bc', { tile: 800 });
-    const tufts = []; for (let i = 0; i < (lite ? 3000 : 10000); i++) { const x = rr(-200, 230), z = rr(-240, 300); if ((Math.abs(x) < 33 && Math.abs(z) < 33) || paint(x, z) > .3 || Math.hypot(x - CX, z - CZ) < CR + 1) continue; const h = rr(.15, .45); tufts.push([x, 0, z, h * 1.8, h, rr(.85, 1.15)]); }
-    K.plants(w.scene, tufts, K.leafTex('#718a34', '#a0a852', 'grass'), '#dfe6b0', { tuft: true, tile: 160, glow: .22 });
+    for (let i = 0; i < (lite ? 6000 : 22000); i++) { const x = rr(-3200, 3200), z = rr(-3200, 3200); if (Math.max(Math.abs(x), Math.abs(z)) < 850) continue; const h = rr(11, 18); far3.push([x, -2, z, h, rn() < .5 ? '#40562a' : '#53652f', 1.5]); }
+    for (let i = 0; i < 40; i++) { const x = rr(-170, 210), z = rr(-200, 270); if (Math.abs(x) < 70 && Math.abs(z) < 130) continue; if (x > -190 && x < -90 && z > -215 && z < -45) continue; if (x > 120 && z > -70 && z < 80) continue; if (Math.hypot(x - OX, z - OZ) < 45) continue; const h = rr(5, 9); b.push([x, 0, z, h * 1.2, rn() < .5 ? '#56682a' : '#48602a', rr(.95, 1.2)]); K.cylCol(x, 0, z, .25, h * .55); }
+    X.forest(w, a, 'broad', { tile: 110 }); X.forest(w, b, 'broad', { tile: 60 }); X.forest(w, far3, 'broad', { tile: 800, cast: false });
+    // low scrub along the forest edge and round the ruins
+    const scrub = []; for (let i = 0; i < (lite ? 900 : 3600); i++) { const x = rr(-260, 290), z = rr(-300, 370), q = Math.pow(((x - 15) / 235) ** 4 + ((z - 35) / 290) ** 4, .25); if (q < .9 && rn() < .93 || q > 1.12 || paint(x, z) > .3 || Math.abs(x) < 34 && Math.abs(z) < 34 || Math.hypot(x - CX, z - CZ) < CR + 3 || x > 126 && x < 222 && z > -70 && z < 72 || Math.hypot(x - OX, z - OZ) < 32 || x > -175 && x < -105 && z > -210 && z < -50) continue; scrub.push([x, at(x, z), z, rr(.8, 2.8), rn() < .5 ? '#4f6426' : '#666e30', rr(1, 1.5)]); }
+    X.forest(w, scrub, 'bush', { tile: 60 });
     // ---- gates and the racing line ----
     const G = [], line = [];
     const gate = (x, z, y, to, o = { ring: 1 }, s = 5) => { const l = Math.hypot(...to); G.push({ x, z, y, abs: 1, to: [to[0] / l, to[1] / l], w: s, h: s, ...o }); line.push([x, y, z]); };
@@ -144,6 +141,8 @@ WORLD.MAPS.chichen = (() => ({
     line.push(...line.slice(0, 3));
     this.gates = G; w.line = line; w.startY = 0;
     w.eye = [62, 26, 78];
-    K.finish(w, mats, this, { birdsAt: [0, 55, 0] });
+    const allow = (x, z) => Math.hypot(x - CX, z - CZ) < CR + 1.5 ? 0 : 1 - paint(x, z) * 1.5;
+    K.finish(w, mats, this, { birdsAt: [0, 55, 0], bake: { box: [-178, 226, -26, 34, -366, 284], cell: 3, ground: '#7f8c4a', wall: '#cbbd9c', bounce: 1.3 }, meadow: [land, [-440, 440, -440, 440], allow, [
+      { q: 0, n: 46000, r: 44, h: [.12, .36], w: 1.7, tint: ['#466626', '#687834'] }, { q: 1, n: 1100, r: 60, h: [.2, .6], w: 1.5, tint: ['#40561c', '#5d6c2a'], patch: 1 }, { q: 3, n: 700, r: 55, h: [.25, .6], w: 2, tint: ['#3e5420', '#566428'], patch: 1 }]] });
   },
 }))();

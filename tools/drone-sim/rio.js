@@ -2,9 +2,9 @@
 WORLD.MAPS.rio = (() => ({
   name: 'Christ the Redeemer', kind: 'race', text: 'Off the top of Corcovado, down the cliff, round the ridge and back under the outstretched arms. Rio, the bay and Sugarloaf are real terrain (AWS terrain tiles). The summit is sharpened by hand; the city blocks are invented.',
   start: [-100, -40, -90], laps: true, gates: [],
-  pre: () => WK.load(['grass', 'forest', 'dirt', 'cliff', 'block', 'sand', 'rubble'], 'sky_rio', ['rio_near', 'rio_far']),
+  pre: l => WK.load(['forest', 'cliff+', 'block+', 'sand', 'rubble', 'plaster'], 'sky_rio', ['rio_near', 'rio_far'], l),
   build(w, lite) {
-    const T = THREE, K = WK, { rn, rr, fbm, sstep } = K, PI = Math.PI;
+    const T = THREE, K = WK, X = LUX, { rn, rr, fbm, sstep } = K, PI = Math.PI;
     const near = K.sample(K.heights('rio_near'), 513, 2400), far = K.sample(K.heights('rio_far'), 257, 16000);
     const SX = -122, SZ = -40, PY = 694;
     const raw = (x, z) => Math.max(Math.abs(x), Math.abs(z)) < 1190 ? near(x, z) : far(x, z);
@@ -16,7 +16,7 @@ WORLD.MAPS.rio = (() => ({
       return h;
     };
     w.ground = { s: 2400, cx: 0, cz: 0, at };
-    const sun = K.begin(w, lite, { sky: 'sky_rio', src: .5986, az: -.55, el: 36, sunColor: '#ffe2b4', sun: 4.6, haze: '#bfd0dc', fog: .00012, exposure: 1, hemi: 1.15, hs: '#cfe0ff', hg: '#7c7458', shadow: [320, 320, -60, 620, -20] });
+    const sun = K.begin(w, lite, { sky: 'sky_rio', src: .5986, az: -.55, el: 36, sunColor: '#ffe2b4', sun: 4.6, haze: '#b9c8d2', fog: .00013, exposure: 1.04, hemi: .85, air: .0012, base: 0, fall: .0016, low: .00006, glow: .28, rays: [.62, .52, .38], grade: [1.02, .42], hs: '#cfe0ff', hg: '#7c7458', shadow: [320, 320, -60, 620, -20] });
     // ---- a lofted shape: rings of [y, halfX, halfZ, centreX, pleat] ----
     const tri = (m, P) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.computeVertexNormals(); K.add(m, g); };
     function loft(m, rings, map, seg = 72, lobes = 22) {
@@ -58,46 +58,33 @@ WORLD.MAPS.rio = (() => ({
     for (let i = 0; i < 420; i++) { const a = rr(0, 6.28), r = rr(20, 52), x = SX + Math.cos(a) * r * (Math.cos(a) < 0 ? 1.25 : 1), z = SZ + Math.sin(a) * r, y = at(x, z); if (Math.abs(z - SZ) < 13 && x < SX - 16) continue; if (Math.abs(x - SX - 5) < 27 && Math.abs(z - SZ) < 22 && y > PY - 9) continue; K.rock('rock', x, y - 1, z, rr(2, 6), rr(.8, 1.7), false); }
     // piers and arched niches round the summit walls
     for (const [z, yaw] of [[SZ + 17, 0], [SZ - 17, PI]]) { const F = K.frame(SX + 5, PY - 6, z, yaw); for (let u = -20; u <= 20; u += 5) K.box('plinth', F, u - .6, u + .6, -1, 6.1, 0, .5, false); K.wall('deck', F, -22, 22, -.5, 6, .25, .25, [-17.5, -12.5, -7.5, -2.5, 2.5, 7.5, 12.5, 17.5].map(u => ({ u, v: 1, w: 2.4, sp: 2.2, ap: 3.4 })), { nocol: true }); }
-    const soap = K.stone({ scan: 'sand', tint: '#d9d8ce', scale: .45, luma: .9, gain: 1.6, flat: .55, rough: .75, vary: .12, bump: .5, side: T.DoubleSide });
+    const soap = K.stone({ scan: 'sand', tint: '#d6d3c6', scale: .5, luma: .9, gain: 1.6, flat: .5, rough: .72, vary: .2, bump: .5, stain: .9, side: T.DoubleSide });
     const mats = {
-      soap, shade: K.plain('#77766f'), plinth: K.stone({ scan: 'block', tint: '#8f8d86', scale: .25, luma: .8, gain: 1.6, side: T.DoubleSide }), deck: K.stone({ scan: 'block', tint: '#c9c2b2', scale: .3, luma: .6, gain: 1.6 }),
-      rock: K.stone({ scan: 'cliff', tint: '#a8a49a', scale: .07, luma: .8, gain: 1.9, vary: .35 }), roofred: K.plain('#8c4a34'), water: K.plain('#2f5a6c', { roughness: .16 }),
+      soap, shade: K.plain('#77766f'), plinth: K.stone({ scan: 'block', tint: '#918d84', scale: .25, luma: .75, gain: 1.5, stain: 1, moss: [.02, '#5c6238'], side: T.DoubleSide }), deck: K.stone({ scan: 'block', tint: '#c2b9a6', scale: .3, luma: .6, gain: 1.5, stain: .9 }),
+      rock: K.stone({ scan: 'cliff', tint: '#a19a8c', scale: .07, luma: .7, gain: 1.7, vary: .5, stain: 1, moss: [.22, '#4a5c26'] }), roofred: K.plain('#8c4a34'), water: X.water({ deep: '#174a5c', wave: .16, scale: .012, calm: .0012 }),
     };
-    mats.water.userData.flat = true;
-    const tm = K.terrainMat({ a: 'forest', b: 'cliff', c: 'rubble', tintA: '#46682f', tintA2: '#72883c', lumaA: .7, gainA: 2, tintB: '#a29e94', gainB: 1.8, lumaB: .92, tintC: '#9ba1a8', gainC: 1.6, lumaC: .95, sa: .09, sb: .018, sc: .06, steep: [.4, .57] });
+    const tm = K.terrainMat({ a: 'forest', b: 'cliff', c: 'rubble', canopy: '#335222', tintA: '#4c6a2c', tintA2: '#637a36', lumaA: .7, gainA: 4, tintB: '#aea99e', gainB: 2.6, lumaB: .92, tintC: '#9ba1a8', gainC: 1.6, lumaC: .95, sa: .09, sb: .018, sc: .06, steep: [.4, .57] });
     const paint = (x, z) => { const h = raw(x, z); return h < 2.6 ? 0 : h < 7 ? 1 : (1 - sstep(25, 75, h)) * (.55 + .5 * sstep(.3, .6, fbm(x * .01, z * .01, 2))); };
-    w.scene.add(K.sheet(tm, at, 2400, lite ? 260 : 480, sun, { paint }));
+    const land = K.sheet(tm, at, 2400, lite ? 260 : 480, sun, { paint }); w.scene.add(land);
     w.scene.add(K.sheet(tm, (x, z) => at(x, z) - (raw(x, z) < 2.6 ? 0 : 1), 16000, lite ? 260 : 440, sun, { hole: 1195, paint }));
     K.add('water', new T.PlaneGeometry(90000, 90000).rotateX(-PI / 2).translate(0, 2.2, 0));
     // ---- the city: instanced blocks on the low ground ----
-    const win = K.canvas(64, 128, g => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, 64, 128); g.fillStyle = '#56616c'; for (let y = 6; y < 122; y += 11) for (let x = 4; x < 60; x += 10) g.fillRect(x, y, 6, 6); });
-    win.anisotropy = 8;
-    const unit = new T.BoxGeometry(1, 1, 1).translate(0, .5, 0), wm = new T.MeshLambertMaterial({ map: win }), rm = new T.MeshLambertMaterial({ color: K.hex('#d8cfc4') }); wm.onBeforeCompile = rm.onBeforeCompile = K.fix;
-    const tiles = new Map(), cols = ['#efe9dc', '#e6d5bd', '#d8dde0', '#f3f0ea', '#cdb49c', '#dcc7a6', '#c7cbc6', '#e9e4d8'];
+    const tiles = new Map(), cols = ['#d8d0c0', '#cdb99c', '#b9bfc2', '#dcd6cc', '#b0937a', '#c8ae88', '#a9aeaa', '#cfc8ba', '#b87c5c'], B = [], park = [];
     for (let i = 0, n = 0; i < 320000 && n < (lite ? 11000 : 44000); i++) {
       const x = rr(-7600, 7600), z = rr(-7600, 7600), h = raw(x, z); if (h < 3.5 || h > 55 || fbm(x * .0022, z * .0022, 3) < .24) continue;
-      const tall = rn() < .12, k = Math.floor(x / 1600) + ',' + Math.floor(z / 1600); (tiles.get(k) || tiles.set(k, []).get(k)).push([Math.round(x / 34) * 34 + rr(-7, 7), h - 1, Math.round(z / 34) * 34 + rr(-7, 7), rr(13, 27), tall ? rr(35, 70) : rr(8, 28), rr(13, 24), cols[rn() * cols.length | 0]]); n++;
+      const tall = rn() < .1; const gx = Math.round(x / 38), gz = Math.round(z / 38), id = gx + ',' + gz; if (tiles.has(id)) continue; tiles.set(id, 1); if (rn() < .13) { for (let e = 0; e < 4; e++) park.push([gx * 38 + rr(-13, 13), h - 1, gz * 38 + rr(-13, 13), rr(9, 15), '#3a5424', 1.3]); n++; continue; } const hill = fbm(x * .0016 + 4, z * .0016, 2) > .52; B.push([gx * 38 + rr(-2, 2), h - 2, gz * 38 + rr(-2, 2), rr(15, 28), 2 + (tall ? rr(38, 74) : hill ? rr(24, 44) : rr(7, 26)), rr(14, 26), cols[rn() * cols.length | 0]]); n++;
     }
-    const o = new T.Object3D(), c = new T.Color();
-    for (const L of tiles.values()) {
-      const g = unit.clone(); const I = new T.InstancedMesh(g, [wm, wm, rm, rm, wm, wm], L.length); let cx = 0, cz = 0; for (const b of L) { cx += b[0] / L.length; cz += b[2] / L.length; }
-      g.boundingSphere = new T.Sphere(new T.Vector3(cx, 30, cz), 1300);
-      L.forEach(([x, y, z, a, h, b, col], i) => { o.position.set(x, y, z); o.scale.set(a, h, b); o.updateMatrix(); I.setMatrixAt(i, o.matrix); I.setColorAt(i, K.hex(col)); });
-      w.scene.add(I);
-    }
+    X.town(w, B, 'rio', { plaster: K.dif('plaster'), tile: 1300 }); X.forest(w, park, 'broad', { tile: 1300, cast: false });
     // ---- Tijuca forest ----
-    const dark = [], light = [], far3 = [], N = lite ? 18000 : 62000;
+    const dark = [], light = [], far3 = [], N = lite ? 18000 : 72000;
     for (let i = 0; i < N * 3 && dark.length + light.length < N; i++) {
       const x = rr(-1100, 1100), z = rr(-1100, 1100); if (raw(x, z) < 20) continue;
       if (Math.hypot(x - SX, z - SZ) < 33 || (Math.abs(z - SZ) < 14 && x < SX && x > SX - 58)) continue;
       const y = at(x, z), steep = Math.hypot(at(x + 4, z) - y, at(x, z + 4) - y) / 4; if (steep > 1.45 && rn() < .93) continue;
-      const h = rr(6, 12) * (steep > .9 ? .6 : 1) * (Math.hypot(x - SX, z - SZ) < 80 ? .55 : 1), it = [x, y + h * .34, z, h * rr(.9, 1.25), h * .85, rr(.7, 1.15)];
-      (fbm(x * .014 + 3, z * .014, 3) > .5 ? light : dark).push(it); if (Math.hypot(x - SX, z - SZ) < 500 && i % 3 === 0) K.ball(x, y + h * .45, z, h * .25);
+      const h = rr(6, 12) * (steep > .9 ? .6 : 1) * (Math.hypot(x - SX, z - SZ) < 80 ? .55 : 1), it = [x, y, z, h * 1.1, fbm(x * .014 + 3, z * .014, 3) > .5 ? rn() < .6 ? '#46662a' : '#5f7430' : rn() < .6 ? '#28481c' : '#365622', rr(1, 1.4)]; dark.push(it); if (Math.hypot(x - SX, z - SZ) < 500 && i % 3 === 0) K.ball(x, y + h * .45, z, h * .25);
     }
-    for (let i = 0; i < 90000 && far3.length < (lite ? 7000 : 26000); i++) { const x = rr(-5200, 5200), z = rr(-5200, 5200); if (Math.max(Math.abs(x), Math.abs(z)) < 1100 || raw(x, z) < 65) continue; const h = rr(11, 19); far3.push([x, at(x, z) + h * .2, z, h * 1.35, h * .8, rr(.7, 1.12)]); }
-    K.plants(w.scene, dark, K.leafTex('#23461f', '#3a6128'), '#cfe0c0', { cast: !lite });
-    K.plants(w.scene, light, K.leafTex('#4a7528', '#6e9138'), '#e0eac4', { cast: !lite });
-    K.plants(w.scene, far3, K.leafTex('#264a24', '#4a6c2e'), '#c6d6bc', { tile: 800 });
+    for (let i = 0; i < 90000 && far3.length < (lite ? 7000 : 26000); i++) { const x = rr(-5200, 5200), z = rr(-5200, 5200); if (Math.max(Math.abs(x), Math.abs(z)) < 1100 || raw(x, z) < 65) continue; const h = rr(11, 19); far3.push([x, at(x, z), z, h, rn() < .5 ? '#2b4a20' : '#3f5a28', 1.5]); }
+    X.forest(w, dark, 'broad', { tile: 120 }); X.forest(w, far3, 'broad', { tile: 800, cast: false });
     // ---- the racing line ----
     const G = [], line = [];
     const gate = (x, z, y, to, o = { ring: 1 }, s = 6) => { const l = Math.hypot(...to); G.push({ x, z, y, abs: 1, to: [to[0] / l, to[1] / l], w: s, h: s, ...o }); line.push([x, y, z]); };
@@ -132,6 +119,8 @@ WORLD.MAPS.rio = (() => ({
     line.push(...line.slice(0, 4));
     this.gates = G; w.line = line; w.startY = PY;
     w.eye = [20, 735, -90];
-    K.finish(w, mats, this, { birdsAt: [-60, 700, 40] });
+    const allow = (x, z) => raw(x, z) < 20 || Math.abs(x - SX - 5) < 23 && Math.abs(z - SZ) < 18 ? 0 : .95;
+    K.finish(w, mats, this, { birdsAt: [-60, 700, 40], bake: { box: [SX - 62, SX + 62, 662, 734, SZ - 56, SZ + 56], cell: 2, ground: '#5d6b3c', wall: '#c4bfae', bounce: 1.3 }, meadow: [land, [-560, 620, -560, 520], allow, [
+      { q: 0, n: 30000, r: 42, h: [.3, .9], w: 1.6, tint: ['#3a541c', '#65702e'] }, { q: 1, n: 3000, r: 62, h: [.4, 1.4], w: 1.5, tint: ['#32501c', '#4c6428'], patch: .6 }, { q: 3, n: 2600, r: 55, h: [.4, 1.1], w: 2, tint: ['#2e4c1c', '#466026'], patch: .6 }]] });
   },
 }))();

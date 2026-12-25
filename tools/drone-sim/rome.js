@@ -2,14 +2,14 @@
 WORLD.MAPS.rome = (() => ({
   name: 'Colosseum', kind: 'race', text: 'Through the Arch of Constantine, in the west gate, under the arena floor, out through three arches in a row and over the top of the great wall. Sizes follow published figures; the damage, the surroundings and the city are by eye.',
   start: [-118, 132, 0], laps: true, gates: [],
-  pre: () => WK.load(['grass', 'dirt', 'rock', 'trav', 'rbrick', 'rubble', 'block'], 'sky_wall'),
+  pre: l => WK.load(['grass', 'dirt', 'rock', 'trav+', 'rbrick+', 'rubble+', 'block', 'roof', 'plaster', 'cobble'], 'sky_wall', [], l),
   build(w, lite) {
-    const T = THREE, K = WK, { rn, rr, fbm, sstep } = K, PI = Math.PI;
+    const T = THREE, K = WK, X = LUX, { rn, rr, fbm, sstep } = K, PI = Math.PI;
     const A = 94.5, B = 78, AA = 43, AB = 27.5, NB = 80;
     const arena = (x, z, m = 0) => (x / (AA + m)) ** 2 + (z / (AB + m)) ** 2 < 1;
     const at = (x, z) => { if (arena(x, z)) return -6; const h = Math.hypot(x + 235, z - 190); return h < 130 ? 24 * sstep(130, 60, h) + (fbm(x * .05, z * .05, 3) - .5) * 3 * sstep(130, 80, h) : 0; };
     w.ground = { s: 900, cx: 0, cz: 0, at };
-    const sun = K.begin(w, lite, { sky: 'sky_wall', src: .5996, az: -2.45, el: 24, sunColor: '#ffc782', sun: 4.8, haze: '#d8c6b0', fog: .0009, exposure: 1.02, hemi: 1.6, hs: '#c2d0f4', hg: '#8a6448', shadow: [200, 190, -30, 10, 10] });
+    const sun = K.begin(w, lite, { sky: 'sky_wall', src: .5996, az: -2.45, el: 24, sunColor: '#ffd3a0', sun: 4.8, haze: '#d6c3ae', fog: .0011, exposure: 1.08, hemi: .9, air: .003, base: 0, fall: .02, glow: .22, rays: [.62, .46, .3], grade: [1, .4], hs: '#c2d0f4', hg: '#8a6448', shadow: [200, 190, -30, 10, 10] });
     const tri = (m, P) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.computeVertexNormals(); K.add(m, g); };
     const quad = (m, a, b, c, d) => tri(m, [...a, ...b, ...c, ...a, ...c, ...d]);
     // ---- a ring of the building: bay i is centred on angle i * 2 pi / 80; 0 is east, 60 is north ----
@@ -95,32 +95,25 @@ WORLD.MAPS.rome = (() => ({
     // brick ruins on the Palatine hill
     for (let i = 0; i < 26; i++) { const x = rr(-315, -170), z = rr(135, 255), y = at(x, z) - 1, yaw = (i % 2) * PI / 2 + .3; K.wall('brick', K.frame(x, y, z, yaw), -7, 7, 0, rr(5, 11), .8, 1.6, rn() < .7 ? [{ u: -3, v: 0, w: 3.4, sp: 3, ap: 4.7 }, { u: 3, v: 0, w: 3.4, sp: 3, ap: 4.7 }] : []); }
     const mats = {
-      trav: K.stone({ scan: 'trav', tint: '#e6cda2', scale: .2, luma: .6, gain: 1.6, vary: .6, bump: 1, side: T.DoubleSide }), trim: K.stone({ scan: 'trav', tint: '#f0dcb6', scale: .35, luma: .7, gain: 1.6, vary: .35, side: T.DoubleSide }),
-      brick: K.stone({ scan: 'rbrick', tint: '#cdA488', scale: .28, luma: .6, gain: 1.75, vary: .5, bump: 1, side: T.DoubleSide }), cap: K.stone({ scan: 'rubble', tint: '#c2a688', scale: .4, luma: .6, gain: 1.8, vary: .4 }),
-      tufa: K.stone({ scan: 'block', tint: '#c3a37c', scale: .35, luma: .6, gain: 1.6, vary: .4 }), marble: K.stone({ scan: 'block', tint: '#eee2cc', scale: .22, luma: .8, gain: 1.7, flat: .25, vary: .3, side: T.DoubleSide }),
-      column: K.stone({ scan: 'trav', tint: '#d8c6ae', scale: .5, luma: .8, gain: 1.5, flat: .3, vary: .5 }), dark: K.plain('#4a3426'), wood: K.plain('#a57a4e'), wood2: K.plain('#946b42'),
+      trav: K.stone({ scan: 'trav', tint: '#ddcaa8', scale: .17, luma: .6, gain: 1.75, vary: .5, bump: 1.1, deep: .09, stain: .95, moss: [.05, '#6a6a34'], side: T.DoubleSide }), trim: K.stone({ scan: 'trav', tint: '#e8d6b6', scale: .29, luma: .65, gain: 1.7, vary: .4, deep: .03, stain: .9, side: T.DoubleSide }),
+      brick: K.stone({ scan: 'rbrick', tint: '#d0b49a', scale: .3, luma: .9, gain: 2.3, vary: .5, bump: 1.1, deep: .05, stain: .8, moss: [.03, '#6a6a3c'], side: T.DoubleSide }), cap: K.stone({ scan: 'rubble', tint: '#c0a486', scale: .4, luma: .5, gain: 1.8, vary: .4, moss: [.08, '#73703e'] }),
+      tufa: K.stone({ scan: 'block', tint: '#bf9d74', scale: .35, luma: .5, gain: 1.6, vary: .4 }), marble: K.stone({ scan: 'block', tint: '#eadcc4', scale: .22, luma: .7, gain: 1.6, flat: .2, vary: .35, stain: .9, side: T.DoubleSide }),
+      column: K.stone({ scan: 'trav', tint: '#dac6aa', scale: .5, luma: .7, gain: 1.5, flat: .25, vary: .5, stain: .9, deep: 0 }), dark: K.plain('#3a281e'), wood: K.stone({ scan: 'thatch', tint: '#b39a78', scale: .4, luma: .92, gain: 1.9, deep: 0, imgs: [K.dif('dirt'), K.rel('dirt')] }), wood2: K.plain('#7c5836'),
     };
-    const tm = K.terrainMat({ a: 'grass', b: 'rock', c: 'dirt', tintA: '#86963c', tintA2: '#b0a050', lumaA: .9, gainA: 4.2, tintB: '#b09478', gainB: 1.6, lumaB: .5, tintC: '#c4b49c', gainC: 1.5, lumaC: .75, sa: .13, sb: .05, sc: .22, steep: [.5, .7] });
+    const tm = K.terrainMat({ a: 'grass', b: 'rock', c: 'cobble', tintA: '#628a38', tintA2: '#86964a', lumaA: .85, gainA: 5.4, tintB: '#b09478', gainB: 1.6, lumaB: .5, tintC: '#b8a68c', gainC: 1.7, lumaC: .6, sa: .13, sb: .05, sc: .2, steep: [.5, .7] });
     const paint = (x, z) => { if (arena(x, z, 1)) return .75; const e = Math.hypot(x / (A + 24), z / (B + 24)), road = Math.min(Math.abs(z + 8) / (x < -90 ? 1 : 1e-3), Math.abs(x + 118), Math.abs(Math.hypot(x / (A + 34), z / (B + 34)) - 1) * 100); return Math.max(1 - sstep(.93, 1.02, e), 1 - sstep(5, 8, road)); };
-    w.scene.add(K.sheet(tm, at, 640, lite ? 320 : 640, sun, { paint }));
+    const land = K.sheet(tm, at, 640, lite ? 320 : 640, sun, { paint }); w.scene.add(land);
     w.scene.add(K.sheet(tm, (x, z) => at(x, z) - .5, 5000, lite ? 100 : 160, sun, { hole: 318, paint }));
     // ---- the city round about ----
-    const win = K.canvas(128, 128, g => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, 128, 128); g.fillStyle = '#4a3a2e'; for (let y = 10; y < 120; y += 30) for (let x = 10; x < 120; x += 28) g.fillRect(x, y, 10, 18); g.fillStyle = '#d8c8b0'; for (let y = 0; y < 128; y += 30) g.fillRect(0, y, 128, 2); });
-    const unit = new T.BoxGeometry(1, 1, 1).translate(0, .5, 0), roof = new T.ConeGeometry(.74, 1, 4, 1).rotateY(PI / 4).translate(0, .5, 0);
-    const wm = new T.MeshLambertMaterial({ map: win }), rm = new T.MeshLambertMaterial({ color: K.hex('#ffffff') }); wm.onBeforeCompile = rm.onBeforeCompile = K.fix;
-    const H = [];
-    for (let gx = -900; gx <= 900; gx += 34) for (let gz = -900; gz <= 900; gz += 34) { const x = gx + rr(-5, 5), z = gz + rr(-5, 5), r = Math.hypot(x * .85, z); if (r < 175 || (x < -90 && x > -420 && z > -120 && z < 330) || rn() < .14) continue; H.push([x, z, rr(19, 29), rr(9, 23), rr(17, 28)]); }
-    const I = new T.InstancedMesh(unit, [wm, wm, rm, rm, wm, wm], H.length), R = new T.InstancedMesh(roof, rm, H.length), o = new T.Object3D(), walls = ['#e2b27c', '#d98f5e', '#eacb9a', '#c9764e', '#f0dcb8', '#d6a066'];
-    H.forEach(([x, z, a, h, b], i) => { o.position.set(x, at(x, z) - .5, z); o.scale.set(a, h, b); o.updateMatrix(); I.setMatrixAt(i, o.matrix); I.setColorAt(i, K.hex(walls[rn() * walls.length | 0])); o.position.y += h; o.scale.set(a, rr(2.5, 4), b); o.updateMatrix(); R.setMatrixAt(i, o.matrix); R.setColorAt(i, K.hex(rn() < .5 ? '#a9583a' : '#b86a45')); if (Math.hypot(x, z) < 450) K.solid(K.frame(x, 0, z, 0), -a / 2, a / 2, 0, h + 1.5, -b / 2, b / 2); });
-    I.frustumCulled = R.frustumCulled = false; w.scene.add(I, R);
+    const H = [], walls = ['#e2ac72', '#d08a58', '#e8c490', '#c2744a', '#ecd6ae', '#d29c60', '#dcae86', '#c98e6c'], street = [];
+    for (let gx = -1500; gx <= 1500; gx += 32) for (let gz = -1500; gz <= 1500; gz += 32) { const x = gx + rr(-4, 4), z = gz + rr(-4, 4), r = Math.hypot(x * .85, z); if (r < 175 || (x < -90 && x > -420 && z > -120 && z < 330)) continue; if (rn() < .16 || r > 1100 && rn() < .3) { for (let k = 0; k < 3; k++) street.push([x + rr(-10, 10), at(x, z) - .3, z + rr(-10, 10), rr(9, 15), '#4d5c26', rr(.9, 1.2)]); continue; } const h = rr(10, 23), a = rr(19, 28), b = rr(18, 27); H.push([x, at(x, z) - .5, z, a, h, b, walls[rn() * walls.length | 0]]); if (rn() < .4) street.push([x + 16, at(x, z) - .3, z + rr(-12, 12), rr(7, 12), '#53602a', 1]); if (Math.hypot(x, z) < 450) K.solid(K.frame(x, 0, z, 0), -a / 2, a / 2, 0, h + 1.5, -b / 2, b / 2); }
+    X.town(w, H, 'rome', { plaster: K.dif('plaster'), roof: K.dif('roof') });
     // umbrella pines and cypresses
-    const crown = [], trunkless = [], cyp = [];
-    const pine = (x, z) => { const y = at(x, z), h = rr(9, 14), s = rr(.8, 1.2); K.cyl('wood2', x, y, z, .35, .24, h, 7); for (let k = 0; k < 6; k++) { const px = x + rr(-3.2, 3.2) * s, pz = z + rr(-3.2, 3.2) * s; crown.push([px, y + h + rr(-.4, 1), pz, rr(5.5, 8) * s, rr(2.4, 3.4) * s, rr(.75, 1.1)]); } K.ball(x, y + h + .4, z, 3.2 * s); };
-    for (let i = 0; i < 520; i++) { const x = rr(-330, 210), z = rr(-190, 300), onHill = Math.hypot(x + 235, z - 190) < 120, e = Math.hypot(x / (A + 34), z / (B + 34)); if (!(onHill || (e > 1.12 && e < 1.6 && rn() < .35))) continue; if (Math.abs(x + 118) < 20 && z > 40 && z < 160) continue; if (x > -215 && x < -90 && z > -60 && z < 45) continue; if (rn() < .75) pine(x, z); else { const y = at(x, z), h = rr(9, 15); for (let k = 0; k < 5; k++) cyp.push([x, y + 1 + k * h / 5, z, h * .2 * (1 - k * .13), h * .34, rr(.7, 1)]); K.cyl('wood2', x, y, z, .2, .15, 2, 6, false); } }
-    K.plants(w.scene, crown, K.leafTex('#31481f', '#4c6628'), '#dce2b8', { cast: !lite });
-    K.plants(w.scene, cyp, K.leafTex('#22381c', '#35502a'), '#c8d4b0', { cast: !lite });
-    const tufts = []; for (let i = 0; i < (lite ? 3000 : 11000); i++) { const x = rr(-310, 180), z = rr(-170, 260); if (arena(x, z, 1) || (x / (A + 2)) ** 2 + (z / (B + 2)) ** 2 < 1 || paint(x, z) > .3) continue; const h = rr(.2, .6); tufts.push([x, at(x, z), z, h * 1.7, h, rr(.85, 1.15)]); }
-    K.plants(w.scene, tufts, K.leafTex('#7a8434', '#b0a04e', 'grass'), '#e6dcae', { tuft: true, tile: 160, glow: .22 });
+    const pines = [], cyp = [], shrubs = [];
+    const pine = (x, z) => { const y = at(x, z), h = rr(13, 19); pines.push([x, y, z, h, '#46561f', rr(.95, 1.25)]); K.cylCol(x, y, z, .35, h * .8); K.ball(x, y + h * .87, z, 3.2); };
+    for (let i = 0; i < 640; i++) { const x = rr(-330, 210), z = rr(-190, 300), onHill = Math.hypot(x + 235, z - 190) < 120, e = Math.hypot(x / (A + 34), z / (B + 34)); if (!(onHill || (e > 1.12 && e < 1.6 && rn() < .35))) continue; if (Math.abs(x + 118) < 20 && z > 40 && z < 160 || [[-205, 110], [-198, 130], [-191, 150], [-183, 167], [-170, 173], [-157, 178], [-145, 180], [-132, 172], [-119, 158]].some(p => Math.hypot(x - p[0], z - p[1]) < 10)) continue; if (x > -215 && x < -90 && z > -60 && z < 45) continue; if (rn() < .7) pine(x, z); else { const y = at(x, z), h = rr(10, 17); cyp.push([x, y, z, h, '#34481f', rr(.9, 1.15)]); K.cylCol(x, y, z, .8, h * .9); } }
+    for (let i = 0; i < 700; i++) { const x = rr(-320, 200), z = rr(-190, 290), e = Math.hypot(x / (A + 34), z / (B + 34)); if (e < 1.1 || paint(x, z) > .05 || x > -185 && x < -122 && z > -50 && z < 36 || Math.abs(x + 118) < 18 || Math.hypot(x + 196, z + 8) < 14) continue; shrubs.push([x, at(x, z), z, rr(.9, 2.6), rn() < .5 ? '#465421' : '#5c5f2e', rr(1, 1.5)]); }
+    X.forest(w, pines, 'pine', { tile: 80 }); X.forest(w, cyp, 'cypress', { tile: 80 }); X.forest(w, shrubs, 'bush', { tile: 60 }); X.forest(w, street, 'broad', { tile: 260 });
     // ---- gates and the racing line ----
     const G = [], line = [];
     const gate = (x, z, y, to, o = { ring: 1 }, s = 5, sh) => { const l = Math.hypot(...to); G.push({ x, z, y, abs: 1, to: [to[0] / l, to[1] / l], w: s, h: sh || s, ...o }); line.push([x, y, z]); };
@@ -152,6 +145,8 @@ WORLD.MAPS.rome = (() => ({
     line.push(...line.slice(0, 3));
     this.gates = G; w.line = line; w.startY = 0;
     w.eye = [-150, 45, 110];
-    K.finish(w, mats, this, { birdsAt: [0, 60, 0] });
+    const allow = (x, z) => arena(x, z, 2) || (x / (A + 3)) ** 2 + (z / (B + 3)) ** 2 < 1 ? 0 : (1 - paint(x, z) * 1.6) * (Math.abs(x) < 316 && Math.abs(z) < 316 ? 1 : 0);
+    K.finish(w, mats, this, { birdsAt: [0, 60, 0], bake: { box: [-212, 108, -7, 52, -106, 118], cell: 2.2, ground: '#8f8250', wall: '#d2ae80', bounce: 1.5 }, meadow: [land, [-318, 318, -318, 318], allow, [
+      { q: 0, n: 42000, r: 44, h: [.16, .5], w: 1.6, tint: ['#405a20', '#666c30'] }, { q: 1, n: 900, r: 60, h: [.25, .8], w: 1.5, tint: ['#3f501d', '#5f682a'], patch: 1 }, { q: 2, n: 500, r: 40, h: [.2, .45], w: 1.4, tint: ['#6a6a34', '#7a6c3c'], own: .9, patch: .8 }]] });
   },
 }))();
