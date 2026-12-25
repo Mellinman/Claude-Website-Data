@@ -516,7 +516,7 @@ const WORLD = (() => {
   // distance from a point to one shape. t: 0 box, 1 cylinder, 2 ball, 4 rod with round ends (half length l along u)
   function hit(c, x, y, z, o) {
     let dx = x - c.x, dy = y - c.y, dz = z - c.z; if (dy > c.r + 3 || dy < -c.r - 3) return;
-    if (c.t === 0) { const a = dx * c.c - dz * c.s, b = dx * c.s + dz * c.c, qx = Math.abs(a) - c.w, qy = Math.abs(dy) - c.h, qz = Math.abs(b) - c.d; let d, nx = 0, ny = 0, nz = 0; if (qx > 0 || qy > 0 || qz > 0) { const u = Math.max(qx, 0), v = Math.max(qy, 0), t = Math.max(qz, 0); d = Math.hypot(u, v, t); if (d >= o.d) return; nx = u / d * Math.sign(a); ny = v / d * Math.sign(dy); nz = t / d * Math.sign(b); } else { d = Math.max(qx, qy, qz); if (d >= o.d) return; if (d === qx) nx = Math.sign(a) || 1; else if (d === qy) ny = Math.sign(dy) || 1; else nz = Math.sign(b) || 1; } o.d = d; o.x = nx * c.c + nz * c.s; o.y = ny; o.z = -nx * c.s + nz * c.c; }
+    if (c.t === 0) { const a = dx * c.c - dz * c.s, b = dx * c.s + dz * c.c; if (c.k) dy -= c.k * Math.max(-c.d, Math.min(c.d, b)); const qx = Math.abs(a) - c.w, qy = Math.abs(dy) - c.h, qz = Math.abs(b) - c.d; let d, nx = 0, ny = 0, nz = 0; if (qx > 0 || qy > 0 || qz > 0) { const u = Math.max(qx, 0), v = Math.max(qy, 0), t = Math.max(qz, 0); d = Math.hypot(u, v, t); if (d >= o.d) return; nx = u / d * Math.sign(a); ny = v / d * Math.sign(dy); nz = t / d * Math.sign(b); } else { d = Math.max(qx, qy, qz); if (d >= o.d) return; if (d === qx) nx = Math.sign(a) || 1; else if (d === qy) ny = Math.sign(dy) || 1; else nz = Math.sign(b) || 1; } if (c.k && ny) { const l = 1 / Math.hypot(1, c.k); if (nz === 0 && Math.abs(b) < c.d) { nz = -ny * c.k * l; ny *= l; d *= l; } } o.d = d; o.x = nx * c.c + nz * c.s; o.y = ny; o.z = -nx * c.s + nz * c.c; }
     else if (c.t === 1) { const l = Math.hypot(dx, dz) || 1e-6, q = l - c.w, v = Math.abs(dy) - c.h; const d = q > 0 && v > 0 ? Math.hypot(q, v) : Math.max(q, v); if (d >= o.d) return; o.d = d; if (q > v) { o.x = dx / l; o.y = 0; o.z = dz / l; } else { o.x = 0; o.y = Math.sign(dy) || 1; o.z = 0; } }
     else { if (c.t === 4) { const f = Math.min(1, Math.max(-1, (dx * c.ux + dy * c.uy + dz * c.uz) / c.l)) * c.l; dx -= f * c.ux; dy -= f * c.uy; dz -= f * c.uz; } const l = Math.hypot(dx, dy, dz) || 1e-6, d = l - c.w; if (d >= o.d) return; o.d = d; o.x = dx / l; o.y = dy / l; o.z = dz / l; }
   }
@@ -3760,7 +3760,7 @@ const TAJ = (() => {
     // steps up from the garden
     for (let i = 0; i < 4; i++) cube('pave', -14, 14, 0, 1.2 - i * .3, 56 + i * .5, 56.5 + i * .5);
     // walks: red stone beside every channel and round the four lawns
-    const walk = (x0, x1, z0, z1) => { walks.push([x0, x1, z0, z1]); cube('pave', x0, x1, -.2, .06, z0, z1, false); }; walk(-21, 21, 358, 392.5); cube('pave', -70, 70, -1.3, -.94, 392, 470, false);
+    const walk = (x0, x1, z0, z1) => { walks.push([x0, x1, z0, z1]); cube('pave', x0, x1, -.2, .06, z0, z1, false); }; walk(-21, 21, 358, 392.5); cube('pave', -70, 70, -1.3, -.94, 392, 470);
     for (const e of [-1, 1]) { walk(e > 0 ? 3.5 : -13, e > 0 ? 13 : -3.5, 58, 193); walk(e > 0 ? 3.5 : -13, e > 0 ? 13 : -3.5, 219, 358); walk(e > 0 ? 141 : -149, e > 0 ? 149 : -141, 58, 358); }
     walk(-149, 149, 196, 202.5); walk(-149, 149, 209.5, 216); walk(-149, 149, 57.6, 65); walk(-149, 149, 346, 362);
     // lawn beds edged in stone
@@ -3915,7 +3915,7 @@ WORLD.MAPS.taj = {
   ],
   build(w, lite) {
     const T = THREE, A = TAJ, k = w.kit, { gate } = WORLD.H, D = 180 / Math.PI, EX = .78; k.mat('plain', new T.MeshLambertMaterial({ vertexColors: true }));
-    w.post = true; w.nogi = true; w.grade = [1.06, .34]; w.exposure = EX; w.near = .06; w.far = 6000; w.cell = 6; w.sunAt = [0, 0, 120]; w.sunDist = 600; w.ownShadow = true; w.range = 440; w.startY = 0; w.eye = [34, 9, 318];
+    w.post = true; w.nogi = true; w.grade = [1.06, .34]; w.exposure = EX; w.near = .06; w.far = 6000; w.cell = 6; w.sunAt = [0, 0, 120]; w.sunDist = 600; w.ownShadow = true; w.range = 440; w.startY = -.94; w.eye = [34, 9, 318];
     const U = REAL.U; U.sunD.value.copy(A.sun); U.sc.value.setRGB(.55, .4, .28); U.du.value.set(1, 0, 0, 0); U.ly.value.set(0, 1, 0, 0);
     w.ground = { s: 940, cx: 0, cz: 100, at: (x, z) => z < -62 ? (z < -212 ? -7.4 : -8) : Math.abs(x) <= 152 && z > 56 && z < 392 ? 0 : z <= 56 && Math.abs(x) <= 152 ? 0 : -1 };
     w.scene.fog = new T.FogExp2(A.hex('#d9c3b4'), .00115); WORLD.rooms = false; U.fd.value = .0056; A.sky(w);
@@ -4018,7 +4018,8 @@ const WK = (() => {
     }
   }
   const frame = (x, y, z, yaw = 0) => ({ x, y, z, yaw, c: Math.cos(yaw), s: Math.sin(yaw), M: new T.Matrix4().makeRotationY(yaw).setPosition(x, y, z), p(u, v, d = 0) { return [this.x + u * this.c + d * this.s, this.y + v, this.z - u * this.s + d * this.c]; } });
-  const solid = (F, u0, u1, v0, v1, d0, d1) => { if (u1 - u0 < .02 || v1 - v0 < .02) return; const [x, y, z] = F.p((u0 + u1) / 2, (v0 + v1) / 2, (d0 + d1) / 2), w = (u1 - u0) / 2, h = (v1 - v0) / 2, d = Math.abs(d1 - d0) / 2; col.push({ t: 0, x, y, z, w, h, d, c: F.c, s: F.s, r: Math.hypot(w, h, d) }); };
+  // k: how much it climbs per metre along d, for ramps
+  const solid = (F, u0, u1, v0, v1, d0, d1, k = 0) => { if (u1 - u0 < .02 || v1 - v0 < .02) return; const [x, y, z] = F.p((u0 + u1) / 2, (v0 + v1) / 2, (d0 + d1) / 2), w = (u1 - u0) / 2, h = (v1 - v0) / 2, d = Math.abs(d1 - d0) / 2; col.push({ t: 0, x, y: y + k * (d0 + d1) / 2, z, w, h, d, c: F.c, s: F.s, k, r: Math.hypot(w, h + Math.abs(k) * d, d) }); };
   // blocks have worn edges, which catch the light
   let worn = true; const BV = (() => { const P = [], I = [], id = (x, y, z, a) => { P.push([x, y, z, a]); return P.length - 1; }, at = {}; for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of [-1, 1]) for (let a = 0; a < 3; a++) at[[x, y, z, a]] = id(x, y, z, a); const tri = (a, b, c) => { const v = q => { const [x, y, z, k] = P[q]; return [x * (k === 0 ? 1 : .8), y * (k === 1 ? 1 : .8), z * (k === 2 ? 1 : .8)]; }, A = v(a), B = v(b), C = v(c), n = [(B[1] - A[1]) * (C[2] - A[2]) - (B[2] - A[2]) * (C[1] - A[1]), (B[2] - A[2]) * (C[0] - A[0]) - (B[0] - A[0]) * (C[2] - A[2]), (B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0])]; n[0] * A[0] + n[1] * A[1] + n[2] * A[2] > 0 ? I.push(a, b, c) : I.push(a, c, b); }, quad = (a, b, c, d) => { tri(a, b, c); tri(a, c, d); };
     for (let a = 0; a < 3; a++) { const k = (s, p, q) => { const v = [0, 0, 0]; v[a] = s; v[(a + 1) % 3] = p; v[(a + 2) % 3] = q; return v; }; for (const s of [-1, 1]) quad(at[[...k(s, -1, -1), a]], at[[...k(s, 1, -1), a]], at[[...k(s, 1, 1), a]], at[[...k(s, -1, 1), a]]); const b = (a + 1) % 3, c = (a + 2) % 3; for (const p of [-1, 1]) for (const q of [-1, 1]) quad(at[[...k(-1, p, q), b]], at[[...k(1, p, q), b]], at[[...k(1, p, q), c]], at[[...k(-1, p, q), c]]); } for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of [-1, 1]) tri(at[[x, y, z, 0]], at[[x, y, z, 1]], at[[x, y, z, 2]]); return { P, I }; })();
@@ -4184,12 +4185,14 @@ WORLD.MAPS.wall = (() => {
           for (let e = 0; e < L - .4; e += 2) {
             const f = (e + 1) / L, x = P[i][0] + (P[j][0] - P[i][0]) * f - dir[i][1] * s * 2.67, z = P[i][1] + (P[j][1] - P[i][1]) * f + dir[i][0] * s * 2.67, y = top[i] + (top[j] - top[i]) * f, F = K.frame(x, y, z, yaw);
             if (s < 0) K.box('wall', F, -.24, .24, h - .05, h + .7, -.62, .62, false);
-            if (e % 4 === 0) K.solid(F, -.3, .3, -.5, s < 0 ? h + .7 : h, -1, 3);
+            if (e % 4 === 0) K.solid(F, -.3, .3, -.5, s < 0 ? h + .7 : h, -1, 3, (top[j] - top[i]) / L);
           }
         }
         quad('walk', side(i, -2.95, top[i]), side(j, -2.95, top[j]), side(j, 2.95, top[j]), side(i, 2.95, top[i]));
         const L = Math.hypot(P[j][0] - P[i][0], P[j][1] - P[i][1]), yaw = Math.atan2(dir[i][0], dir[i][1]);
-        for (let k = 0; k < 4; k++) { const f = (k + .5) / 4, x = P[i][0] + (P[j][0] - P[i][0]) * f, z = P[i][1] + (P[j][1] - P[i][1]) * f, y = top[i] + (top[j] - top[i]) * f; K.solid(K.frame(x, y, z, yaw), -3, 3, -10, -.05, -L / 8 - .1, L / 8 + .1); }
+        // the floor you land on follows the slope, turning with the bend and overlapping at the joints
+        const y0 = Math.atan2(dir[i][0], dir[i][1]), y1 = Math.atan2(dir[j][0], dir[j][1]), bend = ((y1 - y0 + PI) % (2 * PI) + 2 * PI) % (2 * PI) - PI;
+        for (let k = 0; k < 4; k++) { const f = (k + .5) / 4, x = P[i][0] + (P[j][0] - P[i][0]) * f, z = P[i][1] + (P[j][1] - P[i][1]) * f, y = top[i] + (top[j] - top[i]) * f, e = L / 8 + .08 + Math.abs(bend) * .5; K.solid(K.frame(x, y, z, y0 + bend * f), -3, 3, -10, 0, -e, e, (top[j] - top[i]) / L); }
       }
       // end walls
       for (const i of [0, n - 1]) quad('wall', side(i, -3.6, at(...P[i]) - 4), side(i, 3.6, at(...P[i]) - 4), side(i, 2.9, top[i]), side(i, -2.9, top[i]));

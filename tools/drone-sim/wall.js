@@ -31,12 +31,14 @@ WORLD.MAPS.wall = (() => {
           for (let e = 0; e < L - .4; e += 2) {
             const f = (e + 1) / L, x = P[i][0] + (P[j][0] - P[i][0]) * f - dir[i][1] * s * 2.67, z = P[i][1] + (P[j][1] - P[i][1]) * f + dir[i][0] * s * 2.67, y = top[i] + (top[j] - top[i]) * f, F = K.frame(x, y, z, yaw);
             if (s < 0) K.box('wall', F, -.24, .24, h - .05, h + .7, -.62, .62, false);
-            if (e % 4 === 0) K.solid(F, -.3, .3, -.5, s < 0 ? h + .7 : h, -1, 3);
+            if (e % 4 === 0) K.solid(F, -.3, .3, -.5, s < 0 ? h + .7 : h, -1, 3, (top[j] - top[i]) / L);
           }
         }
         quad('walk', side(i, -2.95, top[i]), side(j, -2.95, top[j]), side(j, 2.95, top[j]), side(i, 2.95, top[i]));
         const L = Math.hypot(P[j][0] - P[i][0], P[j][1] - P[i][1]), yaw = Math.atan2(dir[i][0], dir[i][1]);
-        for (let k = 0; k < 4; k++) { const f = (k + .5) / 4, x = P[i][0] + (P[j][0] - P[i][0]) * f, z = P[i][1] + (P[j][1] - P[i][1]) * f, y = top[i] + (top[j] - top[i]) * f; K.solid(K.frame(x, y, z, yaw), -3, 3, -10, -.05, -L / 8 - .1, L / 8 + .1); }
+        // the floor you land on follows the slope, turning with the bend and overlapping at the joints
+        const y0 = Math.atan2(dir[i][0], dir[i][1]), y1 = Math.atan2(dir[j][0], dir[j][1]), bend = ((y1 - y0 + PI) % (2 * PI) + 2 * PI) % (2 * PI) - PI;
+        for (let k = 0; k < 4; k++) { const f = (k + .5) / 4, x = P[i][0] + (P[j][0] - P[i][0]) * f, z = P[i][1] + (P[j][1] - P[i][1]) * f, y = top[i] + (top[j] - top[i]) * f, e = L / 8 + .08 + Math.abs(bend) * .5; K.solid(K.frame(x, y, z, y0 + bend * f), -3, 3, -10, 0, -e, e, (top[j] - top[i]) / L); }
       }
       // end walls
       for (const i of [0, n - 1]) quad('wall', side(i, -3.6, at(...P[i]) - 4), side(i, 3.6, at(...P[i]) - 4), side(i, 2.9, top[i]), side(i, -2.9, top[i]));

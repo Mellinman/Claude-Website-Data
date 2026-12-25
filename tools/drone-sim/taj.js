@@ -258,7 +258,7 @@ const TAJ = (() => {
     // steps up from the garden
     for (let i = 0; i < 4; i++) cube('pave', -14, 14, 0, 1.2 - i * .3, 56 + i * .5, 56.5 + i * .5);
     // walks: red stone beside every channel and round the four lawns
-    const walk = (x0, x1, z0, z1) => { walks.push([x0, x1, z0, z1]); cube('pave', x0, x1, -.2, .06, z0, z1, false); }; walk(-21, 21, 358, 392.5); cube('pave', -70, 70, -1.3, -.94, 392, 470, false);
+    const walk = (x0, x1, z0, z1) => { walks.push([x0, x1, z0, z1]); cube('pave', x0, x1, -.2, .06, z0, z1, false); }; walk(-21, 21, 358, 392.5); cube('pave', -70, 70, -1.3, -.94, 392, 470);
     for (const e of [-1, 1]) { walk(e > 0 ? 3.5 : -13, e > 0 ? 13 : -3.5, 58, 193); walk(e > 0 ? 3.5 : -13, e > 0 ? 13 : -3.5, 219, 358); walk(e > 0 ? 141 : -149, e > 0 ? 149 : -141, 58, 358); }
     walk(-149, 149, 196, 202.5); walk(-149, 149, 209.5, 216); walk(-149, 149, 57.6, 65); walk(-149, 149, 346, 362);
     // lawn beds edged in stone
@@ -413,7 +413,7 @@ WORLD.MAPS.taj = {
   ],
   build(w, lite) {
     const T = THREE, A = TAJ, k = w.kit, { gate } = WORLD.H, D = 180 / Math.PI, EX = .78; k.mat('plain', new T.MeshLambertMaterial({ vertexColors: true }));
-    w.post = true; w.nogi = true; w.grade = [1.06, .34]; w.exposure = EX; w.near = .06; w.far = 6000; w.cell = 6; w.sunAt = [0, 0, 120]; w.sunDist = 600; w.ownShadow = true; w.range = 440; w.startY = 0; w.eye = [34, 9, 318];
+    w.post = true; w.nogi = true; w.grade = [1.06, .34]; w.exposure = EX; w.near = .06; w.far = 6000; w.cell = 6; w.sunAt = [0, 0, 120]; w.sunDist = 600; w.ownShadow = true; w.range = 440; w.startY = -.94; w.eye = [34, 9, 318];
     const U = REAL.U; U.sunD.value.copy(A.sun); U.sc.value.setRGB(.55, .4, .28); U.du.value.set(1, 0, 0, 0); U.ly.value.set(0, 1, 0, 0);
     w.ground = { s: 940, cx: 0, cz: 100, at: (x, z) => z < -62 ? (z < -212 ? -7.4 : -8) : Math.abs(x) <= 152 && z > 56 && z < 392 ? 0 : z <= 56 && Math.abs(x) <= 152 ? 0 : -1 };
     w.scene.fog = new T.FogExp2(A.hex('#d9c3b4'), .00115); WORLD.rooms = false; U.fd.value = .0056; A.sky(w);

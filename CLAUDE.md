@@ -235,6 +235,7 @@ Thirty-nine static, browser-only pages added on 2026-12-20 in four batches (14, 
   - **Great Wall (`wall.js`)**, Mutianyu in autumn: real mountains; the wall follows the real ridge but its line is not surveyed. **Machu Picchu (`machu.js`)**: real mountains; buildings and terraces placed by eye. **Christ the Redeemer (`rio.js`)**: real mountains, bay and coast; summit sharpened by hand, statue hand-modelled, city blocks invented. **Chichén Itzá (`chichen.js`)**, **Petra (`petra.js`)** and **Colosseum (`rome.js`)**: flat or invented ground, laid out by eye from published sizes and memory; Petra's distances are shortened and carvings are simplified.
   - Each map's menu text says what is invented; keep it that way. OpenStreetMap was not used.
   - `node tools/drone-sim/lap-wonder.js <map>` walks a line through the gates, then flies it through the game's race timer (serve `public/` on 8123 first).
+  - `node tools/drone-sim/drop.js <map>` spawns like a visitor and checks the drone rests on the ground you see (`idle` should match `p0`); on the Great Wall it also compares the walkway with its invisible floor all the way along. The lap checks never touch the ground, so run this too. `K.solid`'s last argument makes a sloped floor.
 - **Jungle extras:** `assets2.py` makes the ground-cover pictures (`cover.webp`) and the 2048 px surfaces (`*2.jpg`, computers only; phones load the smaller ones).
 - **Map votes (2026-12-21):** Jared saw eight concept pictures and picked jungle (first), workbench, steel mill, canyon village, ice cave wreck and broken cargo ship. The cargo ship became Shipbreaking beach. **Still to build: steel mill, canyon, ice cave.** Not picked: neon city, launch pad. The concept scenes are in `tools/drone-sim/concepts/` (`SC.mill`, `SC.canyon`, `SC.ice`, `SC.ship`; pictures only, no collisions).
 - The 5-inch motors use published bench data. The two small drones, drag and propwash strength are estimates.
@@ -375,6 +376,7 @@ Details that help:
 
 ## Change log
 
+- 2026-12-25: `/drone-sim`: Great Wall: the floor now follows the slope of the walkway, so you no longer sink through it at the start.
 - 2026-12-25: `/drone-sim`: all seven wonders redone to the Jungle temple's level: bounced light, sharper shadows, deep stone, scanned trees and grass.
 - 2026-12-23: `/drone-sim`: added the other six wonders: Great Wall, Machu Picchu, Christ the Redeemer, Chichén Itzá, Petra and the Colosseum.
 - 2026-12-23: `/drone-sim`: added the Taj Mahal at sunrise, the first of the seven wonders.
