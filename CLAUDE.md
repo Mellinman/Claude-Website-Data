@@ -367,6 +367,7 @@ Keep everything in this one repo, with no more separate media repos or workers t
 
 Details that help:
 - Update the new page's `<title>` and `<meta name="description">` too.
+- Update the `og:` tags in its `<head>` as well, and add a 1200x630 `share-card.jpg` to its media folder for link previews.
 - In the card, set `href="/yourproject"`, the cover image, the title, the one-line summary and the three stat chips (`<span class="s16">`). Cards appear in the order they're written in the HTML.
 - Resize photos to about 1600px on the long side (JPEG) so pages load fast on phones.
 
@@ -378,7 +379,7 @@ Details that help:
 
 ## Change log
 
-- 2026-12-29: Link previews: the homepage has Open Graph tags, with `public/share-card.jpg` (1200x630, cropped from `gokart-media/track-poster.jpg`) as the picture. Other pages don't have them yet. If the picture changes, give the file a new name, because messaging apps cache it.
+- 2026-12-29: Link previews: the homepage and the seven project pages have Open Graph tags. The picture is `public/share-card.jpg` for the homepage and `/gokart`, and `<project>-media/share-card.jpg` for the others (all 1200x630). Tools, simulators and About don't have them. If the picture changes, give the file a new name, because messaging apps cache it.
 - 2026-12-29: `/drone-sim`: added a Restart button (T key) that starts the run over; Reset still returns to the last gate.
 - 2026-12-29: Security pass: added `public/_headers`; Cloudflare now forces HTTPS (HSTS 30 days, TLS 1.2 minimum) with DNSSEC on; `KICK_KEY` is a secret and also locks `?refresh`, `?debug` and `?raw` on `deneve-menu` and `?status` and `?init` on `ucla-crowds`.
 - 2026-12-25: `/drone-sim`: Great Wall: the floor now follows the slope of the walkway, so you no longer sink through it at the start.
