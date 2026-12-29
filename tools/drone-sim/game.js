@@ -99,7 +99,7 @@
 
   // ---------- input ----------
   const K = {}, sm = { roll: 0, pitch: 0, yaw: 0 }; let src = touch ? 'touch' : 'keys';
-  addEventListener('keydown', e => { if (e.target.closest && e.target.closest('input,select')) return; if (state !== 'fly') { if (e.code === 'Escape' && drone && flown) resume(); return; } if (/^(Arrow|Space)/.test(e.code)) e.preventDefault(); if (e.repeat) return; K[e.code] = 1; src = 'keys'; if (e.code === 'KeyR') reset(); if (e.code === 'KeyC') view(); if (e.code === 'KeyM') cycle(); if (e.code === 'Escape') menu(); });
+  addEventListener('keydown', e => { if (e.target.closest && e.target.closest('input,select')) return; if (state !== 'fly') { if (e.code === 'Escape' && drone && flown) resume(); return; } if (/^(Arrow|Space)/.test(e.code)) e.preventDefault(); if (e.repeat) return; K[e.code] = 1; src = 'keys'; if (e.code === 'KeyR') reset(); if (e.code === 'KeyT') again(); if (e.code === 'KeyC') view(); if (e.code === 'KeyM') cycle(); if (e.code === 'Escape') menu(); });
   addEventListener('keyup', e => { delete K[e.code]; }); addEventListener('blur', () => { for (const k in K) delete K[k]; sticks[0].id = sticks[1].id = null; });
   const sticks = [{ id: null, x: 0, y: 0 }, { id: null, x: 0, y: 0 }], SR = () => Math.min(74, W * .19, H * .24), SP = i => { const r = SR(); return [i ? W - r - 22 : r + 22, H - r - 30]; };
   osd.addEventListener('pointerdown', e => { if (state !== 'fly' || (e.pointerType === 'mouse')) return; src = 'touch'; const i = e.clientX > W / 2 ? 1 : 0, s = sticks[i]; if (s.id !== null) return; s.id = e.pointerId; s.x0 = e.clientX; s.y0 = e.clientY; s.h0 = held; s.x = s.y = 0; try { osd.setPointerCapture(e.pointerId); } catch { } });
@@ -170,6 +170,8 @@
   }
   function arm() { needLow = false; drone.armed = true; if (air) drone.rot.fill(Math.sqrt(drone.m * SIM.G / 4 / drone.kT)); air = false; }
   function reset() { if (lesson >= 0) respawn(); else if (world.map.kind === 'race' && !timing && !found.length) restart(); else respawn(); }
+  // Restart: back to the start with the clock, laps and gates cleared. Reset only goes back to the last gate.
+  function again() { restart(); if (lesson >= 0) { setLesson(0); respawn(); } else say('Restarted', 1.2); }
   function view() { S.cam = (S.cam + 1) % 3; save(); say(['Onboard camera', 'Chase camera', 'Pilot on the ground'][S.cam], 1.2); }
   function setMode(m) { if (S.mode === m) return; S.mode = m; held = m === 'easy' ? .5 : drone && drone.armed && !drone.ground ? (S.midHover ? hov() : drone.hover) : 0; drone && (drone.hold = null); if (sticks[0].id !== null) { sticks[0].h0 = held; sticks[0].y0 -= sticks[0].y * SR(); sticks[0].y = 0; } $('#bMode').textContent = MODES[m][0]; save(); draw(); }
   function cycle() { const k = Object.keys(MODES); setMode(k[(k.indexOf(S.mode) + 1) % 3]); say(MODES[S.mode][0] + ' mode', 1.2); }
@@ -322,7 +324,7 @@
   function drawCtl() {
     const rows = a => '<table>' + a.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('') + '</table>';
     const radio = '<h2>Gamepad or radio</h2><div id="padbox"></div>' + (!LIVE.audio ? '' : '<h2>Radio by audio cable (iPhone)</h2><p class="mute">An iPhone can\'t read a radio over USB, but it can listen to one. It needs a cable from the radio\'s trainer (DSC) jack to a headset adapter\'s mic input, with parts that cut the voltage down. Never connect the two directly. Set the model\'s trainer mode to Slave/Jack.</p><p><button class="plain" id="aud"></button></p><p id="audst" role="status"></p>');
-    $('#t-ctl').innerHTML = (touch ? '' : radio) + '<h2>Touch</h2><p class="mute">Left thumb: up and down is throttle, sideways turns. Right thumb: tilts the drone the way you push. Put your thumbs anywhere on their half of the screen. Outside Easy mode the throttle stays where you leave it.</p><h2>Keyboard</h2>' + rows([['Throttle', 'W  S'], ['Turn', 'A  D'], ['Tilt', 'Arrows'], ['Full stick', 'Shift'], ['Cut throttle', 'X'], ['Reset', 'R'], ['Camera', 'C'], ['Flight mode', 'M'], ['Menu', 'Esc']]) + (touch ? radio : ''); padBox(); if (LIVE.audio) $('#aud').onclick = () => { PPM.S.on ? PPM.stop() : PPM.start(); audBox(); }; audBox();
+    $('#t-ctl').innerHTML = (touch ? '' : radio) + '<h2>Touch</h2><p class="mute">Left thumb: up and down is throttle, sideways turns. Right thumb: tilts the drone the way you push. Put your thumbs anywhere on their half of the screen. Outside Easy mode the throttle stays where you leave it.</p><h2>Keyboard</h2>' + rows([['Throttle', 'W  S'], ['Turn', 'A  D'], ['Tilt', 'Arrows'], ['Full stick', 'Shift'], ['Cut throttle', 'X'], ['Reset to last gate', 'R'], ['Restart run', 'T'], ['Camera', 'C'], ['Flight mode', 'M'], ['Menu', 'Esc']]) + (touch ? radio : ''); padBox(); if (LIVE.audio) $('#aud').onclick = () => { PPM.S.on ? PPM.stop() : PPM.start(); audBox(); }; audBox();
   }
   let padId, padBlocked; const safari = !touch && /safari/i.test(navigator.userAgent) && !/chrom|edg|android/i.test(navigator.userAgent);   // Safari hides a controller until a button is pressed; moving a stick doesn't count
   function padBox() { const el = $('#padbox'); if (!el) return; padId = pad && pad.id; padBlocked = blocked;
@@ -344,7 +346,7 @@
   function menu() { state = 'menu'; flown = true; $('#menu').hidden = false; $('#bar').hidden = true; $('#tip').hidden = true; for (const k in K) delete K[k]; draw(); }
   $('#go').onclick = () => { if (flown) return resume(); lesson = -1; world.beacon.visible = false; restart(); flown = true; show(); $('#tip').hidden = true; };
   $('#school').onclick = () => { const go = () => { S.quad = 'freestyle'; setDrone(); restart(); show(); flown = true; setLesson(0); respawn(); }; if (S.map !== 'meadow') { S.map = 'meadow'; load(go); } else go(); };
-  $('#bMode').onclick = cycle; $('#bCam').onclick = view; $('#bReset').onclick = reset; $('#bMenu').onclick = menu;
+  $('#bMode').onclick = cycle; $('#bCam').onclick = view; $('#bReset').onclick = reset; $('#bAgain').onclick = again; $('#bMenu').onclick = menu;
   addEventListener('contextmenu', e => e.preventDefault()); document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'fly') menu(); if (document.hidden && ac) ac.suspend(); });
   window.SIMDEV = { cam, R, gfx, auto_: auto, govern, fov: () => cam.fov, info: () => Object.assign({}, R.info.render), get d() { return drone; }, get w() { return world; }, S, c, tick, render: () => paint(), get next() { return next; }, get lesson() { return lesson; }, get time() { return time; }, held: v => { held = v; }, K, get st() { return { state, needLow, crashT, found, best, last, lap }; } };
   draw(); drawTune(); drawGfx(); drawCtl(); load(); requestAnimationFrame(loop);
