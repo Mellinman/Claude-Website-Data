@@ -15,7 +15,8 @@
 // GET /api/crowds?pattern=1       average people by weekday and slot (?weeks=N, default 8, max 26)
 // GET /api/crowds?csv=days        the whole days table as CSV
 // GET /api/crowds?csv=raw&day=YYYY-MM-DD   that day's raw samples as CSV
-// GET /api/crowds?status=1        last poll, row counts
+// GET /api/crowds?status=1&key=   last poll, row counts (counts every sample, so it needs the KICK_KEY secret)
+// GET /api/crowds?init=1&key=     create the tables (same key)
 // Source copy lives in the site repo at workers/ucla-crowds/worker.js (see CLAUDE.md).
 
 const FEED = "https://waitz.io/live/ucla";
@@ -129,12 +130,17 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const noCache = url.searchParams.has("init") || url.searchParams.has("status");
+    if (noCache && !(env.KICK_KEY && url.searchParams.get("key") === env.KICK_KEY)) return new Response("Forbidden", { status: 403 });
+    // Cache on the known parameters only, so made-up ones can't skip the cache.
+    const keyUrl = new URL("/api/crowds", url.origin);
+    for (const k of ["csv", "day", "pattern", "weeks", "days"]) if (url.searchParams.has(k)) keyUrl.searchParams.set(k, url.searchParams.get(k));
+    const cacheKey = new Request(keyUrl.toString());
     const cache = caches.default;
-    if (!noCache) { const hit = await cache.match(request); if (hit) return hit; }
+    if (!noCache) { const hit = await cache.match(cacheKey); if (hit) return hit; }
     let res;
     try { res = await handle(url, env); }
     catch (e) { return json({ error: String(e && e.message || e) }, 0); }
-    if (!noCache && res.status === 200) ctx.waitUntil(cache.put(request, res.clone()));
+    if (!noCache && res.status === 200) ctx.waitUntil(cache.put(cacheKey, res.clone()));
     return res;
   },
   async scheduled(event, env, ctx) {

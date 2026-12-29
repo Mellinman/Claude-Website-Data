@@ -17,7 +17,7 @@
 //   Only the schedule lives here. Permanent room info (seats, photos, equipment) is the static file
 //   public/rooms-data/rooms.json in the site repo; ?debug=dts shows UCLA's current list to refresh it by hand.
 //   /api/rooms?status     -> crawl progress
-//   debug and kick need ?key= matching the Worker's KICK_KEY variable (Cloudflare dashboard -> ucla-rooms -> Settings)
+//   debug and kick need ?key= matching the Worker's KICK_KEY secret (can be replaced, not read, in Cloudflare dashboard -> ucla-rooms -> Settings)
 //   /api/rooms?debug=URL  -> raw SOC response for a path (&parse=home|models|sections, &grep=text)
 //   /api/rooms?debug=dts  -> parsed room photos/details from dts.ucla.edu (&raw for the HTML)
 //   /api/rooms?kick       -> start a crawl now (&term=27S to pick a quarter)
