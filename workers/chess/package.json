@@ -1,0 +1,15 @@
+{
+  "name": "chess",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node test/engine.mjs && node build.mjs && node test/online.mjs"
+  },
+  "devDependencies": {
+    "chess.js": "^1.4.0",
+    "esbuild": "*",
+    "miniflare": "^4.20260730.0",
+    "ws": "^8.23.4"
+  }
+}

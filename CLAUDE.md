@@ -22,6 +22,7 @@ Jared builds and updates the site from Claude chats, not from his own computer. 
 | Worker `gokart-media` / repo `Mellinman/gokart-media` | Older experiment for hosting go-kart media. The site doesn't use it: its media is in `public/gokart-media/` | Unused |
 | Worker `ucla-rooms` | Serves `/api/rooms` (zone routes `jaredmellinger.com/api/rooms*` and `www.jaredmellinger.com/api/rooms*`), KV namespace `ucla-rooms`, crons `*/4 * * * *` and `13 9 * * *`. Source copy in `workers/ucla-rooms/` | **Live.** Deployed through the Cloudflare API, not by pushes |
 | Worker `ucla-crowds` | Serves `/api/crowds` (zone routes `jaredmellinger.com/api/crowds*` and `www.jaredmellinger.com/api/crowds*`), D1 database `ucla-crowds`, cron `*/5 * * * *`. Source copy in `workers/ucla-crowds/` | **Live.** Deployed through the Cloudflare API, not by pushes |
+| Worker `chess` | Serves `/chess` (zone routes `jaredmellinger.com/chess`, `/chess/*` and the same two on www), Durable Object class `Game`, secret `PASSWORD`, service binding `SITE` to `claude-website-data`. Source in `workers/chess/` | **Live.** Deployed through the Cloudflare API, not by pushes (the page itself is in `public/`, see "Chess") |
 | Repo `Mellinman/pintpack-medi` | Older media repo for the Onewheel page | Unused by the site |
 
 The Worker's version list includes versions 8–10 from Dec 17, 2026, labeled "temp source view / temp test (not deployed)". They were never deployed and can be ignored.
@@ -34,7 +35,7 @@ Don't upload assets to the Worker by hand through the API or dashboard. The next
 public/
   index.html        /           Homepage: hero line + grid of project cards
   about.html        /about      About page (has the LinkedIn link; opened by tapping Jared's name in the header of every page; not in the nav since 2026-12-22)
-  simulators.html   /simulators Simulators: cards for the drone sim, then the go-kart game (in the nav)
+  simulators.html   /simulators Simulators: cards for the drone sim, the go-kart game, then chess last (in the nav)
   gokart.html       /gokart     Electric go-kart (Sur-Ron powertrain, drift videos)
   kart.html         /kart       Go-kart driving game (noindex; linked from /simulators and the end of the Track section on /gokart)
   kart-media/                   three.js 0.160.0, used by /kart
@@ -43,6 +44,7 @@ public/
   drones.html       /drones     FPV drones (5" and 2.5")
   drone-sim.html    /drone-sim  FPV drone simulator (noindex; linked from /simulators and the last line of /drones)
   drone-sim-media/              three.js r128, used by /drone-sim; `jungle/` holds the Jungle temple's scanned textures and models, `redwood/` the extra ones for Redwoods in fog, `park/` the wet asphalt for Night carnival, `battersea/` the brick, plaster, steel and sky for Battersea ruins, `ship/` the hull paint, mud, sand and sky for Shipbreaking beach, `boelter/` the paving, plaster, asphalt, sky and light grid for Boelter courtyard, `campus/` the survey, ground map and light grid for UCLA south campus, `alcatraz/` the survey, textures, sky and far shore for Alcatraz, `taj/` the stone, grass and sunrise sky for the Taj Mahal
+  chess-media/                  Chess page (app.html, built from workers/chess), icon and /simulators card picture; /chess itself is the `chess` Worker
   spline.html       /spline     7075 driveshaft spline torque test for UCLA Baja
   amradio.html      /amradio    Hand-built AM radio receiver
   metalwork.html    /metalwork  Metal and woodworking gallery (11 builds)
@@ -82,6 +84,7 @@ tools/kart/                     Source of the go-kart game (index.html), tosite.
 tools/drone-sim/                Source of the drone simulator and build.py, which builds public/drone-sim.html (not served)
 workers/ucla-crowds/worker.js   Copy of the separate ucla-crowds Worker behind /api/crowds (not served, not auto-deployed)
 workers/ucla-rooms/worker.js    Copy of the separate ucla-rooms Worker behind /api/rooms (not served, not auto-deployed)
+workers/chess/                  Source, build and tests for the chess game behind /chess (see "Chess")
 wrangler.jsonc                  Cloudflare deploy settings (read its comments)
 README.md                       Human-readable version of these notes
 ```
@@ -248,6 +251,16 @@ Thirty-nine static, browser-only pages added on 2026-12-20 in four batches (14, 
 - **Resolution (Jared, 2026-12-23):** a second picker on the Graphics tab, separate from the detail level: Auto (the level's `px` decides, as before) or 960 × 540 to 3840 × 2160 (`RES` and `resAt()` in `game.js`, saved as `S.res`; no 4K on phones). A fixed size draws that many pixels in total, fitted to the window's shape, so it is exact only in a 16:9 window. With a fixed size, Auto detail changes only effects and draw distance, and remembers its step per resolution (`@1080` on the end of the `fpv.auto.*` keys).
 - Settings and best runs are saved in each visitor's browser (localStorage keys starting `fpv.`).
 
+## Chess (/chess)
+
+`/chess` is a two-player chess app styled like chess.com (own pieces, no chess.com assets), behind a password (Jared, 2026-12-30). Last card on `/simulators`; keep it at the bottom. Two modes: both players on one phone, or on two phones through a link or 6-character code.
+
+- **Where it runs:** the Worker `chess` checks the password, serves the page and referees online games: one `Game` Durable Object per code checks every move and owns the clocks. Games are deleted 30 days after the last move (2 days if nobody joined).
+- **Password:** the Worker's `PASSWORD` secret. **Never write it in this repo, which is public.** Change it in Cloudflare, Workers, `chess`, Settings, Variables and Secrets; that signs every device out. Ten wrong tries lock an address out for 15 minutes.
+- **Source:** `workers/chess/`: `engine.js` (rules, shared by server and page), `worker.js`, `app.js`, `style.css`, `page.html`, `login.html`, `sw.txt` (offline cache). Never edit `public/chess-media/app.html`: it is built. It is stored without the rules, which the Worker adds after sign-in, so it doesn't play when opened directly.
+- **To change it:** in `workers/chess/` run `npm install`, edit, `npm test` (checks the rules against chess.js and the server, about two minutes; it also builds). Changes to `app.js`, `style.css` or `page.html` go live with a push. Changes to `engine.js`, `worker.js`, `login.html` or `sw.txt` also need `dist/worker.js` uploaded: PUT `/accounts/{account}/workers/scripts/chess` as an ES module with bindings `GAMES` (durable_object_namespace, class `Game`) and `SITE` (service `claude-website-data`), `keep_bindings: ["secret_text"]`, and no `migrations` (v1 already made the class).
+- Names, settings, the one-phone game and the list of online games are in each browser's localStorage, keys starting `pc.`. The random `pc.id` is what gives a phone its seat back.
+
 ## Study sets (/study)
 
 `/study` is Jared's flashcard page (Flashcards, Learn multiple choice, timed Match). It has **no import or edit buttons on purpose**: only Jared adds sets, by giving them to Claude in a chat. Claude adds them to the repo and pushes to `main`.
@@ -379,6 +392,7 @@ Details that help:
 
 ## Change log
 
+- 2026-12-30: Added `/chess` (two-player chess, one phone or two, password) with its card at the bottom of `/simulators`, and the `chess` Worker behind it.
 - 2026-12-29: Link previews: the homepage and the seven project pages have Open Graph tags. The picture is `public/share-card.jpg` for the homepage and `/gokart`, and `<project>-media/share-card.jpg` for the others (all 1200x630). Tools, simulators and About don't have them. If the picture changes, give the file a new name, because messaging apps cache it.
 - 2026-12-29: `/drone-sim`: added a Restart button (T key) that starts the run over; Reset still returns to the last gate.
 - 2026-12-29: Security pass: added `public/_headers`; Cloudflare now forces HTTPS (HSTS 30 days, TLS 1.2 minimum) with DNSSEC on; `KICK_KEY` is a secret and also locks `?refresh`, `?debug` and `?raw` on `deneve-menu` and `?status` and `?init` on `ucla-crowds`.

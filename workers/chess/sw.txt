@@ -1,0 +1,6 @@
+const C='pc1',A=['/chess','/chess/manifest.webmanifest','/chess-media/icon.png'];
+addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>Promise.allSettled(A.map(x=>c.add(x)))).then(()=>skipWaiting())));
+addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>clients.claim())));
+addEventListener('fetch',e=>{const r=e.request,p=new URL(r.url).pathname,n=r.mode==='navigate';
+if(r.method!=='GET'||!(n||A.includes(p)))return;const k=n?'/chess':p;
+e.respondWith(fetch(r).then(x=>{if(x.ok){const y=x.clone();e.waitUntil(caches.open(C).then(c=>c.put(k,y)))}return x}).catch(()=>caches.match(k)))});
