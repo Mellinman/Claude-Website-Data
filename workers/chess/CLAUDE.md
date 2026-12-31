@@ -1,0 +1,9 @@
+# Chess (/chess)
+
+`/chess` is a two-player chess app styled like chess.com (own pieces, no chess.com assets), behind a password (Jared, 2026-12-30). Last card on `/simulators`; keep it at the bottom. Two modes: both players on one phone, or on two phones through a link or 6-character code.
+
+- **Where it runs:** the Worker `chess` checks the password, serves the page and referees online games: one `Game` Durable Object per code checks every move and owns the clocks. Games are deleted 30 days after the last move (2 days if nobody joined).
+- **Password:** the Worker's `PASSWORD` secret. **Never write it in this repo, which is public.** Change it in Cloudflare, Workers, `chess`, Settings, Variables and Secrets; that signs every device out. Ten wrong tries lock an address out for 15 minutes.
+- **Source:** `workers/chess/`: `engine.js` (rules, shared by server and page), `worker.js`, `app.js`, `style.css`, `page.html`, `login.html`, `sw.txt` (offline cache). Never edit `public/chess-media/app.html`: it is built. It is stored without the rules, which the Worker adds after sign-in, so it doesn't play when opened directly.
+- **To change it:** in `workers/chess/` run `npm install`, edit, `npm test` (checks the rules against chess.js and the server, about two minutes; it also builds). Changes to `app.js`, `style.css` or `page.html` go live with a push. Changes to `engine.js`, `worker.js`, `login.html` or `sw.txt` also need `dist/worker.js` uploaded: PUT `/accounts/{account}/workers/scripts/chess` as an ES module with bindings `GAMES` (durable_object_namespace, class `Game`) and `SITE` (service `claude-website-data`), `keep_bindings: ["secret_text"]`, and no `migrations` (v1 already made the class).
+- Names, settings, the one-phone game and the list of online games are in each browser's localStorage, keys starting `pc.`. The random `pc.id` is what gives a phone its seat back.

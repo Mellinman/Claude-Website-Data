@@ -17,53 +17,102 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/site.css">
 <style>
-body{margin:0;background:#F7F7F4;color:#16181D;font-family:Inter,system-ui,-apple-system,sans-serif;font-size:17px;line-height:1.65;-webkit-text-size-adjust:100%}
-a{color:#B4410C}a:hover{color:#7C2D12}
 sub{font-size:0.7em}
 .card-link{display:flex;flex-direction:column;gap:10px;background:#FFFFFF;border:1px solid #E2E0DA;border-radius:12px;padding:24px;text-decoration:none;color:#16181D;transition:border-color .15s}
 .card-link:hover{border-color:#B4410C;color:#16181D}
-nav a:hover{color:#16181D !important}
-.s0{border-bottom:1px solid #E2E0DA;background:#F7F7F4;position:sticky;top:0;z-index:10}
-.s1{max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
-.s2{font-family:'Space Grotesk', sans-serif;font-weight:600;font-size:18px;color:#16181D;text-decoration:none}
-.s3{display:flex;gap:24px;font-size:15px;flex-shrink:0}
-@media (max-width:440px){.s1{gap:8px}.s2{font-size:17px}.s3{gap:12px;font-size:14px}}@media (max-width:374px){.s1{padding:14px 16px}}
-.s4{color:#16181D;font-weight:600;text-decoration:none;padding:10px 0}
-.s5{color:#44464D;text-decoration:none;padding:10px 0}
-.s6{max-width:1080px;margin:0 auto;padding:24px 24px 96px;display:flex;flex-direction:column;gap:32px}
-.s7{display:flex;flex-direction:column;gap:20px}
-.s8{margin:0;font-family:'IBM Plex Mono', monospace;font-size:13px;letter-spacing:0.06em;text-transform:uppercase;color:#B4410C}
-.s9{margin:0;font-family:'Space Grotesk', sans-serif;font-weight:700;font-size:clamp(36px, 6vw, 60px);line-height:1.05;letter-spacing:-0.02em;max-width:880px}
-.s10{margin:0;font-size:20px;line-height:1.55;color:#33353B;max-width:760px}
-.s11{display:grid;grid-template-columns:repeat(auto-fill, minmax(300px, 1fr));gap:16px}
-.s12{margin:0;font-family:'IBM Plex Mono', monospace;font-size:12px;letter-spacing:0.06em;text-transform:uppercase;color:#B4410C}
-.s13{margin:0;font-family:'Space Grotesk', sans-serif;font-weight:600;font-size:24px;line-height:1.2}
-.s14{margin:0;font-size:15px;line-height:1.55;color:#44464D}
-.s15{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
-.s16{font-family:'IBM Plex Mono', monospace;font-size:13px;padding:4px 10px;border:1px solid #E2E0DA;border-radius:999px;background:#F7F7F4}
-.s17{font-size:15px;font-weight:500;color:#B4410C;margin-top:4px}
-.s18{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#5A5C63}
-.tools-next{background:#F7F7F4;border-style:dashed;justify-content:center}</style>
+main{display:flex;flex-direction:column;gap:32px}
+h1{max-width:880px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill, minmax(300px, 1fr));gap:16px}
+.label{margin:0;font-family:'IBM Plex Mono', monospace;font-size:12px;letter-spacing:0.06em;text-transform:uppercase;color:#B4410C}
+.title{margin:0;font-family:'Space Grotesk', sans-serif;font-weight:600;font-size:24px;line-height:1.2}
+.text{margin:0;font-size:15px;line-height:1.55;color:#44464D}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.chip{font-family:'IBM Plex Mono', monospace;font-size:13px;padding:4px 10px;border:1px solid #E2E0DA;border-radius:999px;background:#F7F7F4}
+.more{font-size:15px;font-weight:500;color:#B4410C;margin-top:4px}
+.cover{display:block;width:calc(100% + 48px);max-width:none;margin:-24px -24px 6px;aspect-ratio:16/10;object-fit:cover;border-radius:11px 11px 0 0;background:#E2E0DA}
+.tools-next{background:#F7F7F4;border-style:dashed;justify-content:center}
+</style>
 </head>
 <body>
-<header class="s0">
-<div class="s1">
-<a href="/about" class="s2">Jared Mellinger</a>
-<nav aria-label="Site" class="s3">
-<a href="/" aria-current="page" class="s4">Projects</a>
-<a href="/tools" class="s5">Tools</a>
-<a href="/simulators" class="s5">Simulators</a>
-</nav>
-</div>
-</header>
-<main class="s6">
-<section class="s7">
-<p class="s8">UCLA Mechanical Engineering</p>
-<h1 class="s9">Projects</h1>
-<p class="s10">Things I've designed, built, fixed and broken.</p>
+<header class="hd"><div>
+<a href="/about" class="nm">Jared Mellinger</a>
+<nav aria-label="Site"><a href="/" class="on" aria-current="page">Projects</a><a href="/tools">Tools</a><a href="/simulators">Simulators</a></nav>
+</div></header>
+<main>
+<section class="intro">
+<p class="eye">UCLA Mechanical Engineering</p>
+<h1>Projects</h1>
+<p class="lede">Things I've designed, built, fixed and broken.</p>
 </section>
-<section aria-label="Projects" class="s11"><a class="card-link" href="/gokart"> <video src="/gokart-media/drift.mp4" poster="/gokart-media/drift-poster.jpg" autoplay="" muted="" loop="" playsinline="" preload="auto" disablepictureinpicture="" aria-label="The electric go-kart spinning a 360 in a parking garage" style="display:block;width:calc(100% + 48px);max-width:none;margin:-24px -24px 6px;aspect-ratio:16/10;object-fit:cover;border-radius:11px 11px 0 0;background:#E2E0DA"></video> <h2 class="s13">Electric go-kart</h2> <p class="s14">A Sur-Ron Light Bee X powertrain on an Emmick Express frame, with custom mounts, a harness I worked out and steering set up to drift.</p> <div class="s15"> <span class="s16">47 mph</span> <span class="s16">0–30 in 2.5 s</span> <span class="s16">8 kW</span> </div> <span class="s17">Read more →</span> </a> <a class="card-link" href="/baja"> <img src="/baja-media/brake-correlation.jpg" alt="Baja gearbox test stand with a lever arm, bottle jack and load cell on a workbench" loading="lazy" style="display:block;width:calc(100% + 48px);max-width:none;margin:-24px -24px 6px;aspect-ratio:16/10;object-fit:cover;border-radius:11px 11px 0 0;background:#E2E0DA"> <h2 class="s13">Destructive gearbox testing for Baja</h2> <p class="s14">A rig that loads our Baja gearbox through its input gear until a tooth breaks, to check FEA and hand calcs against a real failure. The same stand also ran brake friction tests.</p> <div class="s15"> <span class="s16">7.97:1</span> <span class="s16">1,115 in·lb</span> <span class="s16">Strain gauge</span> </div> <span class="s17">Read more →</span> </a> <a class="card-link" href="/onewheel"> <img src="/onewheel-media/battery-build.jpg" alt="Spot welder beside a row of 21700 cells with welded nickel tabs" loading="lazy" style="display:block;width:calc(100% + 48px);max-width:none;margin:-24px -24px 6px;aspect-ratio:16/10;object-fit:cover;border-radius:11px 11px 0 0;background:#E2E0DA"> <h2 class="s13">Custom battery pack for a Onewheel Pint</h2> <p class="s14">A 15-cell 21700 replacement pack with about 1.5× the stock range, plus a firmware patch that took the board to 19.5 mph.</p> <div class="s15"> <span class="s16">1.5× range</span> <span class="s16">227 Wh</span> <span class="s16">19.5 mph</span> </div> <span class="s17">Read more →</span> </a> <a class="card-link" href="/drones"> <img src="/drones-media/5inch.jpg" alt="5-inch FPV freestyle quad with a yellow camera mount, sitting on asphalt" loading="lazy" style="display:block;width:calc(100% + 48px);max-width:none;margin:-24px -24px 6px;aspect-ratio:16/10;object-fit:cover;border-radius:11px 11px 0 0;background:#E2E0DA"> <h2 class="s13">FPV drones</h2> <p class="s14">Two quads I built, wired and tuned: a 5-inch freestyle quad and a 2.5-inch micro with a TPU camera canopy I designed and printed.</p> <div class="s15"> <span class="s16">100 mph</span> <span class="s16">5″ + 2.5″</span> <span class="s16">DJI O4</span> </div> <span class="s17">Read more →</span> </a> <a class="card-link" href="/spline"> <img src="/spline-media/rig-cad.jpg" alt="CAD model of a torque test rig with a splined aluminum shaft in two pillow bearings and a lever arm over a load cell" loading="lazy" style="display:block;width:calc(100% + 48px);max-width:none;margin:-24px -24px 6px;aspect-ratio:16/10;object-fit:cover;border-radius:11px 11px 0 0;background:#E2E0DA"> <h2 class="s13">Driveshaft spline torque test</h2> <p class="s14">A rig I built to check whether our Baja driveshaft spline could go from 4130 steel to 7075 aluminum. The shaft held 266 ft·lb; the load cell broke first.</p> <div class="s15"> <span class="s16">266 ft·lb</span> <span class="s16">7075-T6</span> <span class="s16">1.3× design load</span> </div> <span class="s17">Read more →</span> </a> <a class="card-link" href="/amradio"> <img src="/amradio-media/test-setup.jpg" alt="Hand-wound loop antennas beside the breadboard receiver on a lab bench" loading="lazy" style="display:block;width:calc(100% + 48px);max-width:none;margin:-24px -24px 6px;aspect-ratio:16/10;object-fit:cover;border-radius:11px 11px 0 0;background:#E2E0DA"> <h2 class="s13">A hand-built AM radio receiver</h2> <p class="s14">A full receive chain from a hand-wound loop antenna to a .wav file: a TA7642 receiver, an op-amp gain stage and an ESP32 streaming audio to a laptop.</p> <div class="s15"> <span class="s16">1 MHz AM</span> <span class="s16">32 kHz sampling</span> <span class="s16">1–22× gain</span> </div> <span class="s17">Read more →</span> </a> <a class="card-link" href="/metalwork"> <img src="/metalwork-media/turned.jpg" alt="Turned wood bowls, cups and lidded boxes" loading="lazy" style="display:block;width:calc(100% + 48px);max-width:none;margin:-24px -24px 6px;aspect-ratio:16/10;object-fit:cover;border-radius:11px 11px 0 0;background:#E2E0DA"> <h2 class="s13">Metal and woodworking</h2> <p class="s14">Furniture, a sheet metal toolbox, forged and gas-welded pieces, a copper cuff, sculpture and turned wood.</p> <div class="s15"> <span class="s16">Forging</span> <span class="s16">MIG · TIG · oxy</span> <span class="s16">Lathe</span> </div> <span class="s17">Read more →</span> </a> <!-- Tools suggestion: keep this card LAST; add new project cards above it --> <a class="card-link tools-next" href="/tools"> <p class="s12">More on the site</p> <h2 class="s13">Check out the tools</h2> <p class="s14">Engineering tools for tolerances and welding, as well as UCLA-specific tools like dining, open classrooms and a course tracker.</p> <div class="s15"> <span class="s16">Welder workmanship</span> <span class="s16">Fits &amp; tolerances</span> <span class="s16">UCLA dining</span> </div> <span class="s17">Go to Tools →</span> </a></section>
+<section aria-label="Projects" class="grid">
+<a class="card-link" href="/gokart">
+<video src="/gokart-media/drift.mp4" poster="/gokart-media/drift-poster.jpg" autoplay="" muted="" loop="" playsinline="" preload="auto" disablepictureinpicture="" aria-label="The electric go-kart spinning a 360 in a parking garage" class="cover"></video>
+<h2 class="title">Electric go-kart</h2>
+<p class="text">A Sur-Ron Light Bee X powertrain on an Emmick Express frame, with custom mounts, a harness I worked out and steering set up to drift.</p>
+<div class="chips"> <span class="chip">47 mph</span> <span class="chip">0–30 in 2.5 s</span> <span class="chip">8 kW</span>
+</div>
+<span class="more">Read more →</span>
+</a>
+<a class="card-link" href="/baja">
+<img src="/baja-media/brake-correlation.jpg" alt="Baja gearbox test stand with a lever arm, bottle jack and load cell on a workbench" loading="lazy" class="cover">
+<h2 class="title">Destructive gearbox testing for Baja</h2>
+<p class="text">A rig that loads our Baja gearbox through its input gear until a tooth breaks, to check FEA and hand calcs against a real failure. The same stand also ran brake friction tests.</p>
+<div class="chips"> <span class="chip">7.97:1</span> <span class="chip">1,115 in·lb</span> <span class="chip">Strain gauge</span>
+</div>
+<span class="more">Read more →</span>
+</a>
+<a class="card-link" href="/onewheel">
+<img src="/onewheel-media/battery-build.jpg" alt="Spot welder beside a row of 21700 cells with welded nickel tabs" loading="lazy" class="cover">
+<h2 class="title">Custom battery pack for a Onewheel Pint</h2>
+<p class="text">A 15-cell 21700 replacement pack with about 1.5× the stock range, plus a firmware patch that took the board to 19.5 mph.</p>
+<div class="chips"> <span class="chip">1.5× range</span> <span class="chip">227 Wh</span> <span class="chip">19.5 mph</span>
+</div>
+<span class="more">Read more →</span>
+</a>
+<a class="card-link" href="/drones">
+<img src="/drones-media/5inch.jpg" alt="5-inch FPV freestyle quad with a yellow camera mount, sitting on asphalt" loading="lazy" class="cover">
+<h2 class="title">FPV drones</h2>
+<p class="text">Two quads I built, wired and tuned: a 5-inch freestyle quad and a 2.5-inch micro with a TPU camera canopy I designed and printed.</p>
+<div class="chips"> <span class="chip">100 mph</span> <span class="chip">5″ + 2.5″</span> <span class="chip">DJI O4</span>
+</div>
+<span class="more">Read more →</span>
+</a>
+<a class="card-link" href="/spline">
+<img src="/spline-media/rig-cad.jpg" alt="CAD model of a torque test rig with a splined aluminum shaft in two pillow bearings and a lever arm over a load cell" loading="lazy" class="cover">
+<h2 class="title">Driveshaft spline torque test</h2>
+<p class="text">A rig I built to check whether our Baja driveshaft spline could go from 4130 steel to 7075 aluminum. The shaft held 266 ft·lb; the load cell broke first.</p>
+<div class="chips"> <span class="chip">266 ft·lb</span> <span class="chip">7075-T6</span> <span class="chip">1.3× design load</span>
+</div>
+<span class="more">Read more →</span>
+</a>
+<a class="card-link" href="/amradio">
+<img src="/amradio-media/test-setup.jpg" alt="Hand-wound loop antennas beside the breadboard receiver on a lab bench" loading="lazy" class="cover">
+<h2 class="title">A hand-built AM radio receiver</h2>
+<p class="text">A full receive chain from a hand-wound loop antenna to a .wav file: a TA7642 receiver, an op-amp gain stage and an ESP32 streaming audio to a laptop.</p>
+<div class="chips"> <span class="chip">1 MHz AM</span> <span class="chip">32 kHz sampling</span> <span class="chip">1–22× gain</span>
+</div>
+<span class="more">Read more →</span>
+</a>
+<a class="card-link" href="/metalwork">
+<img src="/metalwork-media/turned.jpg" alt="Turned wood bowls, cups and lidded boxes" loading="lazy" class="cover">
+<h2 class="title">Metal and woodworking</h2>
+<p class="text">Furniture, a sheet metal toolbox, forged and gas-welded pieces, a copper cuff, sculpture and turned wood.</p>
+<div class="chips"> <span class="chip">Forging</span> <span class="chip">MIG · TIG · oxy</span> <span class="chip">Lathe</span>
+</div>
+<span class="more">Read more →</span>
+</a>
+<!-- Tools suggestion: keep this card LAST; add new project cards above it -->
+<a class="card-link tools-next" href="/tools">
+<p class="label">More on the site</p>
+<h2 class="title">Check out the tools</h2>
+<p class="text">Engineering tools for tolerances and welding, as well as UCLA-specific tools like dining, open classrooms and a course tracker.</p>
+<div class="chips"> <span class="chip">Welder workmanship</span> <span class="chip">Fits &amp; tolerances</span> <span class="chip">UCLA dining</span>
+</div>
+<span class="more">Go to Tools →</span>
+</a>
+</section>
 </main>
-<footer class="s18">© 2026 Jared Mellinger</footer>
+<footer>© 2026 Jared Mellinger</footer>
 </body></html>

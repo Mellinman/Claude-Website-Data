@@ -1,0 +1,21 @@
+/* Shared parts of the project pages (/gokart, /baja, /drones, /spline, /amradio, /metalwork). Load after site.css. */
+main{display:flex;flex-direction:column;gap:72px}
+.back{font-size:15px;text-decoration:none;margin-bottom:-48px}
+.role{margin:0;font-size:15px;color:var(--mute)}
+.heroes{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-bottom:-32px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px 22px 20px}
+.big{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:40px;line-height:1.1}
+.big.a{color:var(--acc)}
+.cap{margin:6px 0 0;font-size:15px;line-height:1.5;color:var(--soft)}
+.sec{display:flex;flex-wrap:wrap;gap:24px 48px}
+h2{margin:0;flex:1 1 220px;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:26px;line-height:1.2}
+.body{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:14px}
+.body p{margin:0}
+.chain{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.chain li{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.chain .k{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--acc);margin:0 0 4px}
+.chain .t{font-weight:600;margin:0}
+.chain .c{font-size:15px;color:var(--soft);margin:2px 0 0}
+ul.list{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px}
+.note{font-size:15px;color:var(--soft)}

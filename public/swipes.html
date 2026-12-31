@@ -7,30 +7,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/site.css">
+<link rel="stylesheet" href="/css/tool.css">
 <!--
   Meal swipes: a pace calculator. Runs in the browser; the numbers are saved in this browser's
-  localStorage (key swipes.v1). Quarter dates are in TERMS below (see CLAUDE.md, "Meal swipes").
+  localStorage (key swipes.v1). Quarter dates come from /js/ucla-terms.js. Notes: docs/campus-tools.md.
 -->
 <style>
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:#F7F7F4;color:#16181D;font-family:Inter,system-ui,-apple-system,sans-serif;font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%;overflow-x:clip}
-a{color:#B4410C}a:hover{color:#7C2D12}
 button,input,select{font:inherit;color:inherit}
-:focus-visible{outline:3px solid #B4410C;outline-offset:2px}
-.hd{border-bottom:1px solid #E2E0DA;background:#F7F7F4;position:sticky;top:0;z-index:10}
-.hd div{max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
-.hd .nm{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px;color:#16181D;text-decoration:none}
-.hd nav{display:flex;gap:24px;font-size:15px;flex-shrink:0}
-@media (max-width:440px){.hd div{gap:8px}.hd .nm{font-size:17px}.hd nav{gap:12px;font-size:14px}}@media (max-width:374px){.hd div{padding:14px 16px}}
-.hd nav a{color:#44464D;text-decoration:none;padding:10px 0}.hd nav a:hover{color:#16181D}
-.hd nav a.on{color:#16181D;font-weight:600}
-main{max-width:1080px;margin:0 auto;padding:24px 24px 96px}
-.eye{margin:0;font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
-h1{margin:8px 0 0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;overflow-wrap:anywhere}
-h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
-p{margin:0}
-.lede{margin-top:14px;max-width:640px;color:#33353B;font-size:18px}
-.mut{color:#5A5C63}.sm{font-size:14px}
 .panel{margin-top:22px;padding:20px;border-radius:12px;border:1px solid #E2E0DA;background:#fff}
 .panel>h2{margin-bottom:12px}
 .btns{display:flex;flex-wrap:wrap;gap:8px}
@@ -58,12 +42,6 @@ th{text-align:left;font-family:'IBM Plex Mono',monospace;font-weight:500;font-si
 td{padding:9px 8px 9px 0;border-bottom:1px solid #EFEDE7}
 tr.me td{background:#FBF1EA;font-weight:600}
 tr.me td:first-child{box-shadow:inset 3px 0 0 #B4410C;padding-left:10px}
-.about{max-width:1080px;margin:0 auto;padding:0 24px 64px}
-.about div{max-width:760px;padding-top:28px;border-top:1px solid #E2E0DA;display:grid;gap:12px}
-.about h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px}
-.about h3{margin:8px 0 0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
-.about p{margin:0;color:#33353B;font-size:16px;line-height:1.65}
-footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#5A5C63}
 </style>
 </head>
 <body>
@@ -118,12 +96,10 @@ footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#
 </div></section>
 
 <footer>© 2026 Jared Mellinger · Not affiliated with UCLA.</footer>
+<script src="/js/ucla-terms.js"></script>
 <script>
 // Quarter starts (Monday of week 1). Finals end 74 days later, on the Friday of week 11.
-const TERMS=[
- {id:'27W',name:'Winter 2027',start:'2027-01-04'},
- {id:'27S',name:'Spring 2027',start:'2027-03-29'},
-];
+const TERMS=UCLA_TERMS;
 const KEY='swipes.v1';
 const $=id=>document.getElementById(id);
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];

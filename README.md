@@ -2,7 +2,7 @@
 
 The source for [jaredmellinger.com](https://jaredmellinger.com). Every file the site serves lives in `public/`.
 
-**Updating the site from a Claude chat?** See [`CLAUDE.md`](CLAUDE.md). It has the full map of the site, how pages are styled, what's on Cloudflare and what to leave alone.
+**Updating the site from a Claude chat?** See [`CLAUDE.md`](CLAUDE.md). It says how the site is built and which file in `docs/` covers each part.
 
 ## How changes go live
 
@@ -19,37 +19,23 @@ Cloudflare Worker `claude-website-data` (static files only) serves jaredmellinge
 ## Layout
 
 ```
-public/
-  index.html        homepage (project cards)
-  about.html        /about
-  simulators.html   /simulators
-  gokart.html       /gokart
-  onewheel.html     /onewheel  (+ onewheel.css)
-  baja.html         /baja
-  amradio.html      /amradio
-  metalwork.html    /metalwork
-  drones.html       /drones
-  spline.html       /spline
-  sheets.html       /sheets (equation sheets by class; files in sheets/, list in sheets-data/sheets.json, added with tools/add_sheet.py)
-  study.html        /study  (flashcards; sets in study-data/sets.json, added with tools/add_study_set.py)
-  404.html          shown for pages that don't exist
-  gokart-media/     go-kart photos and videos
-  onewheel-media/   Onewheel battery photo
-  baja-media/       Baja gearbox test photos
-  amradio-media/    AM radio photos and schematics
-  metalwork-media/  metalwork photos
-  drones-media/     drone photos, flight video and camera mount render
-  spline-media/     driveshaft spline test CAD, load cell photo and drawings
-wrangler.jsonc      deploy settings (Cloudflare Worker "claude-website-data", static files only)
+public/            everything the site serves; public/gokart.html is /gokart
+  css/             shared styles: site.css, tool.css, calc.css, project.css
+  js/              shared scripts: tool.js (calculator helpers), ucla-terms.js (quarter dates)
+  <name>-media/    photos and videos for a page
+tools/             site.py (nav and checks), the game sources, scripts that add study sets and equation sheets
+workers/           source of the separate Workers behind /chess, /api/crowds and /api/rooms
+docs/              notes for each area, page map, change log
+wrangler.jsonc     deploy settings
 ```
 
-Pages are served without `.html`: `public/gokart.html` is `/gokart`.
+The full page list is in [`docs/pages.md`](docs/pages.md).
 
-Each page carries its own CSS in a `<style>` block (Onewheel uses `onewheel.css`), so a site-wide style change has to be made in every HTML file.
+A site-wide style change goes in `public/css/site.css`. To change the nav, edit `NAV` in `tools/site.py` and run `python3 tools/site.py nav`. Before you push, run `python3 tools/site.py check`.
 
 ## Adding a project
 
-To add a project, make a new branch in the Claude-Website-Data repo. Copy an existing page like `public/amradio.html` to `public/yourproject.html` and rewrite the text. Put its photos in a new `public/yourproject-media/` folder and point the `<img>` tags at `/yourproject-media/photo.jpg`. Then add a card for it to the projects grid in `public/index.html`, copying one of the existing `<a class="card-link">` blocks.
+To add a project, make a new branch in the Claude-Website-Data repo. Copy an existing page like `public/amradio.html` to `public/yourproject.html` and rewrite the text. Put its photos in a new `public/yourproject-media/` folder and point the `<img>` tags at `/yourproject-media/photo.jpg`. Then add a card for it to the projects grid in `public/index.html`, copying one of the existing `<a class="card-link">` blocks. Add its name to `PROJECTS` in `tools/site.py` and `docs/pages.md`.
 
 Commit and push the branch, and Cloudflare gives you a preview link where you can check everything without touching the live site. When it looks right, merge the branch into `main` (or push straight to `main` for small edits). It goes live at jaredmellinger.com/yourproject in about a minute, and if anything breaks you can revert that commit on GitHub.
 

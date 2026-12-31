@@ -7,72 +7,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/site.css">
+<link rel="stylesheet" href="/css/tool.css">
+<link rel="stylesheet" href="/css/calc.css">
 <!--
-  Belts and pulleys: static, browser-only page. Nothing is sent anywhere. See CLAUDE.md, "Engineering and campus tools (Dec 20 batch)".
+  Belts and pulleys: static, browser-only page. Nothing is sent anywhere. See docs/engineering-tools.md.
 -->
 <style>
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:#F7F7F4;color:#16181D;font-family:Inter,system-ui,-apple-system,sans-serif;font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%;overflow-x:clip}
-a{color:#B4410C}a:hover{color:#7C2D12}
-button,input,select{font:inherit;color:inherit}
-:focus-visible{outline:3px solid #B4410C;outline-offset:2px}
-.hd{border-bottom:1px solid #E2E0DA;background:#F7F7F4;position:sticky;top:0;z-index:10}
-.hd div{max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
-.hd .nm{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px;color:#16181D;text-decoration:none}
-.hd nav{display:flex;gap:24px;font-size:15px;flex-shrink:0}
-@media (max-width:440px){.hd div{gap:8px}.hd .nm{font-size:17px}.hd nav{gap:12px;font-size:14px}}@media (max-width:374px){.hd div{padding:14px 16px}}
-.hd nav a{color:#44464D;text-decoration:none;padding:10px 0}.hd nav a:hover{color:#16181D}
-.hd nav a.on{color:#16181D;font-weight:600}
-main{max-width:1080px;margin:0 auto;padding:24px 24px 96px}
-.eye{margin:0;font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
-h1{margin:8px 0 0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;overflow-wrap:anywhere}
-h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
-p{margin:0}
-.lede{margin-top:14px;max-width:640px;color:#33353B;font-size:18px}
-.mut{color:#5A5C63}.sm{font-size:14px}
-.panel{margin-top:22px;padding:20px;border-radius:12px;border:1px solid #E2E0DA;background:#fff}
-.panel>h2{margin-bottom:12px}
-.btns{display:flex;flex-wrap:wrap;gap:8px}
-.btn{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-weight:500;font-size:15px;cursor:pointer}
-.btn:hover{border-color:#B4410C}
-.btn.pri{background:#B4410C;border-color:#B4410C;color:#fff}
-.btn.pri:hover{background:#7C2D12;border-color:#7C2D12}
-.in{width:100%;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid #CFCDC6;background:#fff;font-size:16px}
-.in:hover{border-color:#B4410C}
-.big{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(26px,4.5vw,36px);line-height:1.15;letter-spacing:-.01em;overflow-wrap:anywhere}
-.big em{font-style:normal;color:#B4410C}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-top:16px}
-.stat{padding:12px 14px;border-radius:10px;background:#F7F7F4;border:1px solid #EFEDE7}
-.stat b{display:block;font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:600}
-.stat span{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
-table{width:100%;border-collapse:collapse;margin-top:6px;font-size:16px}
-th{text-align:left;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63;padding:8px 8px 8px 0;border-bottom:1px solid #E2E0DA}
-td{padding:9px 8px 9px 0;border-bottom:1px solid #EFEDE7}
-.chip{display:inline-block;padding:0 8px;border-radius:6px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
-.c-ok{background:#E6F0E3;color:#2F5E28}
-.c-go{background:#F8E4D9;color:#9A370A}
-.c-no{background:#EDEBE5;color:#5A5C63}
-details summary{cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;line-height:1.2}
-.about{max-width:1080px;margin:0 auto;padding:0 24px 64px}
-.about div{max-width:760px;padding-top:28px;border-top:1px solid #E2E0DA;display:grid;gap:12px}
-.about h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px}
-.about h3{margin:8px 0 0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#B4410C}
-.about p{margin:0;color:#33353B;font-size:16px;line-height:1.65}
-footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:#5A5C63}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.fl{display:grid;gap:4px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A5C63}
-.fl .in,.fl select{text-transform:none;letter-spacing:0;font-family:Inter,system-ui,sans-serif;color:#16181D}
-select.in{appearance:auto}
-.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
-.tw table{min-width:520px}
-.seg{display:inline-flex;flex-wrap:wrap;gap:6px}
-.seg button{min-height:38px;padding:0 12px;border-radius:999px;border:1px solid #E2E0DA;background:#fff;font-size:14px;font-weight:500;cursor:pointer}
-.seg button[aria-pressed=true]{background:#16181D;border-color:#16181D;color:#fff}
-.warn{color:#9A370A}
-.note{margin-top:12px;font-size:14px;color:#5A5C63}
-mono,.mono{font-family:'IBM Plex Mono',monospace}
-[hidden]{display:none!important}
-.g{text-transform:none;font-style:normal}
 
 #bv{width:100%;height:auto;display:block;margin-top:14px;background:#FBFAF7;border:1px solid #EFEDE7;border-radius:10px}
 </style>
@@ -115,14 +56,8 @@ mono,.mono{font-family:'IBM Plex Mono',monospace}
 <p>Open belt length L = 2C + π(D + d)/2 + (D − d)²/4C, crossed uses (D + d)² in the last term, and center distance from a length is the exact inverse of the open formula (Shigley). Pitch diameter for timing pulleys is p·z/π. Diameters for V-belts should be pitch diameters, which are a little smaller than the outside of the sheave. Warnings flag wrap under 120°, belt speeds outside the usual V-belt range and timing pulleys with too few teeth. Power is in horsepower, with kW shown too. Saved in this browser.</p>
 </div></section>
 <footer>© 2026 Jared Mellinger · For reference only. Not a substitute for a proper engineering check.</footer>
+<script src="/js/tool.js"></script>
 <script>
-const $=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const num=v=>{let t=String(v??'').trim().replace(/,/g,'');if(t==='')return null;const m=t.match(/^(-?\d+)?\s*(?:(\d+)\/(\d+))?$/);if(m&&(m[2]||m[1])&&!/\./.test(t)&&m[2]){return (+(m[1]||0))+(+m[2])/(+m[3])}if(isNaN(+t))return null;return +t};
-const sig=(x,n=4)=>{if(x==null||!isFinite(x))return '—';if(x===0)return '0';const a=Math.abs(x);if(a>=1e6||a<1e-3)return x.toExponential(n-1).replace('e+','e');return (+x.toPrecision(n)).toLocaleString('en-US',{maximumFractionDigits:8})};
-const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
-const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-const frac=(x,den=64)=>{const w=Math.floor(x+1e-9),f=Math.round((x-w)*den);if(f===0)return String(w);let n=f,d=den;while(n%2===0){n/=2;d/=2}if(n===d)return String(w+1);return (w?w+'-':'')+n+'/'+d};
 
 const PF=[['GT2 (2 mm)',2],['GT3 (3 mm)',3],['MXL (0.08 in)',2.032],['XL (1/5 in)',5.08],['L (3/8 in)',9.525],['HTD 3M',3],['HTD 5M',5],['HTD 8M',8],['T5',5]];
 $('pf').innerHTML=PF.map((p,i)=>`<option value="${i}">${p[0]}</option>`).join('');
@@ -136,9 +71,9 @@ const cFromL=(D,d,L)=>{const b=L-Math.PI*(D+d)/2,q=b*b-2*(D-d)**2;return q<0?nul
 function run(){
   ['un','d1','d2','pf','z1','z2','C','Lb','lay','n1','hp'].forEach(k=>st[k]=$(k).value);st.m=M;save('belts.v1',st);
   const mm=$('un').value==='mm',u=mm?'mm':'in',tim=M==='tim';
-  let d1,d2,C=num($('C').value),cross=!tim&&$('lay').value==='x',p=null,z1,z2,Lb=tim?null:num($('Lb').value),notes=[];
-  if(tim){p=PF[+$('pf').value][1];if(!mm)p/=25.4;z1=Math.round(num($('z1').value));z2=Math.round(num($('z2').value));d1=p*z1/Math.PI;d2=p*z2/Math.PI}
-  else{d1=num($('d1').value);d2=num($('d2').value)}
+  let d1,d2,C=numFrac($('C').value),cross=!tim&&$('lay').value==='x',p=null,z1,z2,Lb=tim?null:numFrac($('Lb').value),notes=[];
+  if(tim){p=PF[+$('pf').value][1];if(!mm)p/=25.4;z1=Math.round(numFrac($('z1').value));z2=Math.round(numFrac($('z2').value));d1=p*z1/Math.PI;d2=p*z2/Math.PI}
+  else{d1=numFrac($('d1').value);d2=numFrac($('d2').value)}
   if(!(d1>0)||!(d2>0)){$('out').innerHTML='';$('bv').innerHTML='';$('nt').textContent='Enter both pulleys.';return}
   const D=Math.max(d1,d2),d=Math.min(d1,d2);
   if(Lb>0&&!cross){const c=cFromL(D,d,Lb);if(c==null||c<(D+d)/2){$('out').innerHTML='';$('nt').textContent='That belt is too short to go around both pulleys.';return}C=c}
@@ -147,10 +82,10 @@ function run(){
   let L=cross?2*C+Math.PI*(D+d)/2+(D+d)**2/(4*C):lenOpen(D,d,C),teeth=null,Cb=null;
   if(tim){teeth=Math.round(L/p);const Lr=teeth*p;Cb=cFromL(D,d,Lr)}
   const wrap=cross?180+2*Math.asin(Math.min(1,(D+d)/(2*C)))*180/Math.PI:180-2*Math.asin(Math.min(1,(D-d)/(2*C)))*180/Math.PI;
-  const n1=num($('n1').value),ratio=d2/d1,n2=n1>0?n1/ratio:null;
+  const n1=numFrac($('n1').value),ratio=d2/d1,n2=n1>0?n1/ratio:null;
   const v=n1>0?Math.PI*d1*n1:null; // in/min or mm/min
   const vft=v!=null?(mm?v/304.8:v/12):null,vms=v!=null?(mm?v/60000:v*0.0254/60):null;
-  const hp=num($('hp').value);
+  const hp=numFrac($('hp').value);
   let h=`<div class="stat"><b>${sig(ratio,4)} : 1</b><span>Ratio (driven/driver)</span></div>`;
   if(n2!=null)h+=`<div class="stat"><b>${sig(n2,4)}</b><span>Driven rpm${cross?' (reversed)':''}</span></div>`;
   if(tim)h+=`<div class="stat"><b>${teeth}</b><span>Belt teeth (${sig(teeth*p,4)} ${u} long)</span></div><div class="stat"><b>${sig(Cb,4)}</b><span>Center distance for that belt ${u}</span></div><div class="stat"><b>${sig(d1,4)} / ${sig(d2,4)}</b><span>Pitch dia ${u}</span></div>`;

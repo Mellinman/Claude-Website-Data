@@ -1,6 +1,6 @@
 // ucla-rooms: which UCLA classrooms are free right now.
 // Serves jaredmellinger.com/api/rooms*. Not deployed by the site's push-to-main build:
-// this file is a copy of the separate Cloudflare Worker "ucla-rooms" (see CLAUDE.md, "UCLA open rooms").
+// this file is a copy of the separate Cloudflare Worker "ucla-rooms" (see docs/campus-tools.md, "UCLA open rooms").
 //
 // How it works
 //   A crawl walks the public Schedule of Classes (sa.ucla.edu/ro/Public/SOC) for the current term:
