@@ -11,7 +11,7 @@
 | Worker `ucla-rooms` | Serves `/api/rooms` (zone routes `jaredmellinger.com/api/rooms*` and `www.jaredmellinger.com/api/rooms*`), KV namespace `ucla-rooms`, crons `*/4 * * * *` and `13 9 * * *`. Source copy in `workers/ucla-rooms/` | **Live.** Deployed through the Cloudflare API, not by pushes |
 | Worker `ucla-crowds` | Serves `/api/crowds` (zone routes `jaredmellinger.com/api/crowds*` and `www.jaredmellinger.com/api/crowds*`), D1 database `ucla-crowds`, cron `*/5 * * * *`. Source copy in `workers/ucla-crowds/` | **Live.** Deployed through the Cloudflare API, not by pushes |
 | Worker `chess` | Serves `/chess` (zone routes `jaredmellinger.com/chess`, `/chess/*` and the same two on www), Durable Object class `Game`, secret `PASSWORD`, service binding `SITE` to `claude-website-data`. Source in `workers/chess/` | **Live.** Deployed through the Cloudflare API, not by pushes (the page itself is in `public/`, see "Chess") |
-| Worker `deneve-menu` | Serves `/api/dining` and `/api/deneve` for /dining and Jared's phone widget, KV namespace `deneve-menu` (binding `MENU`), cron `7 * * * *`. **Its source is only on Cloudflare**, not in this repo | **Live.** Deployed through the Cloudflare API, not by pushes |
+| Worker `deneve-menu` | Serves `/api/dining` and `/api/deneve` for /dining and Jared's phone widget, KV namespace `deneve-menu` (binding `MENU`), cron `7 * * * *`. Source copy in `workers/deneve-menu/` | **Live.** Deployed through the Cloudflare API, not by pushes |
 | Repo `Mellinman/pintpack-medi` | Older media repo for the Onewheel page | Unused by the site |
 
 The Worker's version list includes versions 8–10 from Dec 17, 2026, labeled "temp source view / temp test (not deployed)". They were never deployed and can be ignored.

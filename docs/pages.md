@@ -57,6 +57,7 @@ tools/add_study_set.py          Adds a study set to public/study-data/sets.json 
 tools/add_sheet.py              Adds an equation sheet to /sheets (not served)
 tools/kart/                     Source of the go-kart game (index.html), tosite.py (builds public/kart.html) check.py and wheel-check.js (not served)
 tools/drone-sim/                Source of the drone simulator and build.py, which builds public/drone-sim.html (not served)
+workers/deneve-menu/worker.js   Copy of the separate deneve-menu Worker behind /api/dining (not served, not auto-deployed)
 workers/ucla-crowds/worker.js   Copy of the separate ucla-crowds Worker behind /api/crowds (not served, not auto-deployed)
 workers/ucla-rooms/worker.js    Copy of the separate ucla-rooms Worker behind /api/rooms (not served, not auto-deployed)
 workers/chess/                  Source, build and tests for the chess game behind /chess (see workers/chess/CLAUDE.md)

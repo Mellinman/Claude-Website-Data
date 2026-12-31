@@ -24,7 +24,7 @@ public/            everything the site serves; public/gokart.html is /gokart
   js/              shared scripts: tool.js (calculator helpers), ucla-terms.js (quarter dates)
   <name>-media/    photos and videos for a page
 tools/             site.py (nav and checks), the game sources, scripts that add study sets and equation sheets
-workers/           source of the separate Workers behind /chess, /api/crowds and /api/rooms
+workers/           source of the separate Workers behind /chess, /api/dining, /api/crowds and /api/rooms
 docs/              notes for each area, page map, change log
 wrangler.jsonc     deploy settings
 ```
