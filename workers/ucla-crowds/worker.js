@@ -17,9 +17,19 @@
 // GET /api/crowds?csv=raw&day=YYYY-MM-DD   that day's raw samples as CSV
 // GET /api/crowds?status=1&key=   last poll, row counts (counts every sample, so it needs the KICK_KEY secret)
 // GET /api/crowds?init=1&key=     create the tables (same key)
+//
+// Gyms: the same cron also reads UCLA Recreation's counts (Connect2 "GoBoard", the feed behind the
+// Live Counts widget on recreation.ucla.edu). Staff enter those by hand, so a count can be hours or
+// weeks old and the feed still says "open". A reading is saved only when its own timestamp changes:
+//   gym_samples  one row per zone per staff count; `at` is UCLA wall-clock time
+// The latest feed is in meta (k='gyms'). Needs the GYM_KEY secret (the widget's key).
+// GET /api/crowds?gyms=live             latest count for every zone
+// GET /api/crowds?gyms=pattern&weeks=N  average people by zone, weekday and hour (default 8, max 26)
+// GET /api/crowds?csv=gyms              every gym reading as CSV
 // Source copy lives in the site repo at workers/ucla-crowds/worker.js (see CLAUDE.md).
 
 const FEED = "https://waitz.io/live/ucla";
+const GYM_FEED = "https://goboardapi.azurewebsites.net/api/FacilityCount/GetCountsByAccount?AccountAPIKey=";
 const INTERVAL = 5; // minutes between polls; must match the cron
 const TZ = "America/Los_Angeles";
 
@@ -28,6 +38,7 @@ const SCHEMA = [
   "CREATE TABLE IF NOT EXISTS samples(loc INTEGER, ts INTEGER, people INTEGER, cap INTEGER, PRIMARY KEY(loc, ts)) WITHOUT ROWID",
   "CREATE TABLE IF NOT EXISTS slots(day TEXT, loc INTEGER, slot INTEGER, dow INTEGER, sum INTEGER, n INTEGER, peak INTEGER, PRIMARY KEY(day, loc, slot)) WITHOUT ROWID",
   "CREATE TABLE IF NOT EXISTS days(day TEXT, loc INTEGER, dow INTEGER, pm INTEGER, n INTEGER, peak INTEGER, peak_min INTEGER, PRIMARY KEY(day, loc)) WITHOUT ROWID",
+  "CREATE TABLE IF NOT EXISTS gym_samples(at TEXT, loc INTEGER, gym INTEGER, people INTEGER, cap INTEGER, PRIMARY KEY(at, loc)) WITHOUT ROWID",
   "CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v TEXT)",
 ];
 
@@ -69,6 +80,40 @@ async function poll(env) {
   return { ts, n: last.length };
 }
 
+async function pollGyms(env) {
+  const res = await fetch(GYM_FEED + encodeURIComponent(env.GYM_KEY || ""), { headers: { "User-Agent": "ucla-crowd-log/1.0", Accept: "application/json" }, signal: AbortSignal.timeout(20000) });
+  if (!res.ok) throw new Error("goboard " + res.status);
+  const data = await res.json();
+  if (!Array.isArray(data) || !data.length) throw new Error("goboard: no locations");
+  const locs = data.map(g => ({
+    id: g.LocationId, gym: g.FacilityId, gymName: String(g.FacilityName || "").replace(/ - FITWELL$/, ""), name: g.LocationName,
+    cap: Math.round(+g.TotalCapacity || 0), people: Math.max(0, Math.round(+g.LastCount || 0)), closed: !!g.IsClosed,
+    at: /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d/.test(g.LastUpdatedDateAndTime || "") ? g.LastUpdatedDateAndTime.slice(0, 19) : null,
+  }));
+  const stmts = locs.filter(l => l.at && !l.closed).map(l =>
+    env.DB.prepare("INSERT OR IGNORE INTO gym_samples(at,loc,gym,people,cap) VALUES(?,?,?,?,?)").bind(l.at, l.id, l.gym, l.people, l.cap));
+  stmts.push(env.DB.prepare("INSERT INTO meta(k,v) VALUES('gyms',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").bind(JSON.stringify({ ts: Math.floor(Date.now() / 1000), locs })));
+  await env.DB.batch(stmts);
+}
+
+async function handleGyms(q, env) {
+  const row = await env.DB.prepare("SELECT v FROM meta WHERE k='gyms'").first();
+  const last = row ? JSON.parse(row.v) : null;
+  if (q.get("csv") === "gyms") {
+    const by = Object.fromEntries((last?.locs || []).map(l => [l.id, l]));
+    const r = await env.DB.prepare("SELECT at, gym, loc, people, cap FROM gym_samples ORDER BY at, loc").all();
+    return csv(r.results.map(x => ({ counted_at_la: x.at, gym: by[x.loc]?.gymName ?? x.gym, zone: by[x.loc]?.name ?? x.loc, people: x.people, cap: x.cap })), "ucla-gyms.csv");
+  }
+  if (q.get("gyms") === "pattern") {
+    const weeks = Math.min(26, Math.max(1, +q.get("weeks") || 8));
+    const from = laParts(Date.now() - weeks * 7 * 86400000).day;
+    // Average within each day's hour first, so an hour counted twice doesn't weigh double.
+    const r = await env.DB.prepare("SELECT loc, dow, hour, avg(p) p, count(*) d FROM (SELECT loc, CAST(strftime('%w',at) AS INTEGER) dow, CAST(substr(at,12,2) AS INTEGER) hour, substr(at,1,10) day, avg(people) p FROM gym_samples WHERE at>=? GROUP BY loc, day, hour) GROUP BY loc, dow, hour").bind(from).all();
+    return json({ from, weeks, pattern: r.results.map(x => [x.loc, x.dow, x.hour, Math.round(x.p * 10) / 10, x.d]) }, 3600);
+  }
+  return json({ last }, 120);
+}
+
 function json(obj, maxAge) {
   return new Response(JSON.stringify(obj), {
     headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": `public, max-age=${maxAge}`, "Access-Control-Allow-Origin": "*" },
@@ -85,6 +130,7 @@ const okDay = s => /^\d{4}-\d{2}-\d{2}$/.test(s || "");
 async function handle(url, env) {
   const q = url.searchParams;
   if (q.get("init") === "1") { await env.DB.batch(SCHEMA.map(s => env.DB.prepare(s))); return json({ ok: true }, 0); }
+  if (q.has("gyms") || q.get("csv") === "gyms") return handleGyms(q, env);
   const lastRow = await env.DB.prepare("SELECT v FROM meta WHERE k='last'").first();
   const last = lastRow ? JSON.parse(lastRow.v) : null;
 
@@ -133,7 +179,7 @@ export default {
     if (noCache && !(env.KICK_KEY && url.searchParams.get("key") === env.KICK_KEY)) return new Response("Forbidden", { status: 403 });
     // Cache on the known parameters only, so made-up ones can't skip the cache.
     const keyUrl = new URL("/api/crowds", url.origin);
-    for (const k of ["csv", "day", "pattern", "weeks", "days"]) if (url.searchParams.has(k)) keyUrl.searchParams.set(k, url.searchParams.get(k));
+    for (const k of ["csv", "day", "pattern", "weeks", "days", "gyms"]) if (url.searchParams.has(k)) keyUrl.searchParams.set(k, url.searchParams.get(k));
     const cacheKey = new Request(keyUrl.toString());
     const cache = caches.default;
     if (!noCache) { const hit = await cache.match(cacheKey); if (hit) return hit; }
@@ -144,8 +190,9 @@ export default {
     return res;
   },
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(poll(env).catch(async e => {
-      await env.DB.prepare("INSERT INTO meta(k,v) VALUES('error',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").bind(JSON.stringify({ ts: Math.floor(Date.now() / 1000), error: String(e && e.message || e) })).run();
-    }));
+    // Separate, so one feed failing doesn't stop the other.
+    const log = k => e => env.DB.prepare("INSERT INTO meta(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").bind(k, JSON.stringify({ ts: Math.floor(Date.now() / 1000), error: String(e && e.message || e) })).run();
+    ctx.waitUntil(poll(env).catch(log("error")));
+    ctx.waitUntil(pollGyms(env).catch(log("gyms_error")));
   },
 };

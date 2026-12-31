@@ -1,8 +1,8 @@
 <!DOCTYPE html><html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dining hall crowds · Jared Mellinger</title>
-<meta name="description" content="How full UCLA's dining halls are right now, and their busy times, logged every 5 minutes.">
+<title>Dining hall and gym crowds · Jared Mellinger</title>
+<meta name="description" content="How full UCLA's dining halls and gyms are, and their busy times.">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
@@ -61,6 +61,10 @@ tr.me td:first-child{box-shadow:inset 3px 0 0 #B4410C;padding-left:10px}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 #cmp{font-size:15px}
 @media (max-width:520px){#cmp .dd{display:none}#cmp{font-size:14px}}
+.gym+.gym{margin-top:24px}
+.gym h3{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;margin-bottom:2px}
+.gym>p{margin-bottom:10px}
+#gyms{scroll-margin-top:16px}
 </style>
 </head>
 <body>
@@ -70,8 +74,8 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 </div></header>
 <main>
 <p class="eye"><a href="/tools" style="color:inherit;text-decoration:none">Campus</a></p>
-<h1>Dining hall crowds</h1>
-<p class="lede">How full each UCLA dining hall is right now, and the long-run picture: busy times by day of the week, how many people each hall serves, and which halls everyone goes to. Logged every 5 minutes.</p>
+<h1>Dining hall and gym crowds</h1>
+<p class="lede">How full each UCLA dining hall is right now, and the long-run picture: busy times by day of the week, how many people each hall serves, and which halls everyone goes to. Logged every 5 minutes. <a href="#gyms">Jump to gyms</a></p>
 
 <section class="panel" aria-label="Right now">
 <h2>Right now</h2>
@@ -115,14 +119,30 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 <div class="chart" id="oneChart"></div>
 <p class="sm" style="margin-top:14px"><a id="rawCsv" href="#">Download this day’s raw readings (CSV)</a> · <a href="/api/crowds?csv=days">Download every day, every hall (CSV)</a></p>
 </section>
+
+<section class="panel" id="gyms" aria-label="Gyms">
+<h2>Gyms</h2>
+<p class="sm mut" style="margin-top:-6px;margin-bottom:14px">These come from UCLA Recreation and look hand-counted, not live, so check how old a count is. Grey means it is over 2 hours old.</p>
+<div id="gymNow"><p class="empty">Loading…</p></div>
+</section>
+
+<section class="panel" aria-label="Typical gym day">
+<h2>Typical gym day</h2>
+<p class="sm mut" id="gymNote" style="margin-top:-6px"></p>
+<div class="ctl" style="margin-top:0"><label>Gym or zone<select class="in" id="gymSel"></select></label></div>
+<div class="seg" id="gymDows" role="group" aria-label="Day of the week for gyms" style="margin-top:12px"></div>
+<div class="chart" id="gymChart"></div>
+<p class="sm" style="margin-top:14px"><a href="/api/crowds?csv=gyms">Download every gym count (CSV)</a></p>
+</section>
 </main>
 
 <section class="about" aria-label="About this tool"><div>
-<h2>About dining hall crowds</h2>
+<h2>About dining hall and gym crowds</h2>
 <h3>Features</h3>
-<p>Every 5 minutes a small server reads how many people are in each UCLA dining hall and saves it. The page shows the live numbers, a typical day for any hall and day of the week (averaged in 15-minute steps), an estimate of how many people each hall serves per day, a table ranking the halls by traffic and share, and a close look at any single day: its busiest hour and how long it stayed above a crowd level you pick. Both the daily totals and the raw readings can be downloaded as spreadsheets.</p>
+<p>Every 5 minutes a small server reads how many people are in each UCLA dining hall and saves it. The page shows the live numbers, a typical day for any hall and day of the week (averaged in 15-minute steps), an estimate of how many people each hall serves per day, a table ranking the halls by traffic and share, and a close look at any single day: its busiest hour and how long it stayed above a crowd level you pick. Both the daily totals and the raw readings can be downloaded as spreadsheets. The gym section shows the latest count for each zone of the Wooden Center, Bruin Fitness Center and Kinross, and a typical day by the hour.</p>
 <h3>Design decisions</h3>
 <p>The counts come from Waitz, the occupancy service UCLA uses in the dining halls. Its sensors pick up phone Wi-Fi and Bluetooth signals, so they measure how many people are inside at that moment, not how many came through the door. People served per day is therefore an estimate: total people-minutes divided by an average stay you can change. The percentages are against Waitz’s own capacity for each hall (De Neve 500, Bruin Plate 600 and so on), which may not be the posted fire-code limit. UCLA only shows the live number, so the history starts the day this tool started logging (December 20, 2026), and winter break numbers are low because most halls are closed. I log every 5 minutes rather than every 2 because the sensor number is smoothed and meal rushes last 30 to 60 minutes, so 5 minutes still catches every peak while using far less of Cloudflare’s free database allowance. The server keeps daily and 15-minute summaries as it goes, so charts covering a whole year load as fast as a week.</p>
+<p>Gym counts come from UCLA Recreation’s own Live Counts feed. They appear to be typed in by staff walking the floor, not read by sensors, and the feed can say a gym is open weeks after its last count. So a gym count is saved only when it is a new one, every count shows its time, and gyms stay out of the dining totals and the people served estimate. Gym history starts December 31, 2026, apart from the last count before that in each zone.</p>
 </div></section>
 
 <footer>© 2026 Jared Mellinger · Not affiliated with UCLA.</footer>
@@ -138,7 +158,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const clock=m=>{m=Math.round(m);const h=Math.floor(m/60)%24,mm=m%60,ap=h<12?'am':'pm',h12=h%12||12;return h12+(mm?':'+String(mm).padStart(2,'0'):'')+ap};
 const nf=x=>Math.round(x).toLocaleString('en-US');
 const dlabel=s=>{const [y,m,d]=s.split('-').map(Number);const dt=new Date(Date.UTC(y,m-1,d));return DOWN[dt.getUTCDay()]+' '+MON[m-1]+' '+d};
-let S={hall:78,period:30,dwell:25,dow:'wk',thr:50};
+let S={hall:78,period:30,dwell:25,dow:'wk',thr:50,gym:'g802',gdow:'wk'};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 let LOCS={},MAIN=null,PAT=null,DAY=null;
@@ -152,33 +172,33 @@ function lineChart(box,pts,opt){
   // pts: [{x (minutes), y (people), note}] ; y axis drawn as % of cap
   box.innerHTML='';
   if(!pts.length){box.innerHTML='<p class="empty">'+(opt.empty||'No readings yet.')+'</p>';return}
-  const W=Math.max(300,Math.round(box.clientWidth||720)),H=W<520?220:260,L=40,R=12,T=12,B=28,cap=opt.cap||0;
-  const x0=Math.max(0,Math.floor(Math.min(...pts.map(p=>p.x))/60)*60),x1=Math.min(1440,Math.ceil((Math.max(...pts.map(p=>p.x))+15)/60)*60);
+  const W=Math.max(300,Math.round(box.clientWidth||720)),H=W<520?220:260,L=40,R=12,T=12,B=28,cap=opt.cap||0,sl=opt.slot||15;
+  const x0=Math.max(0,Math.floor(Math.min(...pts.map(p=>p.x))/60)*60),x1=Math.min(1440,Math.ceil((Math.max(...pts.map(p=>p.x))+sl)/60)*60);
   const ys=pts.map(p=>cap?p.y/cap*100:p.y);let ymax=Math.max(...ys,cap?20:5);
-  const step=ymax>60?20:ymax>30?10:5;ymax=Math.ceil(ymax/step)*step;
+  const step=!cap&&ymax>100?Math.ceil(ymax/250)*50:ymax>60?20:ymax>30?10:5;ymax=Math.ceil(ymax/step)*step;
   const X=v=>L+(v-x0)/(x1-x0||1)*(W-L-R),Y=v=>T+(1-v/ymax)*(H-T-B);
   let g='';
   for(let v=0;v<=ymax;v+=step)g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v?'#EFEDE7':'#CFCDC6'}"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v}${cap?'%':''}</text>`;
   const span=(x1-x0)/60,hs=Math.max(1,Math.ceil(span/((W-L-R)/70)));
   for(let h=x0;h<=x1;h+=60*hs)g+=`<text x="${X(h)}" y="${H-8}" text-anchor="middle">${clock(h)}</text>`;
   if(opt.thr&&cap&&opt.thr<=ymax)g+=`<line x1="${L}" x2="${W-R}" y1="${Y(opt.thr)}" y2="${Y(opt.thr)}" stroke="#16181D" stroke-dasharray="4 4" stroke-width="1"/><text x="${W-R}" y="${Y(opt.thr)-5}" text-anchor="end">busy line</text>`;
-  // split into runs where consecutive slots are 15 min apart
-  const runs=[];let cur=[];pts.forEach((p,i)=>{if(cur.length&&p.x-cur[cur.length-1].x>15){runs.push(cur);cur=[]}cur.push({...p,v:ys[i]})});if(cur.length)runs.push(cur);
+  // split into runs of consecutive slots
+  const runs=[];let cur=[];pts.forEach((p,i)=>{if(cur.length&&p.x-cur[cur.length-1].x>sl){runs.push(cur);cur=[]}cur.push({...p,v:ys[i]})});if(cur.length)runs.push(cur);
   for(const r of runs){
-    const d=r.map((p,i)=>(i?'L':'M')+X(p.x+7.5).toFixed(1)+' '+Y(p.v).toFixed(1)).join(' ');
-    const a=d+` L${X(r[r.length-1].x+7.5).toFixed(1)} ${Y(0)} L${X(r[0].x+7.5).toFixed(1)} ${Y(0)} Z`;
+    const d=r.map((p,i)=>(i?'L':'M')+X(p.x+sl/2).toFixed(1)+' '+Y(p.v).toFixed(1)).join(' ');
+    const a=d+` L${X(r[r.length-1].x+sl/2).toFixed(1)} ${Y(0)} L${X(r[0].x+sl/2).toFixed(1)} ${Y(0)} Z`;
     g+=`<path d="${a}" fill="#B4410C" fill-opacity=".10"/><path d="${d}" fill="none" stroke="#B4410C" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
-    if(r.length===1)g+=`<circle cx="${X(r[0].x+7.5)}" cy="${Y(r[0].v)}" r="4" fill="#B4410C"/>`;
+    if(r.length===1)g+=`<circle cx="${X(r[0].x+sl/2)}" cy="${Y(r[0].v)}" r="4" fill="#B4410C"/>`;
   }
   g+=`<line id="xh" x1="0" x2="0" y1="${T}" y2="${H-B}" stroke="#16181D" stroke-width="1" visibility="hidden"/><circle id="xd" r="5" fill="#B4410C" stroke="#fff" stroke-width="2" visibility="hidden"/>`;
   g+=`<rect x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="transparent"/>`;
   box.insertAdjacentHTML('beforeend',`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opt.label||'Chart')}">${g}</svg>`);
   const svg=box.querySelector('svg'),tip=tipFor(box),xh=svg.querySelector('#xh'),xd=svg.querySelector('#xd');
   const move=e=>{const r=svg.getBoundingClientRect(),cx=((e.touches?e.touches[0].clientX:e.clientX)-r.left)/r.width*W;
-    let best=null,bd=1e9;pts.forEach((p,i)=>{const d=Math.abs(X(p.x+7.5)-cx);if(d<bd){bd=d;best=i}});if(best==null)return;
-    const p=pts[best],px=X(p.x+7.5),py=Y(ys[best]);
+    let best=null,bd=1e9;pts.forEach((p,i)=>{const d=Math.abs(X(p.x+sl/2)-cx);if(d<bd){bd=d;best=i}});if(best==null)return;
+    const p=pts[best],px=X(p.x+sl/2),py=Y(ys[best]);
     xh.setAttribute('x1',px);xh.setAttribute('x2',px);xh.setAttribute('visibility','visible');xd.setAttribute('cx',px);xd.setAttribute('cy',py);xd.setAttribute('visibility','visible');
-    tip.innerHTML=`<b>${clock(p.x)}–${clock(p.x+15)}</b><br>${nf(p.y)} people${cap?' · '+Math.round(ys[best])+'% full':''}${p.note?'<br>'+p.note:''}`;
+    tip.innerHTML=`<b>${clock(p.x)}–${clock(p.x+sl)}</b><br>${nf(p.y)} people${cap?' · '+Math.round(ys[best])+'% full':''}${p.note?'<br>'+p.note:''}`;
     tip.style.display='block';tip.style.left=Math.min(Math.max(px/W*r.width,70),r.width-70)+'px';tip.style.top=(py/H*r.height)+'px'};
   const out=()=>{tip.style.display='none';xh.setAttribute('visibility','hidden');xd.setAttribute('visibility','hidden')};
   svg.addEventListener('pointermove',move);svg.addEventListener('pointerdown',move);svg.addEventListener('pointerleave',out);
@@ -273,8 +293,55 @@ function renderOne(){
   }else $('oneStats').innerHTML='';
   lineChart($('oneChart'),pts,{cap,thr,label:nameOf(id)+' on '+DAY.day,empty:'No readings for this hall on '+dlabel(DAY.day)+'. It may have been closed.'});
 }
-let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{renderPattern();renderDays();renderOne()},200)});
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{renderPattern();renderDays();renderOne();renderGymPattern()},200)});
 function renderAll(){renderNow();renderPattern();renderDays();renderCompare();renderOne()}
+
+/* ---------- gyms ---------- */
+const GYMS=[802,803,804]; // Wooden, Bruin Fitness Center, Kinross
+let GYM=null,GPAT=null;
+// Count times are UCLA wall-clock text, so compare them with UCLA's wall clock now.
+const wall=s=>Date.parse(s+'Z');
+const nowLA=()=>wall(new Date().toLocaleString('sv-SE',{timeZone:'America/Los_Angeles'}).replace(' ','T'));
+const ageMin=at=>at?(nowLA()-wall(at))/60000:Infinity;
+const stamp=at=>{const m=+at.slice(11,13)*60+ +at.slice(14,16),d=at.slice(0,10);return (d===todayLA()?'today':dlabel(d))+' at '+clock(m)};
+const gymIds=()=>{const ids=[...new Set(GYM.locs.map(l=>l.gym))];return ids.sort((a,b)=>(GYMS.indexOf(a)+99)%99-(GYMS.indexOf(b)+99)%99)};
+const zonesOf=g=>GYM.locs.filter(l=>l.gym===g).sort((a,b)=>a.name.localeCompare(b.name));
+function renderGyms(){
+  if(!GYM){$('gymNow').innerHTML='<p class="empty">No gym counts yet. The first check runs within 5 minutes.</p>';return}
+  const late=Date.now()/1000-GYM.ts>1800;
+  $('gymNow').innerHTML=(late?'<p class="sm mut" style="margin-bottom:12px">UCLA Recreation’s feed hasn’t answered since '+Math.round((Date.now()/1000-GYM.ts)/60)+' min ago.</p>':'')+gymIds().map(g=>{
+    const zs=zonesOf(g),live=zs.filter(z=>!z.closed&&ageMin(z.at)<=120),at=zs.map(z=>z.at||'').sort().pop();
+    const head=live.length?nf(live.reduce((t,z)=>t+z.people,0))+' people':zs.every(z=>z.closed)?'Closed':'No recent count';
+    return `<div class="gym"><h3><span>${esc(zs[0].gymName)}</span><span>${head}</span></h3><p class="sm mut">${at?'Last counted '+stamp(at):'Never counted'}</p><div class="now">`+zs.map(z=>{
+      const ok=live.includes(z),p=z.cap?z.people/z.cap*100:0;
+      return `<div class="row${ok?'':' off'}"><span>${esc(z.name)}</span><span class="bar"><i style="width:${z.closed?0:Math.min(100,p)}%"></i></span><b>${z.closed?'Closed':Math.round(p)+'% · '+nf(z.people)+' / '+nf(z.cap)}</b></div>`}).join('')+'</div></div>'}).join('');
+}
+function fillGyms(){
+  const opts=gymIds().map(g=>`<optgroup label="${esc(zonesOf(g)[0].gymName)}"><option value="g${g}">${esc(zonesOf(g)[0].gymName)}, whole gym</option>`+zonesOf(g).map(z=>`<option value="z${z.id}">${esc(z.name)}</option>`).join('')+'</optgroup>').join('');
+  $('gymSel').innerHTML=opts;$('gymSel').value=S.gym;
+  if(!$('gymSel').value){S.gym='g'+gymIds()[0];$('gymSel').value=S.gym}
+}
+function renderGymPattern(){
+  const btns=[['wk','Weekdays'],['we','Weekends'],...DOWN.map((d,i)=>[String(i),d])];
+  $('gymDows').innerHTML=btns.map(([v,t])=>`<button type="button" data-v="${v}" aria-pressed="${S.gdow===v}">${t}</button>`).join('');
+  if(!GYM||!GPAT){$('gymChart').innerHTML='<p class="empty">No gym counts yet.</p>';return}
+  const id=+S.gym.slice(1),whole=S.gym[0]==='g',zs=whole?zonesOf(id):GYM.locs.filter(l=>l.id===id);
+  const want=S.gdow==='wk'?[1,2,3,4,5]:S.gdow==='we'?[0,6]:[+S.gdow],by={};
+  // Average each zone over its days, then add the zones up for a whole gym.
+  GPAT.pattern.forEach(([loc,dow,h,avg,d])=>{if(!want.includes(dow)||!zs.some(z=>z.id===loc))return;const b=(by[h]||(by[h]={}))[loc]||(by[h][loc]={s:0,w:0});b.s+=avg*d;b.w+=d});
+  const pts=Object.keys(by).map(Number).sort((a,b)=>a-b).map(h=>{const v=Object.values(by[h]),n=Math.max(...v.map(b=>b.w));return{x:h*60,y:v.reduce((t,b)=>t+b.s/b.w,0),note:n+' day'+(n>1?'s':'')+' averaged'}});
+  $('gymNote').textContent=`Average people counted, by the hour, over the last ${GPAT.weeks} weeks.`;
+  lineChart($('gymChart'),pts,{cap:whole?0:zs[0].cap,slot:60,label:'Typical gym day',empty:'No counts for this gym and day yet. It fills in as staff post them.'});
+}
+async function loadGyms(){
+  const fresh=async()=>{const g=await getJSON(API+'?gyms=live');if(g.last)GYM=g.last;renderGyms()};
+  try{await fresh();if(GYM)fillGyms();GPAT=await getJSON(API+'?gyms=pattern&weeks=8');renderGymPattern()}
+  catch(e){$('gymNow').innerHTML='<p class="empty">Couldn’t load the gym counts. Try again in a minute.</p>'}
+  setInterval(()=>fresh().catch(()=>{}),120000);
+}
+$('gymSel').onchange=e=>{S.gym=e.target.value;save();renderGymPattern()};
+$('gymDows').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.gdow=b.dataset.v;save();renderGymPattern()};
+loadGyms();
 
 /* ---------- controls and loading ---------- */
 function fillHalls(){

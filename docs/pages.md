@@ -29,7 +29,7 @@ public/
   sheets-data/sheets.json       The list of classes and sheets (edit only with tools/add_sheet.py)
   sheets/<class-id>/            The sheet files (PDFs and images)
   dining.html       /dining     UCLA dining hall mains today (linked from /tools, noindex)
-  crowds.html       /crowds     UCLA dining hall occupancy: live, typical day, people per day, halls compared (linked from /tools, noindex)
+  crowds.html       /crowds     UCLA dining hall and gym occupancy: live, typical day, people per day, halls compared (linked from /tools, noindex)
   rooms.html        /rooms      UCLA classrooms free right now (linked from /tools, noindex)
   courses.html      /courses    Course tracker: UCLA MechE requirements, what to take next, roadmap (linked from /tools, noindex)
   courses-data/mae.json         Requirements, prerequisites and usual terms for /courses (see docs/campus-tools.md)
