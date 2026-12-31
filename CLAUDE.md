@@ -47,7 +47,7 @@ public/
   chess-media/                  Chess page (app.html, built from workers/chess), icon and /simulators card picture; /chess itself is the `chess` Worker
   spline.html       /spline     7075 driveshaft spline torque test for UCLA Baja
   amradio.html      /amradio    Hand-built AM radio receiver
-  metalwork.html    /metalwork  Metal and woodworking gallery (11 builds)
+  metalwork.html    /metalwork  Metal and woodworking gallery (12 builds)
   tools.html        /tools      Tools: cards linking the non-project pages below (in the nav)
   study.html        /study      Study sets: flashcards, Learn, Match (linked from /tools, noindex)
   study-data/sets.json          The study sets that /study shows (edit only with tools/add_study_set.py)
@@ -392,6 +392,7 @@ Details that help:
 
 ## Change log
 
+- 2026-12-30: `/metalwork`: added the homemade baseball bats (beech and maple), shown uncropped so the ends stay in frame.
 - 2026-12-30: Added `/chess` (two-player chess, one phone or two, password) with its card at the bottom of `/simulators`, and the `chess` Worker behind it.
 - 2026-12-29: Link previews: the homepage and the seven project pages have Open Graph tags. The picture is `public/share-card.jpg` for the homepage and `/gokart`, and `<project>-media/share-card.jpg` for the others (all 1200x630). Tools, simulators and About don't have them. If the picture changes, give the file a new name, because messaging apps cache it.
 - 2026-12-29: `/drone-sim`: added a Restart button (T key) that starts the run over; Reset still returns to the last gate.
