@@ -2,6 +2,7 @@
 
 Newest first. Add a line here for every change visitors would notice.
 
+- 2026-12-31: `/gokart`: added a Frame refinish section with two photos (paint ground off and welded, then painted blue).
 - 2026-12-31: `/crowds`: added gyms (Wooden Center, Bruin Fitness Center, Kinross): latest staff count per zone, a typical day by the hour, and a CSV download.
 - 2026-12-31: No visible change: shared styles and scripts moved to `public/css/` and `public/js/`, nav and checks in `tools/site.py`, CLAUDE.md split into `docs/` and per-folder notes.
 - 2026-12-30: `/metalwork`: added the homemade baseball bats (beech and maple), shown uncropped so the ends stay in frame.
